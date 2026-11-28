@@ -283,3 +283,43 @@
     indice();
   });
 })();
+
+/* Demonstrações animadas das aulas: cenas que passam sozinhas, com legenda
+   embaixo. O botão de play começa; no fim vira "Ver de novo". */
+(function () {
+  const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+  document.querySelectorAll('.demo').forEach(fig => {
+    const cenas = [...fig.querySelectorAll('.demo-cena')];
+    const leg = fig.querySelector('.demo-leg'), pontos = fig.querySelector('.demo-pontos'), btn = fig.querySelector('.demo-play');
+    if (!cenas.length || !btn) return;
+    const total = cenas.reduce((s, c) => s + (+c.dataset.t || 3200), 0);
+    btn.innerHTML = `${PLAY}<span>Assistir (${Math.round(total / 1000)} s)</span>`;
+    if (pontos) pontos.innerHTML = cenas.map(() => '<i></i>').join('');
+    let k = -1, t = 0;
+    const mostrar = i => {
+      k = i;
+      cenas.forEach((c, j) => c.classList.toggle('on', j === i));
+      if (pontos) [...pontos.children].forEach((p, j) => p.classList.toggle('on', j <= i));
+      if (leg) leg.textContent = cenas[i].dataset.leg || '';
+    };
+    const passo = () => {
+      if (k + 1 >= cenas.length) {
+        fig.classList.remove('rodando');
+        btn.innerHTML = `${PLAY}<span>Ver de novo</span>`;
+        btn.hidden = false;
+        return;
+      }
+      mostrar(k + 1);
+      t = setTimeout(passo, +cenas[k].dataset.t || 3200);
+    };
+    btn.addEventListener('click', () => {
+      clearTimeout(t);
+      cenas.forEach(c => c.classList.remove('on'));
+      void fig.offsetWidth;            // recomeça as animações da primeira cena
+      k = -1; btn.hidden = true; fig.classList.add('rodando');
+      passo();
+    });
+    mostrar(0);
+    if (leg) leg.textContent = fig.dataset.capa || leg.textContent;
+  });
+})();

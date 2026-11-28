@@ -445,3 +445,19 @@ html.revelar .info-home.visto{opacity:1; transform:none}
 /* A barra acima do tabuleiro já faz a busca por usuário: no painel fica só a lista
    de partidas (o campo e os botões de site continuam no HTML, usados pela barra). */
 #import-box .imp-head, #import-box .imp-row, #import-box .imp-note{display:none}
+
+/* Pro · Análise profunda ao lado do Analisar */
+.hero-pro{flex:none; position:relative; display:inline-flex; align-items:center; gap:8px; padding:0 13px; min-height:46px; border-radius:10px; border:1px solid rgba(63,214,154,.38); background:rgba(63,214,154,.07); color:#d8f7ea; font-size:13.5px; font-weight:500; cursor:pointer; white-space:nowrap; user-select:none; transition:background .18s, border-color .18s}
+.hero-pro:hover{background:rgba(63,214,154,.13); border-color:rgba(63,214,154,.6)}
+.hero-pro input{position:absolute; opacity:0; width:1px; height:1px; pointer-events:none}
+.hero-pro-caixa{width:18px; height:18px; flex:none; border-radius:5px; border:2px solid #3fd69a; display:grid; place-items:center; transition:background .15s}
+.hero-pro-caixa::after{content:""; width:5px; height:9px; border:solid #04140d; border-width:0 2px 2px 0; transform:rotate(45deg) translate(-1px,-1px); opacity:0}
+.hero-pro input:checked + .hero-pro-caixa{background:#3fd69a}
+.hero-pro input:checked + .hero-pro-caixa::after{opacity:1}
+.hero-pro input:focus-visible + .hero-pro-caixa{outline:2px solid #b5f5d8; outline-offset:2px}
+.hero-pro b{padding:2px 7px; border-radius:6px; background:linear-gradient(135deg,#6ee7b4,#14a372); color:#04140d; font-size:11.5px; font-weight:700; letter-spacing:.5px}
+.hero-pro-cadeado{width:14px; height:14px; display:none; opacity:.8}
+.hero-pro.bloqueado .hero-pro-cadeado{display:block}
+.hero-pro.bloqueado .hero-pro-caixa{border-color:rgba(63,214,154,.5)}
+@media (max-width:760px){.hero-pro{order:2}}
+@media (max-width:520px){.hero-pro-txt{display:none}.hero-pro{padding:0 11px}}

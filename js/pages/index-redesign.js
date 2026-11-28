@@ -367,6 +367,34 @@
     document.querySelectorAll('.info-home').forEach(s => io.observe(s));
   }
 
+  /* ── Pro · Análise profunda ao lado do Analisar ─────────────────
+     Espelha a chave #pro-deep-toggle (a que a análise lê). Quem não é Pro
+     vê o cadeado; clicar explica e abre a página do Pro. */
+  (() => {
+    const chip = $('hero-pro'), caixa = $('hero-pro-toggle'), chave = $('pro-deep-toggle');
+    if (!chip || !caixa || !chave) return;
+    const ehPro = () => typeof AuthSystem !== 'undefined' && AuthSystem.isPremium && AuthSystem.isPremium();
+    const sincronizar = () => {
+      const pro = ehPro();
+      chip.classList.toggle('bloqueado', !pro);
+      caixa.checked = pro && chave.checked;
+      chip.title = pro ? 'Análise Profunda: revisa os lances até a profundidade 22'
+        : 'Análise Profunda: revisa os lances até a profundidade 22, só no Gambyte Pro';
+    };
+    caixa.addEventListener('change', () => {
+      if (!ehPro()) {
+        caixa.checked = false;
+        if (typeof AuthUI !== 'undefined') { AuthUI.showToast('A Análise Profunda (até a profundidade 22) faz parte do Gambyte Pro.', 'error'); AuthUI.openPremiumPage(); }
+        return;
+      }
+      chave.checked = caixa.checked;
+      chave.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    chave.addEventListener('change', sincronizar);
+    if (typeof AuthSystem !== 'undefined' && AuthSystem.onChange) AuthSystem.onChange(sincronizar);
+    sincronizar();
+  })();
+
   /* ── Estado inicial ──────────────────────────────────────────── */
   let inicial = 'trazer';
   try { const a = localStorage.getItem(KEY_ABA); if (a === 'trazer') inicial = a; } catch (e) { /* ok */ }
