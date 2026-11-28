@@ -203,5 +203,8 @@ const LiveEngine = (() => {
     if (evalEl && texto) evalEl.textContent = '—';
   }
 
-  return { analyze, parar, fimDeJogo, linhaSAN };
+  // O que a análise ao vivo mostrou para esta posição (seta = pv[0]), ou null.
+  function melhorDe(fen) { const r = cache.get(fen); return r && r.pv && r.pv.length ? r : null; }
+
+  return { analyze, parar, fimDeJogo, linhaSAN, melhorDe };
 })();

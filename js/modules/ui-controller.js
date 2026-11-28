@@ -201,6 +201,25 @@ const UIController = (() => {
       movesData: parsedGameRef && parsedGameRef.movesData ? parsedGameRef.movesData.slice(0, baseIdx + 1) : [],
       lastFrom: ms ? ms.from : null,
       lastTo: ms ? ms.to : null,
+      // A análise da partida para uma posição dela (mesma busca que deu a
+      // seta do melhor lance): o Modo Livre usa isto para classificar um
+      // lance feito ali, em vez de uma busca nova e mais rasa que pode
+      // discordar da seta (ex.: a seta diz Ba5 com mate e o lance Ba5
+      // jogado saía "Excelente").
+      analiseDe: fen => {
+        const g = parsedGameRef;
+        if (!g || !g.movesData || !g.fensBefore || !fen) return null;
+        const chave = f => String(f).split(' ').slice(0, 4).join(' ');
+        const alvo = chave(fen);
+        for (let i = 0; i < g.fensBefore.length; i++) {
+          const md = g.movesData[i];
+          if (!md || !md.bestMoveUCI || chave(g.fensBefore[i]) !== alvo) continue;
+          const alts = Array.isArray(md.altUCI) && md.altUCI.length ? md.altUCI : [{ uci: md.bestMoveUCI, ev: md.bestEval }];
+          if (alts.some(a => a.ev == null)) return null;
+          return { bestMove: md.bestMoveUCI, evals: alts.map(a => a.ev), pvLines: alts.map(a => a.uci), mateNs: md.mateNs || null, depth: md.depthReached || 16 };
+        }
+        return null;
+      },
     };
     _branchBaseCtx = baseCtx;
     _showClassOverlay(null);

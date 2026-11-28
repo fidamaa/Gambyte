@@ -467,6 +467,20 @@ const FreePlay = (() => {
 
     const isPro = typeof AuthSystem !== 'undefined' && AuthSystem.isPremium();
     const depths = [BRANCH_QUICK_DEPTH, isPro ? BRANCH_REFINE_PRO : BRANCH_REFINE_FREE];
+    // Posição que a análise da partida já estudou: vale a mesma busca que
+    // desenhou a seta do melhor lance (ver ui-controller, analiseDe). Assim
+    // jogar o lance da seta dá "Melhor lance", e não a nota de uma busca
+    // nova e mais rasa que pode discordar dela.
+    let ref = null;
+    try { ref = _baseCtx && typeof _baseCtx.analiseDe === 'function' ? _baseCtx.analiseDe(fenBefore) : null; } catch (e) { ref = null; }
+    // Fora das posições da partida, a seta é a da análise ao vivo. Quem joga
+    // exatamente o lance da seta jogou o melhor lance que o motor mostrava:
+    // é "Melhor lance", a não ser que uma passada MAIS funda que a da seta
+    // descubra outro lance melhor (aí a nota desce normalmente).
+    let seta = null;
+    try { seta = !ref && typeof LiveEngine !== 'undefined' && LiveEngine.melhorDe ? LiveEngine.melhorDe(fenBefore) : null; } catch (e) { seta = null; }
+    const seguiuSeta = !!(seta && seta.pv[0] && playedMoveUCI && seta.pv[0].slice(0, 4) === playedMoveUCI.slice(0, 4));
+    const ABAIXO_DO_MELHOR = ['excellent', 'good', 'inaccuracy', 'mistake', 'blunder', 'miss'];
 
     for (const depth of depths) {
       if (!stillCurrent()) return;
@@ -476,7 +490,7 @@ const FreePlay = (() => {
       // lance. A refinada espera a vez e atualiza a nota quando chega.
       const op = { urgente: depth === BRANCH_QUICK_DEPTH };
       const [beforeRes, afterRes] = await Promise.all([
-        StockfishManager.analyzePosition(fenBefore, depth, 3, [], null, op),
+        ref || StockfishManager.analyzePosition(fenBefore, depth, 3, [], null, op),
         StockfishManager.analyzePosition(fenAfter, depth, 3, [], null, op)
       ]);
 
@@ -497,7 +511,7 @@ const FreePlay = (() => {
         ? AnalysisEngine.pieceValueAtSquare(fenBefore, playedMoveUCI.slice(2, 4))
         : 0;
       const sacrificeValue = immediateCaptureValue - capturedByMoverValue;
-      const pieceIsHanging = AnalysisEngine.isSquareHanging(fenAfter, playedMoveUCI, afterRes);
+      const pieceIsHanging = AnalysisEngine.isSquareHanging(fenAfter, playedMoveUCI, afterRes, capturedByMoverValue);
       const sacrificeIsRecapturable = AnalysisEngine.isRecapturable(fenAfter, afterRes.bestMove, isWhite);
 
       // Empate de verdade nesta posição (xeque-mate/afogamento já tratado
@@ -507,7 +521,7 @@ const FreePlay = (() => {
       const realStatus = _computeGameStatus(fenAfter);
       const isRealDraw = !!realStatus && realStatus.type !== 'checkmate';
 
-      const cls = MoveClassifier.classify({
+      let cls = MoveClassifier.classify({
         san, evalBefore, evalAfter, bestEval,
         bestMoveUCI:   beforeRes.bestMove,
         playedMoveUCI: playedMoveUCI,
@@ -520,8 +534,10 @@ const FreePlay = (() => {
         immediateCaptureValue, sacrificeValue,
         pieceIsHanging, sacrificeIsRecapturable,
         mateForMover, opponentGetsMate,
-        depth
+        depth: ref ? Math.max(depth, ref.depth) : depth
       });
+      const setaValeAqui = seguiuSeta && (seta.depth || 0) >= depth;
+      if (setaValeAqui && ABAIXO_DO_MELHOR.includes(cls)) cls = 'best-move';
 
       entry.evalBefore  = evalBefore;
       entry.evalAfter   = evalAfter;
@@ -531,6 +547,12 @@ const FreePlay = (() => {
       entry.mateNs      = beforeRes.mateNs;
       entry.immediateCaptureValue = immediateCaptureValue;
       entry.classification = cls;
+      // Seguiu a seta: a nota e os números contam a partir da busca da seta
+      // (sem perda), para a precisão não punir o lance que o motor mandou jogar.
+      if (setaValeAqui && cls === 'best-move' && seta.cp != null) {
+        entry.bestMoveUCI = playedMoveUCI;
+        entry.evalBefore = entry.evalAfter = entry.bestEval = seta.cp;
+      }
       if (stillCurrent() && onBranchCb) onBranchCb();
     }
   }
