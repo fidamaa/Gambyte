@@ -153,11 +153,16 @@ const AnalysisEngine = (() => {
   // competitiva do motor JÁ captura naquela casa, isso não é uma
   // armadilha — é uma troca normal, e quem decide se vale a pena é o
   // sacrificeValue (saldo líquido), não este sinal.
-  function isSquareHanging(fenAfterOurMove, playedMoveUCI, afterResult) {
+  function isSquareHanging(fenAfterOurMove, playedMoveUCI, afterResult, capturedByMoverValue = 0) {
     if (!playedMoveUCI) return false;
     const toSquare = playedMoveUCI.slice(2, 4);
     const value = pieceValueAtSquare(fenAfterOurMove, toSquare);
     if (value < 300) return false; // só interessa peça de valor real (cavalo pra cima)
+    // A peça foi para lá capturando algo de valor parecido (ex.: Cxc6 tomando
+    // um cavalo): se o adversário tomar de volta, é só uma troca, sem
+    // material dado. Só é sacrifício quando o que fica pendurado vale
+    // claramente mais do que o que foi capturado.
+    if (value - capturedByMoverValue < 200) return false;
     if (opponentHasCaptureAmongTopReplies(afterResult, toSquare, fenAfterOurMove)) return false;
     const state = PGNParser.fenToBoard(fenAfterOurMove);
     const attackerIsWhite = state.turn === 'w'; // é a vez de quem poderia capturar agora
@@ -348,7 +353,7 @@ const AnalysisEngine = (() => {
       // "pendurada" (mesmo que o motor não capture de propósito, por ser
       // armadilha)? E, se o adversário capturar mesmo assim, dá pra
       // recapturar na hora (então é só troca, não sacrifício de verdade)?
-      const pieceIsHanging = isSquareHanging(fenAfter, playedMoveUCI, afterResult);
+      const pieceIsHanging = isSquareHanging(fenAfter, playedMoveUCI, afterResult, capturedByMoverValue);
       const sacrificeIsRecapturable = isRecapturable(fenAfter, afterResult.bestMove, movesData[i].color === 'white');
 
       movesData[i].fenAfter      = fenAfter;   // usado só para separar as fases da partida
@@ -527,7 +532,7 @@ const AnalysisEngine = (() => {
           ? pieceValueAtSquare(fenBefore, m.playedMoveUCI.slice(2, 4))
           : 0;
         const sacrificeValue2   = m.immediateCaptureValue - capturedByMoverValue2;
-        const pieceIsHanging2   = isSquareHanging(fenAfter, m.playedMoveUCI, aResLines);
+        const pieceIsHanging2   = isSquareHanging(fenAfter, m.playedMoveUCI, aResLines, capturedByMoverValue2);
         const sacrificeIsRecapturable2 = isRecapturable(fenAfter, aRes.bestMove, m.color === 'white');
 
         // Reclassify

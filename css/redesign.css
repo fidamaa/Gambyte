@@ -237,13 +237,14 @@ html.nav-recolhida .side-panel{top:16px}
 .side-pane .trazer-head{margin-bottom:12px}
 .side-pane .ad-slot{margin:4px 0 0!important}
 
-.cls-detalhes{border:1px solid var(--linha); border-radius:12px; padding:0 12px}
+.cls-detalhes{border:1px solid var(--linha); border-radius:12px; padding:12px}
 .cls-detalhes>summary{list-style:none; display:flex; align-items:center; justify-content:space-between; min-height:42px; cursor:pointer; color:var(--text2); font-size:13.5px}
 .cls-detalhes>summary::-webkit-details-marker{display:none}
 .cls-detalhes>summary svg{width:16px; height:16px; transition:transform .2s}
 .cls-detalhes[open]>summary svg{transform:rotate(180deg)}
 .cls-detalhes[open]{padding-bottom:12px}
-.cls-detalhes .legend-header{display:none}
+.cls-detalhes .legend-header{display:flex}
+.cls-detalhes .legend-header .section-title{font-size:13.5px; color:var(--text2); text-transform:none; letter-spacing:0}
 
 /* momentos-chave: só o que decidiu a partida */
 .momentos{display:flex; flex-direction:column; gap:8px}
