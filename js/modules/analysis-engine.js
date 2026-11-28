@@ -300,8 +300,19 @@ const AnalysisEngine = (() => {
       // FIX 5: Detectar xeque-mate final — o lance contém '#' na notação SAN
       // ou é o último lance e o resultado é 1-0 / 0-1
       const sanRaw = moves[i];
-      const isCheckmateMove = sanRaw.includes('#') ||
-        (i === total - 1 && (
+      // Mate de verdade na posição depois do lance (rei em xeque e nenhum
+      // lance legal). Antes, o último lance de toda partida decidida contava
+      // como mate, mesmo quando ela acabou por abandono ou tempo: o lance
+      // ganhava nota máxima e o tabuleiro mostrava "Xeque-mate!" sem mate.
+      let mateReal = null;
+      try {
+        if (typeof FreePlay !== 'undefined' && FreePlay.regras && fensAfter[i]) {
+          const st = FreePlay.regras.status(fensAfter[i]);
+          mateReal = !!st && st.type === 'checkmate';
+        }
+      } catch (e) { mateReal = null; }
+      const isCheckmateMove = sanRaw.includes('#') || mateReal === true ||
+        (mateReal === null && sanRaw.includes('+') && i === total - 1 && (
           headers.Result === '1-0' || headers.Result === '0-1'
         ));
       movesData[i].isCheckmate = isCheckmateMove;
