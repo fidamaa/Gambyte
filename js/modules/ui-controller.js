@@ -631,6 +631,13 @@ const UIController = (() => {
 
     // Opening detection
     updateOpeningBanner(parsedGame.moves);
+    // Ritmo da partida (Bullet, Blitz, Rápida…), quando o PGN traz o TimeControl
+    const ritmoEl = document.getElementById('opening-ritmo');
+    if (ritmoEl) {
+      const rot = typeof PlayerDNA !== 'undefined' && PlayerDNA.ritmoRotulo ? PlayerDNA.ritmoRotulo(headers.TimeControl) : '';
+      ritmoEl.textContent = rot;
+      ritmoEl.hidden = !rot;
+    }
 
     // Init board
     initBoard();

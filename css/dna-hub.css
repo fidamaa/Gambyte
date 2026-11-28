@@ -182,3 +182,4 @@ body.dna-modo-exemplo .dna-quem{display:none}
 /* Histórico e aberturas numa aba só: aberturas em cima, histórico embaixo */
 .hub-tit{font:400 24px/1.2 'DM Serif Display',Georgia,serif; color:#f3f7f5; margin:6px 0 14px}
 #sec-aberturas + #sec-historico,#sec-historico{margin-top:22px}
+.hl-data .hl-ritmo{display:block; margin-top:2px; font:500 11.5px 'Outfit',sans-serif; color:#8ff0c4}

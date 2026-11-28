@@ -193,7 +193,7 @@
       const fase = (k, n) => p.eu.fases && p.eu.fases[k] != null ? `<span>${n} <b>${Math.round(p.eu.fases[k])}%</b></span>` : '';
       return `<li class="hl${ab ? ' aberta' : ''}">
         <button type="button" class="hl-btn" data-partida="${p.id}" aria-expanded="${ab}">
-          <span class="hl-data">${isNaN(d) ? '' : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' })}</span>
+          <span class="hl-data">${isNaN(d) ? '' : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' })}${PlayerDNA.ritmoRotulo && PlayerDNA.ritmoRotulo(p.ritmo) ? `<small class="hl-ritmo">${esc(PlayerDNA.ritmoRotulo(p.ritmo).split(' · ')[0])}</small>` : ''}</span>
           <span class="hl-cor hl-${p.cor}" title="${p.cor === 'w' ? 'Você de brancas' : 'Você de pretas'}"></span>
           <span class="hl-adv">${esc(p.adv.nome)}${p.adv.elo ? ` <small>${p.adv.elo}</small>` : ''}<small class="hl-ab">${esc(p.minha || '')}${p.deles && p.deles !== p.minha ? ` · contra ${esc(p.deles)}` : ''}</small></span>
           <span class="hl-res hl-res-${res[0]}">${res[1]}</span>

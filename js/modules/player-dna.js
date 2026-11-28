@@ -541,6 +541,18 @@ const PlayerDNA = (() => {
     const t = +m[1] + 40 * (+m[2] || 0);
     return t < 180 ? 'bullet' : t < 480 ? 'blitz' : t < 1500 ? 'rápida' : 'clássica';
   }
+  // "Blitz · 3+2", "Rápida · 10 min", "Correspondência" (TimeControl do PGN).
+  function ritmoRotulo(tc) {
+    const txt = String(tc || '').trim();
+    if (/^1\/\d+/.test(txt)) return 'Correspondência';
+    const r = ritmoDe(txt);
+    if (!r) return '';
+    const m = txt.match(/^([0-9]+)(?:[+]([0-9]+))?/);
+    const base = +m[1], inc = +m[2] || 0;
+    const min = base >= 60 ? (base % 60 ? (base / 60).toFixed(1).replace('.', ',') : String(base / 60)) : null;
+    const tempo = inc ? `${min != null ? min : base + 's'}+${inc}` : (min != null ? `${min} min` : `${base} s`);
+    return `${r.charAt(0).toUpperCase() + r.slice(1)} · ${tempo}`;
+  }
 
-  return { registrar, aoRegistrar, mesclar, ler, lerTudo, usarContas, exigirConta, usarExemplo, emExemplo, sitesAtivos, fonteDe, idsGuardados, apagar, calcular, nomesDisponiveis, meusNomes, definirMeusNomes, rating, evolucaoRating, partidasDe, pgnDe, ritmoDe, MIN_PARTIDAS, num, fmtPct, aberturaBrancas, classificarEstilo, tracosEstilo, tracosSan, sansDoPgn, ESTILOS };
+  return { registrar, aoRegistrar, mesclar, ler, lerTudo, usarContas, exigirConta, usarExemplo, emExemplo, sitesAtivos, fonteDe, idsGuardados, apagar, calcular, nomesDisponiveis, meusNomes, definirMeusNomes, rating, evolucaoRating, partidasDe, pgnDe, ritmoDe, ritmoRotulo, MIN_PARTIDAS, num, fmtPct, aberturaBrancas, classificarEstilo, tracosEstilo, tracosSan, sansDoPgn, ESTILOS };
 })();

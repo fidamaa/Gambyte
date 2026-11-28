@@ -461,3 +461,8 @@ html.revelar .info-home.visto{opacity:1; transform:none}
 .hero-pro.bloqueado .hero-pro-caixa{border-color:rgba(63,214,154,.5)}
 @media (max-width:760px){.hero-pro{order:2}}
 @media (max-width:520px){.hero-pro-txt{display:none}.hero-pro{padding:0 11px}}
+
+/* Ritmo da partida ao lado da abertura */
+.opening-banner{position:relative}
+.opening-ritmo{margin-left:auto; align-self:center; flex:none; padding:5px 11px; border-radius:99px; border:1px solid rgba(63,214,154,.35); background:rgba(63,214,154,.08); color:#8ff0c4; font-size:12.5px; font-weight:600; white-space:nowrap}
+.opening-ritmo[hidden]{display:none}
