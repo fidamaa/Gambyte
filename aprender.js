@@ -284,42 +284,84 @@
   });
 })();
 
-/* Demonstrações animadas das aulas: cenas que passam sozinhas, com legenda
-   embaixo. O botão de play começa; no fim vira "Ver de novo". */
+/* Demonstrações animadas das aulas ("vídeos"). Cada cena pode ter um alvo
+   ([data-alvo]): o cursor sai de onde parou na cena anterior, anda até o
+   centro do alvo (medido de verdade, não chutado), clica, e só então a
+   cena ganha .clicou (o que muda depois do clique: .d-pos / .d-pre). */
 (function () {
   const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+  const CURSOR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 2-3 6z" fill="#fff" stroke="#0b1012" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+  const CLIQUE = 300 + 850 + 80;   // ms até o cursor chegar e clicar (ver aprender.css)
   document.querySelectorAll('.demo').forEach(fig => {
-    const cenas = [...fig.querySelectorAll('.demo-cena')];
+    const palco = fig.querySelector('.demo-palco');
+    if (!palco) return;
+    // Celular (tela de toque ou estreita): cenas próprias, de app, e o dedo no lugar da seta.
+    const temCel = !!fig.querySelector('.demo-cena[data-tela="cel"]');
+    const cel = temCel && (matchMedia('(hover: none) and (pointer: coarse)').matches || palco.clientWidth < 500);
+    palco.classList.toggle('cel', cel);
+    const cenas = [...fig.querySelectorAll('.demo-cena')].filter(c => !c.dataset.tela || c.dataset.tela === (cel ? 'cel' : 'pc'));
     const leg = fig.querySelector('.demo-leg'), pontos = fig.querySelector('.demo-pontos'), btn = fig.querySelector('.demo-play');
     if (!cenas.length || !btn) return;
+    cenas.forEach(c => {
+      if (!c.querySelector('[data-alvo]') || c.querySelector('.d-cursor,.d-dedo')) return;
+      c.insertAdjacentHTML('beforeend', cel ? '<span class="d-dedo"></span>' : `<span class="d-cursor">${CURSOR}</span>`);
+    });
     const total = cenas.reduce((s, c) => s + (+c.dataset.t || 3200), 0);
-    btn.innerHTML = `${PLAY}<span>Assistir (${Math.round(total / 1000)} s)</span>`;
+    const rotulo = t => `${PLAY}<span>${t}</span>`;
+    btn.innerHTML = rotulo(`Assistir (${Math.round(total / 1000)} s)`);
     if (pontos) pontos.innerHTML = cenas.map(() => '<i></i>').join('');
-    let k = -1, t = 0;
-    const mostrar = i => {
+    let k = -1, timers = [], cursor = { x: 50, y: 88 };
+    const limpar = () => { timers.forEach(clearTimeout); timers = []; };
+    // Ponta do cursor no centro do alvo, em % do palco (medido com a cena visível).
+    function mirar(cena) {
+      const alvo = cena.querySelector('[data-alvo]'), cur = cena.querySelector('.d-cursor');
+      const p = palco.getBoundingClientRect();
+      const dedo = cena.querySelector('.d-dedo');
+      if (alvo && dedo) {
+        const a = alvo.getBoundingClientRect();
+        dedo.style.setProperty('--x', ((a.left + a.width / 2) - p.left) / p.width * 100 + '%');
+        dedo.style.setProperty('--y', ((a.top + a.height / 2) - p.top) / p.height * 100 + '%');
+        return;
+      }
+      if (!alvo || !cur) return;
+      const a = alvo.getBoundingClientRect();
+      // a ponta da seta fica em (5,3) do desenho de 24×24: desconta isso
+      const pontaX = cur.offsetWidth * 5 / 24, pontaY = cur.offsetHeight * 3 / 24;
+      const x = ((a.left + a.width * .5) - pontaX - p.left) / p.width * 100, y = ((a.top + a.height * .5) - pontaY - p.top) / p.height * 100;
+      cur.style.setProperty('--de-x', cursor.x + '%'); cur.style.setProperty('--de-y', cursor.y + '%');
+      cur.style.setProperty('--x', x + '%'); cur.style.setProperty('--y', y + '%');
+      cursor = { x, y };
+    }
+    function mostrar(i, rodando) {
       k = i;
-      cenas.forEach((c, j) => c.classList.toggle('on', j === i));
+      cenas.forEach((c, j) => { c.classList.toggle('on', j === i); c.classList.remove('clicou'); });
       if (pontos) [...pontos.children].forEach((p, j) => p.classList.toggle('on', j <= i));
       if (leg) leg.textContent = cenas[i].dataset.leg || '';
-    };
-    const passo = () => {
+      if (!rodando) return;
+      // janela que sobe de baixo: mira depois que ela para no lugar
+      if (cenas[i].querySelector('.c-sobe')) timers.push(setTimeout(() => mirar(cenas[i]), 380));
+      else mirar(cenas[i]);
+      if (cenas[i].querySelector('[data-alvo]')) timers.push(setTimeout(() => cenas[i].classList.add('clicou'), CLIQUE));
+    }
+    function passo() {
       if (k + 1 >= cenas.length) {
         fig.classList.remove('rodando');
-        btn.innerHTML = `${PLAY}<span>Ver de novo</span>`;
+        btn.innerHTML = rotulo('Ver de novo');
         btn.hidden = false;
         return;
       }
-      mostrar(k + 1);
-      t = setTimeout(passo, +cenas[k].dataset.t || 3200);
-    };
+      mostrar(k + 1, true);
+      timers.push(setTimeout(passo, +cenas[k].dataset.t || 3200));
+    }
     btn.addEventListener('click', () => {
-      clearTimeout(t);
-      cenas.forEach(c => c.classList.remove('on'));
-      void fig.offsetWidth;            // recomeça as animações da primeira cena
-      k = -1; btn.hidden = true; fig.classList.add('rodando');
+      limpar();
+      cenas.forEach(c => c.classList.remove('on', 'clicou'));
+      void fig.offsetWidth;
+      k = -1; cursor = { x: 50, y: 88 };
+      btn.hidden = true; fig.classList.add('rodando');
       passo();
     });
-    mostrar(0);
+    mostrar(0, false);
     if (leg) leg.textContent = fig.dataset.capa || leg.textContent;
   });
 })();

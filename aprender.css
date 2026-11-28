@@ -280,69 +280,127 @@ html.ap-folha-aberta .ap-folha{opacity:1;visibility:visible;transform:none;trans
 .ap-sobre h1{font-size:clamp(24px,3vw,32px);margin:0 0 10px}
 @media (max-width:640px){.ap-hero-so .ap-prog{grid-template-columns:1fr}}
 
-/* ── Demonstração animada (o "vídeo" das aulas) ───────────────── */
+/* ── Demonstração animada (o "vídeo" das aulas) ─────────────────
+   Cada cena: o cursor sai de onde parou, vai até o alvo (medido pelo
+   aprender.js), clica, e só então a tela muda (.clicou). Tudo em cqw, para
+   o desenho ficar igual em qualquer largura. */
 .demo{margin:28px 0; border:1px solid var(--info-line,#24323a); border-radius:16px; overflow:hidden; background:#0b1012}
 .demo-palco{position:relative; aspect-ratio:16/10; container-type:inline-size; background:radial-gradient(ellipse at 30% 0%, #13201c, #0a0e10 70%); overflow:hidden; font-family:'Outfit',system-ui,sans-serif; color:#e9efed}
-.demo-cena{position:absolute; inset:0; padding:5cqw; display:flex; flex-direction:column; gap:3cqw; opacity:0; transition:opacity .45s ease; pointer-events:none}
-.demo-cena.on{opacity:1}
+.demo-cena{position:absolute; inset:0; padding:4.5cqw 5cqw; display:flex; flex-direction:column; gap:2.4cqw; opacity:0; visibility:hidden; transition:opacity .35s ease, visibility 0s .35s}
+.demo-cena.on{opacity:1; visibility:visible; transition:opacity .35s ease}
 .demo-rodape{display:flex; align-items:center; gap:12px; padding:12px 16px; border-top:1px solid var(--info-line,#24323a)}
 .demo-leg{flex:1; margin:0; font-size:15px; line-height:1.45; color:#d6e2dd; min-height:2.9em}
 .demo-pontos{display:flex; gap:5px; flex:none}
 .demo-pontos i{width:7px; height:7px; border-radius:50%; background:#2b3a42; transition:background .3s}
 .demo-pontos i.on{background:#3fd69a}
-.demo-play{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:5; display:inline-flex; align-items:center; gap:10px; padding:14px 22px; border:0; border-radius:999px; background:#3fd69a; color:#04140d; font:600 16px 'Outfit',system-ui,sans-serif; cursor:pointer; box-shadow:0 10px 30px #0008}
+.demo-play{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:6; display:inline-flex; align-items:center; gap:10px; padding:14px 22px; border:0; border-radius:999px; background:#3fd69a; color:#04140d; font:600 16px 'Outfit',system-ui,sans-serif; cursor:pointer; box-shadow:0 10px 30px #0008}
 .demo-play svg{width:18px; height:18px}
 .demo-play:hover{filter:brightness(1.07)}
 .demo-play:focus-visible{outline:3px solid #b5f5d8; outline-offset:3px}
-.demo:not(.rodando) .demo-palco::after{content:""; position:absolute; inset:0; background:#0007; z-index:4}
 .demo-play[hidden]{display:none}
+.demo:not(.rodando) .demo-palco::after{content:""; position:absolute; inset:0; background:#0008; z-index:5}
 .demo-nota{margin:0; padding:0 16px 12px; font-size:12.5px; color:#8fa19b}
+/* antes / depois do clique */
+/* o que aparece depois do clique só fica escondido antes; depois volta com o
+   próprio arranjo (flex, grade…), igual ao da cena seguinte */
+.demo-cena:not(.clicou) .d-pos{display:none!important}
+.demo-cena.clicou .d-pre{display:none}
+.demo-cena.clicou .d-surge{animation:d-surge .3s ease-out}
+@keyframes d-surge{from{opacity:0; transform:translateY(.8cqw)}to{opacity:1; transform:none}}
+.demo-cena.clicou [data-alvo]{box-shadow:inset 0 0 0 .35cqw #3fd69a, 0 0 0 .6cqw #3fd69a33}
 /* peças da cena */
+.d-tit{font-size:2.3cqw; color:#8fa19b; text-transform:uppercase; letter-spacing:.15cqw}
 .d-barra{display:flex; gap:1.2cqw; padding:1.2cqw; border-radius:2cqw; background:#0e1417; border:1px solid #ffffff17; align-items:center}
-.d-chip{padding:1.3cqw 2.2cqw; border-radius:1.4cqw; background:#ffffff0d; font-size:2.6cqw; color:#b7c5c0; white-space:nowrap}
+.d-chip{padding:1.2cqw 2cqw; border-radius:1.4cqw; background:#ffffff0d; font-size:2.5cqw; color:#b7c5c0; white-space:nowrap; flex:none}
 .d-chip.sel{background:#3fd69a1f; color:#8ff0c4; box-shadow:inset 0 0 0 1px #3fd69a66}
-.d-campo{flex:1; padding:1.3cqw 2cqw; border-radius:1.4cqw; background:#070a0c; font-size:2.7cqw; color:#e9efed; min-width:0; white-space:nowrap; overflow:hidden}
-.d-digita{display:inline-block; overflow:hidden; white-space:nowrap; vertical-align:bottom; border-right:.3cqw solid #8ff0c4; width:0}
-.demo.rodando .demo-cena.on .d-digita{animation:d-digita 1.2s steps(12) .3s forwards}
-@keyframes d-digita{to{width:12ch}}
-.d-btn{padding:1.3cqw 2.6cqw; border-radius:1.4cqw; background:linear-gradient(135deg,#6ee7b4,#14a372); color:#04140d; font-weight:600; font-size:2.7cqw; white-space:nowrap}
-.d-lista{display:flex; flex-direction:column; gap:1.2cqw}
-.d-linha{display:flex; justify-content:space-between; gap:2cqw; padding:2cqw 2.4cqw; border-radius:1.6cqw; background:#0e1417; border:1px solid #ffffff12; font-size:2.6cqw; color:#c9d5d0}
+.d-campo{flex:1; min-width:0; padding:1.2cqw 2cqw; border-radius:1.4cqw; background:#070a0c; font-size:2.6cqw; color:#e9efed; white-space:nowrap; overflow:hidden}
+.d-vazio{color:#5d6c68}
+.d-digita{display:inline-block; overflow:hidden; white-space:nowrap; vertical-align:bottom; width:0; border-right:.3cqw solid #8ff0c4}
+.demo.rodando .demo-cena.clicou .d-digita{animation:d-digita 1.1s steps(11) forwards}
+@keyframes d-digita{to{width:11ch}}
+.d-btn{padding:1.2cqw 2.4cqw; border-radius:1.4cqw; background:linear-gradient(135deg,#6ee7b4,#14a372); color:#04140d; font-weight:600; font-size:2.5cqw; white-space:nowrap; flex:none}
+.d-btn2{padding:1.2cqw 2.4cqw; border-radius:1.4cqw; background:#ffffff12; color:#e9efed; font-weight:500; font-size:2.5cqw; white-space:nowrap; flex:none}
+.d-lista{display:flex; flex-direction:column; gap:1.1cqw}
+.d-linha{display:flex; justify-content:space-between; gap:2cqw; padding:1.8cqw 2.2cqw; border-radius:1.6cqw; background:#0e1417; border:1px solid #ffffff12; font-size:2.5cqw; color:#c9d5d0}
 .d-linha b{color:#e9efed; font-weight:600}
-.d-linha.alvo{box-shadow:inset 0 0 0 2px #3fd69a}
 .d-v{color:#8ff0c4}.d-d{color:#f08f8f}.d-e{color:#c9c9c9}
-.d-mesa{display:flex; gap:3cqw; flex:1; min-height:0}
-.d-tab{aspect-ratio:1; height:100%; max-height:100%; border-radius:1cqw; background:repeating-conic-gradient(#2c4a40 0 25%, #a8c4b7 0 50%) 0 0/25% 25%; position:relative; flex:none}
+.d-mesa{display:flex; gap:3cqw; align-items:flex-start}
+.d-tab{width:42cqw; height:42cqw; flex:none; border-radius:1cqw; overflow:hidden; display:grid; grid-template-columns:repeat(8,1fr); grid-template-rows:repeat(8,1fr); background:repeating-conic-gradient(#2c4a40 0 25%, #a8c4b7 0 50%) 0 0/25% 25%}
+.d-tab img{width:100%; height:100%; display:block}
+.d-tab.menor{width:34cqw; height:34cqw}
 .d-lado{flex:1; display:flex; flex-direction:column; gap:1.6cqw; min-width:0}
-.d-caixa{padding:2cqw; border-radius:1.6cqw; background:#0e1417; border:1px solid #ffffff12; font-size:2.5cqw; color:#c9d5d0; line-height:1.5}
-.d-caixa.alvo{box-shadow:inset 0 0 0 2px #3fd69a}
-.d-mono{font-family:'JetBrains Mono',monospace; font-size:2.2cqw; color:#b7c5c0; white-space:pre-wrap; word-break:break-all}
-.d-abas{display:flex; gap:1cqw}
-.d-aba{padding:1cqw 2cqw; border-radius:1.2cqw; font-size:2.5cqw; color:#8fa19b}
+.d-caixa{padding:1.8cqw 2cqw; border-radius:1.6cqw; background:#0e1417; border:1px solid #ffffff12; font-size:2.4cqw; color:#c9d5d0; line-height:1.5}
+.d-mono{font-family:'JetBrains Mono',monospace; font-size:2.1cqw; line-height:1.45; color:#b7c5c0; white-space:pre-wrap; word-break:break-word}
+.d-acoes{display:flex; gap:1.2cqw; flex-wrap:wrap}
+.d-acao{display:inline-flex; align-items:center; gap:1cqw; padding:1.1cqw 1.8cqw; border-radius:1.2cqw; background:#ffffff0d; color:#c9d5d0; font-size:2.3cqw; white-space:nowrap}
+.d-acao svg{width:2.8cqw; height:2.8cqw; flex:none}
+.d-janela{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:70%; padding:2.6cqw; border-radius:2cqw; background:#121a1e; border:1px solid #ffffff1f; box-shadow:0 2cqw 6cqw #000c; display:flex; flex-direction:column; gap:1.6cqw}
+.d-janela-tit{display:flex; justify-content:space-between; align-items:center; font-size:2.6cqw; font-weight:600}
+.d-janela-tit span:last-child{color:#5d6c68; font-weight:400}
+.d-abas{display:flex; gap:.8cqw; border-bottom:1px solid #ffffff14; padding-bottom:1cqw}
+.d-aba{padding:1cqw 2cqw; border-radius:1.2cqw; font-size:2.4cqw; color:#8fa19b}
 .d-aba.sel{background:#3fd69a1f; color:#8ff0c4}
-.d-icone{width:5.2cqw; height:5.2cqw; border-radius:1.4cqw; display:grid; place-items:center; background:#ffffff0d; color:#c9d5d0}
-.d-icone svg{width:60%; height:60%}
-.d-icone.alvo{background:#3fd69a33; color:#8ff0c4; box-shadow:0 0 0 .6cqw #3fd69a33}
-.d-modal{position:absolute; left:50%; top:52%; transform:translate(-50%,-50%); width:68%; padding:3cqw; border-radius:2cqw; background:#121a1e; border:1px solid #ffffff1f; box-shadow:0 2cqw 6cqw #000a; display:flex; flex-direction:column; gap:2cqw}
-.d-prog{height:1.4cqw; border-radius:1cqw; background:#ffffff12; overflow:hidden}
+.d-fim{display:flex; justify-content:flex-end; gap:1.2cqw}
+.d-apaga{opacity:.35}
+.d-prog{height:1.3cqw; border-radius:1cqw; background:#ffffff12; overflow:hidden}
 .d-prog i{display:block; height:100%; width:0; background:linear-gradient(90deg,#6ee7b4,#14a372)}
 .demo.rodando .demo-cena.on .d-prog i{animation:d-prog 2.2s ease-out .2s forwards}
 @keyframes d-prog{to{width:100%}}
-.d-num{font:600 5cqw 'JetBrains Mono',monospace; color:#f3f7f5}
+.d-num{font:600 4.6cqw 'JetBrains Mono',monospace; color:#f3f7f5}
 .d-ok{color:#8ff0c4; font-weight:600}
-.d-tit{font-size:2.4cqw; color:#8fa19b; text-transform:uppercase; letter-spacing:.15cqw}
-/* cursor que anda até o alvo e clica */
-.d-cursor{position:absolute; left:var(--de-x,50%); top:var(--de-y,80%); width:4.2cqw; height:4.2cqw; z-index:3; pointer-events:none}
+.demo:not(.rodando) .demo-cena:first-child .d-digita{width:11ch; border-right-color:transparent}
+/* cursor: o aprender.js põe --de-x/--de-y (de onde vem) e --x/--y (o alvo) */
+.d-cursor{position:absolute; left:var(--de-x,50%); top:var(--de-y,85%); width:3.6cqw; height:3.6cqw; z-index:4; pointer-events:none; opacity:0}
 .d-cursor svg{width:100%; height:100%; filter:drop-shadow(0 .4cqw .8cqw #000c)}
-.demo.rodando .demo-cena.on .d-cursor{animation:d-anda .9s cubic-bezier(.3,.7,.3,1) .25s forwards}
+.demo.rodando .demo-cena.on .d-cursor{opacity:1; animation:d-anda .85s cubic-bezier(.3,.7,.3,1) .3s forwards}
 @keyframes d-anda{to{left:var(--x); top:var(--y)}}
-.d-cursor::after{content:""; position:absolute; left:-1.5cqw; top:-1.5cqw; width:3cqw; height:3cqw; border-radius:50%; border:.4cqw solid #8ff0c4; opacity:0}
-.demo.rodando .demo-cena.on .d-cursor::after{animation:d-clique .5s ease-out 1.2s}
+.d-cursor::after{content:""; position:absolute; left:-1.6cqw; top:-1.6cqw; width:3.2cqw; height:3.2cqw; border-radius:50%; border:.4cqw solid #8ff0c4; opacity:0}
+.demo-cena.clicou .d-cursor::after{animation:d-clique .45s ease-out}
 @keyframes d-clique{0%{opacity:1; transform:scale(.4)}100%{opacity:0; transform:scale(1.8)}}
-@media (prefers-reduced-motion:reduce){.demo-cena{transition:none}.demo-cena.on .d-cursor{animation:none; left:var(--x); top:var(--y)}.demo-cena.on .d-digita{animation:none; width:12ch}.demo-cena.on .d-prog i{animation:none; width:100%}}
-.demo:not(.rodando) .d-digita{width:12ch; border-right-color:transparent}
-.d-tab{display:grid; grid-template-columns:repeat(8,1fr); grid-template-rows:repeat(8,1fr)}
-.d-tab img{width:100%; height:100%; display:block}
-.d-modal{top:47%; gap:1.4cqw; padding:2.4cqw}
-.d-modal .d-caixa{padding:1.4cqw 1.8cqw}
-.d-modal .d-mono{font-size:2cqw; line-height:1.4}
+@media (prefers-reduced-motion:reduce){.demo-cena,.demo-cena.on{transition:none}.demo.rodando .demo-cena.on .d-cursor{animation:none; left:var(--x); top:var(--y)}.demo.rodando .demo-cena.clicou .d-digita{animation:none; width:11ch}.demo.rodando .demo-cena.on .d-prog i{animation:none; width:100%}}
+/* Versão de celular dos vídeos: tela em pé, toque com o dedo, telas de app */
+.demo-palco.cel{aspect-ratio:9/15; max-width:420px; margin:0 auto}
+.demo-cena[data-tela]{display:none}
+.demo-palco:not(.cel) .demo-cena[data-tela="pc"],.demo-palco.cel .demo-cena[data-tela="cel"]{display:flex}
+.demo-palco.cel .demo-cena{padding:5cqw; gap:3.4cqw}
+.c-topo{display:flex; align-items:center; justify-content:space-between; padding:3cqw 3.4cqw; margin:-5cqw -5cqw 0; background:#0e1417; border-bottom:1px solid #ffffff12; font-size:4.4cqw; font-weight:600}
+.c-topo .c-ic{width:9cqw; height:9cqw; border-radius:2.4cqw; display:grid; place-items:center; color:#c9d5d0}
+.c-topo .c-ic svg{width:60%; height:60%}
+.c-tab{width:100%; aspect-ratio:1; border-radius:1.6cqw; overflow:hidden; display:grid; grid-template-columns:repeat(8,1fr); grid-template-rows:repeat(8,1fr); background:repeating-conic-gradient(#2c4a40 0 25%, #a8c4b7 0 50%) 0 0/25% 25%}
+.c-tab img{width:100%; height:100%; display:block}
+.demo-palco.cel .d-tit{font-size:3.6cqw}
+.demo-palco.cel .d-chip,.demo-palco.cel .d-campo,.demo-palco.cel .d-btn,.demo-palco.cel .d-btn2{font-size:4.2cqw; padding:2.6cqw 3.4cqw; border-radius:2.4cqw}
+.demo-palco.cel .d-linha{font-size:4cqw; padding:3.2cqw 3.6cqw; border-radius:2.6cqw}
+.demo-palco.cel .d-caixa{font-size:3.8cqw; padding:3cqw 3.4cqw; border-radius:2.6cqw}
+.demo-palco.cel .d-mono{font-size:3.4cqw}
+.demo-palco.cel .d-num{font-size:8cqw}
+.demo-palco.cel .d-prog{height:2.2cqw}
+.c-col{display:flex; flex-direction:column; gap:2.4cqw}
+.c-linha{display:flex; gap:2.4cqw}
+.c-linha>*{flex:1; text-align:center}
+.c-lances{font:500 3.6cqw 'JetBrains Mono',monospace; color:#b7c5c0; padding:2cqw 1cqw}
+.c-folha{position:absolute; left:0; right:0; bottom:0; padding:4cqw 5cqw 6cqw; border-radius:5cqw 5cqw 0 0; background:#141c20; border-top:1px solid #ffffff1f; box-shadow:0 -3cqw 8cqw #000c; display:flex; flex-direction:column; gap:2.2cqw; z-index:2}
+.demo-cena.on .c-folha.c-sobe{animation:c-sobe .35s ease-out}
+@keyframes c-sobe{from{transform:translateY(100%)}to{transform:none}}
+.c-folha .c-pega{width:12cqw; height:1.2cqw; border-radius:1cqw; background:#ffffff2a; margin:0 auto 1cqw}
+.c-opcao{display:flex; align-items:center; gap:3cqw; padding:3.2cqw 3.6cqw; border-radius:2.6cqw; background:#ffffff0a; font-size:4.2cqw; color:#e9efed}
+.c-opcao svg{width:5.4cqw; height:5.4cqw; color:#8fa19b; flex:none}
+.c-aviso{position:absolute; left:50%; bottom:8cqw; transform:translateX(-50%); padding:2.6cqw 4.4cqw; border-radius:99px; background:#e9efed; color:#0b1012; font-size:4cqw; font-weight:600; white-space:nowrap; z-index:3}
+/* dedo: aparece no alvo e aperta (no celular ninguém vê uma seta andando) */
+.d-dedo{position:absolute; left:var(--x); top:var(--y); width:11cqw; height:11cqw; margin:-5.5cqw 0 0 -5.5cqw; border-radius:50%; background:#ffffff40; border:.6cqw solid #ffffffcc; box-shadow:0 0 0 1.6cqw #ffffff22; z-index:4; pointer-events:none; opacity:0}
+.demo.rodando .demo-cena.on .d-dedo{animation:d-dedo-vem .35s ease-out .75s forwards}
+@keyframes d-dedo-vem{from{opacity:0; transform:scale(1.4)}to{opacity:1; transform:scale(1)}}
+.demo-cena.clicou .d-dedo{animation:d-dedo-aperta .5s ease-out forwards!important; opacity:1}
+@keyframes d-dedo-aperta{0%{transform:scale(1); opacity:1}35%{transform:scale(.78); opacity:1}100%{transform:scale(1.25); opacity:0}}
+@media (prefers-reduced-motion:reduce){.demo.rodando .demo-cena.on .d-dedo{animation:none; opacity:1}.demo-cena.on .c-folha.c-sobe{animation:none}}
+/* Ajustes: troca de cena sem esmaecer (cada cena começa igual ao fim da
+   anterior), casas do tabuleiro nítidas e o nome digitado em letra de largura fixa */
+.demo.rodando .demo-cena,.demo.rodando .demo-cena.on{transition:none}
+.d-tab,.c-tab{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%23a8c4b7'/%3E%3Cpath fill='%232c4a40' d='M1 0h1v1H1zM3 0h1v1H3zM5 0h1v1H5zM7 0h1v1H7zM0 1h1v1H0zM2 1h1v1H2zM4 1h1v1H4zM6 1h1v1H6zM1 2h1v1H1zM3 2h1v1H3zM5 2h1v1H5zM7 2h1v1H7zM0 3h1v1H0zM2 3h1v1H2zM4 3h1v1H4zM6 3h1v1H6zM1 4h1v1H1zM3 4h1v1H3zM5 4h1v1H5zM7 4h1v1H7zM0 5h1v1H0zM2 5h1v1H2zM4 5h1v1H4zM6 5h1v1H6zM1 6h1v1H1zM3 6h1v1H3zM5 6h1v1H5zM7 6h1v1H7zM0 7h1v1H0zM2 7h1v1H2zM4 7h1v1H4zM6 7h1v1H6z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+.d-usr{font-family:'JetBrains Mono',monospace; font-size:.92em}
+.demo.rodando .demo-cena.clicou .d-digita{animation:d-digita13 .9s steps(13) forwards}
+@keyframes d-digita13{to{width:13ch}}
+.demo:not(.rodando) .demo-cena .d-digita{width:13ch; border-right-color:transparent}
+/* a janela de compartilhar fica presa pelo topo (não pula quando o conteúdo muda) e o aviso de copiado aparece acima do menu */
+.d-janela{top:9%; transform:translateX(-50%)}
+.c-aviso{bottom:auto; top:30%}
