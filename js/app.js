@@ -36,6 +36,49 @@ const App = (() => {
   }
   window.addEventListener('stockfish-motor', e => mostrarMotores(e.detail));
 
+  // ── Diagnóstico ─────────────────────────────────────────────
+  // No Console do navegador: copy(gambyteDiagnostico()) copia um relatório
+  // da última análise (cada lance, etapas, motor em uso, trocas de motor
+  // e erros), para investigar o que aconteceu no aparelho da pessoa.
+  const diag = { t0: Date.now(), eventos: [], erros: [], ultimaEtapa: null, motorAnt: null };
+  const marcar = (tipo, dado) => { diag.eventos.push([Math.round((Date.now() - diag.t0) / 100) / 10, tipo, dado]); if (diag.eventos.length > 300) diag.eventos.splice(0, 50); };
+  window.addEventListener('error', e => { diag.erros.push(String(e.message || e.error || '?').slice(0, 300) + ' @' + (e.filename || '').split('/').pop() + ':' + (e.lineno || '')); });
+  window.addEventListener('unhandledrejection', e => { diag.erros.push('promessa: ' + String((e.reason && (e.reason.message || e.reason)) || '?').slice(0, 300)); });
+  window.addEventListener('stockfish-motor', e => {
+    const d = e.detail || {}, k = `${d.kind}/${d.motores}`;
+    if (k !== diag.motorAnt) { diag.motorAnt = k; marcar('motor', k); }
+  });
+  // Erros escritos no console também entram no relatório.
+  const _consoleErro = console.error.bind(console);
+  console.error = (...a) => { diag.erros.push('console: ' + a.map(x => String((x && x.message) || x)).join(' ').slice(0, 300)); _consoleErro(...a); };
+  // Cada atualização da contagem/precisão: quantos lances tinham dados e se deu erro.
+  diag.stats = { n: 0, ultima: null };
+  try {
+    const _stats = UIController.updatePlayerStats;
+    UIController.updatePlayerStats = function (md) {
+      diag.stats.n++;
+      diag.stats.ultima = Array.isArray(md) ? [md.length, md.filter(m => m && m.classification).length, Math.round((Date.now() - diag.t0) / 100) / 10] : ['nao-lista'];
+      try { return _stats.apply(this, arguments); }
+      catch (e) { diag.erros.push('updatePlayerStats: ' + e.message + ' | ' + String(e.stack || '').split('\n').slice(1, 3).join(' / ')); throw e; }
+    };
+  } catch (e) { /* segue sem isso */ }
+  window.gambyteDiagnostico = () => {
+    const r = v => v == null ? null : Math.round(v);
+    let info = null; try { info = StockfishManager.getEngineInfo(); } catch (e) { /* ok */ }
+    let acc = null; try { acc = [InsightsEngine.calcAccuracy(currentMovesData, 'white'), InsightsEngine.calcAccuracy(currentMovesData, 'black')]; } catch (e) { /* ok */ }
+    let tab = null; try { const g = ProTools.getGame(); const md = (g && g.movesData) || []; tab = { mesmaPartida: md === currentMovesData, lances: md.length, comClasse: md.filter(m => m && m.classification).length }; } catch (e) { /* ok */ }
+    const naLista = [...document.querySelectorAll('#moves-list .move-item')].filter(e => e.className.replace(/move-item|active/g, '').trim()).length;
+    return JSON.stringify({
+      versao: 2, quando: new Date().toISOString(), navegador: navigator.userAgent, tela: innerWidth + 'x' + innerHeight,
+      analisando: analyzing, ultimaEtapa: diag.ultimaEtapa, precisao: acc,
+      dadosDoTabuleiro: tab, comClasseNaLista: naLista, contagemChamadas: diag.stats,
+      motor: info && { kind: info.kind, motores: info.motores, alvo: info.alvo, carregandoCompleto: info.carregandoCompleto, falhou: info.falhou, lenta: info.lenta },
+      contagem: [...document.querySelectorAll('.legend-row')].map(x => x.textContent.replace(/\s+/g, ' ').trim()),
+      lances: (currentMovesData || []).map((m, i) => m ? [i, m.san, m.classification || null, r(m.evalBefore), r(m.evalAfter), r(m.bestEval), m.bestMoveUCI || null, m.depthReached || m.depth || null] : [i, null]),
+      eventos: diag.eventos, erros: diag.erros.slice(-30),
+    });
+  };
+
   // ── Motor ainda carregando: espera e começa sozinho ─────────
   // Em vez de "não está pronto", diz quanto falta (estimado pela
   // velocidade da internet da pessoa) e inicia a análise assim que o
@@ -163,8 +206,11 @@ const App = (() => {
     ProTools.setGame(parsedGame);
     const deepMode = document.getElementById('pro-deep-toggle')?.checked ?? false;
 
+    marcar('inicio', parsedGame.moves.length + ' meios-lances');
     AnalysisEngine.setCallbacks({
       onProgress(data) {
+        const etapa = `fase ${data.phase} prof ${data.depth || '-'}`;
+        if (etapa !== diag.ultimaEtapa) { diag.ultimaEtapa = etapa; marcar('etapa', etapa); }
         UIController.updateProgress(data);
         if (data.movesData) {
           currentMovesData = data.movesData;
@@ -188,6 +234,8 @@ const App = (() => {
         UIController.updateChart(allMoves);
       },
       onComplete(allMoves) {
+        marcar('fim', allMoves.length + ' lances');
+        diag.ultimaEtapa = 'concluída';
         currentMovesData = allMoves;
         // Attach movesData to parsedGame so renderBoardAtMove can access per-move data
         if (parsedGame) parsedGame.movesData = allMoves;
@@ -220,6 +268,7 @@ const App = (() => {
     try {
       await AnalysisEngine.analyze(parsedGame);
     } catch (err) {
+      marcar('erro', String(err && err.message).slice(0, 200));
       UIController.showError('Erro durante análise: ' + err.message);
       UIController.setAnalyzing(false);
       analyzing = false;

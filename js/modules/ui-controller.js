@@ -894,8 +894,11 @@ const UIController = (() => {
   }
 
   function updatePlayerStats(movesData) {
-    // Store reference for board nav
-    if (parsedGameRef) parsedGameRef.movesData = movesData;
+    // Guarda os dados da partida para a navegação no tabuleiro — mas NUNCA
+    // os de uma linha do Modo Livre: eles vão só até o lance em que a peça
+    // foi mexida, e gravá-los aqui apagava o resto da partida (contagem e
+    // precisão paravam ali, e depois desse lance o selo e a barra sumiam).
+    if (parsedGameRef && !_branchBaseCtx) parsedGameRef.movesData = movesData;
     // Nada avaliado ainda (tabuleiro vazio, Modo Livre): mostra traços, não 100%.
     if (!movesData.some(m => m && m.evalAfter != null)) { _resetPlayerStats(); return; }
 
