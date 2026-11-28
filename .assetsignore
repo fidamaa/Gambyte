@@ -15,3 +15,6 @@ dev-server.py
 .claude/
 .gitattributes
 tools/
+
+# Documentos internos do projeto (não fazem parte do site)
+docs/
