@@ -2,7 +2,7 @@
    Tudo sai dos mesmos resumos do DNA geral (PlayerDNA, só neste aparelho):
    o histórico alimenta o DNA e nada é guardado duas vezes.
    Depende de: player-dna.js, pgn-parser.js; eco-data.js e
-   opening-detector.js são carregados só quando a aba Aberturas abre. */
+   opening-detector.js são carregados só quando a aba Histórico e aberturas abre. */
 (function () {
   const $ = id => document.getElementById(id);
   const NS = 'http://www.w3.org/2000/svg';
@@ -15,7 +15,10 @@
   /* ── Abas da página ─────────────────────────────────────────── */
   const abas = Array.from(document.querySelectorAll('[data-hub]'));
   function mostrar(qual, empurrar) {
-    if (!['dna', 'historico', 'aberturas'].includes(qual)) qual = 'dna';
+    // Histórico e aberturas viraram uma aba só (#aberturas antigo abre ela).
+    const irAberturas = qual === 'aberturas';
+    if (irAberturas) qual = 'historico';
+    if (!['dna', 'historico'].includes(qual)) qual = 'dna';
     document.body.dataset.hub = qual;
     abas.forEach(b => b.setAttribute('aria-selected', b.dataset.hub === qual ? 'true' : 'false'));
     const vazio = !partidas().length;
@@ -23,8 +26,8 @@
     if (window.DNAPagina) DNAPagina.render();
     if (empurrar) { try { history.replaceState(null, '', qual === 'dna' ? location.pathname : '#' + qual); } catch (e) { /* ok */ } }
     if (vazio) return;
-    if (qual === 'historico') renderHistorico();
-    if (qual === 'aberturas') abrirExplorador();
+    if (qual === 'historico') { abrirExplorador(); renderHistorico(); }
+    if (irAberturas) requestAnimationFrame(() => $('sec-aberturas')?.scrollIntoView({ behavior: reduzir ? 'auto' : 'smooth', block: 'start' }));
   }
   abas.forEach((b, i) => {
     b.addEventListener('click', () => mostrar(b.dataset.hub, true));
@@ -150,7 +153,7 @@
     ps.forEach(p => { if (!p.minha || p.pontos == null) return; const a = ab.get(p.minha) || { n: 0, s: 0 }; a.n++; a.s += p.pontos; ab.set(p.minha, a); });
     const abs = Array.from(ab, ([nome, a]) => ({ nome, n: a.n, s: a.s / a.n })).filter(a => a.n >= 3);
     const pior = abs.slice().sort((a, c) => a.s - c.s)[0], melhor = abs.slice().sort((a, c) => c.s - a.s)[0];
-    if (pior && pior.s <= .35) out.push({ t: 'atencao', h: `Dificuldade na ${pior.nome}`, d: `${Math.round(pior.s * 100)}% dos pontos em ${pior.n} partidas. Veja onde você sai da teoria na aba Aberturas.` });
+    if (pior && pior.s <= .35) out.push({ t: 'atencao', h: `Dificuldade na ${pior.nome}`, d: `${Math.round(pior.s * 100)}% dos pontos em ${pior.n} partidas. Veja onde você sai da teoria em “Suas aberturas”, no topo desta aba.` });
     if (melhor && melhor.s >= .7 && melhor !== pior) out.push({ t: 'bom', h: `A ${melhor.nome} funciona para você`, d: `${Math.round(melhor.s * 100)}% dos pontos em ${melhor.n} partidas.` });
     // ritmo
     const rit = new Map();
@@ -159,7 +162,7 @@
     if (rs.length >= 2 && rs[0].a - rs[rs.length - 1].a >= 4) out.push({ t: 'info', h: `Mais preciso no ${rs[0].r}`, d: `${num(rs[0].a)}% de precisão no ${rs[0].r} e ${num(rs[rs.length - 1].a)}% no ${rs[rs.length - 1].r}.` });
     // saída do livro
     const saidas = ps.filter(p => p.saida).map(p => Math.floor(p.saida.ply / 2) + 1);
-    if (saidas.length >= 3) out.push({ t: 'info', h: `Você sai da teoria por volta do lance ${Math.round(med(saidas))}`, d: 'Média das partidas com os lances guardados. Na aba Aberturas dá para ver exatamente onde.' });
+    if (saidas.length >= 3) out.push({ t: 'info', h: `Você sai da teoria por volta do lance ${Math.round(med(saidas))}`, d: 'Média das partidas com os lances guardados. Em “Suas aberturas”, no topo desta aba, dá para ver exatamente onde.' });
 
     $('h-padroes').innerHTML = out.length
       ? out.map(p => `<li class="hp-${p.t}"><b>${esc(p.h)}</b><span>${esc(p.d)}</span></li>`).join('')
@@ -201,7 +204,7 @@
           <div class="hl-fases">${fase('opening', 'Abertura')}${fase('midgame', 'Meio-jogo')}${fase('endgame', 'Final')}<span>Gafes <b>${(p.eu.cont && p.eu.cont.blunder) || 0}</b></span><span>Erros <b>${(p.eu.cont && p.eu.cont.mistake) || 0}</b></span></div>
           ${dif != null ? `<p class="hl-comp">Precisão ${dif >= 0 ? `<em class="melhor">${num(dif)} pontos acima</em>` : `<em class="pior">${num(-dif)} pontos abaixo</em>`} da sua média (${pct(todos.precisao)}).</p>` : ''}
           <div class="hl-acoes">${p.temPgn ? (pro ? `<a class="dna-btn" href="/?abrir=${p.id}">Abrir a análise</a>` : `<a class="dna-btn dna-btn-sec" href="/gambyte-premium">Reabrir a análise é do Pro</a>`) : '<span class="dna-sub">Partida antiga: os lances não foram guardados.</span>'}
-          ${p.inicio ? `<button type="button" class="dna-btn dna-btn-sec" data-ver-abertura="${p.id}">Ver na aba Aberturas</button>` : ''}</div>
+          ${p.inicio ? `<button type="button" class="dna-btn dna-btn-sec" data-ver-abertura="${p.id}">Ver em Suas aberturas</button>` : ''}</div>
         </div>` : ''}
       </li>`;
     }).join('') : '<li class="hp-vazio"><span>Nenhuma partida com esse filtro.</span></li>';

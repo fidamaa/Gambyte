@@ -234,3 +234,34 @@
 .dna-topo{margin-bottom:18px}
 .dna-sobre-tit{font:400 clamp(26px,3vw,34px)/1.1 'DM Serif Display',Georgia,serif; color:#f3f7f5; margin:0 0 10px}
 .dna-metodo .dna-resumo{margin:0 0 26px}
+
+/* DNA geral em duas colunas (mais compacto, sem tirar informação):
+   estilo | treinador · rating | evolução · perfil | números e erros · aberturas */
+.dna-grade{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:stretch}
+.dna-grade>*{margin:0!important; min-width:0}
+.dna-grade .dna-bloco{padding:20px 22px}
+.dna-grade .dna-bloco h2{font-size:21px}
+.dna-grade .dna-identidade,.dna-grade .dna-treinador{padding:18px 22px}
+.dna-grade .dna-rating{border-right:0; display:flex; flex-direction:column}
+.dna-grade .dna-rating-valor{font-size:clamp(44px,5vw,66px); margin:10px 0 6px}
+.dna-grade .dna-curva{height:70px; margin:12px 0 4px}
+.dna-grade .dna-evo{height:200px}
+.dna-grade .dna-radar{max-width:380px}
+.dna-col{display:flex; flex-direction:column; gap:16px}
+.dna-col .dna-numeros{grid-template-columns:repeat(2,minmax(0,1fr)); margin:0}
+.dna-col .dna-numeros>div{padding:14px 18px}
+.dna-col .dna-numeros>div:nth-child(3){border-left:0}
+.dna-col .dna-numeros>div:nth-child(n+3){border-top:1px solid var(--linha)}
+.dna-col .dna-numeros b{font-size:22px}
+.dna-col>.dna-bloco{flex:1}
+.dna-larga{grid-column:1/-1}
+@media (max-width:900px){.dna-grade{grid-template-columns:1fr}.dna-larga{grid-column:auto}}
+/* Na grade, o cartão do estilo fica mais enxuto e o treinador ocupa a altura dele */
+.dna-grade .di-frase{font-size:clamp(22px,2.4vw,28px); margin:6px 0 8px}
+.dna-grade .di-topo{margin:4px 0 10px}
+.dna-grade .di-desc{font-size:14px}
+.dna-grade .di-tracos{margin-top:8px; gap:4px 16px}
+.dna-grade .di-dest{gap:6px 18px; margin-bottom:12px}
+.dna-grade .di-passo{margin-bottom:10px; padding:10px 12px}
+.dna-grade .dna-treinador{display:flex; flex-direction:column}
+.dna-grade .dna-treinador .dna-btn{align-self:flex-start}

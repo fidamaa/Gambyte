@@ -178,3 +178,7 @@ body.dna-sem-conta .dna-hub,body.dna-sem-conta .dna-vazio,body.dna-sem-conta .dn
 .dna-exemplo[hidden]{display:none}
 .dna-exemplo{border-color:rgba(240,190,90,.35); background:rgba(240,190,90,.06)}
 body.dna-modo-exemplo .dna-quem{display:none}
+
+/* Histórico e aberturas numa aba só: aberturas em cima, histórico embaixo */
+.hub-tit{font:400 24px/1.2 'DM Serif Display',Georgia,serif; color:#f3f7f5; margin:6px 0 14px}
+#sec-aberturas + #sec-historico,#sec-historico{margin-top:22px}
