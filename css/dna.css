@@ -265,3 +265,21 @@
 .dna-grade .di-passo{margin-bottom:10px; padding:10px 12px}
 .dna-grade .dna-treinador{display:flex; flex-direction:column}
 .dna-grade .dna-treinador .dna-btn{align-self:flex-start}
+
+/* DNA geral em três colunas independentes (cada caixa com a altura do
+   próprio conteúdo, sem esticar): estilo e perfil | treinador, evolução e
+   erros | rating, números e aberturas. Página mais larga, como a análise. */
+.dna{width:min(1440px, calc(100% - 40px))}
+.dna-3col{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr); align-items:start}
+.dna-coluna{display:flex; flex-direction:column; gap:16px; min-width:0}
+.dna-coluna>*{margin:0!important}
+.dna-3col .dna-numeros{grid-template-columns:repeat(2,minmax(0,1fr)); margin:0}
+.dna-3col .dna-numeros>div{padding:14px 18px}
+.dna-3col .dna-numeros>div:nth-child(3){border-left:0}
+.dna-3col .dna-numeros>div:nth-child(n+3){border-top:1px solid var(--linha)}
+.dna-3col .dna-numeros b{font-size:22px}
+.dna-3col .dna-evo{height:190px}
+.dna-3col .dna-radar{max-width:340px}
+.dna-3col .dna-treinador{display:block}
+@media (max-width:1100px){.dna-3col{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dna-3col .dna-coluna:nth-child(3){grid-column:1/-1; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start}.dna-3col .dna-coluna:nth-child(3)>:last-child{grid-column:1/-1}}
+@media (max-width:760px){.dna-3col,.dna-3col .dna-coluna:nth-child(3){grid-template-columns:1fr}}
