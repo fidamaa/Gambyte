@@ -1,0 +1,9 @@
+/* Fundo do login e do Pro: um tabuleiro de verdade, parado e bem apagado,
+   com a posição final da Partida da Ópera (Morphy, 1858: 17.Td8#), com as
+   peças do próprio site. Fica no canto e some nas bordas. */
+.fundo-tab{position:fixed; right:-8vmin; bottom:-8vmin; width:min(82vmin,780px); aspect-ratio:1/1; z-index:-1; pointer-events:none; opacity:.13;
+  -webkit-mask-image:radial-gradient(circle at 72% 72%, #000 28%, transparent 72%); mask-image:radial-gradient(circle at 72% 72%, #000 28%, transparent 72%)}
+.fundo-tab .ft-casas{width:100%; height:100%; display:grid; grid-template-columns:repeat(8,1fr); grid-template-rows:repeat(8,1fr);
+  background:repeating-conic-gradient(#0d1513 0 25%, #2a3d37 0 50%) 0 0/25% 25%}
+.fundo-tab img{width:100%; height:100%; display:block}
+@media (max-width:760px){.fundo-tab{width:110vw; right:-30vw; bottom:-20vw; opacity:.12}}

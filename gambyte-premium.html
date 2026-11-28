@@ -44,11 +44,8 @@ body::before {
   content: '';
   position: fixed; inset: 0;
   background:
-    radial-gradient(ellipse 80% 60% at 10% -10%, rgba(63,214,154,0.10) 0%, transparent 50%),
-    radial-gradient(ellipse 60% 50% at 90% 110%, rgba(91,143,224,0.08) 0%, transparent 50%),
-    radial-gradient(ellipse 50% 40% at 50% 50%, rgba(155,125,224,0.04) 0%, transparent 55%);
+    radial-gradient(ellipse 80% 60% at 10% -10%, rgba(63,214,154,0.08) 0%, transparent 50%);
   pointer-events: none;
-  animation: bgShift 10s ease-in-out infinite alternate;
 }
 @keyframes bgShift {
   from { opacity: 1; }
@@ -477,8 +474,10 @@ h2.section-title { margin-top:0; font-family:'DM Serif Display',Georgia,serif; f
 </style>
 <link rel="stylesheet" href="site-info.css?v=16"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#07090b"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
 <script src="/menu.js" defer></script>
+<link rel="stylesheet" href="css/fundo-tabuleiro.css?v=1">
 </head>
 <body data-site="gambyte">
+<div class="fundo-tab" aria-hidden="true"><div class="ft-casas"><img src="/pieces/knight-b.svg" alt="" style="grid-area:1/2"><img src="/pieces/rook-w.svg" alt="" style="grid-area:1/4"><img src="/pieces/king-b.svg" alt="" style="grid-area:1/5"><img src="/pieces/bishop-b.svg" alt="" style="grid-area:1/6"><img src="/pieces/rook-b.svg" alt="" style="grid-area:1/8"><img src="/pieces/pawn-b.svg" alt="" style="grid-area:2/1"><img src="/pieces/pawn-b.svg" alt="" style="grid-area:2/6"><img src="/pieces/pawn-b.svg" alt="" style="grid-area:2/7"><img src="/pieces/pawn-b.svg" alt="" style="grid-area:2/8"><img src="/pieces/queen-b.svg" alt="" style="grid-area:3/5"><img src="/pieces/pawn-b.svg" alt="" style="grid-area:4/5"><img src="/pieces/bishop-w.svg" alt="" style="grid-area:4/7"><img src="/pieces/pawn-w.svg" alt="" style="grid-area:5/5"><img src="/pieces/pawn-w.svg" alt="" style="grid-area:7/1"><img src="/pieces/pawn-w.svg" alt="" style="grid-area:7/2"><img src="/pieces/pawn-w.svg" alt="" style="grid-area:7/3"><img src="/pieces/pawn-w.svg" alt="" style="grid-area:7/6"><img src="/pieces/pawn-w.svg" alt="" style="grid-area:7/7"><img src="/pieces/pawn-w.svg" alt="" style="grid-area:7/8"><img src="/pieces/king-w.svg" alt="" style="grid-area:8/3"></div></div>
 <nav class="info-nav" aria-label="Navegação do Gambyte"><a class="info-brand" href="/" aria-label="Gambyte: página inicial"><img src="logo.png" alt="" width="32" height="32"><span>Gambyte</span></a><div class="info-links"><a href="/">Analisar partida</a><a href="aprender/">Aprender xadrez</a><a href="como-usar">Como usar</a><a href="guia">Guia de análise</a><a href="sobre">Sobre</a><a href="contato">Contato</a><a class="nav-loja" href="gambyte-premium" aria-current="page">Gambyte Pro</a></div><div class="info-nav-side user-status-bar" id="user-status-bar"></div></nav>
 
 <div class="container">

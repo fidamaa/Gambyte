@@ -114,24 +114,6 @@ async function doLogout() {
   document.getElementById(id)?.addEventListener('keydown', e => { if(e.key==='Enter') doRegister(); });
 });
 
-/* ── Floating background pieces ── */
-function spawnPieces() {
-  const container = document.getElementById('bg-pieces');
-  const pieces = ['♔','♕','♖','♗','♘','♙','♚','♛','♜','♝','♞','♟'];
-  for (let i = 0; i < 12; i++) {
-    const p = document.createElement('div');
-    p.className = 'bg-piece';
-    p.textContent = pieces[Math.floor(Math.random()*pieces.length)];
-    p.style.cssText = `
-      left: ${Math.random()*100}%;
-      animation-duration: ${18+Math.random()*20}s;
-      animation-delay: ${-Math.random()*20}s;
-      font-size: ${60+Math.random()*60}px;
-    `;
-    container.appendChild(p);
-  }
-}
-
 /* ── Init ── */
 function renderSession(sess) {
   if (sess) {
@@ -164,7 +146,6 @@ function renderSession(sess) {
 }
 
 function init() {
-  spawnPieces();
   // onChange já dispara uma vez com o estado atual (mesmo antes do
   // Supabase Auth resolver) e de novo sempre que login/logout/premium
   // mudar — assim o painel não fica preso no estado de quando a página
