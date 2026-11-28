@@ -5,8 +5,8 @@
    Antes disso era tudo localStorage: senha em btoa() (reversível numa
    linha) e "premium" era só um campo que qualquer um podia virar true
    pelo DevTools. Agora a conta é uma conta de verdade, e "premium" só
-   muda quando o webhook do Mercado Pago confirma um pagamento aprovado
-   (ver supabase/functions/webhook-mp) — o cliente não tem permissão de
+   muda quando o Stripe confirma a assinatura (ver supabase/functions/
+   stripe-webhook e stripe-sincronizar) — o cliente não tem permissão de
    escrever esse campo (ver supabase/migrations/0001_init.sql, RLS).
 
    Depende de: supabase-config.js (já deve ter criado `supabaseClient`
@@ -182,13 +182,6 @@ const AuthSystem = (() => {
 
   // ── Pagamento — chama as Edge Functions, nunca ativa premium local ──
 
-  async function refreshPremiumStatus() {
-    if (!_session) return { premium: false };
-    const { data, error } = await supabaseClient.functions.invoke('verificar-premium');
-    if (error) throw new Error(error.message);
-    return data;
-  }
-
   // Assinatura por cartão (Stripe): abre o pagamento ou o portal de gestão.
   async function abrirStripe(qual) {
     const { data, error } = await supabaseClient.functions.invoke(qual === 'portal' ? 'stripe-portal' : 'stripe-checkout', { body: {} });
@@ -213,14 +206,8 @@ const AuthSystem = (() => {
     } catch (e) { return null; }
   }
 
-  async function cancelSubscription() {
-    const { data, error } = await supabaseClient.functions.invoke('cancelar-assinatura');
-    if (error) throw new Error(error.message);
-    return data;
-  }
-
   return {
     register, login, logout, currentSession, isPremium, setLinkedAccounts,
-    onChange, isReady, refreshPremiumStatus, cancelSubscription, escapeHTML, abrirStripe, sincronizarStripe,
+    onChange, isReady, escapeHTML, abrirStripe, sincronizarStripe,
   };
 })();
