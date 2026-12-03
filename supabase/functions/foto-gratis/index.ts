@@ -1,5 +1,8 @@
 // Gambyte — Edge Function: libera o teste grátis da foto do tabuleiro.
 //
+// Corpo: { acao: "conferir" } só diz se ainda pode (não gasta);
+// { acao: "confirmar" } (ou sem corpo) gasta: o site chama quando a pessoa
+// confirma o tabuleiro lido.
 // Quem é Pro usa à vontade. Quem tem conta e não é Pro pode usar a foto
 // uma vez por dia (horário de Brasília); o uso conta por conta e também por
 // IP, para que outra conta ou uma guia anônima na mesma rede não libere de
@@ -51,6 +54,17 @@ Deno.serve(async (req: Request) => {
     const { data: b } = await admin.storage.getBucket(BUCKET);
     if (!b) await admin.storage.createBucket(BUCKET, { public: false, fileSizeLimit: 1024 });
     const ip = ipDe(req);
+    const corpo = await req.json().catch(() => ({}));
+    const soConferir = corpo?.acao === "conferir";
+
+    // O marcador já existe? (não grava nada)
+    const existe = async (caminho: string): Promise<boolean> => {
+      const corte = caminho.lastIndexOf("/");
+      const nome = caminho.slice(corte + 1);
+      const { data, error } = await admin.storage.from(BUCKET).list(caminho.slice(0, corte), { search: nome, limit: 1 });
+      if (error) throw error;
+      return !!data?.some((f) => f.name === nome);
+    };
 
     // Marca o uso num caminho; devolve false se já existia.
     const marcar = async (caminho: string): Promise<boolean> => {
@@ -73,7 +87,8 @@ Deno.serve(async (req: Request) => {
     // Sem conta: um teste só, para sempre, por IP (guia anônima não muda o IP).
     if (!user) {
       if (!ip) return json({ ok: false, motivo: "entrar", mensagem: MSG_SEM_CONTA });
-      const livre = await marcar(`sem-conta/${await resumo(ip)}.txt`);
+      const caminho = `sem-conta/${await resumo(ip)}.txt`;
+      const livre = soConferir ? !(await existe(caminho)) : await marcar(caminho);
       return livre ? json({ ok: true, gratis: true, semConta: true }) : json({ ok: false, motivo: "entrar", mensagem: MSG_SEM_CONTA });
     }
 
@@ -86,7 +101,12 @@ Deno.serve(async (req: Request) => {
     if (meta.foto_gratis_dia === dia) return json({ ok: false, motivo: "usada", mensagem: MSG_USADA });
 
     // Marcador do IP no dia: se já existe, alguém nesta rede já usou hoje.
-    if (ip && !(await marcar(`dia/${dia}/${await resumo(ip)}.txt`))) return json({ ok: false, motivo: "usada", mensagem: MSG_USADA });
+    const doDia = ip ? `dia/${dia}/${await resumo(ip)}.txt` : "";
+    if (soConferir) {
+      if (doDia && (await existe(doDia))) return json({ ok: false, motivo: "usada", mensagem: MSG_USADA });
+      return json({ ok: true, gratis: true });
+    }
+    if (doDia && !(await marcar(doDia))) return json({ ok: false, motivo: "usada", mensagem: MSG_USADA });
 
     await admin.auth.admin.updateUserById(user.id, { app_metadata: { ...meta, foto_gratis_dia: dia } });
     return json({ ok: true, gratis: true });

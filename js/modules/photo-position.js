@@ -47,27 +47,47 @@ const PhotoPosition = (() => {
   // conferido no servidor na hora de ler a imagem (usarFoto).
   function liberado() { return true; }
 
-  // Na hora de ler a imagem: o Pro usa à vontade. Quem não é Pro gasta o
-  // teste grátis, contado no servidor: com conta, uma vez por dia (por conta
-  // e por IP); sem conta, uma vez só por IP.
-  async function usarFoto() {
-    if (ehPro()) return true;
-    status(logado() ? 'Conferindo seu teste grátis de hoje…' : 'Conferindo seu teste grátis…', 'lendo');
-    let r = null;
+  // O Pro usa à vontade. Quem não é Pro tem o teste grátis, contado no
+  // servidor (com conta, um por dia; sem conta, um só): antes de ler a imagem
+  // só se CONFERE o limite; a foto é descontada quando a pessoa CONFIRMA o
+  // tabuleiro no editor.
+  let pendente = false;   // há uma foto lida e ainda não descontada
+  async function limite(acao) {
     try {
-      const { data, error } = await supabaseClient.functions.invoke('foto-gratis', { body: {} });
-      r = error ? null : data;
-    } catch (e) { r = null; }
+      const { data, error } = await supabaseClient.functions.invoke('foto-gratis', { body: { acao } });
+      return error ? null : data;
+    } catch (e) { return null; }
+  }
+  const recusou = r => !!r && (r.motivo === 'usada' || r.motivo === 'entrar');
+  function anotarUso(r) { if (window.FotoLimite && (recusou(r) || (r && r.ok && r.gratis))) FotoLimite.marcarUsada(); }
+
+  async function usarFoto() {
+    pendente = false;
+    if (ehPro()) return true;
+    status('Conferindo seu limite de fotos…', 'lendo');
+    const r = await limite('conferir');
     if (r && r.ok) {
-      if (r.semConta) status('Usando seu teste grátis. Para continuar depois, crie uma conta grátis: com ela você usa uma foto por dia.', 'lendo');
-      else if (r.gratis) status('Usando sua foto grátis de hoje. Amanhã você ganha outra; no Pro é à vontade.', 'lendo');
+      pendente = !!r.gratis;
+      status(pendente ? 'A foto só é descontada quando você confirmar o tabuleiro.' : '', 'lendo');
       return true;
     }
+    if (recusou(r)) anotarUso(r);
     status('');
     GameImport.mostrarAba('foto', true);
     if (r && r.motivo === 'usada') mostrarBloqueio('Você já usou sua foto grátis de hoje.', r.mensagem || 'Volte amanhã ou assine o Pro para usar quantas vezes quiser.');
     else if (r && r.motivo === 'entrar') mostrarBloqueio('Você já usou o teste sem conta.', r.mensagem || 'Crie uma conta grátis para usar uma foto por dia, ou assine o Pro para usar quantas vezes quiser.');
     else status('Não consegui conferir seu teste grátis agora. Verifique a conexão e tente de novo.', 'erro');
+    return false;
+  }
+
+  // Confirmou o tabuleiro: agora sim desconta a foto. Devolve true se pode abrir.
+  async function descontarFoto() {
+    if (!pendente || ehPro()) return true;
+    aviso('Confirmando…', true);
+    const r = await limite('confirmar');
+    if (r && r.ok) { anotarUso(r); pendente = false; return true; }
+    if (recusou(r)) { anotarUso(r); aviso(r.mensagem || 'Você já usou o seu limite de fotos.'); }
+    else aviso('Não consegui confirmar agora. Verifique a conexão e tente de novo.');
     return false;
   }
 
@@ -104,6 +124,8 @@ const PhotoPosition = (() => {
   async function processar(file, modo) {
     if (!file || !/^image\//.test(file.type)) { status('Escolha um arquivo de imagem.', 'erro'); return; }
     if (!liberado()) return;
+    GameImport.mostrarAba('foto');
+    window.dispatchEvent(new CustomEvent('gambyte:painel', { detail: { abrir: true } }));
     let aberto;
     try { aberto = await lerArquivo(file); } catch (e) { status(e.message, 'erro'); return; }
     if (!(await usarFoto())) { URL.revokeObjectURL(aberto.url); return; }
@@ -155,6 +177,7 @@ const PhotoPosition = (() => {
 
   function abrirEditor(leitura, dataUrl, origem, vazio) {
     fecharEditor();
+    window.dispatchEvent(new CustomEvent('gambyte:painel', { detail: { abrir: false } }));
     ed = {
       board: tabuleiroDe(vazio ? INICIAL : leitura.linhas),
       brancasEmbaixo: leitura ? leitura.brancasEmbaixo !== false : true,
@@ -529,8 +552,13 @@ const PhotoPosition = (() => {
     cv.addEventListener('pointercancel', () => { arr = -1; });
   }
 
-  function analisar() {
+  async function analisar() {
     if (!validar()) return;
+    const bt = document.querySelector('#pos-editor [data-ed="analisar"]');
+    if (bt) bt.disabled = true;
+    const pode = await descontarFoto();
+    if (!ed) return;                       // fechou o editor enquanto confirmava
+    if (!pode) { if (bt) bt.disabled = false; return; }
     const f = fen();
     const embaixo = ed.brancasEmbaixo;
     const caixa = $('pos-ed-treino');
@@ -629,7 +657,8 @@ const PhotoPosition = (() => {
     }
     // Colar uma imagem (Ctrl+V) com a aba aberta.
     document.addEventListener('paste', e => {
-      if (box.hidden || ed) return;
+      const popup = document.getElementById('foto-pop');
+      if ((box.hidden && !(popup && !popup.hidden)) || ed) return;
       const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
       if (!item) return;
       e.preventDefault();

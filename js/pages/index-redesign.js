@@ -174,12 +174,10 @@
     });
   });
   /* ── Painel embaixo da barra: partidas encontradas e foto ────── */
-  const painel = $('trazer'), btnFoto = $('hero-foto');
+  const painel = $('trazer');
   function abrirPainel(abrir) {
     if (!painel) return;
     painel.classList.toggle('aberto', !!abrir);
-    const naFoto = !!abrir && !$('foto-box')?.hidden;
-    btnFoto?.setAttribute('aria-expanded', naFoto ? 'true' : 'false');
     window.dispatchEvent(new Event('resize'));
   }
   window.addEventListener('gambyte:painel', e => abrirPainel(e.detail && e.detail.abrir));
@@ -188,8 +186,6 @@
   document.addEventListener('click', e => {
     const f = e.target.closest('[data-ir-foto]');
     if (!f) return;
-    // o botão Foto abre e fecha; os outros atalhos só abrem
-    if (f === btnFoto && btnFoto.getAttribute('aria-expanded') === 'true') { abrirPainel(false); e.stopPropagation(); return; }
     if (typeof GameImport !== 'undefined') GameImport.mostrarAba('foto', true);
     abrirPainel(true);
   }, true);

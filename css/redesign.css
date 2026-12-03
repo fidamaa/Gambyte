@@ -509,3 +509,21 @@ body.em-analise .lances-vazio{display:none}
   .hero-painel{padding:12px}
   .hero-painel .imp-list{grid-template-columns:1fr}
 }
+
+/* Pop-up do botão Foto: por cima de tudo, preso ao botão */
+.foto-pop{position:absolute; z-index:200; display:flex; align-items:center; gap:14px; width:max-content; max-width:min(520px, calc(100vw - 16px)); padding:10px 12px; border-radius:14px; border:1px solid rgba(63,214,154,.45); background:#121a1e; box-shadow:0 18px 44px rgba(0,0,0,.6); color:#e9efed; font-family:'Outfit',sans-serif; animation:pane-entra .18s var(--ease)}
+.foto-pop[hidden]{display:none}
+.foto-pop::after{content:""; position:absolute; left:var(--seta,50%); bottom:-7px; width:12px; height:12px; margin-left:-6px; background:#121a1e; border:solid rgba(63,214,154,.45); border-width:0 1px 1px 0; transform:rotate(45deg)}
+.foto-pop.abaixo::after{bottom:auto; top:-7px; border-width:1px 0 0 1px}
+.fp-botoes{display:flex; gap:8px; flex:none}
+.fp-btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:40px; padding:0 14px; border-radius:10px; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.05); color:#e9efed; font:600 14px 'Outfit',sans-serif; cursor:pointer; white-space:nowrap}
+.fp-btn svg{width:18px; height:18px}
+.fp-principal{border-color:transparent; background:linear-gradient(135deg,#6ee7b4,#14a372); color:#04140d}
+.fp-btn:disabled{opacity:.38; cursor:not-allowed}
+.fp-btn:focus-visible{outline:2px solid #b5f5d8; outline-offset:2px}
+.fp-aviso{margin:0; max-width:230px; font-size:12.5px; line-height:1.4; color:#b3c2bd}
+.fp-aviso a{color:#8ff0c4; white-space:nowrap}
+.fp-limite{color:#f0c27a}
+@media (max-width:760px){.foto-pop{flex-direction:column; align-items:stretch; gap:8px; width:min(320px, calc(100vw - 16px))}.fp-botoes{flex:1}.fp-btn{flex:1}.fp-aviso{max-width:none; text-align:center}}
+/* Tirar foto só no celular */
+@media (hover:hover) and (pointer:fine){[data-foto="camera"]{display:none!important}}
