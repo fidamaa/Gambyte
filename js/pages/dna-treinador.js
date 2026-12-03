@@ -235,18 +235,16 @@ const TreinadorDNA = (() => {
   }
 
   /* ── Desenho ─────────────────────────────────────────────────── */
+  // Versão curta: cada prioridade é uma linha (título e o porquê); o "como
+  // treinar" e o plano da semana abrem com um toque.
   function relatorioHTML(r) {
     return `<p class="tr-manchete">${esc(r.manchete)}</p>
-      <p class="tr-resumo">${esc(r.resumo)}</p>
       ${r.aviso_dados ? `<p class="tr-aviso">${esc(r.aviso_dados)}</p>` : ''}
-      ${r.fortes.length ? `<div class="tr-fortes"><span class="tr-rot">O que já funciona</span><ul>${r.fortes.map(f => `<li><b>${esc(f.titulo)}</b> ${esc(f.detalhe)}</li>`).join('')}</ul></div>` : ''}
-      ${r.prioridades.length ? `<div class="tr-prios"><span class="tr-rot">O que treinar primeiro</span><ol>${r.prioridades.map(p => `<li>
-        <strong>${esc(p.titulo)}</strong>
-        <p><i>Por quê</i>${esc(p.porque)}</p>
-        <p><i>Como treinar</i>${esc(p.como_treinar)}</p>
-        ${p.guia ? `<a href="/aprender/${esc(p.guia)}">Abrir o guia</a>` : ''}</li>`).join('')}</ol></div>` : ''}
-      <div class="tr-plano"><span class="tr-rot">Plano da semana</span><ul>${r.plano_semana.map(t => `<li><b>${esc(t.quando)}</b><span>${esc(t.tarefa)}</span></li>`).join('')}</ul></div>
-      <p class="tr-pe">Feito pelo Gambyte com os números do seu DNA (${plural(r.n, 'partida', 'partidas')}). Atualiza sozinho a cada partida nova.</p>`;
+      ${r.fortes.length ? `<p class="tr-fortes-linha"><span class="tr-rot">Funciona</span>${r.fortes.map(f => `<span class="tr-chip" title="${esc(f.detalhe)}">${esc(f.titulo)}</span>`).join('')}</p>` : ''}
+      ${r.prioridades.length ? `<div class="tr-prios"><span class="tr-rot">Treinar primeiro</span>${r.prioridades.map((p, i) => `<details class="tr-prio">
+        <summary><b>${i + 1}</b><span><strong>${esc(p.titulo)}</strong><small>${esc(p.porque)}</small></span></summary>
+        <p>${esc(p.como_treinar)}${p.guia ? ` <a href="/aprender/${esc(p.guia)}">Abrir o guia</a>` : ''}</p></details>`).join('')}</div>` : ''}
+      <details class="tr-plano"><summary>Plano da semana</summary><ul>${r.plano_semana.map(t => `<li><b>${esc(t.quando)}</b><span>${esc(t.tarefa)}</span></li>`).join('')}</ul></details>`;
   }
   function render() {
     const box = document.getElementById('dna-treinador');

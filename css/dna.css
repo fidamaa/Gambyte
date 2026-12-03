@@ -308,3 +308,22 @@
 .dna-3col .dna-bloco{padding:18px 20px}
 .dna-3col .dna-coluna{gap:14px}
 .dna-3col .dna-bloco h2{font-size:20px}
+
+/* Treinador curto */
+.dna-3col .dna-treinador{padding:18px 20px}
+.tr-manchete{margin:10px 0 10px}
+.tr-fortes-linha{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0 0 12px}
+.tr-fortes-linha .tr-rot{margin:0 4px 0 0}
+.tr-chip{padding:3px 9px; border-radius:999px; background:rgba(63,214,154,.1); border:1px solid rgba(63,214,154,.28); color:#bff5dc; font-size:12.5px}
+.tr-prios{display:flex; flex-direction:column; gap:6px; margin:0 0 10px}
+.tr-prio{border:1px solid var(--linha); border-radius:12px; background:rgba(255,255,255,.02)}
+.tr-prio summary{display:flex; gap:10px; align-items:flex-start; padding:10px 12px; cursor:pointer; list-style:none}
+.tr-prio summary::-webkit-details-marker{display:none}
+.tr-prio summary>b{flex:none; width:22px; height:22px; border-radius:50%; display:grid; place-items:center; background:rgba(155,180,255,.18); color:#c9d6ff; font-size:12px}
+.tr-prio summary strong{display:block; font-size:14.5px; color:#f3f7f5}
+.tr-prio summary small{display:block; font-size:13px; line-height:1.45; color:var(--text2); margin-top:2px}
+.tr-prio[open] summary{padding-bottom:4px}
+.tr-prio>p{margin:0; padding:0 12px 12px 44px; font-size:13.5px; line-height:1.5; color:var(--text)}
+.tr-prio>p a{color:#8ff0c4; white-space:nowrap}
+.tr-plano>summary{cursor:pointer; font:600 12px 'Outfit',sans-serif; letter-spacing:.06em; text-transform:uppercase; color:var(--text3); padding:4px 0}
+.tr-plano[open]>summary{margin-bottom:8px}
