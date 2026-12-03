@@ -536,12 +536,18 @@ const PlayerDNA = (() => {
 
   // Ritmo pelo TimeControl do PGN ("180+2" → blitz)
   function ritmoDe(tc) {
+    if (/^\s*(\d+\/|-)/.test(String(tc || ''))) return '';   // correspondência ("1/86400") ou sem relógio
     const m = String(tc || '').match(/^([0-9]+)(?:[+]([0-9]+))?/);
     if (!m) return '';
     const t = +m[1] + 40 * (+m[2] || 0);
     return t < 180 ? 'bullet' : t < 480 ? 'blitz' : t < 1500 ? 'rápida' : 'clássica';
   }
   // "Blitz · 3+2", "Rápida · 10 min", "Correspondência" (TimeControl do PGN).
+  // Os três ritmos do DNA: clássica conta junto com a rápida.
+  function grupoRitmo(tc) {
+    const r = ritmoDe(tc);
+    return r === 'bullet' ? 'bullet' : r === 'blitz' ? 'blitz' : r ? 'rapida' : '';
+  }
   function ritmoRotulo(tc) {
     const txt = String(tc || '').trim();
     if (/^1\/\d+/.test(txt)) return 'Correspondência';
@@ -554,5 +560,5 @@ const PlayerDNA = (() => {
     return `${r.charAt(0).toUpperCase() + r.slice(1)} · ${tempo}`;
   }
 
-  return { registrar, aoRegistrar, mesclar, ler, lerTudo, usarContas, exigirConta, usarExemplo, emExemplo, sitesAtivos, fonteDe, idsGuardados, apagar, calcular, nomesDisponiveis, meusNomes, definirMeusNomes, rating, evolucaoRating, partidasDe, pgnDe, ritmoDe, ritmoRotulo, MIN_PARTIDAS, num, fmtPct, aberturaBrancas, classificarEstilo, tracosEstilo, tracosSan, sansDoPgn, ESTILOS };
+  return { registrar, aoRegistrar, mesclar, ler, lerTudo, usarContas, exigirConta, usarExemplo, emExemplo, sitesAtivos, fonteDe, idsGuardados, apagar, calcular, nomesDisponiveis, meusNomes, definirMeusNomes, rating, evolucaoRating, partidasDe, pgnDe, ritmoDe, ritmoRotulo, grupoRitmo, MIN_PARTIDAS, num, fmtPct, aberturaBrancas, classificarEstilo, tracosEstilo, tracosSan, sansDoPgn, ESTILOS };
 })();

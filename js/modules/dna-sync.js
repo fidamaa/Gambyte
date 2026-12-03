@@ -4,7 +4,8 @@
    Lichess, vinculadas na conta do Gambyte), não de qualquer partida
    analisada no site.
 
-   - Busca as partidas mais recentes de cada conta vinculada.
+   - Busca as 10 partidas mais recentes de cada ritmo (Bullet, Blitz,
+     Rápida) de cada conta vinculada.
    - Tudo o que ainda não está no DNA entra numa fila (guardada no
      aparelho, para continuar de onde parou).
    - Analisa uma partida por vez, com vários motores rápidos em paralelo
@@ -20,7 +21,37 @@ const DNASync = (() => {
   const KEY_FILA = 'gambyte_dna_fila_v1';
   const KEY_FONTE = 'gambyte_dna_fonte_v1';
   const KEY_DESCARTE = 'gambyte_dna_descartes_v1';   // ids que não dá para analisar
-  const POR_CONTA = 12;                                // partidas mais recentes de cada conta (igual à lista de importar)
+  // As 10 partidas mais recentes de cada ritmo (Bullet, Blitz, Rápida) de
+  // cada conta, para estimar o nível em cada um separadamente.
+  const POR_RITMO = 10;
+  const GRUPO = { Ultrabullet: 'bullet', Bullet: 'bullet', Blitz: 'blitz', 'Rápida': 'rapida', 'Clássica': 'rapida' };
+  // Escolhe as mais recentes de cada ritmo e devolve intercaladas
+  // (1ª de cada ritmo, 2ª de cada...), para os três ritmos andarem juntos.
+  function escolher(lista) {
+    const por = { bullet: [], blitz: [], rapida: [] };
+    lista.slice().sort((a, b) => (b.quando || 0) - (a.quando || 0)).forEach(j => {
+      const g = GRUPO[j.ritmo];
+      if (g && por[g].length < POR_RITMO) por[g].push(j);
+    });
+    const out = [];
+    for (let i = 0; i < POR_RITMO; i++) ['bullet', 'blitz', 'rapida'].forEach(g => { if (por[g][i]) out.push(Object.assign({ ordem: i }, por[g][i])); });
+    return out;
+  }
+  async function buscarConta(site, nome) {
+    if (site !== 'lichess') {
+      // Mês a mês (até 6), até ter 10 de cada ritmo: quem joga muito Blitz
+      // precisa de mais meses para achar 10 de Bullet e de Rápida.
+      const basta = brutas => {
+        const n = { bullet: 0, blitz: 0, rapid: 0 };
+        brutas.forEach(g => { if (g.rules === 'chess' && g.pgn && g.time_class in n) n[g.time_class]++; });
+        return n.bullet >= POR_RITMO && n.blitz >= POR_RITMO && n.rapid >= POR_RITMO;
+      };
+      return escolher(await GameImport.buscarChessCom(nome, Infinity, 6, basta));
+    }
+    let lista = [];   // no Lichess, um pedido por ritmo (um de cada vez: o site limita pedidos juntos)
+    for (const r of ['ultraBullet,bullet', 'blitz', 'rapid,classical']) lista = lista.concat(await GameImport.buscarLichess(nome, POR_RITMO, r));
+    return escolher(lista);
+  }
 
   const ouvintes = [];
   let estado = { fase: 'parado', feitas: 0, total: 0, atual: null, erro: null };
@@ -56,13 +87,13 @@ const DNASync = (() => {
     const atual = fila();
     const naFila = new Set(atual.map(x => x.id));
     let novas = 0;
-    const buscou = new Set(), recentes = new Set();
+    const buscou = new Set(), recentes = new Map();
     for (const site of Object.keys(cs)) {
       try {
-        const lista = site === 'lichess' ? await GameImport.buscarLichess(cs[site], POR_CONTA) : await GameImport.buscarChessCom(cs[site], POR_CONTA, 4);
+        const lista = await buscarConta(site, cs[site]);
         buscou.add(site);
-        for (const j of lista.slice(0, POR_CONTA)) {
-          recentes.add(j.id);
+        for (const j of lista) {
+          recentes.set(j.id, j.ordem);
           if (guardadas.has(j.id) || naFila.has(j.id) || descartes.has(j.id)) continue;
           atual.push({ id: j.id, site, pgn: j.pgn, quando: j.quando || 0 });
           naFila.add(j.id); novas++;
@@ -71,9 +102,11 @@ const DNASync = (() => {
         avisar({ erro: `Não deu para buscar as partidas do ${site === 'lichess' ? 'Lichess' : 'Chess.com'} agora.` });
       }
     }
-    // Na fila, só as mais recentes de cada conta (sai o que ficou de buscas antigas).
+    // Na fila, só as escolhidas agora (sai o que ficou de buscas antigas),
+    // intercaladas por ritmo e, dentro disso, as mais recentes primeiro.
     const fila2 = atual.filter(x => !buscou.has(x.site) || recentes.has(x.id));
-    fila2.sort((a, b) => (b.quando || 0) - (a.quando || 0));   // as mais recentes primeiro
+    const ordem = x => recentes.has(x.id) ? recentes.get(x.id) : 99;
+    fila2.sort((a, b) => ordem(a) - ordem(b) || (b.quando || 0) - (a.quando || 0));
     gravarJSON(KEY_FILA, fila2);
     return novas;
   }

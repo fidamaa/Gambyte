@@ -283,3 +283,28 @@
 .dna-3col .dna-treinador{display:block}
 @media (max-width:1100px){.dna-3col{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dna-3col .dna-coluna:nth-child(3){grid-column:1/-1; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start}.dna-3col .dna-coluna:nth-child(3)>:last-child{grid-column:1/-1}}
 @media (max-width:760px){.dna-3col,.dna-3col .dna-coluna:nth-child(3){grid-template-columns:1fr}}
+
+/* Rating por ritmo: uma barra por ritmo, na mesma escala */
+.dna-curva{display:none}
+.dna-ritmos{display:flex; flex-direction:column; gap:9px; margin:16px 0 4px}
+.rr{display:grid; grid-template-columns:78px minmax(0,1fr) 54px; gap:12px; align-items:center}
+.rr-nome{font-size:14px; color:var(--text); line-height:1.15}
+.rr-nome small{display:block; font-size:11.5px; color:var(--text3)}
+.rr-barra{position:relative; height:10px; border-radius:6px; background:rgba(255,255,255,.05)}
+.rr-barra i{position:absolute; top:0; bottom:0; border-radius:6px; background:linear-gradient(90deg,rgba(63,214,154,.35),rgba(63,214,154,.6))}
+.rr-barra b{position:absolute; top:50%; width:14px; height:14px; margin:-7px 0 0 -7px; border-radius:50%; background:#e9fff6; box-shadow:0 0 0 3px rgba(63,214,154,.35)}
+.rr-val{font:600 15px 'JetBrains Mono',monospace; color:#f3f7f5; text-align:right}
+.rr-geral .rr-nome{color:#8ff0c4; font-weight:500}
+.rr-geral .rr-barra i{background:linear-gradient(90deg,rgba(143,240,196,.45),rgba(143,240,196,.8))}
+.rr-pouco .rr-falta{grid-column:2 / -1; font-size:13px; color:var(--text3)}
+.rr-escala{display:flex; justify-content:space-between; margin:0 54px 0 90px; font:500 11px 'JetBrains Mono',monospace; color:var(--text3)}
+.dna-ritmos-info{margin:8px 0 0; font-size:13.5px; line-height:1.5; color:var(--text2)}
+.dna-ritmos-info:empty{display:none}
+.dna-3col .dna-nota{padding-top:12px}
+
+/* DNA mais compacto: evolução embaixo do perfil, erros embaixo das aberturas */
+.dna-3col .dna-evo{height:150px}
+.dna-3col .dna-radar{max-width:300px}
+.dna-3col .dna-bloco{padding:18px 20px}
+.dna-3col .dna-coluna{gap:14px}
+.dna-3col .dna-bloco h2{font-size:20px}

@@ -183,3 +183,12 @@ body.dna-modo-exemplo .dna-quem{display:none}
 .hub-tit{font:400 24px/1.2 'DM Serif Display',Georgia,serif; color:#f3f7f5; margin:6px 0 14px}
 #sec-aberturas + #sec-historico,#sec-historico{margin-top:22px}
 .hl-data .hl-ritmo{display:block; margin-top:2px; font:500 11.5px 'Outfit',sans-serif; color:#8ff0c4}
+
+/* Histórico: em cima rating e comparação; embaixo a lista rolável e os padrões */
+.h-topo{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.h-baixo{display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:16px; align-items:start; margin-top:16px}
+.h-baixo .dna-bloco{margin-top:0; padding:20px}
+.h-lista{max-height:480px; overflow:auto; scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.18) transparent; margin-top:6px}
+.h-baixo .h-padroes{max-height:520px; overflow:auto; scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.18) transparent}
+.h-baixo .h-padroes li{padding:9px 12px}
+@media (max-width:900px){.h-topo,.h-baixo{grid-template-columns:1fr}.h-topo .h-rating-bloco{grid-column:auto}}

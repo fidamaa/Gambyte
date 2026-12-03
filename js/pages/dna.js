@@ -37,27 +37,44 @@
   function renderRating(d) {
     const r = d.rating;
     $('dna-rating-valor').innerHTML = `${milhar(r.valor)}<small>${r.preliminar ? 'preliminar' : ''}</small>`;
-    $('dna-rating-faixa').innerHTML = `Faixa provável: <b>${milhar(r.min)} – ${milhar(r.max)}</b> · ${d.n} ${d.n === 1 ? 'partida' : 'partidas'}${r.comResultado ? `, ${r.comResultado} com o resultado contra adversário conhecido` : ''}`;
+    $('dna-rating-faixa').innerHTML = `Todas as partidas · faixa provável <b>${milhar(r.min)} – ${milhar(r.max)}</b>`;
     $('dna-aviso').textContent = d.n < d.minimo
       ? `Ainda faltam informações: com ${d.n === 1 ? 'uma partida' : d.n + ' partidas'} a estimativa é só um começo. Analise pelo menos ${d.minimo} partidas suas para uma faixa mais confiável.`
       : (r.max - r.min > 500 ? 'A faixa ainda é larga: seus resultados variam bastante. Mais partidas analisadas deixam a estimativa mais firme.' : '');
-    // Curva da distribuição com a faixa de 80% destacada
-    const svg = $('dna-curva'); svg.innerHTML = '';
-    const pts = r.curva.filter(([x]) => x >= r.valor - 900 && x <= r.valor + 900);
-    if (!pts.length) return;
-    const x0 = pts[0][0], x1 = pts[pts.length - 1][0], ymax = Math.max(...pts.map(p => p[1])) || 1;
-    const X = v => (v - x0) / (x1 - x0) * 320, Y = p => 84 - p / ymax * 74;
-    const defs = el('defs', {}, svg);
-    const g = el('linearGradient', { id: 'cv-g', x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
-    el('stop', { offset: '0', 'stop-color': '#3fd69a', 'stop-opacity': '.45' }, g);
-    el('stop', { offset: '1', 'stop-color': '#3fd69a', 'stop-opacity': '0' }, g);
-    const linha = pts.map(([x, p], i) => `${i ? 'L' : 'M'}${X(x).toFixed(1)},${Y(p).toFixed(1)}`).join('');
-    el('path', { d: linha + `L320,84L0,84Z`, fill: 'rgba(255,255,255,.03)' }, svg);
-    const faixa = pts.filter(([x]) => x >= r.min && x <= r.max);
-    if (faixa.length) el('path', { d: faixa.map(([x, p], i) => `${i ? 'L' : 'M'}${X(x).toFixed(1)},${Y(p).toFixed(1)}`).join('') + `L${X(faixa[faixa.length - 1][0]).toFixed(1)},84L${X(faixa[0][0]).toFixed(1)},84Z`, fill: 'url(#cv-g)' }, svg);
-    el('path', { d: linha, fill: 'none', stroke: '#3fd69a', 'stroke-width': 1.6, 'vector-effect': 'non-scaling-stroke' }, svg);
-    el('line', { x1: X(r.valor), x2: X(r.valor), y1: 4, y2: 84, stroke: '#e9fff6', 'stroke-width': 1, 'stroke-dasharray': '2 3', 'vector-effect': 'non-scaling-stroke' }, svg);
-    el('line', { x1: 0, x2: 320, y1: 84.5, y2: 84.5, stroke: 'rgba(255,255,255,.08)', 'vector-effect': 'non-scaling-stroke' }, svg);
+    renderRitmos(d);
+  }
+
+  // Uma barra por ritmo: a faixa provável (80%) e o ponto da estimativa, na
+  // mesma escala, para comparar os ritmos de relance. Cada ritmo usa as suas
+  // 10 partidas mais recentes daquele ritmo.
+  const RITMOS = [['bullet', 'Bullet'], ['blitz', 'Blitz'], ['rapida', 'Rápida']];
+  const MIN_RITMO = 3;
+  function renderRitmos(d) {
+    const box = $('dna-ritmos'), info = $('dna-ritmos-info');
+    if (!box) return;
+    const linhas = [{ nome: 'Todas', n: d.n, r: d.rating, geral: true }].concat(RITMOS.map(([g, nome]) => {
+      const ps = d.partidas.filter(p => PlayerDNA.grupoRitmo(p.ritmo) === g).slice(-10);
+      return { nome, n: ps.length, r: ps.length >= MIN_RITMO ? PlayerDNA.rating(ps) : null };
+    }));
+    const com = linhas.filter(l => l.r);
+    const lo = Math.floor((Math.min(...com.map(l => l.r.min)) - 50) / 100) * 100;
+    const hi = Math.ceil((Math.max(...com.map(l => l.r.max)) + 50) / 100) * 100;
+    const P = v => ((v - lo) / (hi - lo) * 100).toFixed(1) + '%';
+    const pl = n => `${n} ${n === 1 ? 'partida' : 'partidas'}`;
+    box.innerHTML = linhas.map(l => l.r
+      ? `<div class="rr${l.geral ? ' rr-geral' : ''}" role="listitem" title="Faixa provável: ${milhar(l.r.min)} a ${milhar(l.r.max)}">
+          <span class="rr-nome">${l.nome}<small>${pl(l.n)}</small></span>
+          <span class="rr-barra"><i style="left:${P(l.r.min)};width:calc(${P(l.r.max)} - ${P(l.r.min)})"></i><b style="left:${P(l.r.valor)}"></b></span>
+          <span class="rr-val">${milhar(l.r.valor)}</span></div>`
+      : `<div class="rr rr-pouco" role="listitem"><span class="rr-nome">${l.nome}<small>${pl(l.n)}</small></span>
+          <span class="rr-falta">${l.n ? `Faltam ${MIN_RITMO - l.n} para estimar` : 'Sem partidas'}</span></div>`).join('')
+      + `<div class="rr-escala" aria-hidden="true"><span>${milhar(lo)}</span><span>${milhar(hi)}</span></div>`;
+    // O ritmo em que você rende mais e o de menos, quando a diferença é clara
+    const firmes = linhas.filter(l => !l.geral && l.r && l.n >= 5).sort((a, b) => b.r.valor - a.r.valor);
+    const dif = firmes.length >= 2 ? firmes[0].r.valor - firmes[firmes.length - 1].r.valor : 0;
+    info.textContent = dif >= 150
+      ? `Você rende mais na ${firmes[0].nome} (cerca de ${milhar(dif)} pontos acima do ${firmes[firmes.length - 1].nome}). Compare os erros dos dois ritmos: a diferença mostra o que a pressão do relógio faz no seu jogo.`
+      : firmes.length >= 2 ? 'Seu nível é parecido nos ritmos que você joga.' : '';
   }
 
   /* ── Seu perfil ──────────────────────────────────────────────
