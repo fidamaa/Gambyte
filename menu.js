@@ -8,8 +8,7 @@
     analisar: '<path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/>',
     jogar: '<polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><path d="M5 14l4 4"/><path d="M7 17l-3 3"/><path d="M3 19l2 2"/>',
     aprender: '<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',
-    'como-usar': '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
-    guia: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14"/><path d="M15 6v14"/>',
+    'como-usar': '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14"/><path d="M15 6v14"/>',
     sobre: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
     dna: '<path d="M12 2.5 21 9l-3.4 10.5H6.4L3 9z"/><path d="M12 8.2 15.6 10.8 14.2 15H9.8L8.4 10.8z"/>',
     contato: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
@@ -27,8 +26,7 @@
     { id: 'jogar', href: '/jogar', nome: 'Jogar contra o bot', aba: 'Jogar' },
     { id: 'dna', href: '/dna', nome: 'Seu DNA no xadrez', aba: 'DNA' },
     { id: 'aprender', href: '/aprender/', nome: 'Aprender xadrez', aba: 'Aprender' },
-    { id: 'como-usar', href: '/como-usar', nome: 'Como usar', mais: true },
-    { id: 'guia', href: '/guia', nome: 'Guia de análise', aba: 'Guia', mais: true },
+    { id: 'como-usar', href: '/como-usar', nome: 'Guia de análise', aba: 'Guia', mais: true },
     { id: 'sobre', href: '/sobre', nome: 'Sobre', mais: true },
     { id: 'contato', href: '/contato', nome: 'Contato', mais: true },
   ];
@@ -353,7 +351,7 @@
     }
     // Nomes curtos no PC quando falta espaço (o resto some abaixo de 1280 px):
     // "Analisar partida" → "Analisar", "Aprender xadrez" → "Aprender"...
-    const CURTO = { analisar: ['Analisar', ' partida'], aprender: ['Aprender', ' xadrez'], guia: ['Guia', ' de análise'] };
+    const CURTO = { analisar: ['Analisar', ' partida'], aprender: ['Aprender', ' xadrez'], 'como-usar': ['Guia', ' de análise'] };
     for (const a of links.querySelectorAll(':scope > a')) {
       const c = CURTO[idDe(new URL(a.href, location.href).pathname)];
       if (c && a.textContent.trim() === c[0] + c[1]) a.innerHTML = `${c[0]}<span class="nav-longo">${c[1]}</span>`;

@@ -1,0 +1,85 @@
+<p class="info-kicker">Gambyte / Conheça e aprenda</p>
+<h1>Guia de análise: da partida ao que estudar</h1>
+<p class="info-summary">Como trazer a partida, o que cada número quer dizer e como transformar a análise em treino.</p>
+
+<section id="trazer"><h2>1. Traga a partida</h2>
+<p>Tudo fica na barra acima do tabuleiro, na <a href="/">página inicial</a>. Há quatro caminhos:</p>
+<ul>
+<li><strong>Pelo usuário:</strong> escolha Chess.com ou Lichess, digite o usuário (o seu ou o de qualquer jogador) e toque em “Analisar”. As partidas recentes aparecem embaixo da barra; escolha uma. Os usuários que você já pesquisou ficam guardados ali.</li>
+<li><strong>Pelo PGN:</strong> cole o texto no mesmo campo. Ele cresce para caber uma partida longa. Veja <a href="/aprender/exportar-pgn">como exportar o PGN</a>.</li>
+<li><strong>Pelo link:</strong> o link de uma partida do Lichess funciona. O do Chess.com não, porque o site não libera a busca por link.</li>
+<li><strong>Pela foto:</strong> o botão “Foto” aceita um print ou, no celular, uma foto do tabuleiro. Você confere as peças antes de analisar. É experimental: sem conta vale uma vez, com conta é uma por dia e no Pro é à vontade, e ela só conta quando você confirma o tabuleiro.</li>
+</ul>
+<p>Um PGN curto para experimentar:</p>
+<pre><code>[White "Brancas"]
+[Black "Pretas"]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 *</code></pre>
+</section>
+
+<section id="antes"><h2>2. Antes de olhar o motor</h2>
+<p>Escreva em uma ou duas linhas onde você ficou em dúvida durante o jogo. Depois que a seta verde aparece, é difícil lembrar o que você realmente pensou, e é esse raciocínio que mostra o que precisa treinar.</p>
+</section>
+
+<section id="ler"><h2>3. Comece pela decisão, não pela nota</h2>
+<p>Dá para ganhar uma partida e, no meio dela, ter deixado uma peça solta que o adversário não viu. O resultado foi bom; a decisão continua sendo um assunto de estudo. Por isso vá primeiro ao <strong>gráfico de vantagem</strong> e aos <strong>momentos-chave</strong>, na aba Lances, e clique no ponto em que a avaliação virou.</p>
+<p>Um caso típico: no diagrama abaixo as pretas acabaram de retomar o peão com o cavalo. O lance parece natural, mas permite um sacrifício em f7 que traz o rei preto para o meio do tabuleiro.</p>
+[[tab lances="1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nxd5" marca="f7 d5 g5" leg="Depois de 5...Cxd5, as brancas têm 6.Cxf7. Em vez de decorar a resposta, pergunte antes de cada lance: o que o meu adversário ameaça em f7 e nas peças sem defesa?"]]
+<p>Nos controles do tabuleiro você avança, volta e vira o lado. A qualquer momento arraste uma peça para testar outra ideia: a linha do motor aparece ao vivo logo abaixo. Trate essa sequência como uma hipótese, diferente da partida jogada.</p>
+</section>
+
+<section id="indicadores"><h2>4. O que cada número quer dizer</h2>
+<h3>Avaliação</h3>
+<p>É a estimativa do motor para a posição, em peões. +1,0 é uma vantagem das brancas parecida com a de um peão, mesmo que o material esteja igual. “M3” quer dizer que o motor encontrou mate em três, não três pontos de material.</p>
+<h3>Precisão</h3>
+<p>Um resumo, de 0 a 100, de quanto os seus lances perderam em relação aos do motor. Não é uma nota oficial. Uma partida curta ou cheia de lances forçados pode dar um número alto sem representar o seu nível de sempre.</p>
+<h3>ACPL</h3>
+<p>A perda média em centipeões (centésimos de peão). Se três lances perderam 0, 20 e 100, a média é 40. Quanto menor, melhor. Compare partidas parecidas entre si.</p>
+<h3>Rating estimado</h3>
+<p>Uma estimativa feita com os dados daquela partida. Não é o seu rating no Chess.com, no Lichess ou na FIDE, e não serve para acusar ninguém de trapaça.</p>
+<h3>As classificações dos lances</h3>
+<ul>
+<li><strong>Livro:</strong> lance conhecido da teoria de aberturas.</li>
+<li><strong>Brilhante:</strong> um sacrifício que funciona, conferido em profundidade suficiente.</li>
+<li><strong>Ótimo e Melhor lance:</strong> você achou o que o motor queria, às vezes o único lance bom.</li>
+<li><strong>Excelente e Boa:</strong> quase o melhor, com pouca perda.</li>
+<li><strong>Imprecisão, Erro e Gafe:</strong> perdas cada vez maiores. Para ser gafe, o Gambyte também confere perda de material ou mate.</li>
+<li><strong>Chance perdida:</strong> havia como aproveitar um erro do adversário e passou.</li>
+</ul>
+<p>Os critérios com os números exatos estão em <a href="/aprender/como-o-gambyte-classifica">como o Gambyte classifica cada lance</a>.</p>
+</section>
+
+<section id="treino"><h2>5. Transforme em uma tarefa</h2>
+<p>Escolha no máximo dois erros da partida. Para cada um, anote o motivo, o lance que era melhor e o sinal que você poderia ter visto: peça sem defesa, rei exposto, mudança nos peões ou pressa no relógio.</p>
+<p>Exemplo de sinal que se repete entre iniciantes: o mate em f7 logo na abertura.</p>
+[[tab lances="1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6" marca="h5 c4 f7" leg="A dama e o bispo miram f7. As pretas jogaram 3...Cf6, e vem 4.Dxf7, mate. 3...g6 defendia."]]
+<ol>
+<li>Revise sem o motor por alguns minutos e marque as decisões difíceis.</li>
+<li>Confira na análise e escolha um tema que se repete.</li>
+<li>Dias depois, refaça as posições sem ver a sugestão. Se você consegue explicar a alternativa, aprendeu.</li>
+</ol>
+<p>O método completo está em <a href="/aprender/como-estudar-suas-partidas">como estudar as próprias partidas</a>.</p>
+</section>
+
+<section id="muda"><h2>Por que a avaliação muda</h2>
+<p>A análise passa primeiro por uma leitura rápida e depois por etapas mais fundas. Uma tática vista só numa etapa posterior pode mudar o número e a etiqueta de um lance. “Depth” é essa profundidade de busca: não é o mesmo que segundos, e o resultado depende também do seu aparelho. Diferenças pequenas entre analisadores são esperadas.</p>
+</section>
+
+<section id="problemas"><h2>Se a análise não começar</h2>
+<ul>
+<li>Confira se o texto é um PGN com lances legais, um depois do outro, e se é uma partida só.</li>
+<li>Teste o exemplo curto do começo desta página, para separar um problema do arquivo de um problema de carregamento.</li>
+<li>Na primeira vez, o motor ainda está baixando: espere e mantenha a aba aberta.</li>
+<li>Se continuar, escreva pela página de <a href="/contato">Contato</a> com o aparelho, o navegador e o que você fez.</li>
+</ul>
+</section>
+
+<section><h2>Leituras relacionadas</h2>
+<ul>
+<li><a href="/aprender/notacao-algebrica">Notação algébrica e PGN: como ler e escrever uma partida</a></li>
+<li><a href="/aprender/pecas-indefesas">Peças indefesas e o checklist de 10 segundos</a></li>
+<li><a href="/aprender/glossario">Glossário de xadrez</a></li>
+</ul>
+</section>
+<div class="info-related"><a href="/">Voltar para analisar partida</a> · <a href="/contato">Falar comigo</a></div>
