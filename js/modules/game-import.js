@@ -37,6 +37,22 @@ const GameImport = (() => {
   function lembrar() {
     try { localStorage.setItem(KEY, JSON.stringify({ site, usuario })); } catch (e) { /* sem armazenamento */ }
   }
+  /* ── Usuários pesquisados (atalhos embaixo da barra) ───────── */
+  const KEY_REC = 'gambyte_recentes_v1';
+  function recentes() {
+    try { const v = JSON.parse(localStorage.getItem(KEY_REC) || '[]'); return Array.isArray(v) ? v : []; }
+    catch (e) { return []; }
+  }
+  function guardarRecentes(lista) {
+    try { localStorage.setItem(KEY_REC, JSON.stringify(lista.slice(0, 12))); } catch (e) { /* sem armazenamento */ }
+    window.dispatchEvent(new Event('gambyte:recentes'));
+  }
+  const mesmo = (a, s, u) => a.site === s && String(a.usuario).toLowerCase() === String(u).toLowerCase();
+  function lembrarRecente(s, u) { guardarRecentes([{ site: s, usuario: u }].concat(recentes().filter(a => !mesmo(a, s, u)))); }
+  function esquecer(s, u) { guardarRecentes(recentes().filter(a => !mesmo(a, s, u))); }
+  // O painel embaixo da barra abre na busca e fecha quando a partida carrega.
+  const painel = abrir => window.dispatchEvent(new CustomEvent('gambyte:painel', { detail: { abrir } }));
+
   function status(msg, tipo = '') {
     const el = $('imp-status');
     if (!el) return;
@@ -263,6 +279,7 @@ const GameImport = (() => {
     const campo = $('pgn-input');
     if (!campo || !pgn) return;
     pararPrevia();
+    painel(false);
     campo.value = pgn.trim();
     // Abre o painel do lado de quem importou, se essa pessoa jogou a partida.
     if (ladoDe && typeof InsightsUI !== 'undefined') {
@@ -292,6 +309,8 @@ const GameImport = (() => {
     if (!valor) { status('Digite um usuário ou cole o link de uma partida.', 'error'); campo?.focus(); return; }
     pararPrevia();
     jogos = []; render();
+    mostrarAba('importar');
+    painel(true);
 
     // Link do Lichess: carrega a partida direto
     const li = valor.match(/lichess\.org\/(?:embed\/(?:game\/)?)?([A-Za-z0-9]{8})(?:[A-Za-z0-9]{4})?(?:[/?#]|$)/);
@@ -324,7 +343,7 @@ const GameImport = (() => {
       if (!jogos.length) status('Nenhuma partida de xadrez padrão com lances suficientes nos últimos meses.' + aviso, 'error');
       else status(`${jogos.length} partidas recentes de ${valor}. Escolha uma para a análise completa.${aviso}`, 'ok');
       render();
-      if (jogos.length) rodarPrevia();
+      if (jogos.length) { lembrarRecente(site, valor); rodarPrevia(); }
     } catch (e) { erro(e, 'usuario'); }
     finally { if (btn) btn.disabled = false; }
   }
@@ -387,8 +406,8 @@ const GameImport = (() => {
       if (!ir) return;
       e.preventDefault();
       mostrarAba(ir.dataset.irTrazer, true);
-      caixa.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      const alvo = $(ir.dataset.irTrazer === 'pgn' ? 'pgn-input' : 'imp-input');
+      document.getElementById('hero')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const alvo = $('hero-input');
       if (alvo) setTimeout(() => alvo.focus({ preventScroll: true }), 350);
     });
   }
@@ -430,5 +449,5 @@ const GameImport = (() => {
     });
   }
 
-  return { init, pararPrevia, renderAtalhos, mostrarAba, buscarChessCom, buscarLichess };
+  return { init, pararPrevia, renderAtalhos, mostrarAba, buscarChessCom, buscarLichess, buscarComo, recentes, esquecer };
 })();

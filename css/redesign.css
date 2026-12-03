@@ -466,3 +466,46 @@ html.revelar .info-home.visto{opacity:1; transform:none}
 .opening-banner{position:relative}
 .opening-ritmo{margin-left:auto; align-self:center; flex:none; padding:5px 11px; border-radius:99px; border:1px solid rgba(63,214,154,.35); background:rgba(63,214,154,.08); color:#8ff0c4; font-size:12.5px; font-weight:600; white-space:nowrap}
 .opening-ritmo[hidden]{display:none}
+
+/* ── Tudo para trazer a partida fica na barra de cima ─────── */
+.hero-foto-btn{flex:none; display:inline-flex; align-items:center; gap:8px; padding:0 14px; min-height:46px; border-radius:10px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.04); color:#e9efed; font:500 14px 'Outfit',sans-serif; cursor:pointer; transition:border-color .18s, background .18s}
+.hero-foto-btn svg{width:19px; height:19px; color:#3fd69a}
+.hero-foto-btn:hover,.hero-foto-btn[aria-expanded="true"]{border-color:#3fd69a; background:rgba(63,214,154,.1)}
+.hero-foto-btn:focus-visible{outline:2px solid #b5f5d8; outline-offset:2px}
+.hero-linha{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 16px; margin-top:10px}
+.hero-atalhos,.hero-lado{display:flex; flex-wrap:wrap; align-items:center; gap:8px; min-width:0}
+.ha-chip{display:inline-flex; align-items:center; border-radius:99px; border:1px solid rgba(255,255,255,.13); background:rgba(255,255,255,.03); font-size:13.5px; color:#d8e3de; overflow:hidden}
+.ha-chip button{border:0; background:none; color:inherit; font:inherit; padding:7px 4px 7px 13px; cursor:pointer}
+.ha-chip button.ha-x{padding:7px 11px 7px 5px; color:#7d8c87; font-size:15px; line-height:1}
+.ha-chip:hover{border-color:rgba(63,214,154,.6)}
+button.ha-chip{gap:7px; padding:7px 13px; cursor:pointer; font:inherit; font-size:13.5px}
+.ha-meu{border-color:rgba(63,214,154,.55); background:rgba(63,214,154,.1)}
+.ha-meu b{color:#8ff0c4; font-weight:600}
+.ha-meu small{font-size:11px; padding:1px 7px; border-radius:99px; background:#3fd69a; color:#04140d; font-weight:700}
+.ha-dica{font-size:13px; color:#8ff0c4}
+.hero-lado .demo-cta{margin:0; padding:7px 13px; gap:8px; border-radius:99px; width:auto; min-height:0}
+.hero-lado .demo-cta svg{width:17px; height:17px}
+.hero-lado .demo-cta strong{font-size:13.5px}
+.hero-lado .demo-cta small{display:none}
+.hero-bot{display:inline-flex; align-items:center; gap:7px; padding:7px 13px; border-radius:99px; border:1px solid rgba(255,255,255,.13); font-size:13.5px; color:#d8e3de; text-decoration:none}
+.hero-bot svg{width:16px; height:16px; color:#3fd69a}
+.hero-bot:hover{border-color:rgba(63,214,154,.6)}
+.hero-painel{display:none; position:relative; margin-top:10px; padding:16px 18px}
+.hero-painel.aberto{display:block; animation:pane-entra .25s var(--ease)}
+.hero-painel .input-section{display:none!important}
+.hero-fechar{position:absolute; top:8px; right:10px; z-index:2; width:32px; height:32px; border:0; border-radius:8px; background:rgba(255,255,255,.06); color:#d8e3de; font-size:20px; cursor:pointer}
+.hero-painel .imp-status{margin:0; padding-right:42px}
+.hero-painel #import-box .imp-mine{display:none}
+.hero-painel .imp-list{display:grid; grid-template-columns:repeat(auto-fill,minmax(430px,1fr)); max-height:340px}
+.hero-painel .imp-list[hidden]{display:none}
+.hero-rodape{display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; margin-top:6px}
+.hero-rodape .pro-toggle-wrap{display:none}
+.hero-rodape .motor-status{flex-direction:row; flex-wrap:wrap; gap:2px 14px; flex-basis:auto; font-size:11.5px; opacity:.75}
+.lances-vazio{margin:0; padding:14px; border:1px dashed var(--linha); border-radius:12px; color:var(--text2); font-size:13.5px; line-height:1.5}
+body.em-analise .lances-vazio{display:none}
+@media (max-width:760px){
+  .hero-foto-btn{order:2; padding:0 12px}
+  .hero-foto-btn span{display:none}
+  .hero-painel{padding:12px}
+  .hero-painel .imp-list{grid-template-columns:1fr}
+}

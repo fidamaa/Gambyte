@@ -86,8 +86,7 @@
     if (t === 'usuario' || t === 'link' || t === 'link-chesscom') {
       const imp = $('imp-input');
       if (!imp) return;
-      mostrarAbaLateral('trazer');
-      if (typeof GameImport !== 'undefined') GameImport.mostrarAba('importar', true);
+      if (typeof GameImport !== 'undefined') GameImport.mostrarAba('importar');
       document.querySelector(`#import-box [data-imp-site="${document.querySelector('[data-hero-site][aria-pressed="true"]')?.dataset.heroSite || 'chesscom'}"]`)?.click();
       imp.value = v.replace(/^@/, '');
       $('imp-btn')?.click();
@@ -174,10 +173,59 @@
       prox.focus(); mostrarAbaLateral(prox.dataset.side, true);
     });
   });
-  // Links "tirar uma foto" e "trazer" levam para a aba certa
+  /* ── Painel embaixo da barra: partidas encontradas e foto ────── */
+  const painel = $('trazer'), btnFoto = $('hero-foto');
+  function abrirPainel(abrir) {
+    if (!painel) return;
+    painel.classList.toggle('aberto', !!abrir);
+    const naFoto = !!abrir && !$('foto-box')?.hidden;
+    btnFoto?.setAttribute('aria-expanded', naFoto ? 'true' : 'false');
+    window.dispatchEvent(new Event('resize'));
+  }
+  window.addEventListener('gambyte:painel', e => abrirPainel(e.detail && e.detail.abrir));
+  $('hero-fechar')?.addEventListener('click', () => abrirPainel(false));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && painel?.classList.contains('aberto')) abrirPainel(false); });
   document.addEventListener('click', e => {
-    if (e.target.closest('[data-ir-foto], [data-ir-trazer], a[href="#trazer"]')) mostrarAbaLateral('trazer');
+    const f = e.target.closest('[data-ir-foto]');
+    if (!f) return;
+    // o botão Foto abre e fecha; os outros atalhos só abrem
+    if (f === btnFoto && btnFoto.getAttribute('aria-expanded') === 'true') { abrirPainel(false); e.stopPropagation(); return; }
+    if (typeof GameImport !== 'undefined') GameImport.mostrarAba('foto', true);
+    abrirPainel(true);
   }, true);
+
+  /* ── Atalhos: suas contas primeiro, depois quem você já pesquisou ── */
+  const atalhos = $('hero-atalhos');
+  const siteDaBarra = () => document.querySelector('[data-hero-site][aria-pressed="true"]')?.dataset.heroSite || 'chesscom';
+  const escT = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function renderAtalhos() {
+    if (!atalhos || typeof GameImport === 'undefined') return;
+    const site = siteDaBarra();
+    let sess = null;
+    try { sess = typeof AuthSystem !== 'undefined' ? AuthSystem.currentSession() : null; } catch (e) { /* ok */ }
+    const meu = sess && sess.linked && sess.linked[site];
+    const outros = GameImport.recentes()
+      .filter(r => r.site === site && (!meu || r.usuario.toLowerCase() !== meu.toLowerCase())).slice(0, 5);
+    let html = '';
+    if (meu) html += `<button type="button" class="ha-chip ha-meu" data-usuario="${escT(meu)}"><b>${escT(meu)}</b><small>você</small></button>`;
+    html += outros.map(r => `<span class="ha-chip"><button type="button" data-usuario="${escT(r.usuario)}">${escT(r.usuario)}</button><button type="button" class="ha-x" data-esquecer="${escT(r.usuario)}" aria-label="Esquecer ${escT(r.usuario)}">&times;</button></span>`).join('');
+    if (!meu) html += sess
+      ? '<a class="ha-dica" href="gambyte-login.html">Vincular o meu usuário</a>'
+      : '<a class="ha-dica" href="gambyte-login.html">Criar conta grátis para salvar o meu usuário</a>';
+    atalhos.innerHTML = html;
+  }
+  atalhos?.addEventListener('click', e => {
+    const x = e.target.closest('[data-esquecer]');
+    if (x) { GameImport.esquecer(siteDaBarra(), x.dataset.esquecer); return; }
+    const u = e.target.closest('[data-usuario]');
+    if (u) { GameImport.buscarComo(siteDaBarra(), u.dataset.usuario); irParaAnalise(); }
+  });
+  window.addEventListener('gambyte:recentes', renderAtalhos);
+  document.addEventListener('click', e => { if (e.target.closest('[data-hero-site]')) renderAtalhos(); });
+  window.addEventListener('DOMContentLoaded', () => {
+    renderAtalhos();
+    if (typeof AuthSystem !== 'undefined') AuthSystem.onChange(renderAtalhos);
+  });
 
   /* ── Partida aberta / análise ─────────────────────────────────── */
   let temPartida = false;
@@ -185,6 +233,7 @@
     const p = e.detail && e.detail.parsed;
     temPartida = !!(p && p.moves && p.moves.length);
     document.body.classList.toggle('em-analise', temPartida);
+    if (temPartida) abrirPainel(false);
     cobrirTabuleiro(temPartida);
     if (temPartida) mostrarAbaLateral(location.hash === '#dna-da-partida' ? 'dna' : 'lances');
     $('side-tab-resumo')?.classList.remove('novo');
@@ -396,7 +445,5 @@
   })();
 
   /* ── Estado inicial ──────────────────────────────────────────── */
-  let inicial = 'trazer';
-  try { const a = localStorage.getItem(KEY_ABA); if (a === 'trazer') inicial = a; } catch (e) { /* ok */ }
-  mostrarAbaLateral(inicial);
+  mostrarAbaLateral('lances');
 })();
