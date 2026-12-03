@@ -527,3 +527,14 @@ body.em-analise .lances-vazio{display:none}
 @media (max-width:760px){.foto-pop{flex-direction:column; align-items:stretch; gap:8px; width:min(320px, calc(100vw - 16px))}.fp-botoes{flex:1}.fp-btn{flex:1}.fp-aviso{max-width:none; text-align:center}}
 /* Tirar foto só no celular */
 @media (hover:hover) and (pointer:fine){[data-foto="camera"]{display:none!important}}
+
+/* Navegação do tabuleiro: quatro botões largos, ocupando a largura do
+   tabuleiro, com ícone e nome; Voltar e Avançar em destaque. */
+.nav-controls{display:grid; grid-template-columns:1fr 1.35fr 1.35fr 1fr; gap:8px; width:100%; margin-top:4px}
+.nav-btn{width:auto; height:48px; gap:8px; border-radius:12px; font:500 14.5px 'Outfit',sans-serif; color:var(--text)}
+.nav-btn svg{width:22px; height:22px; flex:none}
+#nav-prev,#nav-next{background:rgba(63,214,154,.09); border-color:rgba(63,214,154,.32); color:#e9fff6}
+#nav-prev:hover:not(:disabled),#nav-next:hover:not(:disabled){background:rgba(63,214,154,.18); border-color:rgba(63,214,154,.6)}
+.nav-btn:active:not(:disabled){transform:translateY(1px)}
+.nav-btn:disabled{opacity:.35}
+@media (max-width:520px){.nav-btn span{display:none}.nav-btn{height:50px}.nav-btn svg{width:24px; height:24px}}

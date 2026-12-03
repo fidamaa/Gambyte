@@ -231,11 +231,13 @@
     fig.classList.add('vivo');
     tab.setAttribute('title', 'Toque para ver o próximo lance');
     const rot = ctrl.querySelector('.tab-lance');
-    let i = ini;
+    let i = ini, exibido = null;
 
     function mostrar(n) {
       i = Math.max(0, Math.min(ult, n));
       const agora = tabuleiroDe(fens[i]), antes = i > 0 ? tabuleiroDe(fens[i - 1]) : null;
+      const anterior = exibido, imgsAntes = cel.map(c => c.querySelector('img'));
+      exibido = agora;
       cel.forEach((c, k) => {
         const p = agora[k];
         let img = c.querySelector('img');
@@ -253,6 +255,45 @@
       ctrl.querySelector('[data-ir="inicio"]').disabled = ctrl.querySelector('[data-ir="ant"]').disabled = i === 0;
       ctrl.querySelector('[data-ir="prox"]').disabled = ctrl.querySelector('[data-ir="fim"]').disabled = i === ult;
       if (abrir) abrir.href = '/?fen=' + encodeURIComponent(fens[i]);
+      if (anterior) animar(anterior, agora, imgsAntes);
+    }
+
+    // Peças deslizam da casa antiga para a nova (avançando ou voltando);
+    // a peça capturada some aos poucos.
+    function animar(de, para, imgsAntes) {
+      if (!cel[0].animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const sairam = [], chegaram = [];
+      for (let k = 0; k < 64; k++) {
+        if (de[k] && de[k] !== para[k]) sairam.push(k);
+        if (para[k] && para[k] !== de[k]) chegaram.push(k);
+      }
+      if (!chegaram.length || chegaram.length > 16) return;
+      const pos = k => cel[k].getBoundingClientRect();
+      const dist = (a, b) => Math.abs(a % 8 - b % 8) + Math.abs((a >> 3) - (b >> 3));
+      const livres = sairam.slice();
+      const tempo = 260, curva = 'cubic-bezier(.2,.75,.2,1)';
+      chegaram.forEach(k => {
+        const p = para[k];
+        // de onde veio: a mesma peça mais perto; na promoção, um peão da mesma cor
+        const iguais = livres.filter(x => de[x] === p);
+        const cand = iguais.length ? iguais : livres.filter(x => de[x] === (p === p.toUpperCase() ? 'P' : 'p'));
+        const img = cel[k].querySelector('img');
+        if (!img) return;
+        // peça capturada nesta casa: um fantasma que some
+        if (de[k] && imgsAntes[k]) {
+          const fantasma = imgsAntes[k].cloneNode();
+          fantasma.style.zIndex = 1;
+          cel[k].insertBefore(fantasma, img);
+          fantasma.animate([{ opacity: 1 }, { opacity: 0 }], { duration: tempo, easing: 'ease-out' }).onfinish = () => fantasma.remove();
+        }
+        if (!cand.length) { img.animate([{ opacity: 0, transform: 'scale(.8)' }, { opacity: 1, transform: 'none' }], { duration: tempo, easing: curva }); return; }
+        const origem = cand.sort((a, b) => dist(a, k) - dist(b, k))[0];
+        livres.splice(livres.indexOf(origem), 1);
+        const a = pos(origem), b = pos(k);
+        img.style.zIndex = 3;
+        img.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: 'none' }], { duration: tempo, easing: curva })
+          .onfinish = () => { img.style.zIndex = ''; };
+      });
     }
     ctrl.addEventListener('click', e => {
       const b = e.target.closest('[data-ir]');

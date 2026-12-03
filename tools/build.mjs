@@ -315,7 +315,7 @@ const head = ({ titulo, descricao, url, tipo, ld }) => `<!doctype html>
 <link rel="stylesheet" href="/aprender.css?v=15">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 <script src="/menu.js" defer></script>
-<script src="/aprender.js?v=6" defer></script>
+<script src="/aprender.js?v=7" defer></script>
 </head>
 <!-- Página gerada por tools/build.mjs — edite o fragmento em tools/artigos/ e rode o build. -->`;
 
