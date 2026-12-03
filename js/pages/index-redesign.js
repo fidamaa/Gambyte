@@ -22,10 +22,15 @@
   const RE_USUARIO = /^@?[A-Za-z0-9_-]{2,30}$/;
   const RE_LICHESS = /lichess\.org\//i;
 
+  // Um PGN tem cabeçalhos [Tag "..."] ou lances numerados ("1. e4"). Ele
+  // pode trazer links dentro (Site, Link, ECOUrl), então é conferido antes
+  // dos links.
+  const RE_PGN = /^\s*\[\w+\s+"|(^|\s)1\.\s*(\.\.\s*)?[a-hNBRQKO]/;
   function tipo(v) {
     v = v.trim();
     if (!v) return '';
     if (RE_FEN.test(v)) return 'fen';
+    if (RE_PGN.test(v)) return 'pgn';
     if (RE_LICHESS.test(v)) return 'link';
     if (/chess\.com\//i.test(v)) return 'link-chesscom';
     if (RE_USUARIO.test(v)) return 'usuario';
@@ -42,8 +47,6 @@
 
   function crescer() {
     if (!campo) return;
-    campo.style.height = 'auto';
-    campo.style.height = Math.min(campo.scrollHeight, 168) + 'px';
     const t = tipo(campo.value);
     campo.classList.toggle('pgn', t === 'pgn' || t === 'fen');
     if (dica) dica.textContent = t === 'usuario' ? `Vamos listar as últimas partidas de ${campo.value.trim().replace(/^@/, '')} no ${siteNome()}.` : (DICAS[t] || '');

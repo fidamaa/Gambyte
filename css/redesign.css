@@ -538,3 +538,20 @@ body.em-analise .lances-vazio{display:none}
 .nav-btn:active:not(:disabled){transform:translateY(1px)}
 .nav-btn:disabled{opacity:.35}
 @media (max-width:520px){.nav-btn span{display:none}.nav-btn{height:50px}.nav-btn svg{width:24px; height:24px}}
+
+/* Campo da barra: tamanho fixo, mesmo com um PGN longo colado */
+#hero-input{height:46px; max-height:46px; overflow:hidden; white-space:pre}
+
+/* Cor do tabuleiro: botãozinho embaixo da barra de avaliação */
+.tab-cores-btn{margin-top:6px; width:30px; height:30px; display:grid; place-items:center; border-radius:9px; border:1px solid var(--linha); background:rgba(255,255,255,.03); color:var(--text3); cursor:pointer; transition:color .2s, border-color .2s, background .2s}
+.tab-cores-btn:hover,.tab-cores-btn[aria-expanded="true"]{color:#e9fff6; border-color:rgba(63,214,154,.5); background:rgba(63,214,154,.08)}
+.tab-cores-btn svg{width:16px; height:16px}
+.tab-cores-pop{position:absolute; z-index:1200; width:236px; padding:12px; border-radius:14px; border:1px solid var(--border2); background:rgba(12,16,18,.97); box-shadow:0 18px 40px rgba(0,0,0,.5); backdrop-filter:blur(10px); animation:tc-entra .16s ease-out}
+.tab-cores-pop[hidden]{display:none}
+@keyframes tc-entra{from{opacity:0; transform:translateY(4px)}}
+.tc-tit{margin:0 0 10px; font:600 12px 'Outfit',sans-serif; letter-spacing:.06em; text-transform:uppercase; color:var(--text3)}
+.tc-grade{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+.tc-grade button{display:flex; flex-direction:column; align-items:center; gap:5px; padding:6px 4px; border-radius:10px; border:1px solid transparent; background:none; color:var(--text2); font:500 11.5px 'Outfit',sans-serif; cursor:pointer}
+.tc-grade button:hover{background:rgba(255,255,255,.04)}
+.tc-grade button[aria-pressed="true"]{border-color:rgba(63,214,154,.55); background:rgba(63,214,154,.08); color:#e9fff6}
+.tc-mini{display:grid; grid-template-columns:repeat(3,14px); grid-template-rows:repeat(3,14px); border-radius:5px; overflow:hidden; box-shadow:0 0 0 1px rgba(255,255,255,.1)}

@@ -1,0 +1,69 @@
+/* Cores do tabuleiro de análise.
+   Um botãozinho embaixo da barra de avaliação abre um quadrinho com
+   algumas cores de tabuleiro. A escolha fica guardada no aparelho e vale
+   também no tabuleiro do Jogar contra o bot.
+   Depende de: board-ui.js (BoardUI.setCores). */
+(function () {
+  const KEY = 'gambyte_tabuleiro_v1';
+  const TEMAS = [
+    { id: 'esmeralda', nome: 'Esmeralda', claro: '#e4e9e3', escuro: '#6f8c80' },
+    { id: 'classico',  nome: 'Clássico',  claro: '#f0d9b5', escuro: '#b58863' },
+    { id: 'azul',      nome: 'Azul',      claro: '#dee3e6', escuro: '#7d96a8' },
+    { id: 'oliva',     nome: 'Oliva',     claro: '#ecebd4', escuro: '#86a06a' },
+    { id: 'lavanda',   nome: 'Lavanda',   claro: '#ece6f3', escuro: '#9282b0' },
+    { id: 'grafite',   nome: 'Grafite',   claro: '#c9ced3', escuro: '#5f6b75' },
+  ];
+  const ler = () => { try { return localStorage.getItem(KEY) || 'esmeralda'; } catch (e) { return 'esmeralda'; } };
+  const tema = id => TEMAS.find(t => t.id === id) || TEMAS[0];
+
+  function aplicar(id) {
+    const t = tema(id);
+    try { if (typeof BoardUI !== 'undefined' && BoardUI.setCores) BoardUI.setCores(t.claro, t.escuro); } catch (e) { /* tabuleiro ainda não existe */ }
+  }
+  aplicar(ler());
+
+  const barra = document.getElementById('eval-bar-wrapper');
+  if (!barra) return;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'tab-cores-btn';
+  btn.setAttribute('aria-label', 'Cor do tabuleiro');
+  btn.setAttribute('aria-haspopup', 'dialog');
+  btn.title = 'Cor do tabuleiro';
+  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.6-.8 1.6-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="7.8" r="1"/></svg>';
+  barra.appendChild(btn);
+
+  let pop = null;
+  const amostra = t => `<span class="tc-mini" aria-hidden="true">${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(k => `<i style="background:${k % 2 ? t.escuro : t.claro}"></i>`).join('')}</span>`;
+  function fechar() { if (pop) pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
+  function abrir() {
+    if (!pop) {
+      pop = document.createElement('div');
+      pop.className = 'tab-cores-pop';
+      pop.setAttribute('role', 'dialog');
+      pop.setAttribute('aria-label', 'Cor do tabuleiro');
+      document.body.appendChild(pop);
+      pop.addEventListener('click', e => {
+        const b = e.target.closest('[data-tema]');
+        if (!b) return;
+        try { localStorage.setItem(KEY, b.dataset.tema); } catch (er) { /* sem armazenamento */ }
+        aplicar(b.dataset.tema);
+        pop.querySelectorAll('[data-tema]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+      });
+    }
+    const atual = ler();
+    pop.innerHTML = '<p class="tc-tit">Cor do tabuleiro</p><div class="tc-grade">' +
+      TEMAS.map(t => `<button type="button" data-tema="${t.id}" aria-pressed="${t.id === atual}">${amostra(t)}<span>${t.nome}</span></button>`).join('') + '</div>';
+    pop.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+    const r = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+    const x = Math.max(8, Math.min(document.documentElement.clientWidth - w - 8, r.left));
+    const cima = r.top > h + 12;
+    pop.style.left = x + scrollX + 'px';
+    pop.style.top = (cima ? r.top - h - 8 : r.bottom + 8) + scrollY + 'px';
+  }
+  btn.addEventListener('click', e => { e.stopPropagation(); if (pop && !pop.hidden) fechar(); else abrir(); });
+  document.addEventListener('click', e => { if (pop && !pop.hidden && !e.target.closest('.tab-cores-pop, .tab-cores-btn')) fechar(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && pop && !pop.hidden) { fechar(); btn.focus(); } });
+  addEventListener('resize', fechar);
+})();

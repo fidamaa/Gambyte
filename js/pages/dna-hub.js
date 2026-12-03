@@ -50,47 +50,87 @@
     renderLista(ps);
   }
 
-  // Rating estimado depois de cada partida, com a faixa de 80%
-  function renderRating(ps) {
+  // Evolução do rating: em cada ponto, o rating estimado com as 10 partidas
+  // mais recentes até ali (assim a curva mostra o progresso, em vez de
+  // ficar presa às primeiras partidas). Marca o ponto de partida, o melhor
+  // momento e o agora. Pode ser só de um ritmo.
+  let hRitmo = '';
+  const JANELA = 10;
+  function renderRating(todas) {
     const svg = $('h-rating'); svg.innerHTML = '';
     const tip = $('h-rating-tip'); tip.hidden = true;
-    const ev = PlayerDNA.evolucaoRating(ps);
-    const W = Math.max(300, Math.round(svg.clientWidth || 800)), H = Math.round(svg.clientHeight || 240), pad = { l: 46, r: 12, t: 14, b: 26 };
+    const resumo = $('h-evo-resumo');
+    const ps = hRitmo ? todas.filter(p => PlayerDNA.grupoRitmo(p.ritmo) === hRitmo) : todas;
+    const ini = ps.length >= 6 ? 2 : 0;   // os primeiros pontos, com 1 ou 2 partidas, dizem pouco
+    const ev = ps.map((p, i) => { const r = PlayerDNA.rating(ps.slice(Math.max(0, i - JANELA + 1), i + 1)); return { i, valor: r.valor, min: r.min, max: r.max }; }).slice(ini);
+    const W = Math.max(300, Math.round(svg.clientWidth || 800)), H = Math.round(svg.clientHeight || 240), pad = { l: 46, r: 16, t: 26, b: 26 };
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    $('h-rating-sub').textContent = ev.length ? `Agora: ${ev[ev.length - 1].valor} (${ev[ev.length - 1].min}–${ev[ev.length - 1].max})` : '';
-    if (ev.length < 2) { const t = el('text', { x: W / 2, y: H / 2, 'text-anchor': 'middle', class: 'ev-rot' }, svg); t.textContent = 'A curva aparece a partir da segunda partida.'; return; }
+    const nomeR = { bullet: 'Bullet', blitz: 'Blitz', rapida: 'Rápida' }[hRitmo];
+    if (ev.length < 2) {
+      resumo.innerHTML = '';
+      const t = el('text', { x: W / 2, y: H / 2, 'text-anchor': 'middle', class: 'ev-rot' }, svg);
+      t.textContent = ps.length ? `Com ${ps.length} ${ps.length === 1 ? 'partida' : 'partidas'}${nomeR ? ' de ' + nomeR : ''}, ainda não dá para mostrar a evolução.` : `Nenhuma partida${nomeR ? ' de ' + nomeR : ''} no DNA ainda.`;
+      return;
+    }
+    const comeco = ev[0], agora = ev[ev.length - 1];
+    const melhor = ev.reduce((m, e) => e.valor > m.valor ? e : m, ev[0]);
+    const dif = agora.valor - comeco.valor;
+    const dataDe = e => { const d = new Date(ps[e.i].quando); return isNaN(d) ? '' : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }); };
+    resumo.innerHTML = `
+      <div><span>Ponto de partida</span><b>${comeco.valor}</b><small>${dataDe(comeco)}</small></div>
+      <div class="h-evo-seta" aria-hidden="true">→</div>
+      <div><span>Agora</span><b>${agora.valor}</b><small>${dataDe(agora)}</small></div>
+      <div class="h-evo-dif ${dif > 0 ? 'sobe' : dif < 0 ? 'desce' : ''}"><span>Evolução</span><b>${dif > 0 ? '+' : ''}${dif}</b><small>em ${ps.length - ini} partidas</small></div>
+      <div><span>Melhor momento</span><b>${melhor.valor}</b><small>${dataDe(melhor)}</small></div>`;
     let lo = Math.min(...ev.map(e => e.min)), hi = Math.max(...ev.map(e => e.max));
     lo = Math.max(100, Math.floor((lo - 50) / 100) * 100); hi = Math.ceil((hi + 50) / 100) * 100;
-    const X = i => pad.l + i / (ev.length - 1) * (W - pad.l - pad.r);
+    const X = k => pad.l + k / (ev.length - 1) * (W - pad.l - pad.r);
     const Y = v => pad.t + (1 - (v - lo) / (hi - lo || 1)) * (H - pad.t - pad.b);
     for (let k = 0; k <= 4; k++) {
       const v = lo + (hi - lo) * k / 4, y = Y(v);
       el('line', { class: 'ev-grade', x1: pad.l, x2: W - pad.r, y1: y, y2: y }, svg);
       el('text', { class: 'ev-rot', x: pad.l - 8, y: y + 4, 'text-anchor': 'end' }, svg).textContent = Math.round(v);
     }
-    const faixa = ev.map((e, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(e.max).toFixed(1)}`).join('') +
+    const faixa = ev.map((e, k) => `${k ? 'L' : 'M'}${X(k).toFixed(1)},${Y(e.max).toFixed(1)}`).join('') +
       ev.slice().reverse().map((e, j) => `L${X(ev.length - 1 - j).toFixed(1)},${Y(e.min).toFixed(1)}`).join('') + 'Z';
     el('path', { d: faixa, fill: 'rgba(63,214,154,.12)' }, svg);
-    const linha = el('path', { class: 'ev-linha', d: ev.map((e, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(e.valor).toFixed(1)}`).join('') }, svg);
+    // linha tracejada do ponto de partida, para ver o quanto subiu
+    el('line', { x1: pad.l, x2: W - pad.r, y1: Y(comeco.valor), y2: Y(comeco.valor), stroke: 'rgba(255,255,255,.22)', 'stroke-dasharray': '4 5' }, svg);
+    const linha = el('path', { class: 'ev-linha', d: ev.map((e, k) => `${k ? 'L' : 'M'}${X(k).toFixed(1)},${Y(e.valor).toFixed(1)}`).join('') }, svg);
     if (!reduzir && linha.getTotalLength) {
       const c = linha.getTotalLength(); linha.style.strokeDasharray = c; linha.style.strokeDashoffset = c; linha.getBoundingClientRect();
       linha.style.transition = 'stroke-dashoffset 1.1s cubic-bezier(.2,.75,.2,1)'; requestAnimationFrame(() => { linha.style.strokeDashoffset = 0; });
     }
+    const marca = (k, txt, cls) => {
+      el('circle', { cx: X(k), cy: Y(ev[k].valor), r: 5, class: 'h-marca ' + cls }, svg);
+      const anc = k === 0 ? 'start' : k === ev.length - 1 ? 'end' : 'middle';
+      el('text', { x: X(k), y: Y(ev[k].valor) - 11, 'text-anchor': anc, class: 'h-marca-rot ' + cls }, svg).textContent = txt;
+    };
+    const kMelhor = ev.indexOf(melhor);
+    marca(0, `Início ${comeco.valor}`, 'ini');
+    if (kMelhor !== 0 && kMelhor !== ev.length - 1) marca(kMelhor, `Melhor ${melhor.valor}`, 'top');
+    marca(ev.length - 1, `Agora ${agora.valor}`, 'fim');
     const cursor = el('line', { class: 'ev-cursor', y1: pad.t, y2: H - pad.b, visibility: 'hidden' }, svg);
     const pt = el('circle', { class: 'ev-pt on', r: 5, visibility: 'hidden' }, svg);
     const alvo = el('rect', { x: pad.l, y: 0, width: W - pad.l - pad.r, height: H, fill: 'transparent' }, svg);
     const mover = e => {
       const r = svg.getBoundingClientRect();
-      const i = Math.max(0, Math.min(ev.length - 1, Math.round(((e.clientX - r.left) / r.width * W - pad.l) / (W - pad.l - pad.r) * (ev.length - 1))));
-      const p = ps[i], d = new Date(p.quando);
-      cursor.setAttribute('x1', X(i)); cursor.setAttribute('x2', X(i)); cursor.setAttribute('visibility', 'visible');
-      pt.setAttribute('cx', X(i)); pt.setAttribute('cy', Y(ev[i].valor)); pt.setAttribute('visibility', 'visible');
-      tip.innerHTML = `Depois da partida ${i + 1} · ${isNaN(d) ? '' : d.toLocaleDateString('pt-BR')}<br>Rating estimado <b>${ev[i].valor}</b> (${ev[i].min}–${ev[i].max})<br>contra ${esc(p.adv.nome)} · ${p.pontos === 1 ? 'vitória' : p.pontos === 0 ? 'derrota' : p.pontos === .5 ? 'empate' : 'sem resultado'}`;
-      tip.style.left = (X(i) / W * r.width) + 'px'; tip.style.top = (Y(ev[i].valor) / H * r.height) + 'px'; tip.hidden = false;
+      const k = Math.max(0, Math.min(ev.length - 1, Math.round(((e.clientX - r.left) / r.width * W - pad.l) / (W - pad.l - pad.r) * (ev.length - 1))));
+      const p = ps[ev[k].i], d = new Date(p.quando);
+      cursor.setAttribute('x1', X(k)); cursor.setAttribute('x2', X(k)); cursor.setAttribute('visibility', 'visible');
+      pt.setAttribute('cx', X(k)); pt.setAttribute('cy', Y(ev[k].valor)); pt.setAttribute('visibility', 'visible');
+      const desde = ev[k].valor - comeco.valor;
+      tip.innerHTML = `Partida ${ev[k].i + 1}${nomeR ? ' de ' + nomeR : ''} · ${isNaN(d) ? '' : d.toLocaleDateString('pt-BR')}<br>Rating estimado <b>${ev[k].valor}</b> (${ev[k].min}–${ev[k].max})<br>${desde ? `${desde > 0 ? '+' : ''}${desde} desde o início · ` : ''}contra ${esc(p.adv.nome)} · ${p.pontos === 1 ? 'vitória' : p.pontos === 0 ? 'derrota' : p.pontos === .5 ? 'empate' : 'sem resultado'}`;
+      tip.style.left = (X(k) / W * r.width) + 'px'; tip.style.top = (Y(ev[k].valor) / H * r.height) + 'px'; tip.hidden = false;
     };
     alvo.addEventListener('pointermove', mover); alvo.addEventListener('pointerdown', mover);
     alvo.addEventListener('pointerleave', () => { tip.hidden = true; cursor.setAttribute('visibility', 'hidden'); pt.setAttribute('visibility', 'hidden'); });
   }
+  document.querySelectorAll('[data-hrit]').forEach(b => b.addEventListener('click', () => {
+    hRitmo = b.dataset.hrit;
+    document.querySelectorAll('[data-hrit]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    renderRating(partidas());
+  }));
 
   // Últimas N partidas contra as N anteriores
   function renderComparacao(ps) {

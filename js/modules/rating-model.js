@@ -85,6 +85,10 @@ const RatingModel = (() => {
   // ══════════════════════════════════════════════════════════════
   const NIV_A = -1890, NIV_PREC = 0.347, NIV_EQ = 819, NIV_PISO = 100;
   const NIV_ADV = 0.2, NIV_DIF = 20, NIV_ELO = 0.5;
+  // 2026-12-03, pedido do dono: os níveis estavam um pouco baixos (94% de
+  // precisão num bullet entre jogadores de ~900 dava só 1450). Os dois
+  // lados sobem 125 pontos, depois de todo o resto do cálculo.
+  const NIV_BONUS = 125;
 
   function _base(lado) {
     const c = _curva(Math.max(0, Math.min(100, lado.accuracy)));
@@ -96,7 +100,7 @@ const RatingModel = (() => {
     const anc = _base(adv) + Math.max(-400, Math.min(400, NIV_DIF * (eu.accuracy - adv.accuracy)));
     let r = _base(eu) * (1 - NIV_ADV) + anc * NIV_ADV;
     if (eloConhecido > 0) r = r * (1 - NIV_ELO) + eloConhecido * NIV_ELO;
-    return r;
+    return r + NIV_BONUS;
   }
 
   function estimarPartida(w, b, ctx) {

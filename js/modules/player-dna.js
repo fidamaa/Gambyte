@@ -161,7 +161,7 @@ const PlayerDNA = (() => {
     const pgnCurto = parsedGame.startFEN ? '' : cab + String.fromCharCode(10, 10) + corpo + ' ' + (h.Result || '*');
     const abertura = ((document.getElementById('opening-name') || {}).textContent || '').replace(/Detectando.*|Fora de livro|Posição inicial/, '').trim();
     const item = {
-      v: 1, id: Date.now(), quando: new Date().toISOString(),
+      v: 1, nv: 2, id: Date.now(), quando: new Date().toISOString(),
       fonte: (meta && meta.fonte) || undefined, gameId: (meta && meta.gameId) || undefined,
       data: (h.UTCDate || h.Date || '').replace(/\?/g, '').replace(/\.+$/, ''),
       res: h.Result || '*', ritmo: h.TimeControl || '', site: h.Site || '', abertura,
@@ -250,7 +250,10 @@ const PlayerDNA = (() => {
       if (quero.has(norm(x.w && x.w.nome))) cor = 'w';
       else if (quero.has(norm(x.b && x.b.nome))) cor = 'b';
       if (!cor) return;
-      const eu = x[cor], adv = x[cor === 'w' ? 'b' : 'w'];
+      // Partidas guardadas antes de 03/12/2026 (sem nv: 2) recebem os mesmos
+      // +125 do nível que o RatingModel passou a dar.
+      const subir = l => l && !x.nv && l.nivel > 0 ? Object.assign({}, l, { nivel: l.nivel + 125 }) : l;
+      const eu = subir(x[cor]), adv = subir(x[cor === 'w' ? 'b' : 'w']);
       const r = x.res;
       const pontos = r === '1/2-1/2' ? 0.5 : r === '1-0' ? (cor === 'w' ? 1 : 0) : r === '0-1' ? (cor === 'b' ? 1 : 0) : null;
       const quando = Date.parse((x.data || '').replace(/\./g, '-')) || Date.parse(x.quando) || x.id;

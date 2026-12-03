@@ -480,6 +480,9 @@ const BoardUI = (() => {
   function setHover(sq) { if (sq === _hoverSq) return; _hoverSq = sq || null; _forceRedraw(); }
   function pieceSrc(piece) { return piece ? `pieces/${PIECE_NAME[piece]}-${PIECE_COLOR[piece]}.svg` : ''; }
 
-  return { init, render, renderWithAnim, sqToXY, xyToSq, sqSize: () => sqSize,
+  // Cores das casas (escolha da pessoa, ver tabuleiro-cores.js)
+  function setCores(claro, escuro) { THEME.light = claro; THEME.dark = escuro; _forceRedraw(); }
+
+  return { init, render, renderWithAnim, setCores, sqToXY, xyToSq, sqSize: () => sqSize,
            setFlipped, isFlipped, canvasToSq, _forceRedraw, setDrag, setHover, setPremove, pieceSrc };
 })();
