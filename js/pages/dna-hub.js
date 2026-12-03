@@ -54,7 +54,8 @@
   // mais recentes até ali (assim a curva mostra o progresso, em vez de
   // ficar presa às primeiras partidas). Marca o ponto de partida, o melhor
   // momento e o agora. Pode ser só de um ritmo.
-  let hRitmo = '';
+  let hRitmo = '', hPeriodo = 0;   // período em dias (0 = tudo)
+  const DIA = 86400000;
   const JANELA = 10;
   function renderRating(todas) {
     const svg = $('h-rating'); svg.innerHTML = '';
@@ -62,7 +63,9 @@
     const resumo = $('h-evo-resumo');
     const ps = hRitmo ? todas.filter(p => PlayerDNA.grupoRitmo(p.ritmo) === hRitmo) : todas;
     const ini = ps.length >= 6 ? 2 : 0;   // os primeiros pontos, com 1 ou 2 partidas, dizem pouco
-    const ev = ps.map((p, i) => { const r = PlayerDNA.rating(ps.slice(Math.max(0, i - JANELA + 1), i + 1)); return { i, valor: r.valor, min: r.min, max: r.max }; }).slice(ini);
+    let ev = ps.map((p, i) => { const r = PlayerDNA.rating(ps.slice(Math.max(0, i - JANELA + 1), i + 1)); return { i, t: +p.quando || 0, valor: r.valor, min: r.min, max: r.max }; }).slice(ini);
+    // Período escolhido: conta a partir da partida mais recente
+    if (hPeriodo && ev.length) { const corte = ev[ev.length - 1].t - hPeriodo * DIA; ev = ev.filter(e => e.t >= corte); }
     const W = Math.max(300, Math.round(svg.clientWidth || 800)), H = Math.round(svg.clientHeight || 240), pad = { l: 46, r: 16, t: 26, b: 26 };
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     const nomeR = { bullet: 'Bullet', blitz: 'Blitz', rapida: 'Rápida' }[hRitmo];
@@ -75,16 +78,29 @@
     const comeco = ev[0], agora = ev[ev.length - 1];
     const melhor = ev.reduce((m, e) => e.valor > m.valor ? e : m, ev[0]);
     const dif = agora.valor - comeco.valor;
-    const dataDe = e => { const d = new Date(ps[e.i].quando); return isNaN(d) ? '' : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }); };
+    const dataDe = e => { const d = new Date(e.t); return !e.t || isNaN(d) ? '' : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' }); };
+    const dataLonga = e => { const d = new Date(e.t); return !e.t || isNaN(d) ? '?' : d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/ de /g, ' ').replace('.', ''); };
     resumo.innerHTML = `
       <div><span>Ponto de partida</span><b>${comeco.valor}</b><small>${dataDe(comeco)}</small></div>
       <div class="h-evo-seta" aria-hidden="true">→</div>
       <div><span>Agora</span><b>${agora.valor}</b><small>${dataDe(agora)}</small></div>
-      <div class="h-evo-dif ${dif > 0 ? 'sobe' : dif < 0 ? 'desce' : ''}"><span>Evolução</span><b>${dif > 0 ? '+' : ''}${dif}</b><small>em ${ps.length - ini} partidas</small></div>
+      <div class="h-evo-dif ${dif > 0 ? 'sobe' : dif < 0 ? 'desce' : ''}"><span>Evolução</span><b>${dif > 0 ? '+' : ''}${dif}</b><small>em ${ev.length} partidas</small></div>
+      <div><span>Tempo</span><b>${duracao(agora.t - comeco.t)}</b><small>${dataLonga(comeco)} a ${dataLonga(agora)}</small></div>
       <div><span>Melhor momento</span><b>${melhor.valor}</b><small>${dataDe(melhor)}</small></div>`;
     let lo = Math.min(...ev.map(e => e.min)), hi = Math.max(...ev.map(e => e.max));
     lo = Math.max(100, Math.floor((lo - 50) / 100) * 100); hi = Math.ceil((hi + 50) / 100) * 100;
-    const X = k => pad.l + k / (ev.length - 1) * (W - pad.l - pad.r);
+    const t0 = ev[0].t, t1 = ev[ev.length - 1].t, porTempo = t1 - t0 > DIA / 2 && ev.every(e => e.t);
+    const pos = k => porTempo ? (ev[k].t - t0) / (t1 - t0) : k / (ev.length - 1);
+    const X = k => pad.l + pos(k) * (W - pad.l - pad.r);
+    // Marcas do tempo embaixo: dias, meses ou anos, conforme o período
+    if (porTempo) {
+      const passo = escalaTempo(t1 - t0);
+      for (const t of passo.marcas(t0, t1)) {
+        const x = pad.l + (t - t0) / (t1 - t0) * (W - pad.l - pad.r);
+        el('line', { class: 'ev-grade', x1: x, x2: x, y1: pad.t, y2: H - pad.b, opacity: .5 }, svg);
+        el('text', { class: 'ev-rot', x, y: H - 6, 'text-anchor': 'middle' }, svg).textContent = passo.rotulo(new Date(t));
+      }
+    }
     const Y = v => pad.t + (1 - (v - lo) / (hi - lo || 1)) * (H - pad.t - pad.b);
     for (let k = 0; k <= 4; k++) {
       const v = lo + (hi - lo) * k / 4, y = Y(v);
@@ -115,7 +131,8 @@
     const alvo = el('rect', { x: pad.l, y: 0, width: W - pad.l - pad.r, height: H, fill: 'transparent' }, svg);
     const mover = e => {
       const r = svg.getBoundingClientRect();
-      const k = Math.max(0, Math.min(ev.length - 1, Math.round(((e.clientX - r.left) / r.width * W - pad.l) / (W - pad.l - pad.r) * (ev.length - 1))));
+      const xm = (e.clientX - r.left) / r.width * W;
+      let k = 0; ev.forEach((_, j) => { if (Math.abs(X(j) - xm) < Math.abs(X(k) - xm)) k = j; });
       const p = ps[ev[k].i], d = new Date(p.quando);
       cursor.setAttribute('x1', X(k)); cursor.setAttribute('x2', X(k)); cursor.setAttribute('visibility', 'visible');
       pt.setAttribute('cx', X(k)); pt.setAttribute('cy', Y(ev[k].valor)); pt.setAttribute('visibility', 'visible');
@@ -126,6 +143,36 @@
     alvo.addEventListener('pointermove', mover); alvo.addEventListener('pointerdown', mover);
     alvo.addEventListener('pointerleave', () => { tip.hidden = true; cursor.setAttribute('visibility', 'hidden'); pt.setAttribute('visibility', 'hidden'); });
   }
+  function duracao(ms) {
+    const dias = Math.max(0, Math.round(ms / DIA));
+    if (dias < 1) return 'hoje';
+    if (dias < 60) return `${dias} ${dias === 1 ? 'dia' : 'dias'}`;
+    const meses = Math.round(dias / 30.4);
+    if (meses < 24) return `${meses} meses`;
+    const anos = dias / 365.25;
+    return `${anos.toFixed(1).replace('.', ',').replace(',0', '')} anos`;
+  }
+  // Escala do eixo do tempo: até ~2 meses, dias; até ~2 anos, meses; depois, anos.
+  const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  function escalaTempo(ms) {
+    const dias = ms / DIA;
+    if (dias <= 62) {
+      const cada = dias <= 8 ? 1 : dias <= 16 ? 2 : dias <= 35 ? 7 : 14;
+      return { rotulo: d => `${d.getDate()}/${d.getMonth() + 1}`, marcas: (a, b) => { const out = []; const d = new Date(a); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + 1); for (; +d <= b; d.setDate(d.getDate() + cada)) out.push(+d); return out; } };
+    }
+    if (dias <= 730) {
+      const cada = dias <= 200 ? 1 : dias <= 400 ? 2 : 3;
+      // com mais de ~6 meses, todo mês leva o ano ("set/25"), para não confundir
+      return { rotulo: d => `${MES[d.getMonth()]}${dias > 200 || d.getMonth() === 0 ? '/' + String(d.getFullYear()).slice(2) : ''}`, marcas: (a, b) => { const out = []; const d = new Date(a); d.setDate(1); d.setHours(0, 0, 0, 0); d.setMonth(d.getMonth() + 1); for (; +d <= b; d.setMonth(d.getMonth() + cada)) out.push(+d); return out; } };
+    }
+    const cada = dias <= 3650 ? 1 : 2;
+    return { rotulo: d => String(d.getFullYear()), marcas: (a, b) => { const out = []; const d = new Date(new Date(a).getFullYear() + 1, 0, 1); for (; +d <= b; d.setFullYear(d.getFullYear() + cada)) out.push(+d); return out; } };
+  }
+  document.querySelectorAll('[data-hper]').forEach(b => b.addEventListener('click', () => {
+    hPeriodo = +b.dataset.hper;
+    document.querySelectorAll('[data-hper]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    renderRating(partidas());
+  }));
   document.querySelectorAll('[data-hrit]').forEach(b => b.addEventListener('click', () => {
     hRitmo = b.dataset.hrit;
     document.querySelectorAll('[data-hrit]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));

@@ -207,3 +207,5 @@ body.dna-modo-exemplo .dna-quem{display:none}
 .h-marca-rot{font:600 11.5px 'JetBrains Mono',monospace; paint-order:stroke; stroke:#0b0f11; stroke-width:4px}
 .h-marca-rot.ini{fill:#d5dfdb} .h-marca-rot.fim{fill:#8ff0c4} .h-marca-rot.top{fill:#f5d98a}
 .h-topo .dna-evo{height:220px}
+.h-evo-per{margin-top:10px}
+.h-topo .h-rating-bloco .dna-evo{height:240px}
