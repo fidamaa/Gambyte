@@ -7,6 +7,7 @@
   const IC = {
     analisar: '<path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/>',
     jogar: '<polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><path d="M5 14l4 4"/><path d="M7 17l-3 3"/><path d="M3 19l2 2"/>',
+    puzzles: '<path d="M19.44 7.85c-.05.32.06.65.29.88l1.57 1.57a2.4 2.4 0 0 1 0 3.4l-1.61 1.61a.98.98 0 0 1-.84.28c-.47-.07-.8-.48-.97-.93a2.5 2.5 0 1 0-3.21 3.21c.45.17.86.5.93.97a.98.98 0 0 1-.28.84l-1.61 1.61a2.4 2.4 0 0 1-3.4 0l-1.57-1.57a1.03 1.03 0 0 0-.88-.29c-.49.07-.84.5-1.02.97a2.5 2.5 0 1 1-3.24-3.24c.46-.18.9-.53.97-1.02a1.03 1.03 0 0 0-.29-.88l-1.57-1.57a2.4 2.4 0 0 1 0-3.4L4.23 8.77c.24-.24.58-.35.92-.3.51.08.88.53 1.07 1.01a2.5 2.5 0 1 0 3.26-3.26c-.48-.2-.93-.56-1.01-1.07-.05-.34.06-.68.3-.92L10.3 2.7a2.4 2.4 0 0 1 3.4 0l1.57 1.57c.23.23.56.34.88.29.49-.07.84-.5 1.02-.97a2.5 2.5 0 1 1 3.24 3.24c-.46.18-.9.53-.97 1.02z"/>',
     aprender: '<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',
     'como-usar': '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14"/><path d="M15 6v14"/>',
     sobre: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
@@ -24,9 +25,10 @@
   const PAGINAS = [
     { id: 'analisar', href: '/', nome: 'Analisar partida', aba: 'Analisar' },
     { id: 'jogar', href: '/jogar', nome: 'Jogar contra o bot', aba: 'Jogar' },
+    { id: 'puzzles', href: '/puzzles', nome: 'Puzzles', aba: 'Puzzles' },
     { id: 'dna', href: '/dna', nome: 'Seu DNA no xadrez', aba: 'DNA' },
     { id: 'aprender', href: '/aprender/', nome: 'Aprender xadrez', aba: 'Aprender' },
-    { id: 'como-usar', href: '/como-usar', nome: 'Guia de análise', aba: 'Guia', mais: true },
+    { id: 'como-usar', href: '/como-usar', nome: 'Guia de análise', mais: true },
     { id: 'sobre', href: '/sobre', nome: 'Sobre', mais: true },
     { id: 'contato', href: '/contato', nome: 'Contato', mais: true },
   ];
@@ -370,6 +372,14 @@
       const a = document.createElement('a');
       a.href = '/dna'; a.innerHTML = 'Seu DNA';
       if (atual === 'dna') a.setAttribute('aria-current', 'page');
+      if (jogar) jogar.after(a); else links.append(a);
+    }
+    // "Puzzles" logo depois de "Jogar".
+    if (!links.querySelector('a[href="/puzzles"],a[href="puzzles"],a[href="../puzzles"]')) {
+      const jogar = links.querySelector('a[href="/jogar"],a[href="jogar"],a[href="../jogar"]');
+      const a = document.createElement('a');
+      a.href = '/puzzles'; a.textContent = 'Puzzles';
+      if (atual === 'puzzles') a.setAttribute('aria-current', 'page');
       if (jogar) jogar.after(a); else links.append(a);
     }
     // Ícone pequeno em cada página da barra (os do "Mais" entram em montarMais).

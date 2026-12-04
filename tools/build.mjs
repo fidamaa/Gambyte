@@ -74,8 +74,6 @@ const NIVEIS = [
     ['glossario', 'exportar-pgn', 'como-o-gambyte-classifica']],
 ];
 const nivelDe = slug => NIVEIS.find(n => n[3].includes(slug));
-const TEMAS_PZ = { mate: 'Padrões de mate', garfo: 'Garfo', cravada: 'Cravada e espeto', descoberto: 'Ataque descoberto', finais: 'Finais', aberturas: 'Aberturas e armadilhas', classicos: 'Partidas clássicas' };
-const NIVEL_PZ = ['', 'Iniciante', 'Intermediário', 'Avançado'];
 
 const erros = [];
 const falha = (arq, msg) => erros.push(`${arq}: ${msg}`);
@@ -195,25 +193,20 @@ function diagrama(arq, a) {
     cel += `<span class="${cls}"${coord}>${img}</span>`;
   }
   const vez = a.vez === 'nao' ? '' : `<span class="tab-vez ${st.turn === 'w' ? 'vb' : 'vp'}">${st.turn === 'w' ? 'Jogam as brancas' : 'Jogam as pretas'}</span>`;
-  // "Abrir no tabuleiro": o analisador abre o FEN no tabuleiro livre (/?fen=...)
-  const fenAqui = encodeURIComponent(PGNParser.boardToFen(st));
-  const abrir = `<div class="tab-links"><a class="tab-abrir" href="/?fen=${fenAqui}">${ic('tabuleiro')}<span>Abrir no tabuleiro</span></a>`
-    + `<a class="tab-abrir tab-jogar" href="/jogar?fen=${fenAqui}">${ic('robo')}<span>Jogar daqui</span></a></div>`;
   return `<figure class="tab-fig"${passos ? ` data-passos="${esc(JSON.stringify(passos))}"` : ''}><div class="tab" role="img" aria-label="Diagrama de xadrez: ${esc(pecas.join(', '))}.">${cel}</div>`
-    + `<div class="tab-acoes">${abrir}</div>`
     + `<figcaption>${vez}${a.leg ? `<span>${a.leg}</span>` : ''}</figcaption></figure>`;
 }
 let miniaturaAtual = null, diagramasAtual = 0;
 
 /* ── Ícones de traço fino (mesma família da barra de cima) ─────── */
 const ICONES = {
-  fundamentos: '<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
-  tatica: '<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
-  finais: '<path d="M4 22V4"/><path d="M4 4h13l-2.5 4.5L17 13H4"/>',
-  estrategia: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
-  aberturas: '<path d="M12 2v8"/><path d="m4.93 10.93 1.41 1.41"/><path d="M2 18h2"/><path d="M20 18h2"/><path d="m19.07 10.93-1.41 1.41"/><path d="M22 22H2"/><path d="m8 6 4-4 4 4"/><path d="M16 18a4 4 0 0 0-8 0"/>',
-  partidas: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/>',
-  gambyte: '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>',
+  fundamentos: '<circle cx="12" cy="5.5" r="2.5"/><path d="M9.5 10h5"/><path d="M10.5 10c0 2.8-.8 4.8-2 7h7c-1.2-2.2-2-4.2-2-7"/><rect x="6" y="17" width="12" height="4" rx="1"/>',
+  tatica: '<path d="M7 21h11"/><path d="M8.5 21c.3-3.6 2-5.6 3.5-7-2.2.4-4 0-5-1.5L10 8c.6-2 2-3.5 3-4l.5 2c2.5.6 4 3 4 6.5V21"/><path d="M12.5 9h.01"/>',
+  finais: '<path d="M12 2v5M9.5 4.5h5"/><path d="M8 11a4 4 0 0 1 8 0c0 2.4-.8 4.3-1.5 6h-5C8.8 15.3 8 13.4 8 11z"/><rect x="6" y="17" width="12" height="4" rx="1"/>',
+  estrategia: '<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',
+  aberturas: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 17V8"/><path d="m8.5 11.5 3.5-3.5 3.5 3.5"/>',
+  partidas: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 8.5h8M8 12.5h5"/>',
+  gambyte: '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/>',
   relogio: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
   tabuleiro: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
@@ -312,76 +305,106 @@ for (const n of NIVEIS) for (const s of n[3]) if (!porSlug[s]) falha('NIVEIS', `
 // ordem de estudo: os níveis em sequência
 const trilha = NIVEIS.flatMap(n => n[3]).map(s => porSlug[s]).filter(Boolean);
 
-/* ── Puzzles (tools/puzzles.json) ──────────────────────────────────
-   Cada lance é conferido pelo motor de regras. O jogador faz os lances
-   de índice par; os de índice ímpar são as respostas do adversário.
-   No último lance de um mate, qualquer mate é aceito; nos lances antes
-   dele, a solução precisa ser a única (o build confere o mate em 2).
-   "livre": a linha mostra a armadilha, mas a defesa não é forçada. */
-const puzzles = [];
+/* ── Puzzles ───────────────────────────────────────────────────────
+   Treino (/puzzles) e exercícios dos guias com posições de partidas reais
+   da base aberta de puzzles do Lichess (domínio público), escolhidas por
+   tools/selecionar-puzzles.py em tools/puzzles-reais.json. No formato do
+   Lichess o FEN é a posição antes do lance do adversário: o 1º lance é
+   dele, o resto é a solução. Cada lance é conferido pelo motor de regras;
+   puzzle com lance ilegal fica de fora.
+   Os guias também usam as combinações clássicas de tools/puzzles.json,
+   jogadas desde a posição inicial. No último lance de um mate, qualquer
+   mate é aceito; "livre": a linha mostra a armadilha, mas a defesa não é
+   forçada. */
+const TEMAS_TREINO = { mate: 'Mate', garfo: 'Garfo', cravada: 'Cravada', espeto: 'Espeto', descoberto: 'Ataque descoberto', pecasolta: 'Peça solta', desvio: 'Desvio', sacrificio: 'Sacrifício', promocao: 'Promoção', final: 'Finais', abertura: 'Abertura' };
+const reais = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'puzzles-reais.json'), 'utf8'));
+function conferirReal(nome, [id, fen, lances, rating, temas]) {
+  let f = completarFen(fen);
+  const m = lances.split(' '), f0 = f;
+  for (const u of m) {
+    const l = legais(f).find(x => x.uci === u);
+    if (!l) { falha(nome, `${id}: lance ilegal ${u}`); return null; }
+    f = l.fen;
+  }
+  return { id, f: f0, m, r: rating, t: temas ? temas.split(' ') : [], mate: ehMate(f) };
+}
+// Treino: um arquivo por faixa de 100 pontos, carregado sob demanda pela página
+const DIR_PZ = path.join(ROOT, 'js', 'data', 'puzzles');
+const faixasPz = {};
+{
+  fs.rmSync(DIR_PZ, { recursive: true, force: true });
+  fs.mkdirSync(DIR_PZ, { recursive: true });
+  for (const p of reais.treino) {
+    const ok = conferirReal('puzzles-reais.json', p);
+    if (!ok) continue;
+    const fx = Math.floor(ok.r / 100);
+    (faixasPz[fx] = faixasPz[fx] || []).push([ok.id, ok.f, ok.m.join(' '), ok.r, ok.t.join(' ')]);
+  }
+  for (const [fx, l] of Object.entries(faixasPz)) fs.writeFileSync(path.join(DIR_PZ, `f${fx}.json`), JSON.stringify(l));
+}
+const totalTreino = Object.values(faixasPz).reduce((n, l) => n + l.length, 0);
+
+// Exercícios dos guias: posições reais do tema + as partidas clássicas
+const TITULO_GUIA = {
+  'garfo': 'Ache o garfo', 'cravada-e-espeto': 'Ache a cravada ou o espeto', 'ataque-descoberto': 'Ache o ataque descoberto',
+  'padroes-de-mate': 'Ache o mate', 'pecas-indefesas': 'Ache a peça solta', 'valor-das-pecas': 'Ganhe material',
+  'finais-de-rei-e-peao': 'Final de rei e peão', 'finais-de-torre': 'Final de torre', 'estrutura-de-peoes': 'O peão avançado decide',
+  'principios-de-abertura': 'Castigue o erro na abertura',
+};
+const objDe = (mate, n) => mate ? `Mate em ${n}.` : n > 1 ? 'Ache a sequência que ganha.' : 'Ache o melhor lance.';
+const pzGuia = {};
+for (const [slug, lista] of Object.entries(reais.artigos)) {
+  if (!porSlug[slug]) { falha('puzzles-reais.json', `artigo inexistente: ${slug}`); continue; }
+  for (const p of lista) {
+    const ok = conferirReal(`puzzles-reais.json (${slug})`, p);
+    if (!ok) continue;
+    const n = ok.m.length / 2;
+    (pzGuia[slug] = pzGuia[slug] || []).push({
+      id: 'l' + ok.id, titulo: TITULO_GUIA[slug] || 'Ache o melhor lance', fonte: `Partida real · dificuldade ${ok.r}`,
+      explica: 'Posição de uma partida real jogada no Lichess. O lance do adversário, feito sozinho no começo, abriu a chance.',
+      dados: { f: ok.f, m: ok.m, o: 1, obj: objDe(ok.mate, n) },
+    });
+  }
+}
 {
   const ARQ = 'puzzles.json';
   let lista = [];
   try { lista = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', ARQ), 'utf8')); } catch (e) { falha(ARQ, 'JSON inválido: ' + e.message); }
-  const ids = new Set();
   for (const p of lista) {
     const nome = `${ARQ} (${p.id})`;
-    for (const k of ['id', 'titulo', 'tema', 'nivel', 'lances', 'dica', 'explica']) if (p[k] == null) falha(nome, `sem "${k}"`);
-    if (ids.has(p.id)) falha(nome, 'id repetido');
-    ids.add(p.id);
-    if (!TEMAS_PZ[p.tema]) falha(nome, `tema desconhecido: ${p.tema}`);
-    if (p.artigo && !porSlug[p.artigo]) falha(nome, `artigo inexistente: ${p.artigo}`);
-    let fen0;
-    if (p.fen) fen0 = completarFen(p.fen);
-    else { const r = jogar(nome, PGNParser.INITIAL_FEN, p.inicio || ''); if (!r) continue; fen0 = r.fen; }
-    const st0 = PGNParser.fenToBoard(fen0);
-    if (PGNParser.isInCheck(st0.board, st0.turn !== 'w')) { falha(nome, 'posição impossível (lado sem a vez em xeque)'); continue; }
+    for (const k of ['id', 'titulo', 'artigo', 'lances', 'dica', 'explica']) if (p[k] == null) falha(nome, `sem "${k}"`);
+    if (!porSlug[p.artigo]) { falha(nome, `artigo inexistente: ${p.artigo}`); continue; }
+    const r = jogar(nome, PGNParser.INITIAL_FEN, p.inicio || '');
+    if (!r) continue;
+    const fen0 = r.fen;
     const sans = p.lances.replace(/\d+\.(\.\.)?/g, ' ').split(/\s+/).filter(Boolean);
     if (sans.length % 2 !== 1) { falha(nome, 'a sequência precisa terminar num lance do jogador'); continue; }
     const mate = sans[sans.length - 1].endsWith('#');
-    const F = [fen0], U = [], S = [], OK = [], LG = [];
-    let fen = fen0, num = +fen0.split(' ')[5] || 1, ok = true;
-    for (let i = 0; i < sans.length && ok; i++) {
-      const possiveis = legais(fen);
+    const U = [];
+    let fen = fen0, ok = true;
+    for (let i = 0; i < sans.length; i++) {
       const m = acharSan(fen, sans[i]);
       if (!m) { falha(nome, `lance ilegal "${sans[i]}" (FEN ${fen})`); ok = false; break; }
       const marca = s => (s.endsWith('#') ? '#' : s.includes('+') ? '+' : '');
       if (marca(sans[i]) !== marca(m.san)) falha(nome, `"${sans[i]}" anotado errado: o certo é "${m.san}"`);
-      const brancas = fen.split(' ')[1] === 'w';
-      S.push(brancas ? `${num}. ${m.san}` : `${num}... ${m.san}`);
-      if (!brancas) num++;
-      if (i % 2 === 0) {
-        const mapa = {};
-        for (const l of possiveis) {
-          const de = l.uci.slice(0, 2), para = l.uci.slice(2, 4);
-          mapa[de] = mapa[de] || [];
-          if (!mapa[de].includes(para)) mapa[de].push(para);
-        }
-        LG.push(Object.fromEntries(Object.entries(mapa).map(([k, v]) => [k, v.join('')])));
-        const outrosMates = possiveis.filter(l => l.uci !== m.uci && ehMate(l.fen));
-        if (i === sans.length - 1) OK.push(mate ? possiveis.filter(l => ehMate(l.fen)).map(l => l.uci) : [m.uci]);
-        else {
-          if (outrosMates.length) falha(nome, `${outrosMates[0].san} já dá mate antes da solução`);
-          if (mate && !p.livre && sans.length - i === 3) {
-            const dm = lancesDeMate(fen, 2).map(l => l.uci);
-            if (dm.length !== 1 || dm[0] !== m.uci) falha(nome, `o mate em 2 não é único: ${lancesDeMate(fen, 2).map(l => l.san).join(', ') || 'nenhum'}`);
-          }
-          OK.push([m.uci]);
+      if (i % 2 === 0 && i < sans.length - 1) {
+        const outro = legais(fen).find(l => l.uci !== m.uci && ehMate(l.fen));
+        if (outro) falha(nome, `${outro.san} já dá mate antes da solução`);
+        if (mate && !p.livre && sans.length - i === 3) {
+          const dm = lancesDeMate(fen, 2).map(l => l.uci);
+          if (dm.length !== 1 || dm[0] !== m.uci) falha(nome, `o mate em 2 não é único: ${lancesDeMate(fen, 2).map(l => l.san).join(', ') || 'nenhum'}`);
         }
       }
       U.push(m.uci);
       fen = m.fen;
-      F.push(fen);
     }
     if (!ok) continue;
     if (mate && !ehMate(fen)) falha(nome, 'termina com # mas não é mate');
-    const lado = fen0.split(' ')[1] === 'w' ? 'Brancas' : 'Pretas';
-    const nJog = (sans.length + 1) / 2;
-    const obj = p.obj || (mate ? `${lado} jogam e dão mate em ${nJog}.` : `${lado} jogam e ganham material.`);
-    puzzles.push({ ...p, fen0, obj, dados: { id: p.id, t: p.titulo, tema: p.tema, n: p.nivel, a: p.artigo || '', obj, f: F, u: U, s: S, ok: OK, lg: LG } });
+    const obj = p.obj || objDe(mate, (sans.length + 1) / 2);
+    (pzGuia[p.artigo] = pzGuia[p.artigo] || []).push({ id: p.id, titulo: p.titulo, fonte: 'Partida clássica', dica: p.dica, explica: p.explica, dados: { f: fen0, m: U, o: 0, obj } });
   }
 }
-const puzzlesDe = slug => puzzles.filter(p => p.artigo === slug);
+const puzzlesDe = slug => pzGuia[slug] || [];
 
 /* ── Molde das páginas ─────────────────────────────────────────── */
 const NAV = atual => `<nav class="info-nav" aria-label="Navegação do Gambyte"><a class="info-brand" href="/" aria-label="Gambyte: página inicial"><img src="/logo.png" alt="" width="32" height="32"><span>Gambyte</span></a><div class="info-links">`
@@ -390,7 +413,7 @@ const NAV = atual => `<nav class="info-nav" aria-label="Navegação do Gambyte">
   + `<a class="nav-loja" href="/gambyte-premium">Gambyte Pro</a>`
   + `</div><div class="info-nav-side"><a class="nav-pro" href="/gambyte-premium">Gambyte Pro</a></div></nav>`;
 const FOOTER = `<footer class="info-footer"><div><strong>Gambyte</strong><p>Projeto independente de Rampini. Aprender com a prática.</p></div><nav aria-label="Informações institucionais"><a href="/sobre">Sobre</a><a href="/novidades">Novidades</a><a href="/aprender/">Aprender xadrez</a><a href="/como-usar">Guia de análise</a><a href="/gambyte-premium">Gambyte Pro</a><a href="/contato">Contato</a><a href="/privacidade">Privacidade</a><a href="/termos">Termos de Uso</a><a href="/licencas">Créditos e licença</a></nav><small>© 2026 Rampini · <a href="mailto:mrz0001474@gmail.com">mrz0001474@gmail.com</a></small></footer>`;
-const head = ({ titulo, descricao, url, tipo, ld }) => `<!doctype html>
+const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=9'] }) => `<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
@@ -411,10 +434,10 @@ const head = ({ titulo, descricao, url, tipo, ld }) => `<!doctype html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site-info.css?v=16"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#07090b"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
-<link rel="stylesheet" href="/aprender.css?v=16">
+<link rel="stylesheet" href="/aprender.css?v=17">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 <script src="/menu.js" defer></script>
-<script src="/aprender.js?v=8" defer></script>
+${js.map(j => `<script src="${j}" defer></script>`).join('')}
 </head>
 <!-- Página gerada por tools/build.mjs — edite o fragmento em tools/artigos/ e rode o build. -->`;
 
@@ -424,9 +447,9 @@ const cartao = a => `<a class="ap-card" href="/aprender/${a.meta.slug}" data-slu
   + `<span class="ap-card-txt"><span class="ap-card-cat">${nomeCat(a.meta.categoria)}<span class="ap-card-nivel" data-nivel="${nivelDe(a.meta.slug)[0]}">${nivelDe(a.meta.slug)[1]}</span></span><strong>${esc(a.meta.titulo)}</strong><span class="ap-card-desc">${esc(a.meta.descricao)}</span>`
   + `<span class="ap-card-pe"><span class="ap-card-min">${ic('relogio')}${a.meta.minutos} min de leitura</span><span class="ap-card-lido">${ic('check')}Lido</span></span></span></a>`;
 
-/* Tabuleiro do puzzle: visto do lado de quem joga, com data-sq em cada casa. */
-function tabPuzzle(fen) {
-  const st = PGNParser.fenToBoard(fen), virado = st.turn === 'b';
+/* Tabuleiro do puzzle: visto do lado de quem resolve, com data-sq em cada casa. */
+function tabPuzzle(fen, virado) {
+  const st = PGNParser.fenToBoard(fen);
   let cel = '';
   for (let i = 0; i < 64; i++) {
     const r = virado ? 7 - (i >> 3) : i >> 3, c = virado ? 7 - (i & 7) : i & 7;
@@ -437,18 +460,16 @@ function tabPuzzle(fen) {
   }
   return `<div class="tab" role="group" aria-label="Tabuleiro do exercício">${cel}</div>`;
 }
-const vezDe = fen => fen.split(' ')[1] === 'w' ? '<span class="tab-vez vb">Jogam as brancas</span>' : '<span class="tab-vez vp">Jogam as pretas</span>';
 function caixaPuzzle(p, n) {
-  const solucao = p.dados.s.join(' ');
-  return `<div class="pz" id="pz-${p.id}" data-pz="${p.id}"><div class="pz-tab">${tabPuzzle(p.fen0)}</div><div class="pz-lado">`
-    + `<p class="pz-kicker">${n ? `Exercício ${n} · ` : ''}${NIVEL_PZ[p.nivel]}</p><h3 class="pz-tit">${esc(p.titulo)}</h3>`
-    + `<p class="pz-obj">${vezDe(p.fen0)}${esc(p.obj)}</p>`
-    + `<p class="pz-msg" role="status" aria-live="polite">Toque na peça e depois na casa para onde ela vai.</p>`
-    + `<p class="pz-dica" hidden><strong>Dica:</strong> ${esc(p.dica)}</p>`
-    + `<div class="pz-expl" hidden><strong>Solução</strong> <span class="lances">${esc(solucao)}</span><p>${esc(p.explica)}</p></div>`
-    + `<div class="pz-bts"></div>`
-    + `<div class="pz-links"><a href="/?fen=${encodeURIComponent(p.fen0)}">${ic('tabuleiro')}Abrir no analisador</a><a href="/jogar?fen=${encodeURIComponent(p.fen0)}">${ic('robo')}Jogar contra o bot</a></div>`
-    + `</div></div>`;
+  const d = p.dados, vez = d.f.split(' ')[1], meu = d.o ? (vez === 'w' ? 'b' : 'w') : vez;
+  const lado = meu === 'w' ? '<span class="tab-vez vb">Você joga de brancas</span>' : '<span class="tab-vez vp">Você joga de pretas</span>';
+  return `<div class="pz" id="pz-${p.id}" data-pz="${p.id}"><div class="pz-tab">${tabPuzzle(d.f, meu === 'b')}</div><div class="pz-lado">`
+    + `<p class="pz-kicker">Exercício ${n} · ${esc(p.fonte)}</p><h3 class="pz-tit">${esc(p.titulo)}</h3>`
+    + `<p class="pz-obj">${lado}${d.o ? 'O adversário joga primeiro. ' : ''}${esc(d.obj)}</p>`
+    + `<p class="pz-msg" role="status" aria-live="polite">Toque na peça e depois na casa (ou arraste).</p>`
+    + (p.dica ? `<p class="pz-dica" hidden><strong>Dica:</strong> ${esc(p.dica)}</p>` : '')
+    + `<div class="pz-expl" hidden><strong>Solução:</strong> <span class="lances pz-linha"></span><p>${esc(p.explica)}</p></div>`
+    + `<div class="pz-bts"></div></div></div>`;
 }
 const guiasJSON = trilha.map(a => ({ s: a.meta.slug, t: a.meta.titulo, n: nivelDe(a.meta.slug)[0], m: a.meta.minutos }));
 const dadosJS = obj => `<script type="application/json" id="ap-dados">${JSON.stringify(obj).replace(/</g, '\u003c')}</script>`;
@@ -490,7 +511,7 @@ for (const art of artigos) {
     + (pzs.length ? `<a class="ap-chip ap-chip-link" href="#pratique">${ic('alvo')}${pzs.length} ${pzs.length > 1 ? 'exercícios' : 'exercício'}</a>` : '')
     + (art.diagramas ? `<span class="ap-chip">${ic('tabuleiro')}${art.diagramas} ${art.diagramas > 1 ? 'diagramas' : 'diagrama'}</span>` : '')
     + `</div>`;
-  const html = `${head({ titulo: meta.titulo, descricao: meta.descricao, url, tipo: 'article', ld })}
+  const html = `${head({ titulo: meta.titulo, descricao: meta.descricao, url, tipo: 'article', ld, js: pzs.length ? ['/js/modules/pgn-parser.js', '/js/puzzles-motor.js?v=1', '/aprender.js?v=9'] : undefined })}
 <body class="info-page ap-page ap-art" data-site="gambyte" data-slug="${meta.slug}">
 ${NAV('/aprender/')}
 <main class="info-content ap-content">
@@ -505,7 +526,7 @@ ${sumario}
 <div class="ap-corpo">
 ${corpo.trim()}
 </div>
-${pzs.length ? `<section class="ap-pratica" id="pratique" aria-labelledby="pratique-t"><h2 id="pratique-t">Pratique</h2><p>Agora é a sua vez. Faça os lances no tabuleiro: toque na peça e depois na casa (ou arraste). Se errar, o lance volta e você tenta de novo.</p>${pzs.map((p, k) => caixaPuzzle(p, k + 1)).join('')}<p class="ap-pratica-mais"><a class="btn-ap" href="/aprender/puzzles">${ic('alvo')}Treinar com todos os ${puzzles.length} puzzles</a></p></section>` : ''}
+${pzs.length ? `<section class="ap-pratica" id="pratique" aria-labelledby="pratique-t"><h2 id="pratique-t">Pratique</h2><p>Sua vez. Faça os lances no tabuleiro. Se errar, o lance volta e você tenta de novo.</p>${pzs.map((p, k) => caixaPuzzle(p, k + 1)).join('')}<p class="ap-pratica-mais"><a class="btn-ap" href="/puzzles">${ic('alvo')}Mais puzzles, no seu nível</a></p></section>` : ''}
 <div class="ap-fim"><button type="button" class="ap-lido-btn" data-lido hidden>${ic('check')}<span>Marcar como lido</span></button>${seq}</div>
 <aside class="ap-cta"><div><strong>Veja isso acontecer nas suas partidas</strong><p>Cole o PGN de um jogo seu e o Gambyte mostra, lance a lance, onde a avaliação mudou. É gratuito e roda no seu navegador.</p></div><a class="btn-ap btn-ap-solid" href="/">Analisar uma partida</a></aside>
 </article>
@@ -549,7 +570,6 @@ ${dadosJS({ guias: guiasJSON, pz: Object.fromEntries(pzs.map(p => [p.id, p.dados
         }).join('')}</ol></div>`;
     }).join('')}</div>`
     + `<p class="ap-consulta" id="trilha-consulta"><strong>Para consultar:</strong> ${NIVEIS.find(n => n[0] === 'consulta')[3].map(sl => `<a href="/aprender/${sl}">${esc(porSlug[sl].meta.titulo.split(':')[0])}</a>`).join(' · ')}</p></section>`;
-  const pzCTA = `<a class="ap-pz-cta" href="/aprender/puzzles"><span class="ap-pz-cta-ic">${ic('alvo')}</span><span class="ap-pz-cta-txt"><strong>Puzzles: ache a sequência certa</strong><span>${puzzles.length} posições de mate, garfo, cravada, finais e armadilhas de abertura. Você joga, o Gambyte corrige na hora.</span><small class="ap-pz-cta-n">${puzzles.length} puzzles · do iniciante ao avançado</small></span><span class="btn-ap btn-ap-solid">Treinar</span></a>`;
   const buscaHTML = `<div class="ap-busca" hidden><label class="ap-busca-campo">${ic('lupa')}<input type="search" placeholder="Buscar guia: garfo, roque, finais…" aria-label="Buscar guia" autocomplete="off"></label>`
     + `<div class="ap-filtros" role="group" aria-label="Filtrar guias"><button type="button" data-filtro="" aria-pressed="true">Todos</button>${niveisTrilha.map(([id, nome]) => `<button type="button" data-filtro="${id}" aria-pressed="false">${nome}</button>`).join('')}<button type="button" data-filtro="naolidos" aria-pressed="false">Não lidos</button></div></div>`
     + `<p class="ap-busca-vazio" hidden>Nenhum guia encontrado. Tente outra palavra.</p>`;
@@ -561,11 +581,10 @@ ${NAV('/aprender/')}
 <div class="ap-hero ap-hero-so">
 <div class="ap-prog" data-total="${artigos.length}">
 <div class="ap-prog-topo"><span class="ap-prog-anel" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5"/><circle class="ap-prog-arco" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="0 100"/></svg><b class="ap-prog-pct">0%</b></span><div><strong>Seu progresso</strong><span class="ap-prog-txt">Nenhum guia lido ainda. Os guias que você terminar ficam marcados aqui, neste aparelho.</span></div></div>
-<div class="ap-prog-bts"><a class="btn-ap btn-ap-solid ap-prog-btn" href="/aprender/${trilha[0].meta.slug}">Começar pelo primeiro guia</a><a class="btn-ap ap-prog-pz" href="/aprender/puzzles">${ic('alvo')}<span>Puzzles</span><small></small></a></div>
+<div class="ap-prog-bts"><a class="btn-ap btn-ap-solid ap-prog-btn" href="/aprender/${trilha[0].meta.slug}">Começar pelo primeiro guia</a></div>
 </div>
 </div>
 ${trilhaHTML}
-${pzCTA}
 <h2 class="ap-todos-t" id="todos">Todos os guias por tema</h2>
 ${buscaHTML}
 <nav class="ap-temas" aria-label="Temas">${temas}</nav>
@@ -578,52 +597,60 @@ ${secoes}
 <aside class="ap-cta"><div><strong>Do estudo para a prática</strong><p>Depois de ler, cole o PGN de uma partida sua e veja onde esses temas apareceram. A análise é gratuita e roda no seu navegador.</p></div><a class="btn-ap btn-ap-solid" href="/">Analisar uma partida</a></aside>
 </main>
 ${FOOTER}
-${dadosJS({ guias: guiasJSON, nPz: puzzles.length, pzIds: puzzles.map(p => p.id) })}
+${dadosJS({ guias: guiasJSON })}
 </body>
 </html>
 `);
 }
 
-/* ── Puzzles: treino com todas as posições ─────────────────────── */
+/* ── Puzzles (/puzzles): treino com rating, posições de partidas reais ── */
 {
-  const url = `${SITE}/aprender/puzzles`;
-  const titulo = 'Puzzles de xadrez: ache a sequência certa';
-  const descricao = `${puzzles.length} puzzles de xadrez em português, de mate em 1 a combinações clássicas, com dica, correção na hora e a explicação de cada solução.`;
+  const url = `${SITE}/puzzles`;
+  const titulo = 'Puzzles de xadrez com rating: posições de partidas reais';
+  const descricao = `${totalTreino} puzzles de xadrez de partidas reais, em português. Ache a sequência que ganha; seu rating sobe ou desce e a dificuldade acompanha o seu nível.`;
   const ld = [{ '@context': 'https://schema.org', '@type': 'WebPage', name: titulo, description: descricao, inLanguage: 'pt-BR', url },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Gambyte', item: SITE + '/' },
-      { '@type': 'ListItem', position: 2, name: 'Aprender xadrez', item: SITE + '/aprender/' },
-      { '@type': 'ListItem', position: 3, name: 'Puzzles', item: url }] }];
-  const temasUsados = Object.keys(TEMAS_PZ).filter(t => puzzles.some(p => p.tema === t));
-  const filtros = `<div class="pzt-filtros"><label class="pzt-sel"><span>Tema</span><select data-f="tema"><option value="">Todos os temas</option>${temasUsados.map(t => `<option value="${t}">${TEMAS_PZ[t]}</option>`).join('')}</select></label>`
-    + `<div class="pzt-grupo pzt-seg" role="group" aria-label="Nível"><button type="button" data-nivel="" aria-pressed="true">Todos</button>${[1, 2, 3].map(n => `<button type="button" data-nivel="${n}" aria-pressed="false">${NIVEL_PZ[n]}</button>`).join('')}</div>`
-    + `<label class="pzt-sel"><span>Mostrar</span><select data-f="modo"><option value="">Todos</option><option value="novos">Ainda não resolvidos</option><option value="revisar">Para revisar</option></select></label></div>`;
-  const lista = temasUsados.map(t => `<div class="pzt-lista-tema"><h3>${TEMAS_PZ[t]}</h3><ol>${puzzles.filter(p => p.tema === t).map(p => `<li><a href="#${p.id}" data-pz="${p.id}"><span class="pzt-est" aria-hidden="true"></span><span><strong>${esc(p.titulo)}</strong><small>${NIVEL_PZ[p.nivel]} · ${esc(p.obj)}</small></span></a></li>`).join('')}</ol></div>`).join('');
-  fs.writeFileSync(path.join(OUT, 'puzzles.html'), `${head({ titulo, descricao, url, tipo: 'website', ld })}
-<body class="info-page ap-page ap-pz-page" data-site="gambyte">
-${NAV('/aprender/')}
-<main class="info-content ap-content ap-hub">
-<p class="info-kicker"><a href="/aprender/">Aprender xadrez</a> / Puzzles</p>
-<h1>Puzzles de xadrez</h1>
-<p class="info-summary">Cada posição esconde uma sequência que ganha. Faça os lances no tabuleiro: acertou, o adversário responde e você continua; errou, o lance volta.</p>
-<section class="pzt" id="treino" aria-label="Treino de puzzles">
-${filtros}
-<div class="pzt-placar"><span><b class="pzt-resolvidos">0</b>/${puzzles.length} resolvidos</span><span><b class="pzt-seq">0</b> seguidos de primeira</span><span>recorde <b class="pzt-recorde">0</b></span><span><b class="pzt-prec">–</b> de primeira</span></div>
-<div class="pzt-palco"><noscript><p>Os puzzles precisam do JavaScript ligado. A lista abaixo mostra todas as posições.</p></noscript></div>
+      { '@type': 'ListItem', position: 2, name: 'Puzzles', item: url }] }];
+  const faixas = Object.keys(faixasPz).map(Number).sort((a, b) => a - b);
+  const temas = Object.keys(TEMAS_TREINO).filter(t => Object.values(faixasPz).some(l => l.some(p => p[4].split(' ').includes(t))));
+  fs.writeFileSync(path.join(ROOT, 'puzzles.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, js: ['/js/modules/pgn-parser.js', '/js/puzzles-motor.js?v=1', '/js/pages/puzzles.js?v=1'] })}
+<body class="info-page ap-page pzp-page" data-site="gambyte">
+${NAV('')}
+<main class="info-content ap-content pzp">
+<div class="pzp-topo">
+<div><h1>Puzzles</h1><p class="pzp-sub">Posições de partidas reais. Ache a sequência que ganha.</p></div>
+<a class="pzp-rating" href="/dna#dna-puzzles" title="Ver no seu DNA"><span>Seu rating</span><b class="pzp-r">1000</b><small class="pzp-delta"></small></a>
+</div>
+<section class="pzp-palco" aria-label="Puzzle">
+<div class="pz pzp-pz"><div class="pz-tab">${tabPuzzle(PGNParser.INITIAL_FEN, false)}</div><div class="pz-lado">
+<p class="pz-kicker">Carregando o puzzle…</p>
+<p class="pz-obj"></p>
+<p class="pz-msg" role="status" aria-live="polite"></p>
+<noscript><p>Os puzzles precisam do JavaScript ligado.</p></noscript>
+<div class="pz-expl" hidden><strong>Solução:</strong> <span class="lances pz-linha"></span></div>
+<div class="pz-bts"></div>
+<button type="button" class="btn-ap btn-ap-solid pzp-prox" hidden>Próximo puzzle</button>
+<div class="pzp-pe">
+<label class="pzt-sel"><span>Tema</span><select class="pzp-tema"><option value="">Todos os temas</option>${temas.map(t => `<option value="${t}">${TEMAS_TREINO[t]}</option>`).join('')}</select></label>
+<p class="pzp-placar"><span><b class="pzp-n">0</b> feitos</span><span><b class="pzp-seq">0</b> seguidos</span><span>recorde <b class="pzp-rec">0</b></span></p>
+</div>
+<ol class="pzp-hist" aria-label="Últimos puzzles"></ol>
+</div></div>
 </section>
-<section class="pzt-todos" aria-labelledby="pzt-todos-t"><h2 id="pzt-todos-t">Todos os puzzles</h2><p>Escolha qualquer um para resolver agora. O sinal ao lado mostra o que você já resolveu neste aparelho.</p><div class="pzt-lista">${lista}</div></section>
-<section class="ap-sobre"><h2>Como os puzzles funcionam</h2>
-<p>Cada posição esconde uma sequência que ganha: um mate, um garfo, uma cravada, uma armadilha de abertura. São ${puzzles.length} posições, do mate em um lance às combinações das partidas clássicas, separadas por tema e por nível.</p>
-<p>Você joga com o lado que tem a vez, sempre de baixo para cima no tabuleiro. Toque na peça e depois na casa para onde ela vai, ou arraste a peça. Os pontos mostram as casas permitidas.</p>
-<p>Quando a sequência tem mais de um lance, o adversário responde sozinho e você continua. Num mate, qualquer lance que dê mate vale. Um puzzle conta como resolvido de primeira quando você acerta sem errar, sem pedir dica e sem ver a resposta. Os que você errou ficam no filtro "Para revisar", para treinar de novo depois.</p>
-<p>Cada posição foi conferida pelo mesmo motor de regras do analisador do Gambyte: os lances são legais e, nos mates em dois, a solução é a única. Depois de resolver, leia a explicação e abra a posição no analisador ou jogue-a contra o bot para ver o que acontece com outros lances.</p></section>
-<aside class="ap-cta"><div><strong>Quer entender o tema primeiro?</strong><p>Os guias explicam cada padrão com diagramas que passam os lances. Cada puzzle também aparece no fim do guia do tema.</p></div><a class="btn-ap btn-ap-solid" href="/aprender/#trilha">Ver a trilha de estudo</a></aside>
+<section class="ap-sobre"><h2>Como funciona</h2>
+<p>Cada puzzle vem de uma partida real. O adversário faz um lance que abre uma chance, e você acha a sequência que aproveita. Toque na peça e depois na casa, ou arraste a peça.</p>
+<p>Você começa com 1000 de rating. Acertou, o rating sobe e os próximos ficam mais difíceis. Errou um lance ou viu a solução, ele desce e os próximos ficam mais fáceis. No começo o rating anda mais rápido, até chegar ao seu nível.</p>
+<p>São ${totalTreino} posições, de 400 a 2800 de dificuldade. Os puzzles que você já fez não voltam enquanto houver outros no seu nível. O rating e o histórico ficam guardados neste aparelho e aparecem no <a href="/dna">seu DNA</a>.</p>
+<p>As posições vêm da base aberta de puzzles do Lichess (domínio público) e cada lance foi conferido pelo motor de regras do Gambyte.</p></section>
+<aside class="ap-cta"><div><strong>Quer entender o tema primeiro?</strong><p>Os guias de tática explicam garfo, cravada, ataque descoberto e os padrões de mate, com diagramas.</p></div><a class="btn-ap btn-ap-solid" href="/aprender/#trilha">Ver os guias</a></aside>
 </main>
 ${FOOTER}
-${dadosJS({ guias: guiasJSON, pz: Object.fromEntries(puzzles.map(p => [p.id, { ...p.dados, dica: p.dica, ex: p.explica, ar: p.artigo ? porSlug[p.artigo].meta.titulo : '' }])) })}
+<script type="application/json" id="pz-faixas">${JSON.stringify({ f: faixas })}</script>
 </body>
 </html>
 `);
+  if (fs.existsSync(path.join(OUT, 'puzzles.html'))) fs.unlinkSync(path.join(OUT, 'puzzles.html'));
 }
 
 /* ── Partidas de exemplo para a página inicial ─────────────────── */
@@ -642,10 +669,10 @@ fs.writeFileSync(path.join(ROOT, 'js/data/sample-games.js'),
     if (!/<article>[\s\S]*<\/article>/.test(html)) throw new Error('como-usar.html sem <article>');
     fs.writeFileSync(pag, html.replace(/<article>[\s\S]*<\/article>/, () => '<article>\n' + corpo + '</article>'));
   }
-  const fixas = ['', 'jogar', 'dna', 'aprender/', 'aprender/puzzles', 'como-usar', 'sobre', 'novidades', 'contato', 'gambyte-premium', 'privacidade', 'termos', 'licencas'];
+  const fixas = ['', 'jogar', 'dna', 'aprender/', 'puzzles', 'como-usar', 'sobre', 'novidades', 'contato', 'gambyte-premium', 'privacidade', 'termos', 'licencas'];
   // lastmod de cada página = último commit do arquivo dela (o índice do Aprender usa o artigo mais recente)
   const recente = artigos.map(a => a.meta.atualizado).sort().pop();
-  const dataDe = u => u === 'aprender/' || u === 'aprender/puzzles' ? recente : ultimaData(u === '' ? 'index.html' : u + '.html');
+  const dataDe = u => u === 'aprender/' ? recente : ultimaData(u === '' ? 'index.html' : u + '.html');
   const urls = [...fixas.map(u => [u, dataDe(u)]), ...artigos.map(a => [`aprender/${a.meta.slug}`, a.meta.atualizado])];
   fs.writeFileSync(path.join(ROOT, 'sitemap.xml'),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`

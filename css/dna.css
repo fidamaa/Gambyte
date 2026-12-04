@@ -364,3 +364,14 @@
 .dna-metodo-det[open]>summary::after{content:' −'}
 .dna-metodo-det .dna-metodo-grade{margin-top:20px}
 @media (max-width:640px){.dna-sintese{padding:18px}}
+
+/* Rating de puzzles */
+.dna-pz{display:flex; align-items:center; justify-content:space-between; gap:12px 20px; flex-wrap:wrap; margin:0 0 18px; padding:16px 20px; border:1px solid var(--linha); border-radius:18px; background:rgba(12,16,19,.4)}
+body[data-hub="historico"] .dna-pz{display:none}
+.dna-pz-txt{min-width:0}
+.dna-pz-txt p{margin:6px 0 0; color:var(--text2); line-height:1.5}
+.dna-pz-nums{display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 16px; font-size:14.5px}
+.dna-pz-nums b{color:#f3f7f5}
+.dna-pz-r{font:600 30px/1 'Outfit',sans-serif; color:var(--accent)!important}
+.dna-pz-dica{font-size:14px; color:var(--text3)!important}
+@media(max-width:640px){.dna-pz{padding:14px 16px}.dna-pz .dna-btn{width:100%; justify-content:center}}

@@ -1,0 +1,334 @@
+/* Motor dos puzzles do Gambyte (página /puzzles e exercícios dos guias).
+   - Regras: lances legais e mate, em cima do pgn-parser.js do analisador.
+   - Puzzle: o jogador faz os lances no tabuleiro (toque ou arrasto) e
+     recebe a correção na hora; o adversário responde sozinho.
+   - Rating de puzzles guardado no aparelho (gambyte_puzzles), que o DNA mostra.
+   Depende de: js/modules/pgn-parser.js */
+(function () {
+  /* ── Regras ─────────────────────────────────────────────────────── */
+  const CASAS = [];
+  for (let r = 8; r >= 1; r--) for (const f of 'abcdefgh') CASAS.push(f + r);
+  const idx = sq => CASAS.indexOf(sq);
+  const branca = p => p !== '' && p === p.toUpperCase();
+
+  function legais(fen) {
+    const st = PGNParser.fenToBoard(fen), brancas = st.turn === 'w', out = [];
+    for (let i = 0; i < 64; i++) {
+      const p = st.board[i >> 3][i & 7];
+      if (!p || branca(p) !== brancas) continue;
+      const t = p.toUpperCase();
+      for (let j = 0; j < 64; j++) {
+        if (i === j) continue;
+        const dx = Math.abs((i & 7) - (j & 7)), dy = Math.abs((i >> 3) - (j >> 3));
+        if (t === 'N' && dx * dy !== 2) continue;
+        if (t === 'B' && dx !== dy) continue;
+        if (t === 'R' && dx && dy) continue;
+        if (t === 'Q' && dx && dy && dx !== dy) continue;
+        if (t === 'K' && (dy > 1 || dx > 2)) continue;
+        if (t === 'P' && (dx > 1 || dy > 2 || (brancas ? j > i : j < i))) continue;
+        const de = CASAS[i], para = CASAS[j];
+        if (t === 'K' && dx === 2) {
+          if (dy || PGNParser.isInCheck(st.board, brancas) || PGNParser.isSquareAttacked(st.board, CASAS[(i + j) / 2], !brancas)) continue;
+        }
+        const uci = de + para + (t === 'P' && /[18]$/.test(para) ? 'q' : '');
+        let novo = null;
+        try { novo = PGNParser.applyMoveUCI(st, uci); } catch (e) { novo = null; }
+        if (novo && !PGNParser.isInCheck(novo.board, brancas)) out.push({ uci, fen: PGNParser.boardToFen(novo) });
+      }
+    }
+    return out;
+  }
+  function jogar(fen, uci) {
+    const st = PGNParser.fenToBoard(fen);
+    const novo = PGNParser.applyMoveUCI(st, uci);
+    return novo ? PGNParser.boardToFen(novo) : null;
+  }
+  const emXeque = fen => { const st = PGNParser.fenToBoard(fen); return PGNParser.isInCheck(st.board, st.turn === 'w'); };
+  const ehMate = fen => emXeque(fen) && legais(fen).length === 0;
+  const san = (fen, uci) => PGNParser.uciToSan(PGNParser.fenToBoard(fen), uci);
+
+  /* ── Tabuleiro ──────────────────────────────────────────────────── */
+  const NOMES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
+  function casasDe(fen) {
+    const c = [];
+    for (const fil of fen.split(' ')[0].split('/')) for (const ch of fil) {
+      if (/\d/.test(ch)) for (let k = 0; k < +ch; k++) c.push('');
+      else c.push(ch);
+    }
+    return c;
+  }
+  function tabuleiroHTML(fen, virado) {
+    const casas = casasDe(fen);
+    let cel = '';
+    for (let i = 0; i < 64; i++) {
+      const k = virado ? 63 - i : i, sq = CASAS[k], p = casas[k];
+      const coord = ((i & 7) === 0 ? ` data-r="${sq[1]}"` : '') + ((i >> 3) === 7 ? ` data-f="${sq[0]}"` : '');
+      const img = p ? `<img src="/pieces/${NOMES[p.toLowerCase()]}-${branca(p) ? 'w' : 'b'}.svg" alt="" width="60" height="60" draggable="false">` : '';
+      cel += `<span class="c ${((k >> 3) + (k & 7)) % 2 ? 'cd' : 'cl'}" data-sq="${sq}"${coord}>${img}</span>`;
+    }
+    return `<div class="tab" role="group" aria-label="Tabuleiro do puzzle">${cel}</div>`;
+  }
+  function pintar(cel, casas) {
+    const antes = cel.map(c => c.querySelector('img:not(.fantasma)'));
+    cel.forEach((c, k) => {
+      const p = casas[k];
+      let img = c.querySelector('img:not(.fantasma)');
+      if (p) {
+        const src = `/pieces/${NOMES[p.toLowerCase()]}-${branca(p) ? 'w' : 'b'}.svg`;
+        if (!img) { img = document.createElement('img'); img.alt = ''; img.width = 60; img.height = 60; img.draggable = false; c.appendChild(img); }
+        if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+      } else if (img) img.remove();
+    });
+    return antes;
+  }
+  function animar(cel, de, para, imgsAntes) {
+    if (!cel[0].animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const sairam = [], chegaram = [];
+    for (let k = 0; k < 64; k++) {
+      if (de[k] && de[k] !== para[k]) sairam.push(k);
+      if (para[k] && para[k] !== de[k]) chegaram.push(k);
+    }
+    if (!chegaram.length || chegaram.length > 16) return;
+    const pos = k => cel[k].getBoundingClientRect();
+    const dist = (a, b) => Math.abs(a % 8 - b % 8) + Math.abs((a >> 3) - (b >> 3));
+    const livres = sairam.slice(), tempo = 240, curva = 'cubic-bezier(.2,.75,.2,1)';
+    chegaram.forEach(k => {
+      const p = para[k];
+      const iguais = livres.filter(x => de[x] === p);
+      const cand = iguais.length ? iguais : livres.filter(x => de[x] === (branca(p) ? 'P' : 'p'));
+      const img = cel[k].querySelector('img:not(.fantasma)');
+      if (!img) return;
+      if (de[k] && imgsAntes[k]) {
+        const f = imgsAntes[k].cloneNode();
+        f.classList.add('fantasma');
+        f.src = `/pieces/${NOMES[de[k].toLowerCase()]}-${branca(de[k]) ? 'w' : 'b'}.svg`;
+        f.style.zIndex = 1;
+        cel[k].insertBefore(f, img);
+        f.animate([{ opacity: 1 }, { opacity: 0 }], { duration: tempo, easing: 'ease-out' }).onfinish = () => f.remove();
+      }
+      if (!cand.length) return;
+      const origem = cand.sort((a, b) => dist(a, k) - dist(b, k))[0];
+      livres.splice(livres.indexOf(origem), 1);
+      const a = pos(origem), b = pos(k);
+      img.style.zIndex = 3;
+      img.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: 'none' }], { duration: tempo, easing: curva })
+        .onfinish = () => { img.style.zIndex = ''; };
+    });
+  }
+  const ICONES = {
+    luz: '<path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/>',
+    olho: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    refazer: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+    prox: '<path d="m9 18 6-6-6-6"/>',
+  };
+  const svg = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[n]}</svg>`;
+
+  /* ── Puzzle ─────────────────────────────────────────────────────────
+     d = { f: FEN inicial, m: [lances UCI], o: true se o 1º lance é do
+     adversário (puzzles de partidas reais: o lance dele cria a chance) }
+     op = { dica: mostra o botão Dica, aoErrar(), aoTerminar({acertou, limpo}) } */
+  function Puzzle(raiz, d, op) {
+    op = op || {};
+    const tab = raiz.querySelector('.tab');
+    const cel = [];
+    [...tab.children].forEach(c => { cel[idx(c.dataset.sq)] = c; });
+    const msgEl = raiz.querySelector('.pz-msg'), bts = raiz.querySelector('.pz-bts');
+    const dicaEl = raiz.querySelector('.pz-dica'), explEl = raiz.querySelector('.pz-expl');
+    const m = d.m, o = d.o ? 1 : 0;
+    const fens = [d.f];
+    for (const u of m) fens.push(jogar(fens[fens.length - 1], u));
+    const meu = fens[o].split(' ')[1];
+    const nome = meu === 'w' ? 'Brancas' : 'Pretas';
+    let k = 0, fen = d.f, casas = casasDe(d.f), sel = null, travado = true, fim = false, mapa = {};
+    let erros = 0, usouDica = false, viu = false, timers = [], arrasto = null;
+    raiz.classList.add('vivo');
+    bts.innerHTML = (op.dica ? `<button type="button" class="pz-bt" data-acao="dica">${svg('luz')}<span>Dica</span></button>` : '')
+      + `<button type="button" class="pz-bt" data-acao="resposta">${svg('olho')}<span>Ver solução</span></button>`
+      + `<button type="button" class="pz-bt" data-acao="recomecar" hidden>${svg('refazer')}<span>Tentar de novo</span></button>`;
+
+    const msg = (t, tipo) => { msgEl.textContent = t; msgEl.className = 'pz-msg' + (tipo ? ' ' + tipo : ''); };
+    function marcas(cls, lista) {
+      cel.forEach(c => c.classList.remove(cls));
+      (lista || []).forEach(sq => cel[idx(sq)] && cel[idx(sq)].classList.add(cls));
+    }
+    function mostrar(novoFen, animado) {
+      const antes = casas;
+      fen = novoFen; casas = casasDe(novoFen);
+      const imgs = pintar(cel, casas);
+      if (animado !== false) animar(cel, antes, casas, imgs);
+    }
+    function preparar() {
+      mapa = {};
+      for (const l of legais(fen)) (mapa[l.uci.slice(0, 2)] = mapa[l.uci.slice(0, 2)] || []).push(l.uci.slice(2, 4));
+    }
+    const ultimo = u => marcas('u', u ? [u.slice(0, 2), u.slice(2, 4)] : []);
+    const espera = (ms, f) => timers.push(setTimeout(f, ms));
+    const limpar = () => { timers.forEach(clearTimeout); timers = []; };
+    function selecionar(sq) {
+      sel = sq;
+      marcas('sel', [sq]);
+      const ds = mapa[sq] || [];
+      marcas('alvo', ds.filter(x => !casas[idx(x)]));
+      marcas('alvo-cap', ds.filter(x => casas[idx(x)]));
+    }
+    function soltar() { sel = null; marcas('sel'); marcas('alvo'); marcas('alvo-cap'); }
+
+    // lance do adversário (o primeiro, nos puzzles reais, ou a resposta)
+    function adversario(depois) {
+      mostrar(fens[k + 1]);
+      ultimo(m[k]);
+      k++;
+      depois && depois();
+    }
+    function suaVez(primeira) {
+      travado = false;
+      preparar();
+      msg(primeira ? `${nome} jogam. ${d.obj || 'Ache o melhor lance.'}` : 'Continue: qual é o próximo lance?', primeira ? '' : 'info');
+    }
+    function tentar(de, para, arrastado) {
+      if (travado || fim) return;
+      soltar(); marcas('h');
+      const p = casas[idx(de)], sol = m[k];
+      let uci = de + para;
+      if (/[Pp]/.test(p) && /[18]$/.test(para)) uci += sol.slice(0, 4) === uci && sol[4] ? sol[4] : 'q';
+      const depois = jogar(fen, uci);
+      const certo = uci === sol || (depois && ehMate(depois));
+      if (certo) {
+        mostrar(depois, !arrastado);
+        ultimo(uci);
+        marcas('certo', [para]);
+        k++;
+        if (k >= m.length || ehMate(depois)) { terminar(true); return; }
+        travado = true;
+        msg('Isso!', 'ok');
+        espera(550, () => { marcas('certo'); adversario(() => suaVez(false)); });
+      } else {
+        erros++;
+        if (op.aoErrar) op.aoErrar();
+        travado = true;
+        const voltar = fen;
+        mostrar(depois, !arrastado);
+        marcas('errado', [para]);
+        msg(op.erro || 'Não é esse lance. Tente de novo.', 'erro');
+        raiz.classList.remove('treme'); void raiz.offsetWidth; raiz.classList.add('treme');
+        espera(800, () => { marcas('errado'); mostrar(voltar); ultimo(k ? m[k - 1] : null); travado = false; });
+      }
+    }
+    function terminar(acertou) {
+      fim = true; travado = true;
+      const limpo = acertou && !erros && !usouDica && !viu;
+      msg(acertou ? (limpo ? 'Resolvido de primeira!' : 'Resolvido!') : 'Esta é a solução.', acertou ? 'ok' : 'info');
+      if (explEl) {
+        explEl.hidden = false;
+        const linha = explEl.querySelector('.pz-linha');
+        if (linha && !linha.textContent) {
+          let f0 = d.f;
+          linha.textContent = m.map((u, i) => { const s = san(f0, u); const b = f0.split(' ')[1] === 'w', n = f0.split(' ')[5]; f0 = fens[i + 1]; return (b ? `${n}. ` : i === 0 ? `${n}... ` : '') + s; }).join(' ');
+        }
+      }
+      raiz.classList.add('feito');
+      bts.querySelectorAll('[data-acao="dica"],[data-acao="resposta"]').forEach(b => { b.hidden = true; });
+      bts.querySelector('[data-acao="recomecar"]').hidden = false;
+      if (op.aoTerminar) op.aoTerminar({ acertou, limpo });
+    }
+    function verSolucao() {
+      if (fim) return;
+      viu = true; travado = true;
+      soltar(); marcas('h');
+      if (op.aoErrar) op.aoErrar();
+      const passo = () => { if (k >= m.length) { terminar(false); return; } mostrar(fens[k + 1]); ultimo(m[k]); k++; espera(750, passo); };
+      espera(200, passo);
+    }
+    function comecar() {
+      limpar();
+      k = 0; erros = 0; usouDica = false; viu = false; fim = false; travado = true;
+      raiz.classList.remove('feito');
+      soltar(); ['h', 'u', 'certo', 'errado'].forEach(c => marcas(c));
+      mostrar(d.f, false);
+      if (dicaEl) dicaEl.hidden = true;
+      if (explEl) explEl.hidden = true;
+      bts.querySelectorAll('[data-acao="dica"],[data-acao="resposta"]').forEach(b => { b.hidden = false; });
+      bts.querySelector('[data-acao="recomecar"]').hidden = true;
+      if (o) { msg('O adversário joga…'); espera(600, () => adversario(() => suaVez(true))); }
+      else suaVez(true);
+    }
+    bts.addEventListener('click', e => {
+      const b = e.target.closest('[data-acao]');
+      if (!b) return;
+      if (b.dataset.acao === 'dica' && !fim && !travado) {
+        usouDica = true;
+        if (dicaEl) dicaEl.hidden = false;
+        marcas('h', [m[k].slice(0, 2)]);
+        msg('A peça marcada é a que se mexe.', 'info');
+      }
+      if (b.dataset.acao === 'resposta') verSolucao();
+      if (b.dataset.acao === 'recomecar') { if (op.aoRecomecar) op.aoRecomecar(); comecar(); }
+    });
+
+    const casaEm = (x, y) => { const el = document.elementFromPoint(x, y); const c = el && el.closest('[data-sq]'); return c && tab.contains(c) ? c.dataset.sq : null; };
+    tab.addEventListener('pointerdown', e => {
+      if (travado || fim || e.button > 0) return;
+      const c = e.target.closest('[data-sq]');
+      if (!c) return;
+      const sq = c.dataset.sq;
+      if (sel && (mapa[sel] || []).includes(sq)) { e.preventDefault(); tentar(sel, sq); return; }
+      if (mapa[sq]) {
+        e.preventDefault();
+        if (sel !== sq) selecionar(sq);
+        arrasto = { sq, x: e.clientX, y: e.clientY, img: c.querySelector('img:not(.fantasma)'), mov: false };
+        try { tab.setPointerCapture(e.pointerId); } catch (er) { /* ok */ }
+      } else soltar();
+    });
+    tab.addEventListener('pointermove', e => {
+      if (!arrasto || !arrasto.img) return;
+      const dx = e.clientX - arrasto.x, dy = e.clientY - arrasto.y;
+      if (!arrasto.mov && Math.hypot(dx, dy) < 6) return;
+      arrasto.mov = true;
+      Object.assign(arrasto.img.style, { zIndex: 5, pointerEvents: 'none', transform: `translate(${dx}px, ${dy}px) scale(1.12)` });
+      const s = casaEm(e.clientX, e.clientY);
+      marcas('sobre', s && (mapa[arrasto.sq] || []).includes(s) ? [s] : []);
+    });
+    function fimArrasto(e, valido) {
+      if (!arrasto) return;
+      const a = arrasto;
+      arrasto = null;
+      marcas('sobre');
+      if (a.img) Object.assign(a.img.style, { transform: '', zIndex: '', pointerEvents: '' });
+      if (!valido || !a.mov) return;
+      const s = casaEm(e.clientX, e.clientY);
+      if (s && s !== a.sq && (mapa[a.sq] || []).includes(s)) tentar(a.sq, s, true);
+    }
+    tab.addEventListener('pointerup', e => fimArrasto(e, true));
+    tab.addEventListener('pointercancel', e => fimArrasto(e, false));
+    tab.addEventListener('dragstart', e => e.preventDefault());
+    this.parar = limpar;
+    this.lado = meu;
+    comecar();
+  }
+
+  /* ── Rating de puzzles (no aparelho) ─────────────────────────────── */
+  const CHAVE = 'gambyte_puzzles';
+  function lerRating() {
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem(CHAVE) || 'null'); } catch (e) { s = null; }
+    s = s && typeof s === 'object' ? s : {};
+    return Object.assign({ r: 1000, n: 0, ok: 0, seq: 0, rec: 0, hist: [], vistos: {}, temas: {} }, s);
+  }
+  function gravarRating(s) { try { localStorage.setItem(CHAVE, JSON.stringify(s)); } catch (e) { /* sem armazenamento */ } }
+  // Elo com passo maior no começo: o rating encontra o seu nível rápido
+  function registrar(s, puzzle, acertou) {
+    const esperado = 1 / (1 + Math.pow(10, (puzzle.r - s.r) / 400));
+    const K = s.n < 10 ? 60 : s.n < 30 ? 40 : s.n < 100 ? 24 : 16;
+    const antes = s.r;
+    s.r = Math.max(100, Math.round(s.r + K * ((acertou ? 1 : 0) - esperado)));
+    s.n++;
+    if (acertou) { s.ok++; s.seq++; s.rec = Math.max(s.rec, s.seq); } else s.seq = 0;
+    s.hist.push([Date.now(), s.r, puzzle.i, acertou ? 1 : 0]);
+    if (s.hist.length > 400) s.hist = s.hist.slice(-400);
+    for (const t of puzzle.t) { const v = s.temas[t] || [0, 0]; v[1]++; if (acertou) v[0]++; s.temas[t] = v; }
+    gravarRating(s);
+    return s.r - antes;
+  }
+
+  window.GambytePuzzle = { Puzzle, tabuleiroHTML, legais, ehMate, jogar, lerRating, gravarRating, registrar };
+})();

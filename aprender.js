@@ -4,8 +4,7 @@
    - Artigo: barra de leitura, folha com o sumário e a trilha inteira,
      diagramas que passam os lances com ◀ ▶, "marcar como lido" e os
      exercícios do tema.
-   - Puzzles: o jogador faz os lances no tabuleiro e recebe a correção na
-     hora; a página /aprender/puzzles encadeia todos, com filtros e placar.
+   - Exercícios dos guias: o tabuleiro e a correção vêm de js/puzzles-motor.js.
    Todo o texto já está no HTML; isto só acrescenta os controles. */
 (function () {
   const CHAVE = 'gambyte_aprender';
@@ -16,7 +15,6 @@
   const estado = ler();
   function arrumar() {
     if (!estado.lidos || typeof estado.lidos !== 'object') estado.lidos = {};
-    if (!estado.pz || typeof estado.pz !== 'object') estado.pz = {};
   }
   arrumar();
   function gravar() { try { localStorage.setItem(CHAVE, JSON.stringify(estado)); } catch (e) { /* sem armazenamento */ } }
@@ -37,13 +35,7 @@
     prox: '<path d="m9 18 6-6-6-6"/>',
     fim: '<path d="m6 17 5-5-5-5"/><path d="m13 17 5-5-5-5"/>',
     check: '<path d="M20 6 9 17l-5-5"/>',
-    luz: '<path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/>',
-    olho: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
-    refazer: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
     trilha: '<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5"/>',
-    tabuleiro: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',
-    robo: '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 13h.01M15 13h.01M9 17h6"/>',
-    livro: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M6.5 17A2.5 2.5 0 0 0 4 19.5 2.5 2.5 0 0 0 6.5 22H20v-5"/>',
   };
   const svg = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -161,20 +153,9 @@
     caixa.querySelector('.ap-prog-arco').setAttribute('stroke-dasharray', `${pct} 100`);
     caixa.querySelector('.ap-prog-pct').textContent = pct + '%';
     const txt = caixa.querySelector('.ap-prog-txt'), btn = caixa.querySelector('.ap-prog-btn');
-    if (feitos) txt.textContent = feitos === total ? `Você leu os ${total} guias. Que tal rever um deles ou treinar com os puzzles?` : `${feitos} de ${total} guias lidos. Continue de onde parou.`;
+    if (feitos) txt.textContent = feitos === total ? `Você leu os ${total} guias. Que tal rever um deles ou resolver puzzles?` : `${feitos} de ${total} guias lidos. Continue de onde parou.`;
     if (alvo) { btn.href = '/aprender/' + alvo; btn.textContent = rotulo + titulo(alvo); }
-    else if (feitos === total && total) { btn.href = '/aprender/puzzles'; btn.textContent = 'Treinar com os puzzles'; }
-    const pz = caixa.querySelector('.ap-prog-pz small'), nPz = dados().nPz || 0;
-    if (pz && nPz) {
-      const ids = dados().pzIds || [];
-      const resolvidos = ids.filter(id => estado.pz[id] && estado.pz[id].r).length;
-      pz.textContent = `${resolvidos}/${nPz}`;
-    }
-    const pzN = document.querySelector('.ap-pz-cta-n');
-    if (pzN && nPz) {
-      const resolvidos = (dados().pzIds || []).filter(id => estado.pz[id] && estado.pz[id].r).length;
-      if (resolvidos) pzN.textContent = `${resolvidos} de ${nPz} resolvidos · continue treinando`;
-    }
+    else if (feitos === total && total) { btn.href = '/puzzles'; btn.textContent = 'Resolver puzzles'; }
   }
 
   /* Trilha: um nível de cada vez (abas), com o próximo guia em destaque */
@@ -326,7 +307,7 @@
     fio.style.transform = `scaleX(${progresso()})`;
 
     document.querySelectorAll('.tab-fig[data-passos]').forEach(diagramaVivo);
-    document.querySelectorAll('.pz[data-pz]').forEach(el => { const d = dados().pz[el.dataset.pz]; if (d) new Puzzle(el, d, {}); });
+    if (window.GambytePuzzle) document.querySelectorAll('.pz[data-pz]').forEach(el => { const d = (dados().pz || {})[el.dataset.pz]; if (d) new GambytePuzzle.Puzzle(el, d, { dica: true }); });
   }
 
   /* Folha flutuante: o sumário do guia e a trilha inteira (índice lateral) */
@@ -442,7 +423,6 @@
     if (!Array.isArray(fens) || fens.length < 2) return;
     const tab = fig.querySelector('.tab'), cel = celulas(tab);
     const marcasOriginais = cel.map(c => c.classList.contains('m'));
-    const abrir = fig.querySelector('.tab-abrir:not(.tab-jogar)'), jogar = fig.querySelector('.tab-jogar');
     const vez = fig.querySelector('.tab-vez');
     const ctrl = document.createElement('div');
     ctrl.className = 'tab-ctrl';
@@ -451,7 +431,10 @@
       + `<span class="tab-lance" aria-live="polite"></span>`
       + `<button type="button" data-ir="prox" aria-label="Próximo lance">${svg('prox')}</button>`
       + `<button type="button" data-ir="fim" aria-label="Ir ao último lance">${svg('fim')}</button>`;
-    fig.querySelector('.tab-acoes').prepend(ctrl);
+    const acoes = document.createElement('div');
+    acoes.className = 'tab-acoes';
+    acoes.append(ctrl);
+    tab.after(acoes);
     fig.classList.add('vivo');
     tab.setAttribute('title', 'Toque para ver o próximo lance');
     const rot = ctrl.querySelector('.tab-lance');
@@ -472,8 +455,6 @@
       rot.innerHTML = i === 0 ? `<b>Posição inicial</b><small>toque ▶ para jogar</small>` : `<b>${lances[i]}</b><small>lance ${i} de ${ult}</small>`;
       ctrl.querySelector('[data-ir="inicio"]').disabled = ctrl.querySelector('[data-ir="ant"]').disabled = i === 0;
       ctrl.querySelector('[data-ir="prox"]').disabled = ctrl.querySelector('[data-ir="fim"]').disabled = i === ult;
-      if (abrir) abrir.href = '/?fen=' + encodeURIComponent(fens[i]);
-      if (jogar) jogar.href = '/jogar?fen=' + encodeURIComponent(fens[i]);
       if (anterior) animar(cel, anterior, agora, imgsAntes);
     }
     ctrl.addEventListener('click', e => {
@@ -491,325 +472,9 @@
     mostrar(ini);
   }
 
-  /* ══ Puzzle: o jogador faz os lances e recebe a correção ═════════ */
-  // d = { id, f: [FEN após cada meio-lance], u: [uci], s: [lance com número],
-  //       ok: [lances aceitos em cada vez do jogador], lg: [lances legais] }
-  function Puzzle(raiz, d, op) {
-    const tab = raiz.querySelector('.tab'), cel = celulas(tab);
-    const msgEl = raiz.querySelector('.pz-msg'), bts = raiz.querySelector('.pz-bts');
-    const dicaEl = raiz.querySelector('.pz-dica'), explEl = raiz.querySelector('.pz-expl');
-    const cor = d.f[0].split(' ')[1];
-    let k = 0, casas = tabuleiroDe(d.f[0]), sel = null, travado = false, fim = false;
-    let erros = 0, usouDica = false, viu = false, timers = [], arrasto = null;
-    raiz.classList.add('vivo');
-    bts.innerHTML = `<button type="button" class="pz-bt" data-acao="dica">${svg('luz')}<span>Dica</span></button>`
-      + `<button type="button" class="pz-bt" data-acao="resposta">${svg('olho')}<span>Ver resposta</span></button>`
-      + `<button type="button" class="pz-bt" data-acao="recomecar" hidden>${svg('refazer')}<span>Tentar de novo</span></button>`;
-    const reg = estado.pz[d.id];
-    if (reg && reg.r) raiz.classList.add('ja-resolvido');
-
-    function msg(t, tipo) {
-      msgEl.textContent = t;
-      msgEl.className = 'pz-msg' + (tipo ? ' ' + tipo : '');
-    }
-    function marcas(cls, lista) {
-      cel.forEach(c => c.classList.remove(cls));
-      (lista || []).forEach(sq => cel[idx(sq)] && cel[idx(sq)].classList.add(cls));
-    }
-    function mostrar(nova, animado) {
-      const antes = casas;
-      casas = nova;
-      const imgs = pintar(cel, casas);
-      if (animado !== false) animar(cel, antes, casas, imgs);
-    }
-    // aplica um lance qualquer (o tabuleiro só mostra; quem confere é o build)
-    function aplicar(base, uci) {
-      const b = base.slice(), de = idx(uci.slice(0, 2)), para = idx(uci.slice(2, 4)), p = b[de];
-      if (/[Kk]/.test(p) && Math.abs(de - para) === 2) { // roque
-        const torreDe = para > de ? de + 3 : de - 4, torrePara = para > de ? de + 1 : de - 1;
-        b[torrePara] = b[torreDe]; b[torreDe] = '';
-      }
-      if (/[Pp]/.test(p) && de % 8 !== para % 8 && !b[para]) b[para + (p === 'P' ? 8 : -8)] = ''; // en passant
-      b[para] = uci[4] ? (p === 'P' ? uci[4].toUpperCase() : uci[4]) : p;
-      b[de] = '';
-      return b;
-    }
-    const legaisDe = sq => { const s = (d.lg[k >> 1] || {})[sq] || ''; return s.match(/../g) || []; };
-    function selecionar(sq) {
-      sel = sq;
-      marcas('sel', [sq]);
-      const ds = legaisDe(sq);
-      marcas('alvo', ds.filter(x => !casas[idx(x)]));
-      marcas('alvo-cap', ds.filter(x => casas[idx(x)]));
-    }
-    function soltar() { sel = null; marcas('sel'); marcas('alvo'); marcas('alvo-cap'); }
-    function ultimo(uci) { marcas('u', uci ? [uci.slice(0, 2), uci.slice(2, 4)] : []); }
-    const espera = (ms, f) => timers.push(setTimeout(f, ms));
-    const limpar = () => { timers.forEach(clearTimeout); timers = []; };
-
-    function tentar(de, para, arrastado) {
-      if (travado || fim) return;
-      soltar();
-      marcas('h');
-      const p = casas[idx(de)], sol = d.u[k];
-      let uci = de + para;
-      if (/[Pp]/.test(p) && /[18]$/.test(para)) uci += sol.slice(0, 4) === uci && sol[4] ? sol[4] : 'q';
-      if ((d.ok[k >> 1] || []).includes(uci)) {
-        mostrar(uci === sol ? tabuleiroDe(d.f[k + 1]) : aplicar(casas, uci), !arrastado);
-        ultimo(uci);
-        marcas('certo', [para]);
-        k++;
-        if (k >= d.u.length) { terminar(true); return; }
-        travado = true;
-        msg('Isso! Agora o adversário responde…', 'ok');
-        espera(650, () => {
-          marcas('certo');
-          mostrar(tabuleiroDe(d.f[k + 1]));
-          ultimo(d.u[k]);
-          k++;
-          travado = false;
-          msg(`O adversário jogou ${d.s[k - 1].replace(/^\d+\.+\s*/, '')}. Sua vez: continue a sequência.`, 'info');
-        });
-      } else {
-        erros++;
-        if (op.aoErrar) op.aoErrar();
-        travado = true;
-        const voltar = casas;
-        mostrar(aplicar(casas, uci), !arrastado);
-        marcas('errado', [para]);
-        msg(erros > 2 ? 'Ainda não é esse. Use a dica, se quiser.' : 'Não é esse lance. Tente de novo.', 'erro');
-        raiz.classList.remove('treme'); void raiz.offsetWidth; raiz.classList.add('treme');
-        espera(800, () => {
-          marcas('errado');
-          mostrar(voltar);
-          ultimo(k ? d.u[k - 1] : null);
-          travado = false;
-        });
-      }
-    }
-    function terminar(acertou) {
-      fim = true; travado = true;
-      const limpo = acertou && !erros && !usouDica && !viu;
-      if (acertou) msg(limpo ? 'Resolvido de primeira! Muito bem.' : 'Resolvido!', 'ok');
-      else msg('Esta é a solução. Tente de novo mais tarde.', 'info');
-      explEl.hidden = false;
-      raiz.classList.add('feito');
-      raiz.classList.toggle('ja-resolvido', acertou || raiz.classList.contains('ja-resolvido'));
-      bts.querySelector('[data-acao="dica"]').hidden = true;
-      bts.querySelector('[data-acao="resposta"]').hidden = true;
-      bts.querySelector('[data-acao="recomecar"]').hidden = false;
-      const antes = estado.pz[d.id] || {};
-      estado.pz[d.id] = { r: acertou || !!antes.r ? 1 : 0, l: limpo ? 1 : 0, v: viu ? 1 : 0, t: Date.now() };
-      gravar();
-      if (op.aoTerminar) op.aoTerminar({ acertou, limpo });
-    }
-    function verResposta() {
-      if (fim) return;
-      viu = true; travado = true;
-      soltar(); marcas('h');
-      msg('Veja a sequência certa…', 'info');
-      const passo = () => {
-        if (k >= d.u.length) { terminar(false); return; }
-        mostrar(tabuleiroDe(d.f[k + 1]));
-        ultimo(d.u[k]);
-        k++;
-        espera(750, passo);
-      };
-      espera(250, passo);
-    }
-    function recomecar() {
-      limpar();
-      k = 0; erros = 0; usouDica = false; viu = false; fim = false; travado = false;
-      raiz.classList.remove('feito');
-      soltar(); marcas('h'); marcas('u'); marcas('certo'); marcas('errado');
-      mostrar(tabuleiroDe(d.f[0]), false);
-      dicaEl.hidden = true; explEl.hidden = true;
-      bts.querySelector('[data-acao="dica"]').hidden = false;
-      bts.querySelector('[data-acao="resposta"]').hidden = false;
-      bts.querySelector('[data-acao="recomecar"]').hidden = true;
-      msg(inicial);
-    }
-    const inicial = `${cor === 'w' ? 'Brancas' : 'Pretas'} jogam. Toque na peça e depois na casa, ou arraste.`;
-    msg(inicial);
-    bts.addEventListener('click', e => {
-      const b = e.target.closest('[data-acao]');
-      if (!b) return;
-      if (b.dataset.acao === 'dica' && !fim) {
-        usouDica = true;
-        dicaEl.hidden = false;
-        if (!travado) marcas('h', [d.u[k].slice(0, 2)]);
-        msg('A peça marcada é a que se mexe.', 'info');
-        if (op.aoErrar) op.aoErrar();
-      }
-      if (b.dataset.acao === 'resposta') { if (op.aoErrar) op.aoErrar(); verResposta(); }
-      if (b.dataset.acao === 'recomecar') recomecar();
-    });
-
-    /* toque ou arrasto: toque na peça e na casa, ou arraste a peça */
-    const casaEm = (x, y) => { const el = document.elementFromPoint(x, y); const c = el && el.closest('[data-sq]'); return c && tab.contains(c) ? c.dataset.sq : null; };
-    tab.addEventListener('pointerdown', e => {
-      if (travado || fim || e.button > 0) return;
-      const c = e.target.closest('[data-sq]');
-      if (!c) return;
-      const sq = c.dataset.sq;
-      if (sel && legaisDe(sel).includes(sq)) { e.preventDefault(); tentar(sel, sq); return; }
-      if (legaisDe(sq).length) {
-        e.preventDefault();
-        if (sel !== sq) selecionar(sq);
-        const img = c.querySelector('img:not(.fantasma)');
-        arrasto = { sq, x: e.clientX, y: e.clientY, img, mov: false };
-        try { tab.setPointerCapture(e.pointerId); } catch (er) { /* ok */ }
-      } else soltar();
-    });
-    tab.addEventListener('pointermove', e => {
-      if (!arrasto || !arrasto.img) return;
-      const dx = e.clientX - arrasto.x, dy = e.clientY - arrasto.y;
-      if (!arrasto.mov && Math.hypot(dx, dy) < 6) return;
-      arrasto.mov = true;
-      arrasto.img.style.zIndex = 5;
-      arrasto.img.style.pointerEvents = 'none';
-      arrasto.img.style.transform = `translate(${dx}px, ${dy}px) scale(1.12)`;
-      const s = casaEm(e.clientX, e.clientY);
-      marcas('sobre', s && legaisDe(arrasto.sq).includes(s) ? [s] : []);
-    });
-    function fimArrasto(e, valido) {
-      if (!arrasto) return;
-      const a = arrasto;
-      arrasto = null;
-      marcas('sobre');
-      if (a.img) { a.img.style.transform = ''; a.img.style.zIndex = ''; a.img.style.pointerEvents = ''; }
-      if (!valido || !a.mov) return;
-      const s = casaEm(e.clientX, e.clientY);
-      if (s && s !== a.sq && legaisDe(a.sq).includes(s)) tentar(a.sq, s, true);
-    }
-    tab.addEventListener('pointerup', e => fimArrasto(e, true));
-    tab.addEventListener('pointercancel', e => fimArrasto(e, false));
-    tab.addEventListener('dragstart', e => e.preventDefault());
-    this.parar = limpar;
-  }
-
-  // Caixa de um puzzle montada no navegador (página de treino)
-  function caixaPuzzle(d) {
-    const virado = d.f[0].split(' ')[1] === 'b', casas = tabuleiroDe(d.f[0]);
-    let cel = '';
-    for (let i = 0; i < 64; i++) {
-      const k = virado ? 63 - i : i, sq = CASAS[k], r = k >> 3, c = k & 7, p = casas[k];
-      const coord = ((i & 7) === 0 ? ` data-r="${sq[1]}"` : '') + ((i >> 3) === 7 ? ` data-f="${sq[0]}"` : '');
-      const img = p ? `<img src="/pieces/${NOMES[p.toLowerCase()]}-${p === p.toUpperCase() ? 'w' : 'b'}.svg" alt="" width="60" height="60" draggable="false">` : '';
-      cel += `<span class="c ${(r + c) % 2 ? 'cd' : 'cl'}" data-sq="${sq}"${coord}>${img}</span>`;
-    }
-    const fen = encodeURIComponent(d.f[0]);
-    const tema = { mate: 'Padrões de mate', garfo: 'Garfo', cravada: 'Cravada e espeto', descoberto: 'Ataque descoberto', finais: 'Finais', aberturas: 'Aberturas e armadilhas', classicos: 'Partidas clássicas' }[d.tema] || '';
-    const nivel = ['', 'Iniciante', 'Intermediário', 'Avançado'][d.n] || '';
-    return `<div class="pz pz-grande" data-pz="${d.id}"><div class="pz-tab"><div class="tab" role="group" aria-label="Tabuleiro do puzzle">${cel}</div></div><div class="pz-lado">`
-      + `<p class="pz-kicker">${esc(tema)} · ${nivel}</p><h2 class="pz-tit">${esc(d.t)}</h2>`
-      + `<p class="pz-obj"><span class="tab-vez ${virado ? 'vp' : 'vb'}">${virado ? 'Jogam as pretas' : 'Jogam as brancas'}</span>${esc(d.obj)}</p>`
-      + `<p class="pz-msg" role="status" aria-live="polite"></p>`
-      + `<p class="pz-dica" hidden><strong>Dica:</strong> ${esc(d.dica || '')}</p>`
-      + `<div class="pz-expl" hidden><strong>Solução</strong> <span class="lances">${esc(d.s.join(' '))}</span><p>${esc(d.ex || '')}</p>${d.a ? `<a class="pz-guia" href="/aprender/${d.a}">${svg('livro')}Leia o guia: ${esc(d.ar)}</a>` : ''}</div>`
-      + `<div class="pz-bts"></div>`
-      + `<div class="pz-links"><a href="/?fen=${fen}">${svg('tabuleiro')}Abrir no analisador</a><a href="/jogar?fen=${fen}">${svg('robo')}Jogar contra o bot</a></div>`
-      + `</div></div>`;
-  }
-
-  /* ══ Página de puzzles: um atrás do outro, com filtros e placar ════ */
-  function treino() {
-    const palco = document.querySelector('.pzt-palco');
-    if (!palco) return;
-    const todos = dados().pz, ids = Object.keys(todos);
-    const f = Object.assign({ tema: '', nivel: '', modo: '' }, estado.pzf || {});
-    let atual = null, inst = null;
-    const reg = id => estado.pz[id] || {};
-    const revisar = id => { const r = reg(id); return (r.t && !r.l) || !!r.v; };
-    function fila() {
-      const l = ids.filter(id => (!f.tema || todos[id].tema === f.tema) && (!f.nivel || String(todos[id].n) === f.nivel)
-        && (f.modo !== 'novos' || !reg(id).r) && (f.modo !== 'revisar' || revisar(id)));
-      // primeiro o que ainda não foi resolvido, do mais fácil ao mais difícil
-      return l.sort((a, b) => (!!reg(a).r - !!reg(b).r) || (todos[a].n - todos[b].n));
-    }
-    function placar() {
-      const feitos = ids.filter(id => reg(id).r).length;
-      const tentados = ids.filter(id => reg(id).t), limpos = tentados.filter(id => reg(id).l);
-      document.querySelector('.pzt-resolvidos').textContent = feitos;
-      document.querySelector('.pzt-seq').textContent = estado.pzSeq || 0;
-      document.querySelector('.pzt-recorde').textContent = estado.pzRecorde || 0;
-      document.querySelector('.pzt-prec').textContent = tentados.length ? Math.round(limpos.length / tentados.length * 100) + '%' : '–';
-      document.querySelectorAll('.pzt-lista a[data-pz]').forEach(a => {
-        const r = reg(a.dataset.pz);
-        a.classList.toggle('ok', !!r.r && !!r.l);
-        a.classList.toggle('rev', revisar(a.dataset.pz));
-        a.classList.toggle('atual', a.dataset.pz === atual);
-        a.querySelector('.pzt-est').title = r.r && r.l ? 'Resolvido de primeira' : revisar(a.dataset.pz) ? 'Para revisar' : 'Ainda não resolvido';
-      });
-    }
-    function carregar(id, rolar) {
-      if (inst) inst.parar();
-      atual = id;
-      if (!id) {
-        palco.innerHTML = `<div class="pzt-vazio"><strong>${f.modo === 'novos' ? 'Você resolveu todos os puzzles deste filtro.' : f.modo === 'revisar' ? 'Nada para revisar aqui. Muito bem!' : 'Nenhum puzzle com esse filtro.'}</strong><p>Troque o tema, o nível ou o que mostrar para continuar treinando.</p><button type="button" class="btn-ap btn-ap-solid" data-limpar>Ver todos os puzzles</button></div>`;
-        palco.querySelector('[data-limpar]').addEventListener('click', () => { Object.assign(f, { tema: '', nivel: '', modo: '' }); salvarF(); pintarF(); carregar(fila()[0]); });
-        placar();
-        return;
-      }
-      palco.innerHTML = caixaPuzzle(todos[id]);
-      const el = palco.firstElementChild;
-      const bts = el.querySelector('.pz-bts');
-      const prox = document.createElement('button');
-      prox.type = 'button';
-      prox.className = 'pz-bt pz-prox';
-      prox.innerHTML = `<span>Pular</span>${svg('prox')}`;
-      prox.addEventListener('click', proximo);
-      let errou = false;
-      inst = new Puzzle(el, todos[id], {
-        aoErrar: () => { if (!errou) { errou = true; estado.pzSeq = 0; gravar(); placar(); } },
-        aoTerminar: r => {
-          if (r.limpo) { estado.pzSeq = (estado.pzSeq || 0) + 1; estado.pzRecorde = Math.max(estado.pzRecorde || 0, estado.pzSeq); }
-          gravar(); placar();
-          prox.innerHTML = `<span>Próximo puzzle</span>${svg('prox')}`;
-          prox.classList.add('pronto');
-          prox.focus({ preventScroll: true });
-        },
-      });
-      bts.appendChild(prox);
-      history.replaceState(null, '', '#' + id);
-      placar();
-      if (rolar) document.getElementById('treino').scrollIntoView({ behavior: suave(), block: 'start' });
-    }
-    function proximo() {
-      const l = fila();
-      const i = l.indexOf(atual);
-      // o próximo da fila que ainda não foi resolvido; se não houver, o seguinte
-      const depois = l.slice(i + 1).concat(l.slice(0, Math.max(0, i)));
-      carregar(depois.find(id => !reg(id).r) || depois[0] || (l.includes(atual) && f.modo === '' ? atual : null));
-    }
-    function salvarF() { estado.pzf = f; gravar(); }
-    function pintarF() {
-      document.querySelectorAll('.pzt-filtros [data-nivel]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.nivel === f.nivel)));
-      document.querySelectorAll('.pzt-filtros select[data-f]').forEach(s => { s.value = f[s.dataset.f]; });
-    }
-    document.querySelector('.pzt-filtros').addEventListener('click', e => {
-      const b = e.target.closest('[data-nivel]');
-      if (!b) return;
-      f.nivel = b.dataset.nivel;
-      salvarF(); pintarF();
-      carregar(fila()[0]);
-    });
-    document.querySelectorAll('.pzt-filtros select[data-f]').forEach(s => s.addEventListener('change', () => { f[s.dataset.f] = s.value; salvarF(); carregar(fila()[0]); }));
-    document.querySelector('.pzt-lista').addEventListener('click', e => {
-      const a = e.target.closest('a[data-pz]');
-      if (!a) return;
-      e.preventDefault();
-      carregar(a.dataset.pz, true);
-    });
-    pintarF();
-    const doHash = decodeURIComponent(location.hash.slice(1));
-    carregar(todos[doHash] ? doHash : fila()[0]);
-  }
-
   function iniciar() {
     if (document.querySelector('.ap-hub .ap-sec')) { indice(); busca(); }
     if (document.body.classList.contains('ap-art')) artigo();
-    if (document.body.classList.contains('ap-pz-page')) treino();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
   else iniciar();

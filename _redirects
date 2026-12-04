@@ -1,3 +1,6 @@
 # O Guia de análise e o Como usar viraram uma página só
 /guia /como-usar 301
 /guia.html /como-usar 301
+
+# Os puzzles saíram do Aprender e viraram uma página própria
+/aprender/puzzles /puzzles 301
