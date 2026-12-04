@@ -828,7 +828,7 @@ const UIController = (() => {
       <span class="move-class-icon${cls ? ' ' + cls : ''}">·</span>
       <span class="move-san">${moveData.san}</span>
       <span class="move-eval">${_formatEvalDisplay(moveData.evalAfter)}</span>
-      <span class="move-class-badge${cls ? ' ' + cls : ''}" title="${cls ? MoveClassifier.LABELS[cls] : ''}">${cls ? MoveClassifier.LABELS[cls] : ''}</span>
+      <span class="move-class-badge${cls ? ' ' + cls : ''}" title="${cls ? MoveClassifier.LABELS[cls] : ''}">${cls ? Selos.svg(cls, 18) : ''}</span>
     `;
     div.addEventListener('click', () => FreePlay.gotoIndex(ply.index));
     return div;
@@ -873,8 +873,9 @@ const UIController = (() => {
     const badge = el.querySelector('.move-class-badge');
     badge.className = 'move-class-badge' + (cls ? ' ' + cls : '');
     const label = cls ? MoveClassifier.LABELS[cls] : '';
-    badge.textContent = label;
-    badge.title = label; // rótulo completo no hover, mesmo se truncado (ex.: "Chance Perdida")
+    // Selo (ícone) no lugar da palavra; o nome fica na dica e no leitor de tela
+    badge.innerHTML = cls ? Selos.svg(cls, 18) : '';
+    badge.title = label;
 
     // If this is the currently viewed move, refresh engine arrow
     if (moveData.index === currentMoveIdx && moveData.bestMoveUCI) {
@@ -1006,10 +1007,11 @@ const UIController = (() => {
     if (toSq) {
       const { x, y } = BoardUI.sqToXY(toSq);
       const sq = BoardUI.sqSize();
-      const fonte = Math.max(10, Math.min(13, sq * 0.2));
-      overlay.style.fontSize = fonte + 'px';
-      overlay.style.left   = (x + sq / 2) + 'px';
-      overlay.style.top    = Math.max(y + sq * 0.12, fonte) + 'px';
+      const lado = Math.round(Math.max(20, Math.min(34, sq * 0.38)));
+      overlay.dataset.lado = lado;
+      // No canto de cima, à direita da casa de destino
+      overlay.style.left   = (x + sq - lado * 0.3) + 'px';
+      overlay.style.top    = Math.max(y + lado * 0.3, lado / 2) + 'px';
       overlay.style.right  = 'auto';
     }
 
@@ -1023,8 +1025,9 @@ const UIController = (() => {
       if (overlay.dataset.vez !== vez) return;
       overlay.innerHTML = '';
       const labelEl = document.createElement('span');
-      labelEl.className = `cls-label ${cls}`;
-      labelEl.textContent = label;
+      labelEl.className = `cls-selo ${cls}`;
+      labelEl.title = label;
+      labelEl.innerHTML = Selos.svg(cls, +overlay.dataset.lado || 28);
 
       overlay.appendChild(labelEl);
       overlay.style.opacity = '1';

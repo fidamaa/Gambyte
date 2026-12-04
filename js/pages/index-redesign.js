@@ -370,7 +370,7 @@
     const evBrancas = md.evalAfter == null ? null : (brancas ? md.evalAfter : -md.evalAfter);
     const fenAntes = (parsed.fensBefore && parsed.fensBefore[idx]) || (idx === 0 ? (parsed.startFEN || PGNParser.INITIAL_FEN) : parsed.fensAfter[idx - 1]);
     let html = '';
-    if (label) html += `<span class="li-pill" style="color:${CLS_COR[cls] || 'var(--text2)'}">${esc(label)}</span>`;
+    if (label) html += `<span class="li-selo" title="${esc(label)}">${typeof Selos !== 'undefined' ? Selos.svg(cls, 22) : esc(label)}</span>`;
     html += `<span class="li-san">${esc(rotulo({ index: idx, color: md.color, san: parsed.moves[idx] }))}</span>`;
     if (evBrancas != null) html += `<span class="li-eval" title="Avaliação depois do lance (do ponto de vista das brancas)">${fmtEval(evBrancas)}</span>`;
     const jogou = (md.playedMoveUCI || '').slice(0, 4);
