@@ -561,7 +561,9 @@ html.ap-folha-aberta .ap-folha{opacity:1;visibility:visible;transform:none;trans
 .pzp-delta{font-size:14px;font-weight:700;min-height:1em;color:#8a9a96}
 .pzp-delta.sobe{color:#5fe0a6}
 .pzp-delta.desce{color:#f08a8a}
-.pzp .pz{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);margin:0}
+.pzp{width:min(1180px,calc(100% - 32px));margin-top:26px}
+.pzp .pz{grid-template-columns:minmax(0,min(680px,calc(100vh - 230px))) minmax(300px,1fr);gap:28px;margin:0;padding:0;border:0;background:none;justify-content:center}
+.pzp .pz-lado{padding:18px;border:1px solid var(--info-line);border-radius:18px;background:var(--info-surface)}
 .pzp-prox{width:100%}
 .pzp-pe{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding-top:6px;border-top:1px solid var(--info-line)}
 .pzp-placar{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0!important;font-size:13.5px!important;color:#8a9a96!important}
@@ -570,10 +572,23 @@ html.ap-folha-aberta .ap-folha{opacity:1;visibility:visible;transform:none;trans
 .pzp-hist{display:flex;flex-wrap:wrap;gap:5px;list-style:none;margin:0!important;padding:0!important}
 .pzp-hist li{width:14px;height:14px;margin:0!important;border-radius:4px;background:#2f9e6b}
 .pzp-hist li.erro{background:#b04a4a}
-@media(max-width:900px){.pzp .pz{grid-template-columns:1fr}}
+@media(max-width:900px){.pzp .pz{grid-template-columns:1fr;gap:14px}.pzp .pz-tab{max-width:none}}
 @media(max-width:640px){
   .pzp-topo{align-items:center}
   .pzp-sub{font-size:14px!important}
   .pzp-rating{padding:8px 12px}
   .pzp-rating b{font-size:28px}
 }
+
+/* Tabuleiro dos puzzles: como o do Jogar (cores do "Cor do tabuleiro", destaques, setas) */
+.pz .tab{position:relative;border-radius:4px;box-shadow:0 18px 50px #0007}
+.pz .tab .cl{background-color:var(--tab-cl,#e4e9e3)}.pz .tab .cd{background-color:var(--tab-cd,#6f8c80)}
+.pz .tab .cl[data-r]::before,.pz .tab .cl[data-f]::after{color:var(--tab-cd,#6f8c80);opacity:1}
+.pz .tab .cd[data-r]::before,.pz .tab .cd[data-f]::after{color:var(--tab-cl,#e4e9e3);opacity:1}
+.pz .tab .c[data-r]::before,.pz .tab .c[data-f]::after{font:600 11px/1 'JetBrains Mono',ui-monospace,monospace}
+.pz .tab .c.u{background-image:linear-gradient(rgba(236,214,92,.5),rgba(236,214,92,.5))}
+.pz .tab .c.sel{background-image:linear-gradient(rgba(20,110,50,.5),rgba(20,110,50,.5))}
+.pz .tab .c.alvo::after{left:35%;top:35%;width:30%;height:30%;background:rgba(0,0,0,.18)}
+.pz .tab .c.alvo-cap{background-image:linear-gradient(rgba(220,55,55,.55),rgba(220,55,55,.55))}.pz .tab .c.alvo-cap::after{content:none}.pz .tab .c.alvo-cap[data-f]::after{content:attr(data-f);inset:auto 4px 3px auto;width:auto;height:auto;border-radius:0;box-shadow:none;background:none}
+.pz.feito .tab{box-shadow:0 0 0 3px #2f9e6b,0 18px 50px #0007}
+.pz-setas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}

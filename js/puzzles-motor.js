@@ -115,6 +115,84 @@
         .onfinish = () => { img.style.zIndex = ''; };
     });
   }
+  /* ── Cores: as mesmas do "Cor do tabuleiro" (js/modules/tabuleiro-cores.js) ── */
+  const CORES_TAB = { esmeralda: ['#e4e9e3', '#6f8c80'], classico: ['#f0d9b5', '#b58863'], azul: ['#dee3e6', '#7d96a8'], oliva: ['#ecebd4', '#86a06a'], lavanda: ['#ece6f3', '#9282b0'], grafite: ['#c9ced3', '#5f6b75'] };
+  function aplicarCores() {
+    let id = 'esmeralda';
+    try { id = localStorage.getItem('gambyte_tabuleiro_v1') || id; } catch (e) { /* sem armazenamento */ }
+    const c = CORES_TAB[id] || CORES_TAB.esmeralda, raiz = document.documentElement.style;
+    raiz.setProperty('--tab-cl', c[0]);
+    raiz.setProperty('--tab-cd', c[1]);
+  }
+  aplicarCores();
+  addEventListener('storage', e => { if (e.key === 'gambyte_tabuleiro_v1') aplicarCores(); });
+
+  /* ── Setas e marcas com o botão direito, como no Jogar ────────────
+     Arrastar com o botão direito desenha uma seta (de novo, apaga);
+     clicar com o direito marca a casa. Shift, Ctrl ou Alt mudam a cor.
+     Um clique esquerdo ou um lance apaga tudo. */
+  const COR_SETA = { padrao: '#ffaa00', verde: '#9fcf3f', vermelho: '#f8553f', azul: '#48c1f9' };
+  function Setas(tab) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const camada = document.createElementNS(NS, 'svg');
+    camada.setAttribute('class', 'pz-setas');
+    camada.setAttribute('viewBox', '0 0 8 8');
+    camada.setAttribute('aria-hidden', 'true');
+    tab.appendChild(camada);
+    const pos = {};
+    [...tab.querySelectorAll('[data-sq]')].forEach((c, i) => { pos[c.dataset.sq] = [(i & 7) + 0.5, (i >> 3) + 0.5]; });
+    let setas = [], marcas = [], previa = null, de = null, cor = 'padrao';
+    const corDe = e => (e.shiftKey ? 'verde' : e.ctrlKey || e.metaKey ? 'vermelho' : e.altKey ? 'azul' : 'padrao');
+    const casaEm = e => { const el = document.elementFromPoint(e.clientX, e.clientY); const c = el && el.closest('[data-sq]'); return c && tab.contains(c) ? c.dataset.sq : null; };
+
+    function seta([a, b, c]) {
+      const [x1, y1] = pos[a], [x2, y2] = pos[b];
+      const dx = x2 - x1, dy = y2 - y1;
+      // cavalo: seta em L, primeiro no eixo mais longo
+      const pts = Math.abs(dx * dy) === 2
+        ? (Math.abs(dx) > Math.abs(dy) ? [[x1, y1], [x2, y1], [x2, y2]] : [[x1, y1], [x1, y2], [x2, y2]])
+        : [[x1, y1], [x2, y2]];
+      const [px, py] = pts[pts.length - 2];
+      const len = Math.hypot(x2 - px, y2 - py), ux = (x2 - px) / len, uy = (y2 - py) / len;
+      const cab = 0.42, meia = 0.26, bx = x2 - ux * cab, by = y2 - uy * cab;
+      const linha = pts.slice(0, -1).concat([[bx, by]]).map(p => p.join(',')).join(' ');
+      const ponta = [[x2, y2], [bx - uy * meia, by + ux * meia], [bx + uy * meia, by - ux * meia]].map(p => p.join(',')).join(' ');
+      return `<g opacity=".8" fill="${COR_SETA[c]}" stroke="${COR_SETA[c]}"><polyline points="${linha}" fill="none" stroke-width=".18" stroke-linejoin="round"/><polygon points="${ponta}" stroke="none"/></g>`;
+    }
+    function desenhar() {
+      camada.innerHTML = marcas.map(([sq, c]) => `<circle cx="${pos[sq][0]}" cy="${pos[sq][1]}" r=".44" fill="none" stroke="${COR_SETA[c]}" stroke-width=".08" opacity=".85"/>`).join('')
+        + setas.concat(previa ? [previa] : []).map(seta).join('');
+    }
+    function limpar() { if (!setas.length && !marcas.length && !previa) return; setas = []; marcas = []; previa = null; de = null; desenhar(); }
+    tab.addEventListener('contextmenu', e => e.preventDefault());
+    tab.addEventListener('pointerdown', e => {
+      if (e.button === 2) {
+        de = casaEm(e); cor = corDe(e);
+        if (de) { e.preventDefault(); try { tab.setPointerCapture(e.pointerId); } catch (er) { /* ok */ } }
+      } else if (e.button === 0) limpar();
+    });
+    tab.addEventListener('pointermove', e => {
+      if (!de) return;
+      const s = casaEm(e);
+      previa = s && s !== de ? [de, s, cor] : null;
+      desenhar();
+    });
+    tab.addEventListener('pointerup', e => {
+      if (!de || e.button !== 2) return;
+      const s = casaEm(e), a = de;
+      de = null; previa = null;
+      if (s === a) {
+        const i = marcas.findIndex(m => m[0] === a);
+        if (i >= 0) marcas.splice(i, 1); else marcas.push([a, cor]);
+      } else if (s) {
+        const i = setas.findIndex(x => x[0] === a && x[1] === s);
+        if (i >= 0) setas.splice(i, 1); else setas.push([a, s, cor]);
+      }
+      desenhar();
+    });
+    return { limpar };
+  }
+
   const ICONES = {
     luz: '<path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/>',
     olho: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
@@ -142,6 +220,7 @@
     let k = 0, fen = d.f, casas = casasDe(d.f), sel = null, travado = true, fim = false, mapa = {};
     let erros = 0, usouDica = false, viu = false, timers = [], arrasto = null;
     raiz.classList.add('vivo');
+    const setas = Setas(tab);
     bts.innerHTML = (op.dica ? `<button type="button" class="pz-bt" data-acao="dica">${svg('luz')}<span>Dica</span></button>` : '')
       + `<button type="button" class="pz-bt" data-acao="resposta">${svg('olho')}<span>Ver solução</span></button>`
       + `<button type="button" class="pz-bt" data-acao="recomecar" hidden>${svg('refazer')}<span>Tentar de novo</span></button>`;
@@ -187,6 +266,7 @@
     }
     function tentar(de, para, arrastado) {
       if (travado || fim) return;
+      setas.limpar();
       soltar(); marcas('h');
       const p = casas[idx(de)], sol = m[k];
       let uci = de + para;
@@ -243,7 +323,7 @@
       limpar();
       k = 0; erros = 0; usouDica = false; viu = false; fim = false; travado = true;
       raiz.classList.remove('feito');
-      soltar(); ['h', 'u', 'certo', 'errado'].forEach(c => marcas(c));
+      soltar(); setas.limpar(); ['h', 'u', 'certo', 'errado'].forEach(c => marcas(c));
       mostrar(d.f, false);
       if (dicaEl) dicaEl.hidden = true;
       if (explEl) explEl.hidden = true;
