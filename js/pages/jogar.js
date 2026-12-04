@@ -38,9 +38,7 @@
   let pref = ler(CHAVE_PREF, localStorage) || {};
   let nivel = NIVEIS_BOTOES.includes(pref.nivel) ? pref.nivel : 1200;
   let corPedida = ['w', 'b', 'x'].includes(pref.cor) ? pref.cor : 'w';
-  let modoEscolha = pref.modo === 'nivel' ? 'nivel' : 'pers';
-  let botId = P.porId(pref.bot) ? pref.bot : 'lia';
-  const escolha = () => (modoEscolha === 'pers' ? { nivel: P.porId(botId).nivel, bot: botId } : { nivel, bot: null });
+  const escolha = () => ({ nivel, bot: null });
 
   let jogo = null;      // { nivel, cor, lances: [uci], sans: [san], fens: [fen], fim, voltas }
   let vez = 0;          // invalida respostas do bot de um momento anterior
@@ -800,30 +798,16 @@
   }
 
   function marcarEscolhas() {
-    $('aba-pers').setAttribute('aria-selected', String(modoEscolha === 'pers'));
-    $('aba-nivel').setAttribute('aria-selected', String(modoEscolha === 'nivel'));
-    $('aba-pers').tabIndex = modoEscolha === 'pers' ? 0 : -1;
-    $('aba-nivel').tabIndex = modoEscolha === 'nivel' ? 0 : -1;
-    $('jg-pers').hidden = modoEscolha !== 'pers';
-    $('jg-niveis-caixa').hidden = modoEscolha !== 'nivel';
-    for (const b of document.querySelectorAll('[data-bot]')) { const s = b.dataset.bot === botId; b.setAttribute('aria-checked', String(s)); b.tabIndex = s ? 0 : -1; }
     for (const b of document.querySelectorAll('[data-nivel]')) { const s = +b.dataset.nivel === nivel; b.setAttribute('aria-checked', String(s)); b.tabIndex = s ? 0 : -1; }
     for (const b of document.querySelectorAll('[data-cor]')) b.setAttribute('aria-checked', String(b.dataset.cor === corPedida));
     const box = $('jg-escolhido');
-    if (modoEscolha === 'pers') {
-      const b = P.porId(botId);
-      box.innerHTML = `${P.avatar(b, 'jg-av-grande')}<div><strong>${b.nome} <span class="jg-chip">${b.nivel}</span></strong><p>${b.bio}</p></div>`;
-    } else {
-      const f = faixaDe(nivel);
-      box.innerHTML = `${P.avatar(null, 'jg-av-grande')}<div><strong>Bot do Gambyte <span class="jg-chip">${nivel}</span></strong><p><b>${f.nome}.</b> ${f.desc}</p></div>`;
-    }
+    const f = faixaDe(nivel);
+    box.innerHTML = `${P.avatar(null, 'jg-av-grande')}<div><strong>Bot do Gambyte <span class="jg-chip">${nivel}</span></strong><p><b>${f.nome}.</b> ${f.desc}</p></div>`;
     if (!jogo) previa();
   }
-  function guardarPref() { try { localStorage.setItem(CHAVE_PREF, JSON.stringify({ nivel, cor: corPedida, modo: modoEscolha, bot: botId })); } catch (e) { /* ok */ } }
+  function guardarPref() { try { localStorage.setItem(CHAVE_PREF, JSON.stringify({ nivel, cor: corPedida })); } catch (e) { /* ok */ } }
 
   function montarEscolhas() {
-    $('jg-bots').innerHTML = P.LISTA.map(b =>
-      `<button type="button" role="radio" data-bot="${b.id}" aria-label="${b.nome}, ${b.nivel}">${P.avatar(b)}<span><b>${b.nome}</b><small>${b.nivel}</small></span></button>`).join('');
     $('jg-niveis').innerHTML = NIVEIS_BOTOES.map(n =>
       `<button type="button" role="radio" data-nivel="${n}" aria-label="${n}, ${faixaDe(n).nome}"><b>${n}</b></button>`).join('');
   }
@@ -884,7 +868,7 @@
     }
   }
 
-  // Setas do teclado nos grupos de escolha (radiogroup e abas).
+  // Setas do teclado nos grupos de escolha (radiogroup).
   function teclasGrupo(grupo, attr, aoEscolher) {
     grupo.addEventListener('keydown', e => {
       const bs = [...grupo.querySelectorAll(`[${attr}]`)];
@@ -902,16 +886,9 @@
     montarEscolhas();
     mostrarVoce();
     const mudou = () => { guardarPref(); limparFinal(); marcarEscolhas(); };
-    const porBot = b => { botId = b.dataset.bot; mudou(); };
     const porNivel = b => { nivel = +b.dataset.nivel; mudou(); };
-    const porAba = b => { modoEscolha = b.id === 'aba-nivel' ? 'nivel' : 'pers'; mudou(); };
-    $('jg-bots').addEventListener('click', e => { const b = e.target.closest('[data-bot]'); if (b) porBot(b); });
     $('jg-niveis').addEventListener('click', e => { const b = e.target.closest('[data-nivel]'); if (b) porNivel(b); });
-    teclasGrupo($('jg-bots'), 'data-bot', porBot);
     teclasGrupo($('jg-niveis'), 'data-nivel', porNivel);
-    const abas = document.querySelector('.jg-abas');
-    abas.addEventListener('click', e => { const b = e.target.closest('[role="tab"]'); if (b) porAba(b); });
-    teclasGrupo(abas, 'role="tab"', porAba);
     const cores = document.querySelector('.jg-cores');
     const porCor = b => { corPedida = b.dataset.cor; guardarPref(); limparFinal(); marcarEscolhas(); if (!jogo) { BoardUI.setFlipped(corPedida === 'b'); desenhar(); } };
     cores.addEventListener('click', e => { const b = e.target.closest('[data-cor]'); if (b) porCor(b); });
@@ -953,7 +930,7 @@
     $('jg-res').addEventListener('click', e => { if (e.target === e.currentTarget) fecharResultado(); });
     $('jg-res-revanche').addEventListener('click', () => {
       const j = resJogo;
-      if (j.bot) { modoEscolha = 'pers'; botId = j.bot; } else { modoEscolha = 'nivel'; nivel = j.nivel; }
+      if (NIVEIS_BOTOES.includes(j.nivel)) nivel = j.nivel;
       guardarPref(); marcarEscolhas();
       inicioPedido = j.inicio || null;
       novaPartida(null, j.inicio ? j.inicio.split(' ')[1] : null);

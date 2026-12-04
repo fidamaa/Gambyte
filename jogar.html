@@ -1,6 +1,6 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jogar xadrez contra o bot, do 100 ao 2600 | Gambyte</title><meta name="description" content="Jogue xadrez contra o bot do Gambyte, de graça e sem cadastro: escolha o nível (de 100 a 2600, de 50 em 50) e a cor, e no fim analise a partida com o Stockfish 18."><meta name="author" content="Rampini"><meta name="robots" content="index,follow"><link rel="canonical" href="https://gambyte.com.br/jogar"><meta property="og:type" content="website"><meta property="og:image" content="https://gambyte.com.br/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Gambyte: jogue contra o bot e analise a partida"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://gambyte.com.br/og-image.png"><meta property="og:title" content="Jogar xadrez contra o bot, do 100 ao 2600 | Gambyte"><meta property="og:description" content="Escolha o nível e a cor, jogue no tabuleiro e depois analise a partida com o Stockfish 18."><meta property="og:url" content="https://gambyte.com.br/jogar"><meta property="og:locale" content="pt_BR">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=JetBrains+Mono:wght@400;600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=26"><link rel="stylesheet" href="site-info.css?v=16"><link rel="stylesheet" href="css/jogar.css?v=7">
+<link rel="stylesheet" href="css/styles.css?v=26"><link rel="stylesheet" href="site-info.css?v=16"><link rel="stylesheet" href="css/jogar.css?v=8">
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#07090b"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Gambyte"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" href="logo.png" type="image/png" sizes="192x192"><script src="/menu.js" defer></script>
 <meta name="google-adsense-account" content="ca-pub-7858747311725137"><script src="/js/anuncios.js"></script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7858747311725137" crossorigin="anonymous"></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Jogar contra o bot do Gambyte", "url": "https://gambyte.com.br/jogar", "applicationCategory": "GameApplication", "operatingSystem": "Web", "inLanguage": "pt-BR", "description": "Xadrez contra o computador no navegador, com o nível que você escolher (de 100 a 2600), com análise da partida pelo Stockfish 18 no final.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "BRL"}}</script>
@@ -36,15 +36,9 @@
       <!-- Antes da partida: adversário e cor -->
       <div class="jg-card" id="jg-config">
         <h2>Nova partida</h2>
-        <div class="jg-abas" role="tablist" aria-label="Como escolher o adversário">
-          <button type="button" role="tab" id="aba-pers" aria-controls="jg-pers" aria-selected="true">Personagens</button>
-          <button type="button" role="tab" id="aba-nivel" aria-controls="jg-niveis-caixa" aria-selected="false">Só o nível</button>
-        </div>
-        <div id="jg-pers" role="tabpanel" aria-labelledby="aba-pers">
-          <div class="jg-bots" role="radiogroup" aria-label="Escolha o bot" id="jg-bots"></div>
-        </div>
-        <div id="jg-niveis-caixa" role="tabpanel" aria-labelledby="aba-nivel" hidden>
-          <div class="jg-niveis" role="radiogroup" aria-label="Nível do bot" id="jg-niveis"></div>
+        <div class="jg-campo">
+          <span class="jg-rot" id="rot-nivel">Nível do bot</span>
+          <div class="jg-niveis" role="radiogroup" aria-labelledby="rot-nivel" id="jg-niveis"></div>
         </div>
         <div class="jg-escolhido" id="jg-escolhido"></div>
         <div class="jg-campo">
@@ -106,7 +100,7 @@
     <h2 id="jg-como">Como o bot joga em cada nível</h2>
     <p>O bot usa o mesmo motor da análise, o Stockfish 18, rodando no seu aparelho. O que muda de um nível para outro é quanto ele erra, e o jeito de errar foi pensado para parecer o de uma pessoa daquele nível, não o de um computador que sorteia lances.</p>
     <div class="info-grid">
-      <div><h3>100 a 1300</h3><p>Aqui o bot não é um motor que às vezes erra: ele joga como gente desse nível. Raramente acha o melhor lance, quase sempre faz um lance médio, que não muda muito a partida, e muitas vezes nem vê a peça que você deixou solta ou a ameaça contra ele. Subindo o nível, ele defende melhor, cuida do rei e pega mais o que está solto. Os personagens (Tico, Dona Neide, Bruno Trovão e os outros) ainda têm o seu jeito: um ataca, outro troca peças, outro empurra peões, e cada um conversa com você durante a partida.</p></div><div><h3>1500 a 2200</h3><p>Aqui o próprio Stockfish joga com a força limitada pelo nível escolhido. Os erros ficam mais raros e mais sutis: posições que pioram aos poucos, em vez de peças entregues. Para ganhar, é preciso plano e cálculo.</p></div>
+      <div><h3>100 a 1300</h3><p>Aqui o bot não é um motor que às vezes erra: ele joga como gente desse nível. Raramente acha o melhor lance, quase sempre faz um lance médio, que não muda muito a partida, e muitas vezes nem vê a peça que você deixou solta ou a ameaça contra ele. Subindo o nível, ele defende melhor, cuida do rei e pega mais o que está solto.</p></div><div><h3>1500 a 2200</h3><p>Aqui o próprio Stockfish joga com a força limitada pelo nível escolhido. Os erros ficam mais raros e mais sutis: posições que pioram aos poucos, em vez de peças entregues. Para ganhar, é preciso plano e cálculo.</p></div>
       <div><h3>2500+</h3><p>O motor sem limite de força, com pouco tempo por lance. Ganhar é muito difícil; o objetivo realista é sobreviver à abertura, defender bem e chegar a um final.</p></div>
     </div>
     <h2>Depois da partida</h2>
@@ -155,8 +149,8 @@
 <script src="js/modules/stockfish-manager.js?v=3"></script>
 <script src="js/modules/free-play.js?v=2"></script>
 <script src="js/modules/bot-engine.js?v=2"></script>
-<script src="js/modules/bot-personagens.js?v=1"></script>
-<script src="js/pages/jogar.js?v=10"></script>
+<script src="js/modules/bot-personagens.js?v=2"></script>
+<script src="js/pages/jogar.js?v=11"></script>
 <footer class="info-footer"><div><strong>Gambyte</strong><p>Projeto independente de Rampini. Aprender com a prática.</p></div><nav aria-label="Informações institucionais"><a href="sobre">Sobre</a><a href="novidades">Novidades</a><a href="jogar">Jogar contra o bot</a><a href="aprender/">Aprender xadrez</a><a href="como-usar">Guia de análise</a><a href="gambyte-premium">Gambyte Pro</a><a href="contato">Contato</a><a href="privacidade">Privacidade</a><a href="termos">Termos de Uso</a><a href="licencas">Créditos e licença</a></nav><small>© 2026 Rampini · <a href="mailto:mrz0001474@gmail.com">mrz0001474@gmail.com</a></small></footer>
 </body>
 </html>
