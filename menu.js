@@ -117,7 +117,7 @@
     const pro = c.pro ? '' :
       `<div class="nav-gaveta-pro"><strong>Gambyte Pro</strong><p>Análise profunda, foto do tabuleiro e nenhum anúncio.</p><a class="nav-pro" href="/gambyte-premium">Conhecer o Pro</a></div>`;
     const conta = c.logado
-      ? `<a class="nav-gaveta-conta" href="/gambyte-login.html"><span class="perfil-ini">${esc(c.nome.charAt(0).toUpperCase())}</span><span>${esc(c.nome)}<small>${c.pro ? 'Gambyte Pro ativo' : 'Minha conta'}</small></span></a>`
+      ? `<a class="nav-gaveta-conta" href="/gambyte-login.html${c.pro ? '#plano' : ''}"><span class="perfil-ini">${esc(c.nome.charAt(0).toUpperCase())}</span><span>${esc(c.nome)}<small>${c.pro ? 'Pro ativo · gerenciar plano' : 'Minha conta e plano'}</small></span></a>`
       : `<a class="nav-gaveta-conta" href="/gambyte-login.html"><span class="perfil-ini nav-ini-vazio">${svg('conta')}</span><span>Entrar<small>ou criar uma conta grátis</small></span></a>`;
     gaveta.querySelector('.nav-gaveta-links').innerHTML = links;
     const app = `<button type="button" class="nav-gaveta-app" data-instalar>${svg('baixar')}<span>Baixar o app<small>Ícone na tela e abre em tela cheia</small></span></button>`;

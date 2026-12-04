@@ -47,26 +47,15 @@ function showPaymentStep(sess, titulo) {
 }
 
 function openCheckout() {
+  const sess = AuthSystem.currentSession();
+  // Quem já é Pro gerencia o plano na conta.
+  if (sess && sess.premium) { window.location.href = 'gambyte-login.html#plano'; return; }
+
   document.getElementById('modal-overlay').classList.add('visible');
   document.body.style.overflow = 'hidden';
-
-  const sess = AuthSystem.currentSession();
   if (!sess) {
     showStep('step-auth-check');
     document.getElementById('modal-title-text').textContent = 'Assinar o Gambyte Pro';
-  } else if (sess.premium) {
-    const dias = diasRestantes(sess);
-    document.getElementById('modal-title-text').textContent = 'Sua assinatura';
-    const cartao = comCartao(sess);
-    document.getElementById('already-premium-text').textContent = dias == null
-      ? 'Sua conta tem acesso a todos os recursos do Pro.'
-      : cartao
-        ? sess.cancelada
-          ? `Assinatura cancelada: o Pro continua até ${dataVencimento(sess)} e não haverá novas cobranças.`
-          : `Assinatura no cartão ativa. Próxima renovação em ${dataVencimento(sess)}.`
-        : `Acesso liberado até ${dataVencimento(sess)} (${dias === 0 ? 'último dia' : dias === 1 ? 'falta 1 dia' : 'faltam ' + dias + ' dias'}). Não há cobrança automática.`;
-    document.getElementById('already-portal').hidden = !(sess.assinaturaCartao);
-    showStep('step-already-premium');
   } else {
     showPaymentStep(sess);
   }
@@ -116,21 +105,23 @@ function renderUserBar(sess) {
   if (sess && sess.premium) {
     const dias = diasRestantes(sess);
     const acabando = dias != null && dias <= 5;
+    const cartao = comCartao(sess);
     status.hidden = false;
-    status.className = 'pro-status' + (acabando ? ' ending' : '');
-    status.textContent = dias == null
+    status.className = 'pro-status' + (acabando && !(cartao && !sess.cancelada) ? ' ending' : '');
+    const texto = dias == null
       ? 'Seu Gambyte Pro está ativo.'
-      : acabando
-        ? comCartao(sess) && !sess.cancelada ? `Seu Gambyte Pro renova em ${dataVencimento(sess)}.` : `Seu Gambyte Pro termina em ${dataVencimento(sess)} (${dias === 0 ? 'hoje' : dias === 1 ? 'falta 1 dia' : 'faltam ' + dias + ' dias'}). Para continuar depois dessa data, assine com cartão.`
-        : comCartao(sess)
-          ? sess.cancelada
-            ? `Assinatura cancelada: seu Gambyte Pro continua até ${dataVencimento(sess)}, sem novas cobranças.`
-            : `Seu Gambyte Pro está ativo no cartão. Próxima renovação em ${dataVencimento(sess)}.`
-          : `Seu Gambyte Pro está ativo até ${dataVencimento(sess)}. Não há cobrança automática.`;
-    cta.textContent = 'Ver minha assinatura';
+      : cartao && !sess.cancelada
+        ? `Seu Gambyte Pro está ativo. Próxima cobrança em ${dataVencimento(sess)}.`
+        : `Seu Gambyte Pro vai até ${dataVencimento(sess)}, sem novas cobranças.`;
+    status.textContent = texto + ' ';
+    const a = document.createElement('a');
+    a.href = 'gambyte-login.html#plano';
+    a.textContent = 'Gerenciar plano';
+    status.appendChild(a);
+    cta.textContent = 'Ver meu plano';
   } else {
     status.hidden = true;
-    cta.textContent = 'Assinar por R$ 9,90';
+    cta.textContent = 'Assinar o Pro';
   }
 }
 

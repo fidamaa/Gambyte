@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Gambyte Pro — análise profunda e ferramentas de estudo</title>
-<meta name="description" content="O Gambyte Pro leva a análise até a profundidade 22 e acrescenta insights da partida, PGN anotado, relatório de estudo e histórico. R$ 9,90 por mês no cartão, cancele quando quiser.">
+<meta name="description" content="O Gambyte Pro leva a análise à profundidade 22, comenta cada lance, lê fotos do tabuleiro e tira os anúncios. R$ 9,90 por mês no cartão, cancele quando quiser.">
 <link rel="canonical" href="https://gambyte.com.br/gambyte-premium">
-<meta property="og:type" content="website"><meta property="og:image" content="https://gambyte.com.br/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Gambyte: análise de partidas de xadrez grátis, em português"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://gambyte.com.br/og-image.png"><meta property="og:title" content="Gambyte Pro — análise profunda e ferramentas de estudo"><meta property="og:description" content="O Gambyte Pro leva a análise até a profundidade 22 e acrescenta insights da partida, PGN anotado, relatório de estudo e histórico. R$ 9,90 por mês no cartão, cancele quando quiser."><meta property="og:url" content="https://gambyte.com.br/gambyte-premium"><meta property="og:locale" content="pt_BR">
+<meta property="og:type" content="website"><meta property="og:image" content="https://gambyte.com.br/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Gambyte: análise de partidas de xadrez grátis, em português"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://gambyte.com.br/og-image.png"><meta property="og:title" content="Gambyte Pro — análise profunda e ferramentas de estudo"><meta property="og:description" content="O Gambyte Pro leva a análise à profundidade 22, comenta cada lance, lê fotos do tabuleiro e tira os anúncios. R$ 9,90 por mês no cartão, cancele quando quiser."><meta property="og:url" content="https://gambyte.com.br/gambyte-premium"><meta property="og:locale" content="pt_BR">
 <link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" href="logo.png" type="image/png" sizes="192x192">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -471,6 +471,47 @@ h2.section-title { margin-top:0; font-family:'DM Serif Display',Georgia,serif; f
 .pay-cartao .btn-pay{margin-top:0}
 .pay-ou{display:flex;align-items:center;gap:10px;margin:18px 0 4px;color:var(--text3,#8d96a8);font-size:12.5px}
 .pay-ou::before,.pay-ou::after{content:"";flex:1;height:1px;background:var(--border,#2a3040)}
+/* Loja enxuta: preço e botão no topo, comparação em tabela */
+body::before{display:none}
+.hero{padding:56px 0 40px}
+.hero-sub{margin-bottom:18px}
+.hero-preco{font-size:15px;color:var(--text2);margin-bottom:22px;animation:fadeInDown .5s ease .2s both}
+.hero-preco strong{font-family:'DM Serif Display',serif;font-weight:400;font-size:26px;color:var(--gold);margin-right:4px}
+.btn-plan.hero-cta{display:inline-block;width:auto;padding:14px 34px;animation:fadeInDown .5s ease .26s both}
+.comparar{max-width:720px;margin:0 auto;border:1px solid var(--border);border-radius:var(--radius-lg);background:rgba(12,16,19,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);overflow:hidden}
+.cmp-linha{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);align-items:center;gap:12px;padding:13px 20px;border-top:1px solid var(--border);font-size:14.5px;line-height:1.45}
+.cmp-linha>span:first-child{color:#d6dfdb}
+.cmp-linha>span:not(:first-child){color:var(--text2);text-align:center}
+.cmp-linha>span:last-child{color:#d9f7ea;font-weight:500}
+.cmp-cab{border-top:0;padding-top:16px;padding-bottom:12px;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.cmp-cab>span:not(:first-child){color:var(--text2)}
+.cmp-cab .cmp-pro{color:var(--gold)!important}
+.cmp-linha>span:last-child{background:rgba(63,214,154,.05);margin:-13px 0;padding:13px 6px;align-self:stretch;display:flex;align-items:center;justify-content:center}
+.cmp-cab>span:last-child{margin:-16px 0 -12px;padding:16px 6px 12px}
+.cmp-sim::before{content:'';display:inline-block;width:9px;height:5px;margin:0 8px 3px 0;border-left:2px solid var(--green);border-bottom:2px solid var(--green);transform:rotate(-45deg)}
+.cmp-nao{color:var(--text3)!important}
+.cmp-rodape{padding-top:16px;padding-bottom:16px}
+.cmp-rodape>span:last-child{margin:-16px 0;padding:16px 10px}
+.cmp-rodape .btn-plan{padding:11px 10px;font-size:14px}
+.cmp-linha>span:last-child{margin-right:-20px;padding-right:26px}
+.cmp-gratis{color:var(--text2);font-size:14px;text-underline-offset:3px}
+.cmp-gratis:hover{color:var(--text)}
+.cmp-cab small{display:block;margin-top:3px;font-size:12px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--text3)}
+.cmp-cab .cmp-pro small{color:#a8e8cb}
+.cmp-cab>span:last-child{flex-direction:column}
+.feature-card{background:rgba(12,16,19,.82)}
+.faq-answer a{color:var(--accent)}
+.pro-status a{color:var(--gold);font-weight:600;margin-left:6px;white-space:nowrap}
+@media (max-width:600px){
+  .hero{padding:36px 0 28px}
+  .cmp-linha{grid-template-columns:minmax(0,1.3fr) minmax(0,.85fr) minmax(0,.85fr);gap:8px;padding:12px 12px;font-size:13.5px}
+  .cmp-linha>span:last-child{margin:-12px 0;padding:12px 4px}
+  .cmp-cab>span:last-child{margin:-16px 0 -12px;padding:16px 4px 12px}
+  .cmp-sim::before{display:none}
+  .cmp-rodape>span:last-child{margin:-16px 0;padding:16px 6px}
+  .cmp-rodape .btn-plan{font-size:13px;padding:10px 4px}
+  .cmp-linha>span:last-child{margin-right:-12px;padding-right:12px}
+}
 </style>
 <link rel="stylesheet" href="site-info.css?v=16"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#07090b"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
 <script src="/menu.js" defer></script>
@@ -488,193 +529,93 @@ h2.section-title { margin-top:0; font-family:'DM Serif Display',Georgia,serif; f
   <!-- Hero -->
   <div class="hero">
     <div class="hero-badge">Gambyte Pro</div>
-    <h1 class="hero-title">
-      Análise mais profunda e<br>
-      ferramentas para <span class="gold">estudar</span>
-    </h1>
-    <p class="hero-sub">
-      O plano gratuito já analisa a partida inteira. O Pro leva a busca até a profundidade 22, abre o painel completo de insights e exporta a análise para você estudar fora do site.
-    </p>
-    <a class="hero-foto" href="/#trazer">
-      <span class="hero-foto-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
-      <span><strong>Novo (experimental): tire uma foto do tabuleiro e analise.</strong>Fotografe um tabuleiro de verdade, ou envie o print do Chess.com, do Lichess ou de um livro. A posição abre no Gambyte, pronta para o motor.</span>
-    </a>
-    <div class="hero-stats">
-      <div class="hero-stat">
-        <div class="hero-stat-num">22</div>
-        <div class="hero-stat-label">Profundidade máxima</div>
-      </div>
-      <div class="hero-stat">
-        <div class="hero-stat-num">3</div>
-        <div class="hero-stat-label">Passagens de refinamento</div>
-      </div>
-      <div class="hero-stat">
-        <div class="hero-stat-num">R$ 9,90</div>
-        <div class="hero-stat-label">Por mês, cancele quando quiser</div>
-      </div>
-    </div>
+    <h1 class="hero-title">Estude suas partidas<br><span class="gold">mais a fundo</span></h1>
+    <p class="hero-sub">A análise grátis continua completa. O Pro vai mais fundo, explica cada lance e tira os anúncios.</p>
+    <div class="hero-preco"><strong>R$ 9,90</strong> por mês no cartão · cancele quando quiser</div>
+    <button class="btn-plan premium-cta hero-cta" id="btn-subscribe" data-action="assinar">Assinar o Pro</button>
   </div>
 
-  <!-- Pricing -->
-  <div class="pricing-section">
-    <h2 class="section-title">Compare os planos</h2>
-    <div class="pricing-cards">
-      <!-- Free -->
-      <div class="pricing-card">
-        <div class="plan-name">Gratuito</div>
-        <div class="plan-price">
-          <span class="plan-currency">R$</span>
-          <span class="plan-amount">0</span>
-        </div>
-        <div class="plan-desc">Sem cadastro e sem limite de partidas</div>
-        <ul class="plan-features">
-          <li class="plan-feature">Análise completa até a profundidade 16</li>
-          <li class="plan-feature">Gráfico de vantagem e barra de avaliação</li>
-          <li class="plan-feature">Dez classificações de lance, de brilhante a gafe</li>
-          <li class="plan-feature">Precisão, ACPL e rating estimado por jogador</li>
-          <li class="plan-feature">Abertura identificada pelo código ECO</li>
-          <li class="plan-feature">Análise ao vivo no tabuleiro até a profundidade 18</li>
-          <li class="plan-feature">Importação pelo usuário do Chess.com e do Lichess</li>
-          <li class="plan-feature">Copiar e baixar o PGN</li>
-          <li class="plan-feature">Foto do tabuleiro (experimental): uma por dia com conta</li>
-          <li class="plan-feature locked">Análise Profunda (profundidade 22)</li>
-          <li class="plan-feature locked">Painel de insights e análise por lance</li>
-          <li class="plan-feature locked">PGN anotado, relatório e histórico</li>
-        </ul>
-        <button class="btn-plan free" data-action="voltar">Continuar no gratuito</button>
-      </div>
-
-      <!-- Pro -->
-      <div class="pricing-card featured">
-        <div class="plan-name" style="color:var(--gold)">Gambyte Pro</div>
-        <div class="plan-price">
-          <span class="plan-currency" style="color:var(--gold)">R$</span>
-          <span class="plan-amount" style="color:var(--gold)">9</span>
-          <span class="plan-period">,90 por mês</span>
-        </div>
-        <div class="plan-desc">No cartão · renova todo mês · cancele quando quiser</div>
-        <ul class="plan-features">
-          <li class="plan-feature">Tudo do plano gratuito</li>
-          <li class="plan-feature destaque"><strong>Foto do tabuleiro:</strong> fotografe ou envie um print e analise a posição, quantas vezes quiser</li>
-          <li class="plan-feature">Análise Profunda em três passagens: profundidade 14, 18 e 22</li>
-          <li class="plan-feature">Análise ao vivo no tabuleiro até a profundidade 22</li>
-          <li class="plan-feature">Insights da partida: momento crítico, maior erro, fase mais fraca</li>
-          <li class="plan-feature">Precisão separada por abertura, meio-jogo e final</li>
-          <li class="plan-feature">Comentário e melhor alternativa em cada lance</li>
-          <li class="plan-feature">PGN anotado com avaliações, para abrir em outros programas</li>
-          <li class="plan-feature">Relatório de estudo em texto</li>
-          <li class="plan-feature">Escolha do seu lado: erros e o que treinar só dos seus lances</li>
-          <li class="plan-feature">Histórico das suas análises neste aparelho</li>
-          <li class="plan-feature">Sem anúncios</li>
-        </ul>
-        <button class="btn-plan premium-cta" id="btn-subscribe" data-action="assinar">
-          Assinar por R$ 9,90
-        </button>
-      </div>
+  <!-- Comparação -->
+  <section class="pricing-section" aria-labelledby="t-comparar">
+    <h2 class="section-title" id="t-comparar">Grátis ou Pro</h2>
+    <div class="comparar" role="table" aria-label="Comparação entre o plano grátis e o Pro">
+      <div class="cmp-linha cmp-cab" role="row"><span role="columnheader"></span><span role="columnheader">Grátis<small>R$ 0</small></span><span role="columnheader" class="cmp-pro">Pro<small>R$ 9,90/mês</small></span></div>
+      <div class="cmp-linha" role="row"><span role="rowheader">Profundidade da análise</span><span role="cell">16</span><span role="cell">22</span></div>
+      <div class="cmp-linha" role="row"><span role="rowheader">Motor ao vivo no tabuleiro</span><span role="cell">18</span><span role="cell">22</span></div>
+      <div class="cmp-linha" role="row"><span role="rowheader">Precisão, rating e classificação dos lances</span><span role="cell" class="cmp-sim">Sim</span><span role="cell" class="cmp-sim">Sim</span></div>
+      <div class="cmp-linha" role="row"><span role="rowheader">Foto do tabuleiro (beta)</span><span role="cell">1 por dia, com conta</span><span role="cell">À vontade</span></div>
+      <div class="cmp-linha" role="row"><span role="rowheader">Insights e comentário em cada lance</span><span role="cell" class="cmp-nao">Não</span><span role="cell" class="cmp-sim">Sim</span></div>
+      <div class="cmp-linha" role="row"><span role="rowheader">Precisão por fase e o seu lado da partida</span><span role="cell" class="cmp-nao">Não</span><span role="cell" class="cmp-sim">Sim</span></div>
+      <div class="cmp-linha" role="row"><span role="rowheader">Treinador do DNA e plano da semana</span><span role="cell" class="cmp-nao">Não</span><span role="cell" class="cmp-sim">Sim</span></div>
+      <div class="cmp-linha" role="row"><span role="rowheader">PGN anotado e relatório de estudo</span><span role="cell" class="cmp-nao">Não</span><span role="cell" class="cmp-sim">Sim</span></div>
+      <div class="cmp-linha" role="row"><span role="rowheader">Anúncios</span><span role="cell">Sim</span><span role="cell">Não</span></div>
+      <div class="cmp-linha cmp-rodape" role="row"><span role="cell"></span><span role="cell"><a class="cmp-gratis" href="/">Usar grátis</a></span><span role="cell"><button class="btn-plan premium-cta" data-action="assinar">Assinar</button></span></div>
     </div>
-  </div>
+  </section>
 
-  <!-- Features Grid -->
-  <div class="features-section">
-    <h2 class="section-title">O que o Pro acrescenta</h2>
+  <!-- O que o Pro acrescenta -->
+  <section class="features-section" aria-labelledby="t-recursos">
+    <h2 class="section-title" id="t-recursos">O que o Pro acrescenta</h2>
     <div class="features-grid">
       <div class="feature-card">
         <h3 class="feature-title">Análise Profunda</h3>
-        <p class="feature-desc">Com a chave ativada, o refinamento passa pelas profundidades 14, 18 e 22, em vez de 12 e 16. Os lances cuja avaliação ainda está mudando são levados até a profundidade 22, onde o motor enxerga táticas mais longas. A barra mostra a profundidade ao vivo e, no fim, quantos lances chegaram a 22.</p>
+        <p class="feature-desc">Três passagens, nas profundidades 14, 18 e 22. Os lances cuja avaliação ainda muda vão até 22, onde aparecem táticas mais longas.</p>
       </div>
       <div class="feature-card">
-        <h3 class="feature-title">Insights da partida</h3>
-        <p class="feature-desc">Um resumo que aponta o momento em que a avaliação mais mudou, o maior erro com o lance jogado e a alternativa do motor, a fase mais fraca de cada jogador e uma leitura do gráfico de vantagem.</p>
+        <h3 class="feature-title">Foto do tabuleiro</h3>
+        <p class="feature-desc">Fotografe um tabuleiro ou envie um print do Chess.com, do Lichess ou de um livro. A leitura é feita no seu aparelho, e você confere as peças antes de analisar.</p>
       </div>
       <div class="feature-card">
-        <h3 class="feature-title">Precisão por fase</h3>
-        <p class="feature-desc">A precisão é calculada separadamente para os dez primeiros lances de cada jogador, do 11º ao 30º e do 31º em diante. Serve para ver se os seus erros se concentram na abertura, no meio-jogo ou no final.</p>
+        <h3 class="feature-title">Insights e lance a lance</h3>
+        <p class="feature-desc">O momento em que a partida virou, o maior erro com a alternativa do motor e um comentário em cada lance, com a avaliação antes e depois.</p>
       </div>
       <div class="feature-card">
-        <h3 class="feature-title">Análise por lance</h3>
-        <p class="feature-desc">Ao navegar pela partida, cada lance mostra a avaliação antes e depois, a diferença, um comentário gerado a partir desses números e o lance que o motor preferia.</p>
+        <h3 class="feature-title">Só o seu lado</h3>
+        <p class="feature-desc">Escolha brancas ou pretas e veja só a sua precisão, separada em abertura, meio-jogo e final, e o que treinar.</p>
       </div>
       <div class="feature-card">
-        <h3 class="feature-title">PGN anotado</h3>
-        <p class="feature-desc">Baixe a partida com a avaliação de cada lance no formato <code>[%eval]</code>, os sinais ?!, ? e ?? e o melhor lance indicado nos erros. O arquivo abre em Lichess, ChessBase, Scid e outros programas.</p>
+        <h3 class="feature-title">Treinador do DNA</h3>
+        <p class="feature-desc">Lê todas as suas partidas analisadas e aponta as três coisas que mais pesam no seu jogo, com um plano para a semana.</p>
       </div>
       <div class="feature-card">
-        <h3 class="feature-title">Relatório de estudo</h3>
-        <p class="feature-desc">Um arquivo de texto com o resumo dos dois jogadores, os seis momentos mais importantes para revisar, as sugestões da análise e um roteiro para transformar a partida em treino. Dá para copiar ou baixar.</p>
-      </div>
-      <div class="feature-card">
-        <h3 class="feature-title">Histórico neste aparelho</h3>
-        <p class="feature-desc">As últimas trinta análises ficam guardadas no seu navegador, com a precisão de cada lado e a abertura. Um clique recarrega o PGN. Nada é enviado ao servidor, e você pode apagar quando quiser.</p>
-      </div>
-      <div class="feature-card">
-        <h3 class="feature-title">A partida do seu lado</h3>
-        <p class="feature-desc">Revendo uma partida sua? Escolha brancas ou pretas e o painel passa a mostrar só a sua precisão, os seus momentos decisivos e o que você precisa treinar. Ao importar pelo usuário, o lado é escolhido sozinho.</p>
-      </div>
-      <div class="feature-card">
-        <h3 class="feature-title">Perfil da partida e sugestões</h3>
-        <p class="feature-desc">Um rótulo de estilo para cada jogador, com os padrões que apareceram naquele jogo, e sugestões de estudo separadas para brancas e pretas. Vale para a partida analisada, e não para o jogador em geral.</p>
+        <h3 class="feature-title">PGN anotado e relatório</h3>
+        <p class="feature-desc">Baixe a partida com <code>[%eval]</code> e os sinais ?!, ? e ?? para abrir no Lichess, ChessBase ou Scid, ou um relatório em texto com os momentos para revisar.</p>
       </div>
     </div>
-    <p class="honest-note">O Pro ajuda a estudar, mas não promete rating. O Stockfish é de código aberto (GPLv3): a assinatura paga os recursos do Gambyte e a manutenção do site, não o motor.</p>
-  </div>
-
-  <!-- Como assinar -->
-  <div class="steps-section">
-    <h2 class="section-title">Como assinar</h2>
-    <ol class="steps-list">
-      <li><strong>Entre na sua conta</strong> ou crie uma. É nela que o acesso fica registrado.</li>
-      <li><strong>Assine com cartão</strong> pelo pagamento seguro do Stripe. O Pro é ativado na hora.</li>
-      <li><strong>Pronto.</strong> Assim que o Stripe confirma o pagamento, esta página e o analisador atualizam sozinhos. Se em alguns minutos o Pro não aparecer, recarregue a página ou fale com a gente pela página de Contato.</li>
-    </ol>
-    <p class="honest-note">No cartão, a assinatura renova sozinha todo mês e você cancela quando quiser, em “Gerenciar assinatura”, sem multa: o acesso continua até o fim do mês já pago. As condições completas estão nos <a href="termos">Termos de Uso</a>.</p>
-  </div>
+    <p class="honest-note">O Pro ajuda a estudar, mas não promete rating. O Stockfish é de código aberto (GPLv3): a assinatura paga o Gambyte e a manutenção do site, não o motor.</p>
+  </section>
 
   <!-- FAQ -->
-  <div class="faq-section">
-    <h2 class="section-title">Perguntas frequentes</h2>
+  <section class="faq-section" aria-labelledby="t-faq">
+    <h2 class="section-title" id="t-faq">Perguntas frequentes</h2>
     <div class="faq-list" id="faq-list">
       <div class="faq-item">
-        <button class="faq-question" type="button" aria-expanded="false"><span>O que exatamente muda em relação ao plano gratuito?</span><span class="faq-arrow">›</span></button>
-        <div class="faq-answer">A análise gratuita vai até a profundidade 16 e mostra gráfico, classificações, precisão, ACPL e rating estimado. O Pro acrescenta a foto do tabuleiro à vontade (com uma conta grátis, dá para testar uma foto por dia), a Análise Profunda até a profundidade 22, o painel de insights, a análise comentada por lance, o PGN anotado, o relatório de estudo, o histórico local e a remoção dos anúncios.</div>
+        <button class="faq-question" type="button" aria-expanded="false"><span>Como assino?</span><span class="faq-arrow">›</span></button>
+        <div class="faq-answer">Entre na sua conta (ou crie uma grátis) e pague com cartão na página segura do Stripe. O Pro liga na hora, em qualquer aparelho em que você entrar. O Gambyte não vê nem guarda os dados do cartão.</div>
       </div>
       <div class="faq-item">
-        <button class="faq-question" type="button" aria-expanded="false"><span>Como funciona a foto do tabuleiro?</span><span class="faq-arrow">›</span></button>
-        <div class="faq-answer">Na página inicial, toque no botão Foto, na barra acima do tabuleiro. Para um tabuleiro de verdade, tire a foto ou escolha uma imagem; para um print do Chess.com, do Lichess ou de um diagrama, escolha o print. Nos dois casos a leitura é feita pelo leitor próprio do Gambyte, no seu aparelho, sem enviar a imagem para lugar nenhum, a não ser que você autorize o envio para treinar o leitor. A leitura de fotos de tabuleiro de verdade é experimental: ainda erra algumas peças e melhora com as fotos que os jogadores autorizam enviar. Sem assinar, você testa uma foto sem conta, ou uma por dia com conta grátis; no Pro é à vontade. Na primeira foto o leitor é baixado (cerca de 15 MB). Nos dois casos, a posição abre num editor para você conferir as peças, a vez de jogar e os roques antes de analisar.</div>
+        <button class="faq-question" type="button" aria-expanded="false"><span>Como cancelo ou troco o cartão?</span><span class="faq-arrow">›</span></button>
+        <div class="faq-answer">Em <a href="gambyte-login.html#plano">Minha conta → Seu plano</a>. A assinatura renova todo mês até você cancelar, sem multa. Depois do cancelamento o Pro continua até o fim do mês já pago, e nada mais é cobrado.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" type="button" aria-expanded="false"><span>Posso pedir reembolso?</span><span class="faq-arrow">›</span></button>
+        <div class="faq-answer">Sim, em até sete dias depois do pagamento (direito de arrependimento, artigo 49 do Código de Defesa do Consumidor). Escreva pela página de <a href="contato">Contato</a> com o e-mail da conta e a data do pagamento.</div>
       </div>
       <div class="faq-item">
         <button class="faq-question" type="button" aria-expanded="false"><span>A Análise Profunda demora mais?</span><span class="faq-arrow">›</span></button>
-        <div class="faq-answer">Sim, porque a análise roda no seu aparelho e cada nível de profundidade custa bem mais que o anterior. Para encurtar a espera, só os lances cuja avaliação ainda está mudando vão até 22; os que já se estabilizaram ficam na profundidade anterior. Em um computador comum, uma partida típica termina em poucos minutos. No celular demora mais e consome bateria. A barra mostra a profundidade ao vivo, e você pode navegar pelos lances enquanto ela trabalha.</div>
+        <div class="faq-answer">Um pouco: o motor roda no seu aparelho, e cada nível custa mais que o anterior. Por isso só os lances ainda indefinidos vão até 22. No computador, uma partida típica leva poucos minutos; no celular, mais, e gasta bateria. Dá para navegar pelos lances enquanto ela trabalha.</div>
       </div>
       <div class="faq-item">
-        <button class="faq-question" type="button" aria-expanded="false"><span>Como funciona o pagamento?</span><span class="faq-arrow">›</span></button>
-        <div class="faq-answer">No cartão, pelo pagamento seguro do Stripe: o Pro é ativado na hora e a assinatura renova todo mês. O cartão é digitado na página do Stripe; o Gambyte não vê nem guarda os dados dele.</div>
+        <button class="faq-question" type="button" aria-expanded="false"><span>Como funciona a foto do tabuleiro?</span><span class="faq-arrow">›</span></button>
+        <div class="faq-answer">Na página inicial, toque em Foto. Na primeira vez o leitor é baixado (cerca de 15 MB) e depois roda no seu aparelho; a imagem só sai dele se você autorizar o envio para treinar o leitor. Ele ainda erra algumas peças em fotos reais, por isso a posição abre num editor para você conferir peças, vez de jogar e roques. Sem o Pro, dá para testar uma foto sem conta, ou uma por dia com conta grátis.</div>
       </div>
       <div class="faq-item">
-        <button class="faq-question" type="button" aria-expanded="false"><span>Quanto tempo leva para o acesso ser liberado?</span><span class="faq-arrow">›</span></button>
-        <div class="faq-answer">Na hora. Assim que o Stripe confirma o pagamento, o Pro é ativado na sua conta, e a página do Pro e o analisador atualizam sozinhos. Se em alguns minutos o acesso não aparecer, recarregue a página; se continuar, escreva para o e-mail ou o WhatsApp da página de Contato informando o e-mail da conta.</div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-question" type="button" aria-expanded="false"><span>Existe renovação automática?</span><span class="faq-arrow">›</span></button>
-        <div class="faq-answer">Sim: a assinatura renova todo mês até você cancelar. Para cancelar, abra “Gerenciar assinatura” na página do Pro; o acesso continua até o fim do mês já pago e nada mais é cobrado. </div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-question" type="button" aria-expanded="false"><span>Posso desistir e pedir reembolso?</span><span class="faq-arrow">›</span></button>
-        <div class="faq-answer">Sim. Nas contratações à distância vale o direito de arrependimento do artigo 49 do Código de Defesa do Consumidor, no prazo de sete dias. Escreva para o e-mail ou o WhatsApp da página de Contato informando a conta e a data do pagamento.</div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-question" type="button" aria-expanded="false"><span>O Pro funciona em mais de um aparelho?</span><span class="faq-arrow">›</span></button>
-        <div class="faq-answer">O acesso é da conta, então vale em qualquer aparelho em que você entrar. A exceção é o histórico de análises, que fica guardado no navegador de cada aparelho e não é sincronizado.</div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-question" type="button" aria-expanded="false"><span>O Gambyte funciona com qualquer PGN?</span><span class="faq-arrow">›</span></button>
-        <div class="faq-answer">Com PGNs de xadrez padrão que começam da posição inicial, como os exportados pelo Chess.com e pelo Lichess ou por programas de xadrez. Comentários, variantes e marcações de relógio são ignorados. Variantes como Chess960 não são suportadas. Também dá para importar sem copiar nada: digite o seu usuário do Chess.com ou do Lichess, ou cole o link de uma partida do Lichess.</div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-question" type="button" aria-expanded="false"><span>Preciso de conta para usar o plano gratuito?</span><span class="faq-arrow">›</span></button>
-        <div class="faq-answer">Não. A análise gratuita não exige cadastro. A conta só é necessária para assinar o Pro.</div>
+        <button class="faq-question" type="button" aria-expanded="false"><span>Preciso de conta para a análise grátis?</span><span class="faq-arrow">›</span></button>
+        <div class="faq-answer">Não. A conta só é necessária para assinar o Pro e para a foto diária. Para analisar, cole o PGN, digite o seu usuário do Chess.com ou do Lichess, ou cole o link de uma partida do Lichess. Partidas de xadrez padrão funcionam; variantes como Chess960, não.</div>
       </div>
     </div>
-  </div>
+    <p class="honest-note">As condições completas estão nos <a href="termos">Termos de Uso</a>.</p>
+  </section>
 </div>
 
 <!-- Checkout Modal -->
@@ -706,8 +647,8 @@ h2.section-title { margin-top:0; font-family:'DM Serif Display',Georgia,serif; f
           <div style="font-size:13.5px;color:var(--text2);margin-bottom:22px;line-height:1.6" id="already-premium-text">
             Sua conta tem acesso a todos os recursos do Pro.
           </div>
-          <a class="btn-go-analyze" href="/">Ir para o analisador</a>
-                    <p style="margin-top:10px;font-size:13px" id="already-portal" hidden><button type="button" class="link-btn" data-action="portal">Gerenciar assinatura (cartão, faturas e cancelamento)</button></p>
+          <a class="btn-go-analyze" href="gambyte-login.html#plano">Gerenciar meu plano</a>
+          <p style="margin-top:12px;font-size:13px"><a class="link-btn" href="/">Ir para o analisador</a></p>
         </div>
       </div>
 
@@ -715,22 +656,18 @@ h2.section-title { margin-top:0; font-family:'DM Serif Display',Georgia,serif; f
       <div class="payment-step" id="step-payment">
         <div class="order-summary">
           <div class="order-row">
-            <span class="order-label">Gambyte Pro</span>
+            <span class="order-label">Gambyte Pro, mensal</span>
             <span class="order-value">R$ 9,90</span>
           </div>
-          <div class="order-row">
-            <span class="order-label">Período</span>
-            <span class="order-value" id="pay-periodo">Mensal, cancele quando quiser</span>
-          </div>
           <div class="order-row total">
-            <span class="order-label">Total</span>
+            <span class="order-label">Total por mês</span>
             <span class="order-value gold">R$ 9,90</span>
           </div>
         </div>
 
         <div class="pay-cartao" id="pay-cartao">
-          <button class="btn-pay" type="button" data-action="cartao">Assinar com cartão · R$ 9,90 por mês</button>
-          <div class="pay-security">Pagamento seguro pelo Stripe · Renova todo mês · Cancele quando quiser, sem multa</div>
+          <button class="btn-pay" type="button" data-action="cartao">Pagar com cartão</button>
+          <div class="pay-security">Pagamento seguro pelo Stripe · renova todo mês · cancele sem multa</div>
         </div>
 
         <div class="form-error" id="payment-error"></div>
@@ -755,8 +692,8 @@ h2.section-title { margin-top:0; font-family:'DM Serif Display',Georgia,serif; f
 
 <script src="js/vendor/supabase-2.118.0.js"></script>
 <script src="js/modules/supabase-config.js"></script>
-<script src="js/modules/auth-system.js"></script>
-<script src="js/pages/gambyte-premium-1.js?v=pro-9"></script>
+<script src="js/modules/auth-system.js?v=2"></script>
+<script src="js/pages/gambyte-premium-1.js?v=pro-10"></script>
 <script src="js/pages/gambyte-premium-events.js?v=pro-6"></script>
 <footer class="info-footer"><div><strong>Gambyte</strong><p>Projeto independente de Rampini. Aprender com a prática.</p></div><nav aria-label="Informações institucionais"><a href="sobre">Sobre</a><a href="novidades">Novidades</a><a href="aprender/">Aprender xadrez</a><a href="como-usar">Guia de análise</a><a href="gambyte-premium">Gambyte Pro</a><a href="contato">Contato</a><a href="privacidade">Privacidade</a><a href="termos">Termos de Uso</a><a href="licencas">Créditos e licença</a></nav><small>© 2026 Rampini · <a href="mailto:mrz0001474@gmail.com">mrz0001474@gmail.com</a></small></footer>
 </body>

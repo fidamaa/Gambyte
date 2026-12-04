@@ -320,6 +320,34 @@ body::before {
 .lk-status:empty { display:none; }
 .lk-status.ok { color:var(--green); }
 .lk-status.error { color:#ef9a9a; }
+/* Seu plano */
+.plano { text-align:left; margin:4px 0 18px; padding:18px; border:1px solid rgba(63,214,154,.28); border-radius:var(--radius-lg); background:linear-gradient(160deg,rgba(63,214,154,.07),rgba(17,23,27,.9) 60%); scroll-margin-top:90px; }
+.plano-topo { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; }
+.plano-t { font-size:13px; letter-spacing:.8px; text-transform:uppercase; color:#b3c2bd; font-weight:600; }
+.plano-selo { font-size:12px; font-weight:700; padding:3px 11px; border-radius:99px; border:1px solid var(--border2); color:var(--text2); background:rgba(255,255,255,.03); white-space:nowrap; }
+.plano-selo.pro { color:#3fd69a; border-color:rgba(63,214,154,.45); background:rgba(63,214,154,.12); }
+.plano-selo.alerta { color:#f0c27a; border-color:rgba(240,194,122,.45); background:rgba(240,194,122,.1); }
+.plano-status { font-size:14px; line-height:1.55; color:var(--text2); margin-bottom:12px; }
+.plano-dados { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 0 14px; }
+.plano-dados[hidden] { display:none; }
+.plano-dados div { padding:10px 12px; border:1px solid var(--border); border-radius:var(--radius); background:rgba(7,9,11,.5); }
+.plano-dados dt { font-size:11px; letter-spacing:.6px; text-transform:uppercase; color:var(--text3); margin-bottom:3px; }
+.plano-dados dd { font-size:14.5px; font-weight:600; color:var(--text); }
+.plano-acoes { display:flex; flex-wrap:wrap; gap:8px; }
+.plano-acoes:empty { display:none; }
+.plano-btn { flex:1 1 auto; display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:9px 14px; border-radius:var(--radius); border:1px solid var(--border2); background:rgba(255,255,255,.03); color:var(--text); font-family:inherit; font-size:13.5px; font-weight:600; text-decoration:none; cursor:pointer; transition:border-color .18s, color .18s, filter .18s; }
+.plano-btn:hover { border-color:var(--accent); color:var(--accent); }
+.plano-btn.principal { border-color:#8ff0c4; background:linear-gradient(135deg,#6ee7b4,#14a372); color:#0a1410; }
+.plano-btn.principal:hover { color:#0a1410; filter:brightness(1.07); }
+.plano-btn.sair { flex:0 1 auto; color:var(--text3); }
+.plano-btn.sair:hover { border-color:var(--red); color:#ef9a9a; }
+.plano-btn:disabled { opacity:.6; cursor:wait; }
+.plano-btn:focus-visible { outline:2px solid #8ff0c4; outline-offset:2px; }
+.plano-nota { font-size:12.5px; line-height:1.55; color:var(--text3); margin-top:10px; }
+.plano-nota[hidden] { display:none; }
+.plano-nota.erro { color:#ef9a9a; }
+.btn-back-analyze { margin-top:6px; }
+.auth-card { background:rgba(12,16,19,.88); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
 </style>
 <link rel="stylesheet" href="site-info.css?v=16"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#07090b"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
 
@@ -375,8 +403,8 @@ body::before {
         <div class="premium-promo" data-onclick="gambyte-login-5">
           <div class="premium-promo-icon">Pro</div>
           <div class="premium-promo-text">
-            <div class="premium-promo-title">Assine o Gambyte Pro</div>
-            <div class="premium-promo-desc">Insights completos por apenas R$9,90/mês</div>
+            <div class="premium-promo-title">Conheça o Gambyte Pro</div>
+            <div class="premium-promo-desc">Análise mais funda e sem anúncios, R$ 9,90 por mês</div>
           </div>
           <div class="premium-promo-arrow">›</div>
         </div>
@@ -385,7 +413,7 @@ body::before {
       <!-- REGISTER FORM -->
       <div class="form-panel" id="form-register">
         <div class="form-title">Crie sua conta</div>
-        <div class="form-sub">Gratuito para sempre. Upgrade para Gambyte Pro quando quiser.</div>
+        <div class="form-sub">Grátis. Assine o Pro só se quiser.</div>
 
         <div class="form-error"   id="register-error"></div>
         <div class="form-success" id="register-success"></div>
@@ -426,9 +454,16 @@ body::before {
       <div class="user-big-avatar" id="li-avatar">?</div>
       <div class="logged-in-name"  id="li-name">—</div>
       <div class="logged-in-email" id="li-email">—</div>
-      <div class="logged-in-badge free" id="li-badge">Conta Gratuita</div>
-      <button type="button" class="btn-back-analyze" id="li-portal" hidden>Gerenciar assinatura (cartão, faturas e cancelamento)</button>
-      <a class="btn-back-analyze" href="/">← Voltar para Análise</a>
+      <section class="plano" id="plano" aria-labelledby="plano-t">
+        <div class="plano-topo"><h2 class="plano-t" id="plano-t">Seu plano</h2><span class="plano-selo" id="plano-selo">Grátis</span></div>
+        <p class="plano-status" id="plano-status">Carregando…</p>
+        <dl class="plano-dados" id="plano-dados" hidden>
+          <div><dt id="plano-data-t">Próxima cobrança</dt><dd id="plano-data">—</dd></div>
+          <div><dt>Valor</dt><dd>R$ 9,90 por mês</dd></div>
+        </dl>
+        <div class="plano-acoes" id="plano-acoes"></div>
+        <p class="plano-nota" id="plano-nota" hidden></p>
+      </section>
       <section class="linked-accounts" id="linked-accounts" hidden aria-labelledby="lk-title">
         <h2 class="lk-title" id="lk-title">Suas contas de xadrez</h2>
         <p class="lk-desc">Vincule seu usuário para ver suas partidas no analisador com um clique. O Gambyte só lê partidas públicas; nada é alterado nas suas contas.</p>
@@ -451,15 +486,8 @@ body::before {
           <p class="lk-status" id="lk-status-lichess" role="status"></p>
         </div>
       </section>
+      <a class="btn-back-analyze" href="/">Analisar uma partida</a>
       <button class="btn-logout" data-onclick="gambyte-login-10">Sair da conta</button>
-      <div class="premium-promo" style="margin-top:16px" data-onclick="gambyte-login-11" id="li-promo">
-        <div class="premium-promo-icon">Pro</div>
-        <div class="premium-promo-text">
-          <div class="premium-promo-title">Upgrade para Gambyte Pro</div>
-          <div class="premium-promo-desc">Desbloqueie todos os insights por R$9,90/mês</div>
-        </div>
-        <div class="premium-promo-arrow">›</div>
-      </div>
     </div>
   </div>
 
@@ -472,9 +500,9 @@ body::before {
 
 <script src="js/vendor/supabase-2.118.0.js"></script>
 <script src="js/modules/supabase-config.js"></script>
-<script src="js/modules/auth-system.js"></script>
-<script src="js/pages/gambyte-login-1.js?v=2"></script>
-<script src="js/pages/gambyte-login-events.js"></script>
+<script src="js/modules/auth-system.js?v=2"></script>
+<script src="js/pages/gambyte-login-1.js?v=3"></script>
+<script src="js/pages/gambyte-login-events.js?v=2"></script>
 <script src="js/pages/gambyte-login-linked.js"></script>
 <footer class="info-footer"><div><strong>Gambyte</strong><p>Projeto independente de Rampini. Aprender com a prática.</p></div><nav aria-label="Informações institucionais"><a href="sobre">Sobre</a><a href="novidades">Novidades</a><a href="aprender/">Aprender xadrez</a><a href="como-usar">Guia de análise</a><a href="gambyte-premium">Gambyte Pro</a><a href="contato">Contato</a><a href="privacidade">Privacidade</a><a href="termos">Termos de Uso</a><a href="licencas">Créditos e licença</a></nav><small>© 2026 Rampini · <a href="mailto:mrz0001474@gmail.com">mrz0001474@gmail.com</a></small></footer>
 </body>

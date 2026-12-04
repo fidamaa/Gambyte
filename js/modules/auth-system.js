@@ -183,8 +183,9 @@ const AuthSystem = (() => {
   // ── Pagamento — chama as Edge Functions, nunca ativa premium local ──
 
   // Assinatura por cartão (Stripe): abre o pagamento ou o portal de gestão.
-  async function abrirStripe(qual) {
-    const { data, error } = await supabaseClient.functions.invoke(qual === 'portal' ? 'stripe-portal' : 'stripe-checkout', { body: {} });
+  // fluxo (só no portal): 'cancelar' ou 'cartao' abre direto nessa tela.
+  async function abrirStripe(qual, fluxo) {
+    const { data, error } = await supabaseClient.functions.invoke(qual === 'portal' ? 'stripe-portal' : 'stripe-checkout', { body: fluxo ? { fluxo } : {} });
     if (error || !data || !data.url) {
       let msg = 'Não consegui abrir o pagamento agora. Tente de novo em instantes.';
       try { const j = error && error.context && await error.context.json(); if (j && j.error) msg = j.error; } catch (e) { /* sem corpo */ }

@@ -333,3 +333,24 @@ body[data-site="gambyte"] .info-links>a[aria-current="page"]::after,body[data-si
 .nav-mais-lista a{border-radius:10px}
 .nav-mais-lista a svg{color:#3fd69a;opacity:.8}
 @media(prefers-reduced-motion:reduce){.nav-mais.aberta .nav-mais-lista{animation:none}}
+
+/* Fundo com profundidade (todas as páginas do Gambyte): brilho esmeralda
+   suave no alto e nos cantos e uma grade de tabuleiro bem apagada, que some
+   nas bordas. Fica atrás de tudo (inclusive do tabuleiro do login e do Pro)
+   e não muda a área dos anúncios. */
+body[data-site="gambyte"]::after{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(ellipse 62% 44% at 50% -10%,rgba(63,214,154,.12),transparent 70%),
+    radial-gradient(ellipse 36% 48% at 102% 40%,rgba(20,163,114,.08),transparent 70%),
+    radial-gradient(ellipse 40% 44% at -2% 95%,rgba(63,214,154,.07),transparent 70%),
+    radial-gradient(ellipse 80% 70% at 50% 30%,transparent 30%,#07090b 96%),
+    linear-gradient(rgba(150,230,200,.035) 1px,transparent 1px) 50% 0/64px 64px,
+    linear-gradient(90deg,rgba(150,230,200,.035) 1px,transparent 1px) 50% 0/64px 64px,
+    #07090b}
+@media(max-width:760px){body[data-site="gambyte"]::after{background:
+    radial-gradient(ellipse 90% 38% at 50% -6%,rgba(63,214,154,.13),transparent 72%),
+    radial-gradient(ellipse 70% 40% at 100% 100%,rgba(20,163,114,.08),transparent 72%),
+    radial-gradient(ellipse 110% 70% at 50% 25%,transparent 30%,#07090b 95%),
+    linear-gradient(rgba(150,230,200,.035) 1px,transparent 1px) 50% 0/48px 48px,
+    linear-gradient(90deg,rgba(150,230,200,.035) 1px,transparent 1px) 50% 0/48px 48px,
+    #07090b}}

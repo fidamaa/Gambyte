@@ -68,7 +68,7 @@ async function doLogin() {
   const res = await AuthSystem.login(email, pw);
   btn.disabled = false; btn.textContent = 'Entrar na conta';
   if (res.ok) {
-    showToast('✅ Login realizado!', 'success');
+    showToast('Login feito.', 'success');
     setTimeout(() => window.location.href = 'index.html', 800);
   } else {
     showErr('login-error', res.msg);
@@ -126,18 +126,8 @@ function renderSession(sess) {
     document.getElementById('li-avatar').textContent = initials;
     document.getElementById('li-name').textContent   = sess.name || 'Usuário';
     document.getElementById('li-email').textContent  = sess.email;
-    const badge = document.getElementById('li-badge');
-    // Assinatura no cartão (Stripe): mostra o acesso ao portal de gestão.
-    const portal = document.getElementById('li-portal');
-    if (portal) portal.hidden = !sess.assinaturaCartao;
-    if (sess.premium) {
-      badge.textContent = 'Gambyte Pro';
-      badge.className   = 'logged-in-badge premium';
-      document.getElementById('li-promo').style.display = 'none';
-    } else {
-      badge.textContent = 'Conta Gratuita';
-      badge.className   = 'logged-in-badge free';
-    }
+    document.title = 'Minha conta — Gambyte';
+    renderPlano(sess);
   } else {
     document.getElementById('auth-tabs').style.display  = '';
     document.getElementById('auth-forms').style.display = '';
@@ -154,3 +144,107 @@ function init() {
 }
 
 document.addEventListener('DOMContentLoaded', init);
+
+/* ── Seu plano: status, próxima cobrança, trocar cartão e cancelar ── */
+const ATIVA = ['active', 'trialing', 'past_due'];
+function dataLonga(iso) {
+  const d = new Date(iso);
+  return isNaN(d) ? '' : d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+function botaoPlano(texto, classe, acao) {
+  const link = typeof acao === 'string';
+  const b = document.createElement(link ? 'a' : 'button');
+  b.className = 'plano-btn' + (classe ? ' ' + classe : '');
+  b.textContent = texto;
+  if (link) b.href = acao;
+  else { b.type = 'button'; b.addEventListener('click', () => acao(b)); }
+  return b;
+}
+function portal(fluxo) {
+  return async btn => {
+    const nota = document.getElementById('plano-nota');
+    const original = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Abrindo…';
+    const r = await AuthSystem.abrirStripe('portal', fluxo);
+    if (!r.ok) {
+      btn.disabled = false; btn.textContent = original;
+      nota.hidden = false; nota.className = 'plano-nota erro'; nota.textContent = r.msg;
+    }
+  };
+}
+function mostrarData(titulo, data) {
+  if (!data) return;
+  document.getElementById('plano-dados').hidden = false;
+  document.getElementById('plano-data-t').textContent = titulo;
+  document.getElementById('plano-data').textContent = data;
+}
+function renderPlano(sess) {
+  const selo = document.getElementById('plano-selo');
+  if (!selo) return;
+  const status = document.getElementById('plano-status');
+  const acoes = document.getElementById('plano-acoes');
+  const nota = document.getElementById('plano-nota');
+  acoes.textContent = '';
+  nota.hidden = true; nota.className = 'plano-nota';
+  document.getElementById('plano-dados').hidden = true;
+  selo.className = 'plano-selo';
+  const st = sess.assinaturaCartao;
+  const data = sess.expiresAt ? dataLonga(sess.expiresAt) : '';
+
+  if (sess.premium && st && ATIVA.includes(st) && !sess.cancelada) {
+    const pendente = st === 'past_due';
+    selo.textContent = pendente ? 'Pagamento pendente' : 'Pro ativo';
+    selo.classList.add(pendente ? 'alerta' : 'pro');
+    status.textContent = pendente
+      ? 'A última cobrança não passou. Troque o cartão para manter o Pro.'
+      : 'Assinatura mensal no cartão. Renova sozinha até você cancelar.';
+    mostrarData('Próxima cobrança', data);
+    acoes.append(
+      botaoPlano('Trocar cartão', pendente ? 'principal' : '', portal('cartao')),
+      botaoPlano('Faturas', '', portal()),
+      botaoPlano('Cancelar assinatura', 'sair', portal('cancelar')));
+    nota.hidden = false;
+    nota.textContent = `Se cancelar, o Pro continua até ${data || 'o fim do mês pago'} e nada mais é cobrado. O pagamento é feito no Stripe; o Gambyte não vê os dados do cartão.`;
+  } else if (sess.premium && st) {
+    selo.textContent = 'Cancelada';
+    status.textContent = 'O Pro continua até o fim do mês pago, sem novas cobranças. Mudou de ideia? Reative e nada muda.';
+    mostrarData('Pro até', data);
+    acoes.append(ATIVA.includes(st)
+      ? botaoPlano('Reativar assinatura', 'principal', portal())
+      : botaoPlano('Assinar de novo', 'principal', 'gambyte-premium'), botaoPlano('Faturas', '', portal()));
+  } else if (sess.premium) {
+    selo.textContent = 'Pro ativo';
+    selo.classList.add('pro');
+    status.textContent = 'Acesso liberado sem cobrança automática.';
+    mostrarData('Pro até', data);
+  } else {
+    selo.textContent = 'Grátis';
+    status.textContent = 'Análise completa até a profundidade 16, com anúncios. O Pro vai até 22, comenta cada lance e tira os anúncios.';
+    acoes.append(botaoPlano('Conhecer o Pro · R$ 9,90/mês', 'principal', 'gambyte-premium'));
+    if (st) acoes.append(botaoPlano('Faturas antigas', '', portal()));
+  }
+}
+
+// Voltou do portal do Stripe: confere a assinatura e avisa.
+(function voltouDoPortal() {
+  const q = new URLSearchParams(location.search).get('plano');
+  if (!q) return;
+  history.replaceState(null, '', location.pathname + location.hash);
+  showToast(q === 'cancelado' ? 'Assinatura cancelada. O Pro continua até o fim do mês pago.' : 'Cartão atualizado.', 'success');
+  let n = 0;
+  const conferir = () => {
+    if (!AuthSystem.isReady() || !AuthSystem.currentSession()) { if (++n < 20) setTimeout(conferir, 1000); return; }
+    AuthSystem.sincronizarStripe();
+  };
+  conferir();
+})();
+
+// Link direto para #plano: rola até o plano assim que a conta carrega.
+if (location.hash === '#plano') {
+  let rolou = false;
+  AuthSystem.onChange(sess => {
+    if (rolou || !sess || !AuthSystem.isReady()) return;
+    rolou = true;
+    setTimeout(() => document.getElementById('plano')?.scrollIntoView({ block: 'start' }), 80);
+  });
+}
