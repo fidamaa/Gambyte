@@ -46,10 +46,6 @@ body.jg-jogando .jg-intro{display:none}
 .jg-desc{margin:2px 0 0;font-size:14px;line-height:1.5;color:var(--text2);min-height:42px}
 .jg-cores{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 .jg-cores button{display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 6px;min-height:46px;font-size:14.5px}
-.jg-peca{width:16px;height:16px;border-radius:50%;flex:none;border:1px solid #0006}
-.jg-peca-w{background:#f2efe6}
-.jg-peca-b{background:#20242e;border-color:#8890a8}
-.jg-peca-x{background:linear-gradient(90deg,#f2efe6 50%,#20242e 50%);border-color:#8890a8}
 .jg-comecar{min-height:50px;font-size:16.5px;border-radius:12px;cursor:pointer;font-family:inherit}
 .jg-motor{margin:-6px 0 0;font-size:12.5px;color:var(--text3);text-align:center}
 
@@ -121,28 +117,6 @@ body.jg-jogando .jg-intro{display:none}
 }
 @media(prefers-reduced-motion:reduce){.jg-pensa i{animation:none;opacity:.8}}
 
-/* Barra de nível (100 a 2600, de 50 em 50) */
-.jg-nivel-escolha{display:flex;flex-direction:column;gap:8px;padding:12px 14px 10px;background:var(--bg3);border:1px solid var(--border2);border-radius:12px}
-.jg-nivel-topo{display:flex;align-items:baseline;gap:10px}
-.jg-nivel-topo b{font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:600;color:var(--accent);min-width:3.2ch;font-variant-numeric:tabular-nums}
-.jg-nivel-topo span{font-size:14px;font-weight:600;color:var(--text)}
-.jg-nivel-linha{display:flex;align-items:center;gap:10px}
-.jg-nivel-passo{flex:none;width:32px;height:32px;border-radius:50%;border:1px solid var(--border2);background:transparent;color:var(--text);font:600 18px/1 inherit;cursor:pointer;transition:border-color .15s,background .15s}
-.jg-nivel-passo:hover:not(:disabled){border-color:var(--accent);background:#3fd69a14}
-.jg-nivel-passo:disabled{opacity:.35;cursor:default}
-#jg-nivel{flex:1;min-width:0;height:28px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer;--p:44%}
-#jg-nivel::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(90deg,#14a372,#6ee7b4 var(--p),rgba(255,255,255,.1) var(--p))}
-#jg-nivel::-moz-range-track{height:6px;border-radius:99px;background:rgba(255,255,255,.1)}
-#jg-nivel::-moz-range-progress{height:6px;border-radius:99px;background:linear-gradient(90deg,#14a372,#6ee7b4)}
-#jg-nivel::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:#e9fff5;border:3px solid var(--accent);box-shadow:0 0 0 4px #3fd69a26,0 2px 6px rgba(0,0,0,.4);transition:transform .15s}
-#jg-nivel::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#e9fff5;border:3px solid var(--accent);box-shadow:0 0 0 4px #3fd69a26}
-#jg-nivel:active::-webkit-slider-thumb{transform:scale(1.12)}
-#jg-nivel:focus-visible{outline:none}
-#jg-nivel:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px #8ff0c466}
-.jg-nivel-marcas{position:relative;height:13px;margin:0 53px;font:11px 'JetBrains Mono',monospace;color:var(--text3)}
-.jg-nivel-marcas span{position:absolute;top:0;transform:translateX(-50%)}
-@media(max-width:480px){.jg-nivel-marcas span:nth-child(4){display:none}}
-
 /* Título e texto da página no fim, na seção "Como o bot joga" */
 .jg-sobre-tit{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 10px}
 .jg-sobre-txt{margin:0 0 22px;font-size:16px;line-height:1.6;color:var(--text2)}
@@ -155,3 +129,123 @@ body.jg-jogando .jg-intro{display:none}
   .jg-tab{padding-left:10px}
 }
 .jg-fim-mais{grid-template-columns:repeat(2,1fr)}
+
+/* ── Faixas dos jogadores (HUD) ── */
+.jg-jogador{position:relative;gap:12px;min-height:52px;margin-left:18px;padding:7px 12px 7px 8px;border-radius:14px;background:linear-gradient(180deg,#ffffff08,#ffffff03);border:1px solid #ffffff0d}
+.jg-jogador .jg-av{width:40px;height:40px;border-radius:12px}
+.jg-nome-linha{display:flex;align-items:center;gap:8px;min-width:0}
+.jg-chip{flex:none;font:600 11.5px/1 'JetBrains Mono',monospace;padding:4px 7px;border-radius:7px;background:#ffffff10;color:var(--text2)}
+.jg-chip[hidden],.jg-chip:empty{display:none}
+.jg-capt{display:flex;align-items:center;gap:6px;min-height:17px;margin-top:2px}
+.jg-capt-g{display:inline-flex}
+.jg-capt-g img{width:17px;height:17px;margin-right:-7px;filter:drop-shadow(0 1px 1px #0008)}
+.jg-capt-g img:last-child{margin-right:0}
+.jg-capt b{font:600 12px 'JetBrains Mono',monospace;color:var(--text2);margin-left:2px}
+.jg-av-pers{border:0;color:#fff;font:700 18px/1 'Outfit',sans-serif;text-shadow:0 1px 2px #0005;background:radial-gradient(circle at 30% 25%,#ffffff55,transparent 55%),linear-gradient(140deg,var(--c1),var(--c2));box-shadow:inset 0 0 0 1px #ffffff30}
+.jg-av-voce.com-foto{padding:0;overflow:hidden;border-color:#1f6b4f}
+.jg-av-voce img{width:100%;height:100%;object-fit:cover;display:block}
+.jg-av-grande{width:52px!important;height:52px!important;border-radius:15px!important;font-size:23px}
+.jg-av-grande img{width:34px;height:34px}
+#jg-av-bot{display:contents}
+/* Balão de fala do bot */
+.jg-fala{position:absolute;left:62px;top:calc(100% + 6px);z-index:5;max-width:min(330px,80%);padding:9px 13px;border-radius:4px 14px 14px 14px;background:#f4fff9;color:#0b1a14;font-size:14px;line-height:1.35;font-weight:500;box-shadow:0 10px 30px #0008}
+.jg-fala[hidden]{display:none}
+.jg-fala.entra{animation:jg-fala .25s ease-out}
+@keyframes jg-fala{from{opacity:0;transform:translateY(-4px) scale(.96)}to{opacity:1;transform:none}}
+
+/* ── Escolha do adversário ── */
+.jg-abas{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:var(--bg);border:1px solid var(--border)}
+.jg-abas button{font:500 14px 'Outfit',sans-serif;color:var(--text2);background:none;border:0;border-radius:9px;padding:9px 6px;cursor:pointer}
+.jg-abas button[aria-selected="true"]{background:var(--bg3);color:var(--text);box-shadow:0 1px 0 #ffffff10 inset,0 2px 8px #0005}
+.jg-abas button:focus-visible{outline:2px solid #8ff0c4;outline-offset:1px}
+[role="tabpanel"][hidden]{display:none}
+.jg-bots{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;max-height:286px;overflow-y:auto;padding:2px}
+.jg-bots button{display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:12px;background:var(--bg3);border:1px solid var(--border2);color:var(--text);font:inherit;cursor:pointer;text-align:left;transition:border-color .15s,background .15s,transform .15s}
+.jg-bots button:hover{border-color:var(--text3)}
+.jg-bots button[aria-checked="true"]{border-color:var(--accent);background:#3fd69a14;box-shadow:inset 0 0 0 1px var(--accent)}
+.jg-bots .jg-av{width:36px;height:36px;border-radius:11px;font-size:16px}
+.jg-bots .jg-av-bot img{width:24px;height:24px}
+.jg-bots span{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+.jg-bots b{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jg-bots small{font:12px 'JetBrains Mono',monospace;color:var(--text2)}
+.jg-bots button:focus-visible,.jg-niveis button:focus-visible{outline:2px solid #8ff0c4;outline-offset:2px}
+.jg-niveis{grid-template-columns:repeat(5,1fr)}
+.jg-niveis button{min-height:44px;padding:6px 2px}
+.jg-escolhido{display:flex;gap:13px;align-items:flex-start;padding:13px;border-radius:13px;background:linear-gradient(135deg,#ffffff07,#ffffff02);border:1px solid var(--border)}
+.jg-escolhido strong{display:flex;align-items:center;gap:8px;font-size:16.5px;font-weight:600}
+.jg-escolhido p{margin:4px 0 0;font-size:13.5px;line-height:1.5;color:var(--text2)}
+.jg-escolhido p b{color:var(--text);font-weight:600}
+/* Cores: reis no lugar das bolinhas */
+.jg-cores button{flex-direction:column;gap:4px;padding:10px 6px 9px;min-height:74px;font-size:13.5px}
+.jg-rei{position:relative;width:34px;height:34px;display:block}
+.jg-rei img{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 3px #0009)}
+.jg-rei-x img{position:absolute;inset:0}
+.jg-rei-x img:first-child{clip-path:inset(0 50% 0 0)}
+.jg-rei-x img:last-child{clip-path:inset(0 0 0 50%)}
+.jg-cores button[aria-checked="true"] .jg-rei{transform:scale(1.08)}
+
+/* ── Caixa do resultado (por cima de tudo) ── */
+.jg-res-fundo{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:#04070acc;backdrop-filter:blur(3px);opacity:0;transition:opacity .18s}
+.jg-res-fundo[hidden]{display:none}
+.jg-res-fundo.aberta{opacity:1}
+.jg-res{position:relative;width:min(400px,100%);display:flex;flex-direction:column;gap:12px;padding:24px 22px 18px;border-radius:20px;background:linear-gradient(160deg,#13201c,#0e1417 60%);border:1px solid #1f6b4f;box-shadow:0 30px 80px #000c;font-family:'Outfit',system-ui,sans-serif;color:var(--text);transform:translateY(10px) scale(.97);transition:transform .2s}
+.jg-res-fundo.aberta .jg-res{transform:none}
+.jg-res-fundo[data-resultado="derrota"] .jg-res{border-color:#4a3036;background:linear-gradient(160deg,#1d1517,#0e1417 60%)}
+.jg-res-fundo[data-resultado="empate"] .jg-res{border-color:#3a4450}
+.jg-res-fechar{position:absolute;top:10px;right:12px;width:34px;height:34px;border-radius:50%;border:0;background:none;color:var(--text2);font-size:24px;line-height:1;cursor:pointer}
+.jg-res-fechar:hover{background:#ffffff10;color:var(--text)}
+.jg-res-topo{display:flex;align-items:center;gap:14px;padding-right:26px}
+.jg-res-txt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.jg-res-txt strong{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:31px;line-height:1.05;color:#6ee7b4}
+.jg-res-fundo[data-resultado="derrota"] .jg-res-txt strong{color:#f3c1c1}
+.jg-res-fundo[data-resultado="empate"] .jg-res-txt strong{color:var(--text)}
+.jg-res-txt span{font-size:13.5px;color:var(--text2)}
+.jg-res-fala{margin:0;padding:10px 13px;border-radius:4px 14px 14px 14px;background:#ffffff0c;font-size:14.5px;font-style:italic;color:var(--text)}
+.jg-res-fala[hidden]{display:none}
+.jg-res .btn-primary{min-height:50px;font-size:16.5px;border-radius:13px;cursor:pointer;font-family:inherit;margin-top:2px}
+.jg-res-dois{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.jg-res-dois .btn-secondary{min-height:44px;border-radius:11px;cursor:pointer;font-family:inherit;font-size:14.5px}
+.jg-res-links{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 16px;margin-top:2px}
+.jg-res-links button{font:500 14px 'Outfit',sans-serif;color:var(--accent);background:none;border:0;padding:6px 2px;cursor:pointer}
+.jg-res-links button[hidden]{display:none}
+.jg-res-links button:hover{text-decoration:underline}
+.jg-res-obs{margin:0;text-align:center;font-size:12px;color:var(--text3)}
+.jg-res button:focus-visible{outline:2px solid #8ff0c4;outline-offset:2px}
+
+/* ── Histórico ── */
+.jg-hist{margin-top:14px;gap:12px}
+.jg-hist[hidden]{display:none}
+.jg-hist-topo{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.jg-hist-topo h2{font-size:21px}
+.jg-hist-obs{font-size:12px;color:var(--text3)}
+.jg-hist-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.jg-hist-lista li{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 9px;border-radius:12px;background:var(--bg3);border:1px solid var(--border)}
+.jg-hist-lista .jg-av{width:34px;height:34px;border-radius:10px;font-size:15px}
+.jg-hist-lista .jg-av-bot img{width:22px;height:22px}
+.jg-h-info{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.3}
+.jg-h-info strong{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden}
+.jg-h-info .jg-chip{font-size:10.5px;padding:3px 5px}
+.jg-h-info small{font-size:12px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jg-h-res{font-weight:600}
+.jg-h-res[data-r="vitoria"]{color:#6ee7b4}.jg-h-res[data-r="derrota"]{color:#f09a9a}.jg-h-res[data-r="andamento"]{color:#f5c56b}
+.jg-h-acoes{display:flex;gap:4px;flex:none}
+.jg-h-acoes button{font:500 12.5px 'Outfit',sans-serif;color:var(--text);background:#ffffff0a;border:1px solid var(--border2);border-radius:8px;padding:6px 9px;cursor:pointer}
+.jg-h-acoes button:hover{border-color:var(--accent)}
+.jg-h-acoes .jg-h-x{padding:6px 8px;color:var(--text3);background:none;border-color:transparent;font-size:16px;line-height:1}
+.jg-h-acoes .jg-h-x:hover{color:#f09a9a;border-color:transparent}
+.jg-hist-lista .jg-h-mais{background:none;border:0;justify-content:center;padding:2px}
+.jg-h-mais button{font:500 13.5px 'Outfit',sans-serif;color:var(--accent);background:none;border:0;cursor:pointer;padding:4px}
+.jg-hist-lista button:focus-visible{outline:2px solid #8ff0c4;outline-offset:2px}
+@media(max-width:760px){
+  .jg-jogador{margin-left:14px;padding:5px 10px 5px 6px;min-height:46px}
+  .jg-jogador .jg-av{width:34px;height:34px}
+  .jg-fala{left:48px;font-size:13.5px}
+  .jg-niveis{grid-template-columns:repeat(4,1fr)}
+  .jg-res-txt strong{font-size:27px}
+}
+@media(max-width:420px){.jg-bots{grid-template-columns:1fr 1fr}.jg-bots button{padding:6px 7px;gap:8px}.jg-bots .jg-av{width:30px;height:30px;font-size:14px}.jg-h-acoes button[data-acao="pgn"]{display:none}}
+@media(prefers-reduced-motion:reduce){.jg-fala.entra{animation:none}.jg-res,.jg-res-fundo{transition:none}}
+#jg-topo{z-index:20}
+.jg-bots{grid-template-columns:repeat(2,minmax(0,1fr));overflow-x:hidden}
+.jg-bots button{min-width:0}
+@media(max-width:900px){.jg-bots{max-height:none}}

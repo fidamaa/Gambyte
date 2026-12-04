@@ -43,6 +43,12 @@
   const atual = idDe(location.pathname);
   const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+  // Bolinha do perfil: a foto da conta (se houver) ou a inicial do nome.
+  const ini = c => `<span class="perfil-ini">${c.foto ? `<img src="${esc(c.foto)}" alt="" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">` : esc(c.nome.charAt(0).toUpperCase())}</span>`;
+  // Foto que não carrega: volta para a inicial.
+  function semFoto(caixa, c) {
+    for (const img of caixa.querySelectorAll('.perfil-ini img')) img.addEventListener('error', () => { img.parentNode.textContent = c.nome.charAt(0).toUpperCase(); });
+  }
   function lerConta() {
     let sessao = null, cache = null;
     try {
@@ -55,14 +61,15 @@
     const user = sessao && (sessao.user || (sessao.currentSession && sessao.currentSession.user));
     let nome = user ? ((cache && cache.nome) || (user.user_metadata && user.user_metadata.name) || (user.email || '').split('@')[0] || 'Minha conta') : null;
     let pro = !!(user && cache && cache.pro);
+    let foto = user && cache && /^https:\/\//.test(cache.foto || '') ? cache.foto : '';
     // No analisador e na página do Pro o AuthSystem sabe mais (e na hora).
     try {
       if (window.AuthSystem && AuthSystem.currentSession) {
         const s = AuthSystem.currentSession();
-        if (s) { nome = s.name || (s.email || '').split('@')[0] || nome || 'Minha conta'; pro = !!s.premium; }
+        if (s) { nome = s.name || (s.email || '').split('@')[0] || nome || 'Minha conta'; pro = !!s.premium; if (s.foto) foto = s.foto; }
       }
     } catch (e) { /* segue com o que tem */ }
-    return { logado: !!nome, nome, pro };
+    return { logado: !!nome, nome, pro, foto };
   }
 
   // Clicar na página em que já está só volta ao topo (no analisador,
@@ -119,11 +126,12 @@
     const pro = c.pro ? '' :
       `<div class="nav-gaveta-pro"><strong>Gambyte Pro</strong><p>Análise profunda, foto do tabuleiro e nenhum anúncio.</p><a class="nav-pro" href="/gambyte-premium">Conhecer o Pro</a></div>`;
     const conta = c.logado
-      ? `<a class="nav-gaveta-conta" href="/gambyte-login.html${c.pro ? '#plano' : ''}"><span class="perfil-ini">${esc(c.nome.charAt(0).toUpperCase())}</span><span>${esc(c.nome)}<small>${c.pro ? 'Pro ativo · gerenciar plano' : 'Minha conta e plano'}</small></span></a>`
+      ? `<a class="nav-gaveta-conta" href="/gambyte-login.html${c.pro ? '#plano' : ''}">${ini(c)}<span>${esc(c.nome)}<small>${c.pro ? 'Pro ativo · gerenciar plano' : 'Minha conta e plano'}</small></span></a>`
       : `<a class="nav-gaveta-conta" href="/gambyte-login.html"><span class="perfil-ini nav-ini-vazio">${svg('conta')}</span><span>Entrar<small>ou criar uma conta grátis</small></span></a>`;
     gaveta.querySelector('.nav-gaveta-links').innerHTML = links;
     const app = `<button type="button" class="nav-gaveta-app" data-instalar>${svg('baixar')}<span>Baixar o app<small>Ícone na tela e abre em tela cheia</small></span></button>`;
     gaveta.querySelector('.nav-gaveta-fim').innerHTML = app + pro + conta;
+    semFoto(gaveta, c);
   }
   function montarGaveta(nav) {
     const fundo = document.createElement('div');
@@ -410,9 +418,10 @@
     }
     lado.innerHTML = (c.pro ? '' : pro) +
       `<a class="perfil-chip" href="/gambyte-login.html" title="Minha conta">` +
-      `<span class="perfil-ini">${esc(c.nome.charAt(0).toUpperCase())}</span>` +
+      ini(c) +
       `<span class="perfil-nome">${esc(c.nome)}</span>` +
       (c.pro ? '<span class="perfil-pro">PRO</span>' : '') + '</a>';
+    semFoto(lado, c);
   }
 
   // Feedback do site (botão no canto), em todas as páginas.

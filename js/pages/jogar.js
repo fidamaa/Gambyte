@@ -6,6 +6,10 @@
   const $ = id => document.getElementById(id);
   const R = FreePlay.regras;
   const INICIAL = PGNParser.INITIAL_FEN;
+  // Partida a partir de uma posição (jogo.inicio); por padrão, a inicial.
+  let inicioPedido = null;
+  const inicioDe = j => (j && j.inicio) || INICIAL;
+  const botComeca = () => inicioDe(jogo).split(' ')[1] !== jogo.cor;
   // Faixas da barra de nível (o número escolhido vai de 100 a 2600, de 50 em 50).
   const FAIXAS = [
     { ate: 400,  nome: 'Iniciante',      desc: 'Erra muito, entrega peças e muitas vezes nem vê a sua ameaça. Para quem está aprendendo a mexer as peças.' },
@@ -19,14 +23,24 @@
   ];
   const faixaDe = n => FAIXAS.find(f => n <= f.ate) || FAIXAS[FAIXAS.length - 1];
   const nomeNivel = n => String(n);
+  // Botões de nível (no lugar da barra), além dos personagens.
+  const NIVEIS_BOTOES = [100, 200, 400, 600, 800, 1000, 1200, 1400, 1600, 1800, 2000, 2200, 2400, 2600];
+  const P = BotPersonagens;
+  const botDe = j => (j && j.bot ? P.porId(j.bot) : null);
+  const nomeBot = j => (botDe(j) ? botDe(j).nome : 'Bot do Gambyte');
   const guardar = (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sem armazenamento */ } };
   const ler = (k, onde) => { try { return JSON.parse((onde || sessionStorage).getItem(k) || 'null'); } catch (e) { return null; } };
   const CHAVE_PARTIDA = 'gambyte_bot_partida', CHAVE_PREF = 'gambyte_bot_pref';
+  // Histórico das partidas contra o bot (automático, neste aparelho).
+  const CHAVE_HIST = 'gambyte_bot_historico', MAX_HIST = 40;
 
   // ── Estado ────────────────────────────────────────────────────
   let pref = ler(CHAVE_PREF, localStorage) || {};
-  let nivel = BotEngine.valido(pref.nivel) ? pref.nivel : 1200;
+  let nivel = NIVEIS_BOTOES.includes(pref.nivel) ? pref.nivel : 1200;
   let corPedida = ['w', 'b', 'x'].includes(pref.cor) ? pref.cor : 'w';
+  let modoEscolha = pref.modo === 'nivel' ? 'nivel' : 'pers';
+  let botId = P.porId(pref.bot) ? pref.bot : 'lia';
+  const escolha = () => (modoEscolha === 'pers' ? { nivel: P.porId(botId).nivel, bot: botId } : { nivel, bot: null });
 
   let jogo = null;      // { nivel, cor, lances: [uci], sans: [san], fens: [fen], fim, voltas }
   let vez = 0;          // invalida respostas do bot de um momento anterior
@@ -99,28 +113,83 @@
     return corDaVez() !== jogo.cor ? 'pre' : null;
   }
 
-  function novaPartida(restaurar) {
+  function novaPartida(restaurar, corForcada) {
     vez++;
     pensando = false;
     selecionada = null; alvos = [];
     pre = null; ver = null;
     empateEspera = 0;
+    fecharResultado(true);
     if (restaurar) jogo = restaurar;
     else {
-      const cor = corPedida === 'x' ? (Math.random() < 0.5 ? 'w' : 'b') : corPedida;
-      jogo = { nivel, cor, lances: [], sans: [], fens: [INICIAL], fim: null, voltas: 0 };
+      const e = escolha();
+      const cor = corForcada || (inicioPedido ? inicioPedido.split(' ')[1] : corPedida === 'x' ? (Math.random() < 0.5 ? 'w' : 'b') : corPedida);
+      jogo = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), quando: Date.now(),
+        nivel: e.nivel, bot: e.bot, cor, lances: [], sans: [], fens: [inicioPedido || INICIAL], fim: null, voltas: 0 };
+      if (inicioPedido) jogo.inicio = inicioPedido;
     }
     BoardUI.setFlipped(jogo.cor === 'b');
     $('jg-config').hidden = true;
+    $('jg-hist').hidden = true;
     $('jg-partida').hidden = false;
-    $('jg-nome-bot').textContent = 'Bot do Gambyte · ' + nomeNivel(jogo.nivel);
-    $('jg-nivel-bot').textContent = faixaDe(jogo.nivel).nome + (jogo.cor === 'w' ? ' · pretas' : ' · brancas');
+    mostrarAdversario(jogo);
     $('jg-cor-voce').textContent = jogo.cor === 'w' ? 'Brancas' : 'Pretas';
     document.body.classList.add('jg-jogando');
     montarTabuleiro();
     atualizar();
     if (jogo.fim) mostrarFim();
-    else if (corDaVez() !== jogo.cor) lanceDoBot();
+    else {
+      if (!restaurar) setTimeout(() => falar('inicio', true), 350);
+      if (corDaVez() !== jogo.cor) lanceDoBot();
+    }
+  }
+
+  // Faixa de cima: avatar, nome e nível do adversário.
+  function mostrarAdversario(j) {
+    const bot = j ? botDe(j) : null;
+    $('jg-av-bot').innerHTML = P.avatar(bot);
+    $('jg-nome-bot').textContent = j ? nomeBot(j) : 'Bot do Gambyte';
+    $('jg-nivel-bot').textContent = j ? nomeNivel(j.nivel) : '';
+    $('jg-nivel-bot').hidden = !j;
+    $('jg-fala').hidden = true;
+  }
+
+  // ── Falas do bot ──────────────────────────────────────────────
+  let falaTimer = null;
+  function falar(evento, sempre) {
+    if (!jogo) return;
+    // Não fala toda hora: no máximo uma vez a cada 3 lances (o fim e o começo sempre).
+    if (!sempre && jogo.ultimaFala != null && jogo.lances.length - jogo.ultimaFala < 6) return;
+    const t = P.fala(botDe(jogo), evento);
+    if (!t) return;
+    jogo.ultimaFala = jogo.lances.length;
+    const el = $('jg-fala');
+    el.textContent = t;
+    el.hidden = false;
+    el.classList.remove('entra'); void el.offsetWidth; el.classList.add('entra');
+    clearTimeout(falaTimer);
+    falaTimer = setTimeout(() => { el.hidden = true; }, 4500);
+  }
+  const VAL = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+  // Peça tomada pelo lance `i` (índice em jogo.lances), ou ''.
+  function tomada(i) {
+    const st = PGNParser.fenToBoard(jogo.fens[i]), u = jogo.lances[i];
+    const alvo = st.board[8 - +u[3]][u.charCodeAt(2) - 97];
+    return alvo ? alvo.toLowerCase() : '';
+  }
+  // Depois de cada lance: o bot comenta captura, xeque e quando a partida vira.
+  function comentar(doBot, aval) {
+    const i = jogo.lances.length - 1;
+    if (i < 0 || jogo.fim) return;
+    const pc = tomada(i);
+    const xeque = PGNParser.isInCheck(PGNParser.fenToBoard(fenAtual()).board, corDaVez() === 'w');
+    if (doBot) {
+      jogo.falou = jogo.falou || {};
+      if (aval != null && aval >= 300 && !jogo.falou.ganhando) { jogo.falou.ganhando = 1; falar('ganhando', true); return; }
+      if (aval != null && aval <= -300 && !jogo.falou.perdendo) { jogo.falou.perdendo = 1; falar('perdendo', true); return; }
+      if (VAL[pc] >= 3 && Math.random() < .7) falar('captura');
+      else if (xeque && Math.random() < .5) falar('xeque');
+    } else if (VAL[pc] >= 3 && Math.random() < .7) falar('perdePeca');
   }
 
   function aplicar(uci) {
@@ -141,39 +210,105 @@
     return true;
   }
 
+  // Fim da partida: salva no histórico, mostra a caixa com o resultado por
+  // cima de tudo e, por baixo, já volta para a escolha do próximo bot.
   function terminar(vencedor, motivo) {
     jogo.fim = { vencedor, motivo };
     pensando = false;
+    vez++;
     salvar();
-    mostrarFim();
-  }
-
-  function mostrarFim() {
-    const f = jogo.fim;
-    const t = f.vencedor == null ? 'Empate' : f.vencedor === jogo.cor ? 'Você venceu!' : 'O bot venceu';
-    $('jg-fim-titulo').textContent = t;
-    $('jg-fim-motivo').textContent = f.motivo + (jogo.voltas ? ` · ${jogo.voltas} lance${jogo.voltas > 1 ? 's' : ''} desfeito${jogo.voltas > 1 ? 's' : ''}` : '');
-    $('jg-fim').hidden = false;
-    $('jg-fim').dataset.resultado = f.vencedor == null ? 'empate' : f.vencedor === jogo.cor ? 'vitoria' : 'derrota';
+    const j = jogo;
     atualizar();
-    $('jg-analisar').focus({ preventScroll: true });
+    voltarParaConfig(true);
+    abrirResultado(j);
   }
 
+  const resultadoDe = j => (!j.fim ? 'andamento' : j.fim.vencedor == null ? 'empate' : j.fim.vencedor === j.cor ? 'vitoria' : 'derrota');
+  const TITULO = { vitoria: 'Você venceu!', derrota: 'O bot venceu', empate: 'Empate', andamento: 'Em andamento' };
+  function tituloDe(j) {
+    const r = resultadoDe(j);
+    return r === 'derrota' && botDe(j) ? botDe(j).nome + ' venceu' : TITULO[r];
+  }
+  function motivoDe(j) {
+    return j.fim.motivo + (j.voltas ? ` · ${j.voltas} lance${j.voltas > 1 ? 's' : ''} desfeito${j.voltas > 1 ? 's' : ''}` : '');
+  }
+
+  // Revendo uma partida encerrada: o bloco de fim fica no painel.
+  function mostrarFim() {
+    $('jg-fim-titulo').textContent = tituloDe(jogo);
+    $('jg-fim-motivo').textContent = motivoDe(jogo);
+    $('jg-fim').hidden = false;
+    $('jg-fim').dataset.resultado = resultadoDe(jogo);
+    atualizar();
+  }
+
+  // ── Caixa do resultado ────────────────────────────────────────
+  let resJogo = null, focoAntes = null;
+  function abrirResultado(j) {
+    resJogo = j;
+    const r = resultadoDe(j), bot = botDe(j);
+    const box = $('jg-res');
+    box.dataset.resultado = r;
+    $('jg-res-titulo').textContent = tituloDe(j);
+    $('jg-res-motivo').textContent = motivoDe(j) + ' · contra ' + nomeBot(j) + ' (' + j.nivel + ')';
+    $('jg-res-av').innerHTML = P.avatar(bot, 'jg-av-grande');
+    const ev = j.fim.motivo === 'O bot desistiu' ? 'desiste' : r === 'vitoria' ? 'derrota' : r === 'derrota' ? 'vitoria' : 'empate';
+    const fala = P.fala(bot, ev);
+    $('jg-res-fala').textContent = fala ? '“' + fala + '”' : '';
+    $('jg-res-fala').hidden = !fala;
+    $('jg-res-voltar').hidden = !j.lances.length;
+    focoAntes = document.activeElement;
+    box.hidden = false;
+    requestAnimationFrame(() => box.classList.add('aberta'));
+    $('jg-res-analisar').focus({ preventScroll: true });
+  }
+  function fecharResultado(rapido) {
+    const box = $('jg-res');
+    if (!box || box.hidden) return;
+    box.classList.remove('aberta');
+    if (rapido) box.hidden = true;
+    else setTimeout(() => { if (!box.classList.contains('aberta')) box.hidden = true; }, 180);
+    if (focoAntes && focoAntes.focus && !rapido) try { focoAntes.focus({ preventScroll: true }); } catch (e) { /* ok */ }
+  }
+
+  // ── Salvar: partida atual (sessão) e histórico (aparelho) ─────
+  const registro = j => ({ id: j.id, quando: j.quando, nivel: j.nivel, bot: j.bot || null, cor: j.cor, lances: j.lances, fim: j.fim, voltas: j.voltas, inicio: j.inicio || null });
+  function lerHist() { const h = ler(CHAVE_HIST, localStorage); return Array.isArray(h) ? h : []; }
+  function gravarHist(h) {
+    try { localStorage.setItem(CHAVE_HIST, JSON.stringify(h.slice(0, MAX_HIST))); }
+    catch (e) { /* cheio: tenta com menos */ try { localStorage.setItem(CHAVE_HIST, JSON.stringify(h.slice(0, 15))); } catch (e2) { /* sem armazenamento */ } }
+  }
   function salvar() {
     if (!jogo) return;
-    guardar(CHAVE_PARTIDA, { nivel: jogo.nivel, cor: jogo.cor, lances: jogo.lances, fim: jogo.fim, voltas: jogo.voltas });
+    if (!jogo.id) { jogo.id = Date.now().toString(36); jogo.quando = Date.now(); }
+    if (jogo.fim) { try { sessionStorage.removeItem(CHAVE_PARTIDA); } catch (e) { /* ok */ } }
+    else guardar(CHAVE_PARTIDA, registro(jogo));
+    if (!jogo.lances.length) return;
+    const h = lerHist().filter(x => x.id !== jogo.id);
+    h.unshift(registro(jogo));
+    gravarHist(h);
   }
 
-  function restaurarSalva() {
-    const s = ler(CHAVE_PARTIDA);
-    if (!s || !Array.isArray(s.lances) || !BotEngine.valido(s.nivel) || !s.lances.length) return false;
-    const j = { nivel: s.nivel, cor: s.cor === 'b' ? 'b' : 'w', lances: [], sans: [], fens: [INICIAL], fim: s.fim || null, voltas: s.voltas || 0 };
+  // Monta a partida (posições e lances em SAN) a partir do que foi salvo.
+  function montarJogo(s) {
+    if (!s || !Array.isArray(s.lances) || !BotEngine.valido(s.nivel)) return null;
+    const j = { id: s.id || Date.now().toString(36), quando: s.quando || Date.now(), nivel: s.nivel, bot: P.porId(s.bot) ? s.bot : null,
+      cor: s.cor === 'b' ? 'b' : 'w', lances: [], sans: [], fens: [s.inicio || INICIAL], fim: s.fim || null, voltas: s.voltas || 0 };
+    if (s.inicio) j.inicio = s.inicio;
     for (const u of s.lances) {
       const st = PGNParser.fenToBoard(j.fens[j.fens.length - 1]);
       const novo = st && PGNParser.applyMoveUCI(st, u);
-      if (!novo) return false;
+      if (!novo) return null;
       j.sans.push(PGNParser.uciToSan(st, u) || u); j.lances.push(u); j.fens.push(PGNParser.boardToFen(novo));
     }
+    return j;
+  }
+  function restaurarSalva() {
+    const s = ler(CHAVE_PARTIDA);
+    if (!s || s.fim || !s.lances || !s.lances.length) return false;
+    const j = montarJogo(s);
+    if (!j) return false;
+    if (j.inicio) inicioPedido = j.inicio;
     novaPartida(j);
     return true;
   }
@@ -188,22 +323,32 @@
     if (minha !== vez) return;
     atualizar();
     let r = null;
-    try { r = await BotEngine.escolher({ inicio: INICIAL, lances: jogo.lances.slice(), nivel: jogo.nivel }); } catch (e) { console.error('[Bot]', e); }
-    if (minha !== vez) return;
+    const bot = botDe(jogo);
+    try { r = await BotEngine.escolher({ inicio: inicioDe(jogo), lances: jogo.lances.slice(), nivel: jogo.nivel, estilo: bot ? bot.estilo : null }); } catch (e) { console.error('[Bot]', e); }
+    if (minha !== vez || !jogo || jogo.fim) return;
     // "Pensar": de 0,5 a 2 s no total (lance único, mais rápido).
     const alvo = r && r.tipo === 'unico' ? 450 : 500 + Math.random() * 1500;
     const falta = alvo - (performance.now() - t0);
     if (falta > 0) await new Promise(ok => setTimeout(ok, falta));
-    if (minha !== vez) return;
+    if (minha !== vez || !jogo || jogo.fim) return;
     pensando = false;
+    // Perdido de vez (avaliação do próprio bot em lances seguidos): desiste,
+    // como gente, em vez de levar o mate. A chave é o lance da partida, então
+    // "Voltar lance" não deixa avaliação velha valendo.
+    jogo.avBot = jogo.avBot || {};
+    jogo.avBot[jogo.lances.length] = r ? r.melhor : null;
+    const seq = Object.keys(jogo.avBot).map(Number).filter(k => k <= jogo.lances.length).sort((a, b) => a - b).map(k => jogo.avBot[k]);
+    if (BotEngine.deveDesistir(seq, jogo.lances.length)) { terminar(jogo.cor, 'O bot desistiu'); return; }
     const legais = R.lancesLegais(fenAtual());
     const uci = r && legais.includes(r.uci) ? r.uci : legais[Math.floor(Math.random() * legais.length)];
     if (!uci) { atualizar(); return; }
     const revendo = ver != null;
     ver = null;
     aplicar(uci);
+    if (!jogo || jogo.fim) return;
     desenhar(revendo ? null : [uci.slice(0, 2), uci.slice(2, 4)]);
     atualizar();
+    comentar(true, r ? r.melhor : null);
     executarPre();
   }
 
@@ -316,7 +461,7 @@
     if (!aplicar(uci)) { desenhar(); return false; }
     desenhar([de, destino, !animar]);
     atualizar();
-    if (!jogo.fim) lanceDoBot();
+    if (!jogo.fim) { comentar(false); lanceDoBot(); }
     return true;
   }
 
@@ -405,7 +550,7 @@
     let n = corDaVez() === jogo.cor ? 2 : 1;
     n = Math.min(n, jogo.lances.length);
     // Jogando de pretas, o primeiro lance do bot não se desfaz.
-    if (jogo.cor === 'b' && jogo.lances.length - n < 1) n = jogo.lances.length - 1;
+    if (botComeca() && jogo.lances.length - n < 1) n = jogo.lances.length - 1;
     if (n <= 0) return false;
     vez++; pensando = false;
     pre = null; ver = null;
@@ -458,7 +603,7 @@
     pensando = true;
     atualizar('Você ofereceu empate. O bot está pensando…');
     const botCor = jogo.cor === 'w' ? 'b' : 'w';
-    const cp = await BotEngine.avaliar({ inicio: INICIAL, lances: jogo.lances.slice(), cor: botCor });
+    const cp = await BotEngine.avaliar({ inicio: inicioDe(jogo), lances: jogo.lances.slice(), cor: botCor });
     await new Promise(ok => setTimeout(ok, 600));
     if (minha !== vez) return;
     pensando = false;
@@ -486,27 +631,57 @@
     terminar(jogo.cor === 'w' ? 'b' : 'w', 'Você desistiu');
   }
 
-  // ── PGN e análise ─────────────────────────────────────────────
-  function pgn() {
-    const d = new Date();
+  // ── PGN, análise e compartilhar ───────────────────────────────
+  function pgn(j = jogo) {
+    const d = new Date(j.quando || Date.now());
     const data = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
-    const bot = `Bot do Gambyte (${nomeNivel(jogo.nivel)})`;
-    const f = jogo.fim;
+    const bot = `${nomeBot(j)} (${nomeNivel(j.nivel)})`;
+    const f = j.fim;
     const res = !f ? '*' : f.vencedor == null ? '1/2-1/2' : f.vencedor === 'w' ? '1-0' : '0-1';
     const h = [
       ['Event', 'Partida contra o bot do Gambyte'], ['Site', 'gambyte.com.br'], ['Date', data],
-      ['White', jogo.cor === 'w' ? 'Você' : bot], ['Black', jogo.cor === 'b' ? 'Você' : bot], ['Result', res],
-      [jogo.cor === 'w' ? 'BlackElo' : 'WhiteElo', String(jogo.nivel)]
+      ['White', j.cor === 'w' ? 'Você' : bot], ['Black', j.cor === 'b' ? 'Você' : bot], ['Result', res],
+      [j.cor === 'w' ? 'BlackElo' : 'WhiteElo', String(j.nivel)]
     ];
     if (f) h.push(['Termination', f.motivo]);
+    if (j.inicio) h.push(['SetUp', '1'], ['FEN', j.inicio]);
     let txt = h.map(([k, v]) => `[${k} "${String(v).replace(/"/g, "'")}"]`).join('\n') + '\n\n';
-    jogo.sans.forEach((s, i) => { txt += (i % 2 === 0 ? `${i / 2 + 1}. ` : '') + s + ' '; });
+    // numeração a partir da posição inicial (a partida pode começar com as pretas)
+    const pretasPrimeiro = inicioDe(j).split(' ')[1] === 'b';
+    let num = +inicioDe(j).split(' ')[5] || 1;
+    j.sans.forEach((s, i) => {
+      const brancas = (i % 2 === 0) !== pretasPrimeiro;
+      if (brancas) txt += `${num}. `;
+      else if (i === 0) txt += `${num}... `;
+      txt += s + ' ';
+      if (!brancas) num++;
+    });
     return txt + res;
   }
-  function analisar() {
-    if (!jogo || !jogo.lances.length) { aviso('A partida ainda não tem lances para analisar.'); return; }
-    try { sessionStorage.setItem('gambyte_pgn_analisar', pgn()); } catch (e) { /* sem armazenamento */ }
+  function analisar(j = jogo) {
+    if (!j || !j.lances.length) { aviso('A partida ainda não tem lances para analisar.'); return; }
+    if (j.inicio) { location.href = '/?fen=' + encodeURIComponent(j.fens[j.fens.length - 1]); return; }
+    try { sessionStorage.setItem('gambyte_pgn_analisar', pgn(j)); } catch (e) { /* sem armazenamento */ }
     location.href = '/?analisar=bot';
+  }
+  function copiar(txt, ok) {
+    if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => aviso(ok), () => aviso('Não foi possível copiar.'));
+    else aviso('Seu navegador não deixou copiar.');
+  }
+  const copiarPGN = j => { if (j && j.lances.length) copiar(pgn(j), 'PGN copiado.'); };
+  async function compartilhar(j) {
+    if (!j || !j.lances.length) return;
+    const r = resultadoDe(j);
+    const frase = r === 'vitoria' ? `Venci ${nomeBot(j)} (${j.nivel}) no Gambyte!`
+      : r === 'derrota' ? `Perdi para ${nomeBot(j)} (${j.nivel}) no Gambyte. Revanche em breve.`
+      : r === 'empate' ? `Empatei com ${nomeBot(j)} (${j.nivel}) no Gambyte.`
+      : `Partida contra ${nomeBot(j)} (${j.nivel}) no Gambyte.`;
+    const texto = frase + '\n\n' + pgn(j);
+    if (navigator.share) {
+      try { await navigator.share({ title: 'Minha partida no Gambyte', text: texto, url: 'https://gambyte.com.br/jogar' }); return; }
+      catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    copiar(texto + '\n\nhttps://gambyte.com.br/jogar', 'Partida copiada. Cole onde quiser compartilhar.');
   }
 
   // ── Tela ──────────────────────────────────────────────────────
@@ -521,7 +696,40 @@
     setTimeout(() => t.remove(), 3800);
   }
 
+  // Peças tomadas por cada lado e a diferença de material, na posição vista.
+  const NOME_PECA = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen' };
+  function contar(fen) {
+    const c = { w: { p: 0, n: 0, b: 0, r: 0, q: 0 }, b: { p: 0, n: 0, b: 0, r: 0, q: 0 } };
+    for (const ch of fen.split(' ')[0]) {
+      const t = ch.toLowerCase();
+      if (c.w[t] != null) c[ch === t ? 'b' : 'w'][t]++;
+    }
+    return c;
+  }
+  function capturadas() {
+    const vazio = () => { $('jg-capt-bot').innerHTML = ''; $('jg-capt-voce').innerHTML = ''; };
+    if (!jogo) return vazio();
+    const ini = contar(inicioDe(jogo)), agora = contar(fenVista());
+    const mat = cor => Object.keys(VAL).reduce((s, t) => s + (agora[cor][t] || 0) * VAL[t], 0);
+    const dif = mat('w') - mat('b');
+    // o que `quem` tomou: as peças que faltam do outro lado
+    const html = quem => {
+      const dele = quem === 'w' ? 'b' : 'w';
+      let h = '';
+      for (const t of ['p', 'n', 'b', 'r', 'q']) {
+        const n = Math.max(0, ini[dele][t] - agora[dele][t]);
+        if (n) h += `<span class="jg-capt-g">${`<img src="pieces/${NOME_PECA[t]}-${dele}.svg" alt="">`.repeat(n)}</span>`;
+      }
+      const vant = quem === 'w' ? dif : -dif;
+      return h + (vant > 0 ? `<b>+${vant}</b>` : '');
+    };
+    const botCor = jogo.cor === 'w' ? 'b' : 'w';
+    $('jg-capt-bot').innerHTML = html(botCor);
+    $('jg-capt-voce').innerHTML = html(jogo.cor);
+  }
+
   function atualizar(msg) {
+    capturadas();
     if (!jogo) return;
     const status = $('jg-status');
     const xeque = !jogo.fim && PGNParser.isInCheck(PGNParser.fenToBoard(fenAtual()).board, corDaVez() === 'w');
@@ -538,10 +746,12 @@
     const atual = vistaI();
     const lance = k => (k < jogo.sans.length
       ? `<button type="button" class="jg-l${k + 1 === atual ? ' atual' : ''}" data-i="${k + 1}">${jogo.sans[k]}</button>` : '<span></span>');
-    for (let i = 0; i < jogo.sans.length; i += 2) {
-      html += `<li><span class="jg-n">${i / 2 + 1}.</span>${lance(i)}${lance(i + 1)}</li>`;
+    // numa posição em que as pretas começam, a primeira linha tem só o lance delas
+    const pp = inicioDe(jogo).split(' ')[1] === 'b', n0 = +inicioDe(jogo).split(' ')[5] || 1;
+    for (let i = pp ? -1 : 0; i < jogo.sans.length; i += 2) {
+      html += `<li><span class="jg-n">${n0 + (i + (pp ? 1 : 0)) / 2}.</span>${i < 0 ? '<span></span>' : lance(i)}${lance(i + 1)}</li>`;
     }
-    lista.innerHTML = html || '<li class="jg-vazio">' + (jogo.cor === 'w' ? 'Faça o primeiro lance.' : 'O bot começa.') + '</li>';
+    lista.innerHTML = html || '<li class="jg-vazio">' + (botComeca() ? 'O bot começa.' : 'Faça o primeiro lance.') + '</li>';
     const marcado = lista.querySelector('.atual');
     if (!revendo || !marcado) lista.scrollTop = lista.scrollHeight;
     else if (marcado.offsetTop < lista.scrollTop || marcado.offsetTop + marcado.offsetHeight > lista.scrollTop + lista.clientHeight) lista.scrollTop = marcado.offsetTop - lista.clientHeight / 2;
@@ -550,43 +760,131 @@
     const fim = !!jogo.fim;
     $('jg-acoes').hidden = fim;
     $('jg-fim').hidden = !fim;
-    const minimo = jogo.cor === 'b' ? 1 : 0;
+    const minimo = botComeca() ? 1 : 0;
     $('jg-voltar').disabled = fim || jogo.lances.length <= minimo;
     $('jg-empate').disabled = fim || !vezDoJogador() || empateEspera > 0 || jogo.lances.length < 2;
     $('jg-desistir').disabled = fim;
   }
 
-  function mostrarConfig() {
+  // Painel de escolha (antes da partida e logo depois do fim). Com
+  // `manter`, o tabuleiro continua com a posição final da partida.
+  function voltarParaConfig(manter) {
     vez++; pensando = false;
+    inicioPedido = null;
+    pre = null; ver = null; selecionada = null; alvos = [];
     try { sessionStorage.removeItem(CHAVE_PARTIDA); } catch (e) { /* ok */ }
-    jogo = null;
     document.body.classList.remove('jg-jogando');
     $('jg-config').hidden = false;
     $('jg-partida').hidden = true;
     $('jg-pensa').hidden = true;
-    $('jg-nome-bot').textContent = 'Bot do Gambyte';
-    $('jg-nivel-bot').textContent = 'Escolha o nível e a cor';
-    $('jg-cor-voce').textContent = '—';
-    BoardUI.setFlipped(corPedida === 'b');
-    montarTabuleiro();
+    if (!manter || !jogo) {
+      jogo = null;
+      mostrarAdversario(null);
+      $('jg-cor-voce').textContent = '';
+      BoardUI.setFlipped(corPedida === 'b');
+      montarTabuleiro();
+    } else desenhar();
     marcarEscolhas();
+    mostrarHist();
+  }
+  // Mexeu na escolha com a partida encerrada no tabuleiro: começa do zero.
+  function limparFinal() {
+    if (jogo && jogo.fim) { jogo = null; montarTabuleiro(); }
+    if (!jogo) previa();
+  }
+  // Faixa de cima mostra quem foi escolhido, antes de começar.
+  function previa() {
+    const e = escolha();
+    mostrarAdversario({ nivel: e.nivel, bot: e.bot });
+    capturadas();
   }
 
   function marcarEscolhas() {
-    const barra = $('jg-nivel'), f = faixaDe(nivel);
-    barra.value = nivel;
-    barra.style.setProperty('--p', ((nivel - BotEngine.MIN) / (BotEngine.MAX - BotEngine.MIN) * 100) + '%');
-    barra.setAttribute('aria-valuetext', nivel + ', ' + f.nome);
-    $('jg-nivel-num').textContent = nivel;
-    $('jg-nivel-faixa').textContent = f.nome;
-    $('jg-nivel-menos').disabled = nivel <= BotEngine.MIN;
-    $('jg-nivel-mais').disabled = nivel >= BotEngine.MAX;
+    $('aba-pers').setAttribute('aria-selected', String(modoEscolha === 'pers'));
+    $('aba-nivel').setAttribute('aria-selected', String(modoEscolha === 'nivel'));
+    $('aba-pers').tabIndex = modoEscolha === 'pers' ? 0 : -1;
+    $('aba-nivel').tabIndex = modoEscolha === 'nivel' ? 0 : -1;
+    $('jg-pers').hidden = modoEscolha !== 'pers';
+    $('jg-niveis-caixa').hidden = modoEscolha !== 'nivel';
+    for (const b of document.querySelectorAll('[data-bot]')) { const s = b.dataset.bot === botId; b.setAttribute('aria-checked', String(s)); b.tabIndex = s ? 0 : -1; }
+    for (const b of document.querySelectorAll('[data-nivel]')) { const s = +b.dataset.nivel === nivel; b.setAttribute('aria-checked', String(s)); b.tabIndex = s ? 0 : -1; }
     for (const b of document.querySelectorAll('[data-cor]')) b.setAttribute('aria-checked', String(b.dataset.cor === corPedida));
-    $('jg-desc').textContent = f.desc;
+    const box = $('jg-escolhido');
+    if (modoEscolha === 'pers') {
+      const b = P.porId(botId);
+      box.innerHTML = `${P.avatar(b, 'jg-av-grande')}<div><strong>${b.nome} <span class="jg-chip">${b.nivel}</span></strong><p>${b.bio}</p></div>`;
+    } else {
+      const f = faixaDe(nivel);
+      box.innerHTML = `${P.avatar(null, 'jg-av-grande')}<div><strong>Bot do Gambyte <span class="jg-chip">${nivel}</span></strong><p><b>${f.nome}.</b> ${f.desc}</p></div>`;
+    }
+    if (!jogo) previa();
   }
-  function guardarPref() { try { localStorage.setItem(CHAVE_PREF, JSON.stringify({ nivel, cor: corPedida })); } catch (e) { /* ok */ } }
+  function guardarPref() { try { localStorage.setItem(CHAVE_PREF, JSON.stringify({ nivel, cor: corPedida, modo: modoEscolha, bot: botId })); } catch (e) { /* ok */ } }
 
-  // Setas do teclado nos grupos de escolha (radiogroup).
+  function montarEscolhas() {
+    $('jg-bots').innerHTML = P.LISTA.map(b =>
+      `<button type="button" role="radio" data-bot="${b.id}" aria-label="${b.nome}, ${b.nivel}">${P.avatar(b)}<span><b>${b.nome}</b><small>${b.nivel}</small></span></button>`).join('');
+    $('jg-niveis').innerHTML = NIVEIS_BOTOES.map(n =>
+      `<button type="button" role="radio" data-nivel="${n}" aria-label="${n}, ${faixaDe(n).nome}"><b>${n}</b></button>`).join('');
+  }
+
+  // ── Histórico ─────────────────────────────────────────────────
+  let histTodas = false;
+  function quandoTxt(t) {
+    const d = new Date(t), hoje = new Date();
+    const hora = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    const dias = Math.round((new Date(hoje.toDateString()) - new Date(d.toDateString())) / 864e5);
+    return dias === 0 ? 'hoje, ' + hora : dias === 1 ? 'ontem, ' + hora : d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }).replace('.', '');
+  }
+  const RES_TXT = { vitoria: 'Vitória', derrota: 'Derrota', empate: 'Empate', andamento: 'Não terminou' };
+  function mostrarHist() {
+    const h = lerHist().filter(x => x && x.lances && x.lances.length);
+    $('jg-hist').hidden = !h.length;
+    if (!h.length) return;
+    const lista = histTodas ? h : h.slice(0, 6);
+    const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    $('jg-hist-lista').innerHTML = lista.map(x => {
+      const r = !x.fim ? 'andamento' : x.fim.vencedor == null ? 'empate' : x.fim.vencedor === x.cor ? 'vitoria' : 'derrota';
+      const bot = P.porId(x.bot);
+      const n = Math.ceil(x.lances.length / 2);
+      return `<li data-id="${esc(x.id)}">${P.avatar(bot)}<div class="jg-h-info"><strong>${esc(bot ? bot.nome : 'Bot do Gambyte')} <span class="jg-chip">${x.nivel}</span></strong>` +
+        `<small><span class="jg-h-res" data-r="${r}">${RES_TXT[r]}</span> · ${n} lance${n > 1 ? 's' : ''} · ${quandoTxt(x.quando || Date.now())}</small></div>` +
+        `<div class="jg-h-acoes"><button type="button" data-acao="abrir">${x.fim ? 'Rever' : 'Continuar'}</button>` +
+        `<button type="button" data-acao="pgn" title="Copiar PGN">PGN</button>` +
+        `<button type="button" data-acao="apagar" class="jg-h-x" aria-label="Apagar esta partida" title="Apagar">×</button></div></li>`;
+    }).join('') + (h.length > 6 ? `<li class="jg-h-mais"><button type="button" data-acao="todas">${histTodas ? 'Mostrar menos' : `Ver todas (${h.length})`}</button></li>` : '');
+  }
+  function acaoHist(e) {
+    const b = e.target.closest('[data-acao]');
+    if (!b) return;
+    if (b.dataset.acao === 'todas') { histTodas = !histTodas; mostrarHist(); return; }
+    const id = b.closest('[data-id]').dataset.id;
+    const h = lerHist(), rec = h.find(x => x.id === id);
+    if (!rec) return;
+    if (b.dataset.acao === 'apagar') { gravarHist(h.filter(x => x.id !== id)); mostrarHist(); return; }
+    const j = montarJogo(rec);
+    if (!j) { aviso('Não foi possível abrir esta partida.'); return; }
+    if (b.dataset.acao === 'pgn') { copiarPGN(j); return; }
+    inicioPedido = j.inicio || null;
+    novaPartida(j);
+    if (innerWidth <= 760) document.querySelector('.jg-mesa').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // Foto e nome da conta na faixa de baixo ("Você").
+  function mostrarVoce() {
+    let perfil = null;
+    try { perfil = JSON.parse(localStorage.getItem('gambyte_perfil') || 'null'); } catch (e) { /* ok */ }
+    if (!perfil) return;
+    if (perfil.nome) $('jg-nome-voce').textContent = perfil.nome.split(' ')[0];
+    if (perfil.foto && /^https:\/\//.test(perfil.foto)) {
+      const av = $('jg-av-voce'), img = new Image();
+      img.alt = ''; img.referrerPolicy = 'no-referrer';
+      img.onload = () => { av.textContent = ''; av.appendChild(img); av.classList.add('com-foto'); };
+      img.src = perfil.foto;
+    }
+  }
+
+  // Setas do teclado nos grupos de escolha (radiogroup e abas).
   function teclasGrupo(grupo, attr, aoEscolher) {
     grupo.addEventListener('keydown', e => {
       const bs = [...grupo.querySelectorAll(`[${attr}]`)];
@@ -601,18 +899,29 @@
   }
 
   function iniciar() {
+    montarEscolhas();
+    mostrarVoce();
+    const mudou = () => { guardarPref(); limparFinal(); marcarEscolhas(); };
+    const porBot = b => { botId = b.dataset.bot; mudou(); };
+    const porNivel = b => { nivel = +b.dataset.nivel; mudou(); };
+    const porAba = b => { modoEscolha = b.id === 'aba-nivel' ? 'nivel' : 'pers'; mudou(); };
+    $('jg-bots').addEventListener('click', e => { const b = e.target.closest('[data-bot]'); if (b) porBot(b); });
+    $('jg-niveis').addEventListener('click', e => { const b = e.target.closest('[data-nivel]'); if (b) porNivel(b); });
+    teclasGrupo($('jg-bots'), 'data-bot', porBot);
+    teclasGrupo($('jg-niveis'), 'data-nivel', porNivel);
+    const abas = document.querySelector('.jg-abas');
+    abas.addEventListener('click', e => { const b = e.target.closest('[role="tab"]'); if (b) porAba(b); });
+    teclasGrupo(abas, 'role="tab"', porAba);
     const cores = document.querySelector('.jg-cores');
-    const porNivel = n => { nivel = Math.max(BotEngine.MIN, Math.min(BotEngine.MAX, n)); guardarPref(); marcarEscolhas(); };
-    $('jg-nivel').addEventListener('input', e => porNivel(+e.target.value));
-    $('jg-nivel-menos').addEventListener('click', () => porNivel(nivel - BotEngine.PASSO));
-    $('jg-nivel-mais').addEventListener('click', () => porNivel(nivel + BotEngine.PASSO));
-    const porCor = b => { corPedida = b.dataset.cor; guardarPref(); marcarEscolhas(); if (!jogo) { BoardUI.setFlipped(corPedida === 'b'); desenhar(); } };
+    const porCor = b => { corPedida = b.dataset.cor; guardarPref(); limparFinal(); marcarEscolhas(); if (!jogo) { BoardUI.setFlipped(corPedida === 'b'); desenhar(); } };
     cores.addEventListener('click', e => { const b = e.target.closest('[data-cor]'); if (b) porCor(b); });
     teclasGrupo(cores, 'data-cor', porCor);
     $('jg-comecar').addEventListener('click', () => {
+      inicioPedido = null;
       novaPartida();
       if (innerWidth <= 760) document.querySelector('.jg-mesa').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
+    $('jg-hist-lista').addEventListener('click', acaoHist);
     $('jg-voltar').addEventListener('click', voltar);
     $('jg-fim-voltar').addEventListener('click', voltarDoFim);
     $('jg-ini').addEventListener('click', () => irPara(0));
@@ -622,8 +931,9 @@
     $('jg-lances').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) irPara(+b.dataset.i); });
     // Setas do teclado: rever a partida (fora dos grupos de escolha e campos).
     document.addEventListener('keydown', e => {
-      if (!jogo || e.altKey || e.ctrlKey || e.metaKey) return;
-      if (e.target && e.target.closest && e.target.closest('[role="radiogroup"], input, textarea, select, [contenteditable]')) return;
+      if (e.key === 'Escape' && !$('jg-res').hidden) { fecharResultado(); return; }
+      if (!jogo || e.altKey || e.ctrlKey || e.metaKey || !$('jg-res').hidden) return;
+      if (e.target && e.target.closest && e.target.closest('[role="radiogroup"], [role="tablist"], input, textarea, select, [contenteditable]')) return;
       const ir = { ArrowLeft: () => irPara(vistaI() - 1), ArrowRight: () => irPara(vistaI() + 1), Home: () => irPara(0), End: () => irPara(null) }[e.key];
       if (!ir) return;
       e.preventDefault();
@@ -631,16 +941,33 @@
     });
     $('jg-empate').addEventListener('click', oferecerEmpate);
     $('jg-desistir').addEventListener('click', desistir);
-    $('jg-analisar').addEventListener('click', analisar);
-    $('jg-revanche').addEventListener('click', () => novaPartida());
-    $('jg-copiar-pgn')?.addEventListener('click', e => {
-      const b = e.currentTarget, txt = jogo ? pgn() : '';
-      if (!txt) return;
-      const pronto = () => { b.textContent = 'PGN copiado'; setTimeout(() => { b.textContent = 'Copiar PGN'; }, 1800); };
-      if (navigator.clipboard) navigator.clipboard.writeText(txt).then(pronto, () => aviso('Não foi possível copiar o PGN.'));
-      else aviso('Seu navegador não deixou copiar o PGN.');
+    $('jg-analisar').addEventListener('click', () => analisar());
+    $('jg-copiar-pgn').addEventListener('click', () => copiarPGN(jogo));
+    $('jg-compartilhar').addEventListener('click', () => compartilhar(jogo));
+    $('jg-mudar').addEventListener('click', () => voltarParaConfig(false));
+    // Caixa do resultado
+    $('jg-res-analisar').addEventListener('click', () => analisar(resJogo));
+    $('jg-res-pgn').addEventListener('click', () => copiarPGN(resJogo));
+    $('jg-res-compartilhar').addEventListener('click', () => compartilhar(resJogo));
+    $('jg-res-fechar').addEventListener('click', () => fecharResultado());
+    $('jg-res').addEventListener('click', e => { if (e.target === e.currentTarget) fecharResultado(); });
+    $('jg-res-revanche').addEventListener('click', () => {
+      const j = resJogo;
+      if (j.bot) { modoEscolha = 'pers'; botId = j.bot; } else { modoEscolha = 'nivel'; nivel = j.nivel; }
+      guardarPref(); marcarEscolhas();
+      inicioPedido = j.inicio || null;
+      novaPartida(null, j.inicio ? j.inicio.split(' ')[1] : null);
     });
-    $('jg-mudar').addEventListener('click', mostrarConfig);
+    $('jg-res-rever').addEventListener('click', () => { inicioPedido = resJogo.inicio || null; novaPartida(resJogo); });
+    $('jg-res-voltar').addEventListener('click', () => { inicioPedido = resJogo.inicio || null; novaPartida(resJogo); voltarDoFim(); });
+    // Prende o foco dentro da caixa (Tab).
+    $('jg-res').addEventListener('keydown', e => {
+      if (e.key !== 'Tab') return;
+      const fs = [...$('jg-res').querySelectorAll('button:not([hidden])')];
+      const i = fs.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); fs[fs.length - 1].focus(); }
+      else if (!e.shiftKey && i === fs.length - 1) { e.preventDefault(); fs[0].focus(); }
+    });
     ligarPonteiro();
     // Largura da coluna mudou (janela, fontes carregando): refaz o tabuleiro.
     let t, largura = 0;
@@ -651,7 +978,7 @@
         .observe(document.querySelector('.jg-tab'));
     }
     mostrarMotor();
-    if (!restaurarSalva()) mostrarConfig();
+    if (!restaurarSalva()) voltarParaConfig(false);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);

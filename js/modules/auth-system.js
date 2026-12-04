@@ -43,6 +43,7 @@ const AuthSystem = (() => {
       if (_session) localStorage.setItem('gambyte_perfil', JSON.stringify({
         nome: _session.name || (_session.email || '').split('@')[0],
         pro: isPremium(),
+        foto: _session.foto || '',
       }));
       else localStorage.removeItem('gambyte_perfil');
     } catch (e) { /* sem armazenamento */ }
@@ -106,12 +107,35 @@ const AuthSystem = (() => {
         linked:  _linkedFrom(user),
       };
       _notify();
+      _fotoDe(user).then(f => { if (f && _session && _session.uid === user.id && _session.foto !== f) { _session.foto = f; _notify(); } });
       await _loadProfile(user.id);
       _watchPremium(user.id);
     } else {
       _session = null;
       _notify();
     }
+  }
+
+  // Foto do perfil: a do provedor de login, se houver; senão, a do Gravatar
+  // ligada ao e-mail (o Gravatar recebe só o hash SHA-256 do e-mail). Sem
+  // foto cadastrada, fica a inicial do nome.
+  async function _fotoDe(user) {
+    const md = user.user_metadata || {};
+    const direta = md.avatar_url || md.picture;
+    if (typeof direta === 'string' && /^https:\/\//.test(direta)) return direta;
+    if (!user.email || !(window.crypto && crypto.subtle)) return '';
+    try {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(user.email.trim().toLowerCase()));
+      const hex = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+      const url = `https://gravatar.com/avatar/${hex}?s=160&d=404`;
+      return await new Promise(ok => {
+        const img = new Image();
+        img.referrerPolicy = 'no-referrer';
+        img.onload = () => ok(url); img.onerror = () => ok('');
+        setTimeout(() => ok(''), 8000);
+        img.src = url;
+      });
+    } catch (e) { return ''; }
   }
 
   supabaseClient.auth.onAuthStateChange((_event, session) => {

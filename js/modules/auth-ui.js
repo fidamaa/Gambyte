@@ -22,7 +22,7 @@ const AuthUI = (() => {
       area.innerHTML = `
         ${!sess.premium ? `<button class="btn-premium-header" data-auth-action="premium"><span class="so-pc">Assinar Gambyte&nbsp;</span>Pro</button>` : ''}
         <a class="user-avatar-btn" href="gambyte-login.html" title="Perfil">
-          <div class="user-avatar">${AuthSystem.escapeHTML(initials)}</div>
+          <div class="user-avatar">${sess.foto ? `<img src="${AuthSystem.escapeHTML(sess.foto)}" alt="" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">` : AuthSystem.escapeHTML(initials)}</div>
           <span class="user-name-display">${AuthSystem.escapeHTML(sess.name || sess.email.split('@')[0])}</span>
           ${sess.premium ? '<span class="user-premium-badge">Gambyte Pro</span>' : ''}
         </a>

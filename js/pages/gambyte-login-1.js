@@ -123,7 +123,9 @@ function renderSession(sess) {
     const panel = document.getElementById('logged-in-panel');
     panel.classList.add('visible');
     const initials = (sess.name||sess.email).charAt(0).toUpperCase();
-    document.getElementById('li-avatar').textContent = initials;
+    const av = document.getElementById('li-avatar');
+    av.textContent = initials;
+    if (sess.foto) { const img = new Image(); img.alt = ''; img.referrerPolicy = 'no-referrer'; img.onload = () => { av.textContent = ''; av.appendChild(img); av.classList.add('com-foto'); }; img.src = sess.foto; }
     document.getElementById('li-name').textContent   = sess.name || 'Usuário';
     document.getElementById('li-email').textContent  = sess.email;
     document.title = 'Minha conta — Gambyte';

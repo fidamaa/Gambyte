@@ -6,18 +6,13 @@
      (UCI_LimitStrength + UCI_Elo), ligada só na busca do bot (ver
      StockfishManager: a busca seguinte sem elo volta à força total).
      2500+ é o motor sem limite, com pouco tempo por lance.
-   - Abaixo de 1350 (o UCI_Elo do Stockfish não desce tanto): como um bot
-     dos grandes sites, a maioria dos lances é boa e, de vez em quando,
-     vem um erro: a cada lance, um sorteio pelo nível decide o tipo —
-     melhor, bom, imprecisão, erro ou gafe. Um 800, por exemplo, comete
-     várias imprecisões, alguns erros e duas ou três gafes numa partida,
-     mas não toda hora. O tamanho do erro é medido em material
-     (centipeões), então o bot também entrega peça quando está ganhando,
-     como gente desse nível. Nos primeiros lances ele não erra feio (a
-     abertura sai natural). As 5 linhas de uma busca rasa (MultiPV 5) dão
-     os lances bons; o erro e a gafe, quando nenhuma delas perde o
-     bastante, saem de uma segunda busca, bem rasa, que avalia todos os
-     outros lances. Nunca um lance ilegal: tudo sai da lista de legais.
+   - Até 1300 (o UCI_Elo do Stockfish não desce tanto): o bot joga como
+     gente desse nível, não como um motor que às vezes erra (ver _humano):
+     todos os lances são avaliados e ele sorteia um, com mais peso para os
+     que perdem pouco. Raramente acha o melhor, quase sempre joga um lance
+     médio, deixa passar muitas peças soltas e ameaças; subindo o nível,
+     defende melhor, cuida do rei e pega mais o que está solto. Cada bot
+     com personalidade tem o seu gosto (capturas, xeques, ataque, peões).
      O 400 ainda joga, em parte dos lances, o "xadrez da esperança" de
      quem está começando: escolhe a jogada pensando só no que ele vai
      fazer depois, como se o adversário não fosse responder (ataca a dama
@@ -41,30 +36,39 @@ const BotEngine = (() => {
   const valido = n => typeof n === 'number' && n >= MIN && n <= MAX && n % PASSO === 0;
   const DESVANTAGEM_CLARA = 150; // centipeões: abaixo disso, repetir para empatar vale
 
-  // Perda de cada tipo de lance, em centipeões (avaliação limitada a ±20
-  // peões, para um mate não valer infinito): imprecisão é uma posição pior,
-  // erro é perder um peão ou mais, gafe é entregar uma peça ou mais.
+  // Perda de cada tipo de lance, em pontos de CHANCE DE VITÓRIA (0–100), a
+  // mesma escala da precisão da análise (MoveClassifier). Em centipeões, um
+  // bot ganhando por +8 podia "errar" dois peões sem que isso contasse na
+  // precisão, e o 800 saía com 90%; em chance de vitória, cada tipo de erro
+  // custa o mesmo na precisão em qualquer posição.
   const FAIXAS = {
-    melhor:     [0, 15],
-    bom:        [15, 50],
-    imprecisao: [50, 120],
-    erro:       [120, 300],
-    gafe:       [300, Infinity]
+    melhor:     [0, 1.5],
+    bom:        [1.5, 5],
+    imprecisao: [5, 11],
+    erro:       [11, 22],
+    gafe:       [22, Infinity]
   };
   const TIPOS = Object.keys(FAIXAS);
   const limitar = cp => Math.max(-2000, Math.min(2000, cp));
+  const chance = cp => { const v = limitar(cp); return 100 / (1 + Math.exp(-0.3 * Math.sign(v) * Math.pow(Math.abs(v) / 100, 1.3))); };
 
-  // chance: probabilidade de cada tipo de lance; abertura: quantos lances do
-  // bot, no começo, sem erro nem gafe; esperanca: chance de, no lance, jogar
-  // sem olhar a resposta do adversário (ver _esperanca).
+  // Até 1300 o bot joga "como gente" (ver _humano):
+  //   temp: quanto ele se afasta do melhor lance. Cada lance legal recebe um
+  //         peso exp(-perda/temp): com temp alta, os lances "mais ou menos"
+  //         (que são muitos) somam bem mais que o melhor (que é um só), então
+  //         ele raramente acha o melhor e quase sempre joga um lance médio;
+  //         os que perdem muito ficam raros, mas existem. Subindo o nível, a
+  //         temp cai: ele defende mais, cuida do rei e pega mais peças soltas.
+  //   abertura: quantos lances do começo saem entre os 4 melhores do motor.
+  //   esperanca: chance de jogar sem olhar a resposta (ver _esperanca).
+  //   cuidado: chance de não levar a peça para onde ela é capturada de graça.
+  //   recaptura: chance de retomar quando o adversário acabou de capturar.
   const PERFIS = {
-    // 100: o começo do começo — erra quase metade dos lances e joga muito
-    // no "xadrez da esperança". 1300: ponte para o motor com força limitada.
-    100:  { depth: 3,  multiPV: 5, abertura: 1, esperanca: .6, chance: { melhor: .16, bom: .14, imprecisao: .18, erro: .22, gafe: .30 } },
-    400:  { depth: 4,  multiPV: 5, abertura: 2, esperanca: .4, chance: { melhor: .26, bom: .18, imprecisao: .16, erro: .18, gafe: .22 } },
-    800:  { depth: 5,  multiPV: 5, abertura: 4, chance: { melhor: .38, bom: .24, imprecisao: .14, erro: .13, gafe: .11 } },
-    1200: { depth: 7,  multiPV: 5, abertura: 5, chance: { melhor: .48, bom: .26, imprecisao: .12, erro: .09, gafe: .05 } },
-    1300: { depth: 8,  multiPV: 5, abertura: 6, chance: { melhor: .53, bom: .26, imprecisao: .11, erro: .07, gafe: .03 } },
+    100:  { depth: 3, temp: 24,  abertura: 1, esperanca: .3,  cuidado: .45, recaptura: .55 },
+    400:  { depth: 4, temp: 15,  abertura: 2, esperanca: .12, cuidado: .8,  recaptura: .7 },
+    800:  { depth: 5, temp: 10,  abertura: 3, cuidado: .93, recaptura: .82 },
+    1200: { depth: 6, temp: 6,   abertura: 4, cuidado: 1,   recaptura: .92 },
+    1300: { depth: 7, temp: 4.5, abertura: 5, cuidado: 1,   recaptura: .95 },
     1350: { elo: 1320, depth: 12, movetime: 700 },
     1500: { elo: 1400, depth: 12, movetime: 700 },
     1800: { elo: 1800, depth: 14, movetime: 900 },
@@ -73,7 +77,7 @@ const BotEngine = (() => {
     2500: { depth: 16, movetime: 1000 },
     2600: { depth: 18, movetime: 1600 }
   };
-  // Até 1300 o bot sorteia os erros; de 1350 em diante é o Stockfish com a
+  // Até 1300 o bot joga como gente; de 1350 em diante é o Stockfish com a
   // força limitada (o UCI_Elo não desce abaixo de 1320); 2500+ é sem limite.
   const COM_ERROS = [100, 400, 800, 1200, 1300];
   const FORCA = [1350, 1500, 1800, 2200, 2450, 2500, 2600];
@@ -92,9 +96,7 @@ const BotEngine = (() => {
     const p = {};
     for (const c of ['depth', 'abertura', 'movetime']) if (a[c] != null || b[c] != null) p[c] = Math.round(mix(a[c], b[c]));
     if (a.elo && b.elo) p.elo = Math.round(mix(a.elo, b.elo));
-    if (a.multiPV) p.multiPV = a.multiPV;
-    if (a.esperanca || b.esperanca) p.esperanca = mix(a.esperanca, b.esperanca);
-    if (a.chance) { p.chance = {}; for (const c of TIPOS) p.chance[c] = mix(a.chance[c], b.chance[c]); }
+    for (const c of ['temp', 'esperanca', 'cuidado', 'recaptura']) if (a[c] != null || b[c] != null) p[c] = mix(a[c], b[c]);
     return p;
   }
 
@@ -176,71 +178,98 @@ const BotEngine = (() => {
     return out;
   }
 
-  // relaxa > 1: chances de imprecisão, erro e gafe multiplicadas (o resto
-  // sai do "melhor").
-  function sortearTipo(chance, relaxa = 1) {
-    const c = { ...chance };
-    if (relaxa !== 1) {
-      let extra = 0;
-      for (const t of ['imprecisao', 'erro', 'gafe']) { const n = (c[t] || 0) * relaxa; extra += n - (c[t] || 0); c[t] = n; }
-      c.melhor = Math.max(0, (c.melhor || 0) - extra);
+  // Perda de um lance, em pontos de chance de vitória. Ganhando com folga,
+  // quase todo lance perde ~0 de chance; aí a perda vem do material (e da
+  // distância do mate), senão o bot passeava sem nunca dar o mate.
+  function perdaDe(melhor, cp) {
+    let d = Math.max(0, chance(melhor) - chance(cp));
+    if (melhor >= 400) {
+      d = Math.max(d, (Math.min(melhor, 3000) - Math.min(cp, 3000)) / 50);
+      if (melhor > 20000) d = Math.max(d, cp > 20000 ? (melhor - cp) * 1.5 : 25);
     }
-    let r = Math.random(), acc = 0;
-    for (const t of TIPOS) { acc += c[t] || 0; if (r < acc) return t; }
-    return 'melhor';
+    return Math.min(d, 60);
   }
-  // Ganhando com folga, gente desse nível relaxa e devolve material: o jogo
-  // vira, como nas partidas de verdade.
-  const RELAXA_GANHANDO = 1.7, GANHANDO = 300;
+  const tipoDe = perda => TIPOS.find(t => perda < FAIXAS[t][1]) || 'gafe';
 
-  // Níveis abaixo de 1350: sorteia o tipo de lance e escolhe a linha.
-  async function _comErros(p, inicio, lances, permitidos) {
-    const res = await StockfishManager.analyzePosition(inicio, p.depth, p.multiPV, lances, null,
-      { movetime: 1500, searchMoves: permitidos.length ? permitidos : null });
+  // Personalidade: o que o lance é (captura, xeque, peça, avanço, roque),
+  // para cada bot preferir o seu jeito entre lances parecidos.
+  function feitio(fen, st, u) {
+    const de = u.slice(0, 2), para = u.slice(2, 4);
+    const peca = pecaEm(st.board, de), alvo = pecaEm(st.board, para);
+    const eu = fen.split(' ')[1];
+    const t = peca ? peca.toLowerCase() : '';
+    const depois = PGNParser.applyMoveUCI(st, u);
+    const frente = eu === 'w' ? +para[1] - +de[1] : +de[1] - +para[1];
+    return {
+      captura: !!alvo || (t === 'p' && de[0] !== para[0]),
+      troca: !!alvo && valor(alvo) === valor(peca),
+      xeque: !!depois && PGNParser.isInCheck(depois.board, eu !== 'w'),
+      peca: t,
+      avanco: frente > 0 && (eu === 'w' ? +para[1] >= 5 : +para[1] <= 4),
+      recuo: frente < 0,
+      roque: t === 'k' && Math.abs(de.charCodeAt(0) - para.charCodeAt(0)) === 2
+    };
+  }
+  function pesoEstilo(estilo, f) {
+    if (!estilo) return 1;
+    let w = 1;
+    if (f.captura) w *= estilo.captura || 1;
+    if (f.troca) w *= estilo.troca || 1;
+    if (f.xeque) w *= estilo.xeque || 1;
+    if (f.avanco) w *= estilo.ataque || 1;
+    if (f.recuo) w *= estilo.recuo || 1;
+    if (f.roque) w *= estilo.roque || 1;
+    if (f.peca === 'p') w *= estilo.peao || 1;
+    if (f.peca === 'q') w *= estilo.dama || 1;
+    return w;
+  }
+
+  // Até 1300: o bot joga como gente desse nível, não como um motor que às
+  // vezes erra. Todos os lances legais são avaliados (busca rasa, uma linha
+  // por lance) e o lance sai de um sorteio com peso exp(-perda/temp), vezes
+  // o gosto da personalidade. Assim:
+  //   • o melhor lance é só um entre muitos "mais ou menos": raramente sai;
+  //   • o mais comum é um lance médio, que não muda muito a partida;
+  //   • o pior lance nunca é escolhido de propósito, só fica menos raro
+  //     nos níveis baixos;
+  //   • a peça solta do adversário muitas vezes passa batido (capturar é
+  //     um lance entre os outros), e a ameaça contra ele também.
+  //   • Recaptura: quando dá para retomar sem perder nada, quase sempre ele
+  //     retoma (ninguém esquece de recapturar).
+  async function _humano(p, inicio, lances, permitidos, estilo) {
+    const res = await StockfishManager.analyzePosition(inicio, p.depth, Math.min(permitidos.length, 60), lances, null,
+      { movetime: 1800, searchMoves: permitidos });
     const cands = linhas(res, permitidos);
     if (!cands.length) return { uci: res && permitidos.includes(res.bestMove) ? res.bestMove : sortear(permitidos), melhor: null };
     const melhor = cands[0].cp;
-    const perda = c => { c.perda = Math.max(0, limitar(melhor) - limitar(c.cp)); return c; };
-    cands.forEach(perda);
-    let tipo = sortearTipo(p.chance, melhor >= GANHANDO ? RELAXA_GANHANDO : 1);
-    // Abertura: nada de erro nem gafe nos primeiros lances do bot.
-    if (Math.floor(lances.length / 2) < (p.abertura || 0) && (tipo === 'erro' || tipo === 'gafe')) tipo = 'bom';
-    const [lo, hi] = FAIXAS[tipo];
-    const naFaixa = l => l.filter(c => c.perda >= lo && c.perda < hi);
-    let escolha = null;
-    // "Melhor" é o melhor lance do motor mesmo: com vantagem enorme todo lance
-    // perde ~0 de chance de vitória, e sortear entre eles deixava o bot
-    // passeando sem dar mate.
+    cands.forEach(c => { c.perda = perdaDe(melhor, c.cp); });
     const fen = PGNParser.boardToFen(lances.reduce((st, u) => PGNParser.applyMoveUCI(st, u), PGNParser.fenToBoard(inicio)));
-    const limpos = l => l.filter(c => !ingenuo(fen, c.uci));
-    if (tipo === 'melhor') escolha = cands[0];
-    else if (limpos(naFaixa(cands)).length) escolha = sortear(limpos(naFaixa(cands)));
-    else if (tipo === 'gafe' || tipo === 'erro') {
-      // Nenhuma das linhas é ruim o bastante: avalia todos os outros lances
-      // (busca rasa, uma linha por lance) e escolhe um da faixa sorteada.
-      const outros = permitidos.filter(u => !cands.some(c => c.uci === u) && !ingenuo(fen, u));
-      if (outros.length) {
-        const res2 = await StockfishManager.analyzePosition(inicio, p.depthErro || 4, Math.min(60, outros.length), lances, null,
-          { movetime: 1500, searchMoves: outros });
-        const todos = limpos(linhas(res2, outros).map(perda).concat(cands));
-        const bons = naFaixa(todos);
-        if (bons.length) escolha = sortear(bons);
-        else {
-          // A faixa não existe aqui: a gafe fica com o pior lance; o erro,
-          // com o pior abaixo da faixa da gafe.
-          const teto = tipo === 'gafe' ? Infinity : FAIXAS.gafe[0];
-          const abaixo = todos.filter(c => c.perda < teto);
-          if (abaixo.length) escolha = abaixo.reduce((a, b) => (b.perda > a.perda ? b : a));
-        }
+    const st = PGNParser.fenToBoard(fen);
+    const fim = c => ({ uci: c.uci, melhor, tipo: c === cands[0] ? 'melhor' : tipoDe(c.perda), perda: c.perda });
+    // Recaptura
+    const ult = lances[lances.length - 1];
+    if (ult && Math.random() < (p.recaptura ?? .85)) {
+      const antes = PGNParser.fenToBoard(PGNParser.boardToFen(lances.slice(0, -1).reduce((s, u) => PGNParser.applyMoveUCI(s, u), PGNParser.fenToBoard(inicio))));
+      if (pecaEm(antes.board, ult.slice(2, 4))) {
+        const retoma = cands.filter(c => c.uci.slice(2, 4) === ult.slice(2, 4) && c.perda < FAIXAS.bom[1]);
+        if (retoma.length) return fim(retoma.reduce((a, b) => (b.perda < a.perda ? b : a)));
       }
     }
-    if (!escolha) {
-      // A faixa sorteada não existe nesta posição: fica com a linha mais
-      // próxima dela por baixo (a pior das que perdem menos que o limite).
-      const abaixo = limpos(cands).filter(c => c.perda < hi);
-      escolha = abaixo.reduce((a, b) => (b.perda > a.perda ? b : a), abaixo[0] || cands[0]);
+    let lista = cands;
+    const temp = p.temp || 8;
+    // Abertura: só lances naturais (os 6 melhores do motor), sem invenção
+    // (nada de a3, h4, Ca3). A peça solta continua passando batido às vezes.
+    if (Math.floor(lances.length / 2) < (p.abertura || 0)) lista = cands.slice(0, 6);
+    // O mínimo (ingenuo): não levar a peça para onde ela é tomada de graça.
+    if (Math.random() < (p.cuidado ?? 1)) {
+      const limpos = lista.filter(c => c === cands[0] || !ingenuo(fen, c.uci));
+      if (limpos.length) lista = limpos;
     }
-    return { uci: escolha.uci, melhor, tipo, perda: escolha.perda };
+    const pesos = lista.map(c => Math.exp(-c.perda / temp) * pesoEstilo(estilo, feitio(fen, st, c.uci)));
+    const total = pesos.reduce((a, b) => a + b, 0);
+    let r = Math.random() * total;
+    for (let i = 0; i < lista.length; i++) { r -= pesos[i]; if (r <= 0) return fim(lista[i]); }
+    return fim(lista[0]);
   }
 
   // "Xadrez da esperança": para cada lance, o bot olha só a posição depois
@@ -287,7 +316,7 @@ const BotEngine = (() => {
    * Lance do bot na posição depois de `lances` (UCI) a partir de `inicio`.
    * Resolve com { uci, melhor (avaliação do bot, cp do lado dele), tipo }.
    */
-  async function escolher({ inicio, lances, nivel }) {
+  async function escolher({ inicio, lances, nivel, estilo }) {
     const p = perfil(nivel);
     const ctx = contexto(inicio, lances);
     if (!ctx.legais.length) return null;
@@ -297,7 +326,7 @@ const BotEngine = (() => {
       const e = await _esperanca(ctx, ctx.alternativas.length ? ctx.alternativas : ctx.legais);
       if (e) return { uci: e.uci, melhor: null, tipo: 'esperanca' };
     }
-    const buscar = permitidos => (p.multiPV ? _comErros : _limitado)(p, inicio, lances, permitidos);
+    const buscar = permitidos => (p.temp ? _humano : _limitado)(p, inicio, lances, permitidos, estilo);
     if (ctx.evitar.length && ctx.alternativas.length) {
       const r = await buscar(ctx.alternativas);
       // Sem repetir, o bot ficaria claramente pior: aí repetir (empatar) vale.
@@ -305,6 +334,21 @@ const BotEngine = (() => {
       return r;
     }
     return buscar(ctx.legais);
+  }
+
+  // Desistência: gente desiste quando a partida está perdida de vez, em
+  // vez de levar o mate. `avaliacoes` são as avaliações do próprio bot nos
+  // lances dele (cp do lado dele, a mais recente por último). Desiste com
+  // ~6 peões ou mais de desvantagem em 3 lances seguidos, nunca antes do
+  // lance 15. Sem isso, os últimos lances de uma partida perdida (que a
+  // análise conta quase todos como 100%) inflavam a precisão e o nível
+  // estimado do bot.
+  const DESISTE_CP = -600, DESISTE_SEGUIDOS = 3, DESISTE_LANCE = 15;
+  function deveDesistir(avaliacoes, lances) {
+    // Lances sem avaliação (o "xadrez da esperança" do 400, lance único) não contam.
+    const av = (avaliacoes || []).filter(v => v != null);
+    if (av.length < DESISTE_SEGUIDOS || Math.floor((lances || 0) / 2) < DESISTE_LANCE) return false;
+    return av.slice(-DESISTE_SEGUIDOS).every(v => v <= DESISTE_CP);
   }
 
   // Avaliação da posição para o lado `cor` ('w' ou 'b'), força total.
@@ -316,5 +360,5 @@ const BotEngine = (() => {
     return vez === cor ? cp : -cp;
   }
 
-  return { NIVEIS, MIN, MAX, PASSO, valido, escolher, avaliar, contexto, ajustar, perfil, ingenuo };
+  return { NIVEIS, MIN, MAX, PASSO, valido, escolher, avaliar, contexto, ajustar, perfil, ingenuo, deveDesistir };
 })();
