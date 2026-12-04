@@ -53,10 +53,11 @@
     // durante a partida; antes dela, o texto de cima pode empurrar um pouco.
     let altura = 9999;
     if (innerWidth > 760) {
-      const topo = jogo && caixa ? caixa.getBoundingClientRect().top + scrollY : 190;
-      altura = Math.max(320, innerHeight - Math.min(topo, 240) - 70);
+      const topo = jogo && caixa ? caixa.getBoundingClientRect().top + scrollY : 150;
+      altura = Math.max(360, innerHeight - Math.min(topo, 120) - 68);
     }
-    return Math.floor(Math.min(600, disp, altura) / 8) * 8;
+    // No computador, maior que o da análise (até 800 px)
+    return Math.floor(Math.min(800, disp, altura) / 8) * 8;
   }
   function montarTabuleiro() {
     const cv = $('board-canvas');
@@ -632,6 +633,13 @@
     $('jg-desistir').addEventListener('click', desistir);
     $('jg-analisar').addEventListener('click', analisar);
     $('jg-revanche').addEventListener('click', () => novaPartida());
+    $('jg-copiar-pgn')?.addEventListener('click', e => {
+      const b = e.currentTarget, txt = jogo ? pgn() : '';
+      if (!txt) return;
+      const pronto = () => { b.textContent = 'PGN copiado'; setTimeout(() => { b.textContent = 'Copiar PGN'; }, 1800); };
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).then(pronto, () => aviso('Não foi possível copiar o PGN.'));
+      else aviso('Seu navegador não deixou copiar o PGN.');
+    });
     $('jg-mudar').addEventListener('click', mostrarConfig);
     ligarPonteiro();
     // Largura da coluna mudou (janela, fontes carregando): refaz o tabuleiro.

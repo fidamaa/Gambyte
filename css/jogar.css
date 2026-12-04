@@ -147,3 +147,11 @@ body.jg-jogando .jg-intro{display:none}
 .jg-sobre-tit{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 10px}
 .jg-sobre-txt{margin:0 0 22px;font-size:16px;line-height:1.6;color:var(--text2)}
 .jg{padding-top:14px}
+
+/* Tabuleiro maior no computador: página mais larga, painel mais estreito */
+@media (min-width:1001px){
+  .jg{width:min(1440px,calc(100% - 40px))}
+  .jg-layout{grid-template-columns:minmax(0,1fr) minmax(290px,340px);gap:22px}
+  .jg-tab{padding-left:10px}
+}
+.jg-fim-mais{grid-template-columns:repeat(2,1fr)}
