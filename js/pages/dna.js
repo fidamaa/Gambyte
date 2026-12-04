@@ -37,7 +37,7 @@
   function renderRating(d) {
     const r = d.rating;
     $('dna-rating-valor').innerHTML = `${milhar(r.valor)}<small>${r.preliminar ? 'preliminar' : ''}</small>`;
-    $('dna-rating-faixa').innerHTML = `Todas as partidas · faixa provável <b>${milhar(r.min)} – ${milhar(r.max)}</b>`;
+    $('dna-rating-faixa').innerHTML = `Provavelmente entre <b>${milhar(r.min)} e ${milhar(r.max)}</b>`;
     $('dna-aviso').textContent = d.n < d.minimo
       ? `Ainda faltam informações: com ${d.n === 1 ? 'uma partida' : d.n + ' partidas'} a estimativa é só um começo. Analise pelo menos ${d.minimo} partidas suas para uma faixa mais confiável.`
       : (r.max - r.min > 500 ? 'A faixa ainda é larga: seus resultados variam bastante. Mais partidas analisadas deixam a estimativa mais firme.' : '');
@@ -57,17 +57,18 @@
       return { nome, n: ps.length, r: ps.length >= MIN_RITMO ? PlayerDNA.rating(ps) : null };
     }));
     const com = linhas.filter(l => l.r);
+    const mostrar = linhas.filter(l => l.n > 0);
     const lo = Math.floor((Math.min(...com.map(l => l.r.min)) - 50) / 100) * 100;
     const hi = Math.ceil((Math.max(...com.map(l => l.r.max)) + 50) / 100) * 100;
     const P = v => ((v - lo) / (hi - lo) * 100).toFixed(1) + '%';
     const pl = n => `${n} ${n === 1 ? 'partida' : 'partidas'}`;
-    box.innerHTML = linhas.map(l => l.r
-      ? `<div class="rr${l.geral ? ' rr-geral' : ''}" role="listitem" title="Faixa provável: ${milhar(l.r.min)} a ${milhar(l.r.max)}">
+    box.innerHTML = mostrar.map(l => l.r
+      ? `<div class="rr${l.geral ? ' rr-geral' : ''}" role="listitem" title="Provavelmente entre ${milhar(l.r.min)} e ${milhar(l.r.max)}">
           <span class="rr-nome">${l.nome}<small>${pl(l.n)}</small></span>
           <span class="rr-barra"><i style="left:${P(l.r.min)};width:calc(${P(l.r.max)} - ${P(l.r.min)})"></i><b style="left:${P(l.r.valor)}"></b></span>
           <span class="rr-val">${milhar(l.r.valor)}</span></div>`
       : `<div class="rr rr-pouco" role="listitem"><span class="rr-nome">${l.nome}<small>${pl(l.n)}</small></span>
-          <span class="rr-falta">${l.n ? `Faltam ${MIN_RITMO - l.n} para estimar` : 'Sem partidas'}</span></div>`).join('')
+          <span class="rr-falta">Faltam ${MIN_RITMO - l.n} para estimar</span></div>`).join('')
       + `<div class="rr-escala" aria-hidden="true"><span>${milhar(lo)}</span><span>${milhar(hi)}</span></div>`;
     // O ritmo em que você rende mais e o de menos, quando a diferença é clara
     const firmes = linhas.filter(l => !l.geral && l.r && l.n >= 5).sort((a, b) => b.r.valor - a.r.valor);
@@ -100,39 +101,84 @@
     seguranca:    ['Antes de cada lance, conferir peças soltas e capturas do adversário.', '/aprender/pecas-indefesas', 'Peças indefesas']
   };
   const rotuloEixo = v => v >= 75 ? ['Forte', 'bom'] : v >= 55 ? ['Bom', 'bom'] : v >= 40 ? ['Regular', 'medio'] : ['Precisa melhorar', 'fraco'];
-  const rotuloPrec = a => a >= 90 ? ['Excelente', 'bom'] : a >= 80 ? ['Boa', 'bom'] : a >= 70 ? ['Regular', 'medio'] : ['Baixa', 'fraco'];
+  // Nome de cada parte do jogo numa frase ("Treinar primeiro: ...")
+  const NOME_LONGO = { abertura: 'Abertura', meio: 'Meio-jogo', final: 'Finais', tatica: 'Tática', consistencia: 'Regularidade', seguranca: 'Cuidado com as peças' };
+  const PORQUE = {
+    abertura: 'É a fase em que você mais perde precisão.', meio: 'É a fase em que você mais perde precisão.', final: 'É a fase em que você mais perde precisão.',
+    tatica: 'Nos momentos de golpe, o lance certo ainda escapa.', consistencia: 'Seu nível muda bastante de uma partida para outra.',
+    seguranca: 'Peças e partidas ainda escapam por descuido.'
+  };
+  const sem = s => String(s || '').toLowerCase();
+  function tendencia(d) {
+    const ev = d.evolucao.filter(p => p.acc != null);
+    if (ev.length < 8) return null;
+    const m = l => l.reduce((a, p) => a + p.acc, 0) / l.length;
+    const dif = m(ev.slice(-5)) - m(ev.slice(0, -5));
+    return dif >= 2 ? ['Em alta', `Precisão ${Math.round(dif)} pontos maior nas 5 partidas mais recentes.`, 'bom']
+      : dif <= -2 ? ['Em queda', `Precisão ${Math.round(-dif)} pontos menor nas 5 partidas mais recentes.`, 'fraco']
+      : ['Estável', 'Seu nível se manteve nas partidas mais recentes.', 'medio'];
+  }
   function renderIdentidade(d) {
     const box = $('dna-identidade');
     if (!box) return;
-    if (d.n < MIN_ESTILO) {
-      const f = MIN_ESTILO - d.n;
-      box.innerHTML = `<span class="di-rot">Seu perfil</span><p class="di-falta">O perfil aparece a partir de ${MIN_ESTILO} partidas. ${f === 1 ? 'Falta 1' : 'Faltam ' + f}.</p>`;
-      return;
-    }
+    const r = d.rating, pl = (n, um, v) => `${n} ${n === 1 ? um : v}`;
+    const nivel = `${r.preliminar ? 'por enquanto, ' : ''}nível perto de <b>${milhar(r.valor)}</b>`;
     const ax = d.radar.filter(e => e.v != null).sort((a, b) => b.v - a.v);
-    if (ax.length < 2) { box.innerHTML = ''; return; }
-    const forte = ax[0], fraco = ax[ax.length - 1];
-    const claro = fraco.v <= forte.v - 8;
-    let [estilo, desc] = claro ? PERFIL[forte.k] : ['Equilibrado', 'Seu jogo não tem um ponto fraco claro: as notas estão próximas.'];
-    // Estilo de jogo pelo classificador (agressividade, tática, segurança...)
     const E = d.estilo;
-    if (E) {
-      estilo = E.misto ? `${E.estilo.nome} e ${E.segundo.nome}` : E.estilo.nome;
-      desc = E.estilo.desc;
+    const temPerfil = d.n >= MIN_ESTILO && ax.length >= 2;
+    const estilo = temPerfil && E ? sem(E.estilo.nome) : '';
+    const frase = estilo ? `Você é um jogador <b>${esc(estilo)}</b>, com ${nivel}.` : `Você está com ${nivel}.`;
+    const desc = temPerfil && E ? esc(E.estilo.desc) + ' ' : '';
+    const faixa = `Provavelmente entre ${milhar(r.min)} e ${milhar(r.max)}. Não é o seu Elo oficial.`;
+    let cards = '';
+    if (temPerfil) {
+      const forte = ax[0], fraco = ax[ax.length - 1];
+      // Quem é Pro: o "treinar primeiro" é o primeiro item do Treinador (um só conselho na página)
+      let tr = null;
+      try {
+        const s = AuthSystem.currentSession && AuthSystem.currentSession();
+        if (s && AuthSystem.isPremium() && typeof TreinadorDNA !== 'undefined') tr = TreinadorDNA.gerar(d);
+      } catch (e) { tr = null; }
+      const p1 = tr && tr.prioridades[0];
+      const passo = PASSO[fraco.k];
+      const treinar = p1
+        ? `<b>${esc(p1.titulo)}</b><small>${esc(p1.porque)}</small>${p1.guia ? `<a href="/aprender/${esc(p1.guia)}">Abrir o guia</a>` : ''}`
+        : fraco.v < 75 && passo
+          ? `<b>${esc(NOME_LONGO[fraco.k] || fraco.nome)}</b><small>${esc(PORQUE[fraco.k] || '')} ${esc(passo[0])}</small><a href="${passo[1]}">Guia: ${esc(passo[2])}</a>`
+          : `<b>Subir o desafio</b><small>Nenhum ponto fraco claro. Jogue contra adversários mais fortes.</small>`;
+      const tend = tendencia(d);
+      cards = `<div class="rs-cards">
+        <div class="rs-card rs-bom"><span>Ponto forte</span><b>${esc(NOME_LONGO[forte.k] || forte.nome)}</b><small>${esc(rotuloEixo(forte.v)[0])}: é o que você faz melhor.</small></div>
+        <div class="rs-card rs-treinar"><span>Treinar primeiro</span>${treinar}</div>
+        ${tend ? `<div class="rs-card rs-${tend[2]}"><span>Como está indo</span><b>${tend[0]}</b><small>${esc(tend[1])}</small></div>` : ''}
+      </div>`;
+    } else {
+      const f = MIN_ESTILO - d.n;
+      cards = `<p class="di-falta">Ponto forte e o que treinar aparecem a partir de ${MIN_ESTILO} partidas. ${f === 1 ? 'Falta 1' : 'Faltam ' + f}.</p>`;
     }
-    const estiloLinha = E ? `<p class="di-estilo">${E.ranking.filter(x => x.pct >= 10).slice(0, 3).map(x => `<span>${esc(x.nome)} <b>${x.pct}%</b></span>`).join('')}</p>
-      <ul class="di-tracos" aria-label="Traços do seu estilo">${Object.entries(E.tracos).filter(([k, v]) => v != null && ['agress', 'golpes', 'calmo', 'resist'].includes(k)).map(([k, v]) => `<li><span>${esc(E.nomes[k])}</span><i style="width:${Math.max(4, v)}%"></i><b>${v}</b></li>`).join('')}</ul>` : '';
-    const destaques = [];
-    if (d.precisao != null) { const r = rotuloPrec(d.precisao); destaques.push(['Precisão', r, d.precisao]); }
-    d.radar.filter(e => e.v != null).forEach(e => destaques.push([e.nome, rotuloEixo(e.v), e.v]));
-    const passo = PASSO[fraco.k];
-    const pts = d.pontos == null ? '' : `<span class="di-chip">Resultados <b>${Math.round(d.pontos * 100)}%</b></span>`;
-    box.innerHTML = `<span class="di-rot">Seu perfil · ${d.n} partidas</span>
-      <div class="di-topo"><p class="di-frase">${esc(estilo)}</p><p class="di-desc">${esc(desc)}</p>${estiloLinha}</div>
-      <ul class="di-dest" aria-label="Destaques">${destaques.map(([n, r, v]) => `<li class="di-l-${r[1]}"><span class="di-dn">${esc(n)}</span><span class="di-db"><i style="width:${Math.max(4, Math.min(100, v))}%"></i></span><b class="di-nv di-nv-${r[1]}">${r[0]}</b></li>`).join('')}</ul>
-      ${fraco.v < 75 && passo ? `<div class="di-passo"><span class="di-passo-rot">Seu próximo passo</span><p>${esc(passo[0])}</p><a href="${passo[1]}">Guia: ${esc(passo[2])}</a></div>`
-        : `<div class="di-passo"><span class="di-passo-rot">Seu próximo passo</span><p>Manter o ritmo: todas as notas estão fortes. Analise mais partidas para ver se o nível se confirma.</p></div>`}
-      ${pts ? `<div class="di-chips">${pts}<span class="di-chip di-mais">Detalhe de cada nota no gráfico abaixo</span></div>` : ''}`;
+    const nums = [];
+    if (d.pontos != null) nums.push(`<span>Resultados <b>${Math.round(d.pontos * 100)}%</b><small>${pl(d.vde.v, 'vitória', 'vitórias')}, ${pl(d.vde.e, 'empate', 'empates')}, ${pl(d.vde.d, 'derrota', 'derrotas')}</small></span>`);
+    if (d.precisao != null) nums.push(`<span>Precisão média <b>${pct(d.precisao)}</b></span>`);
+    box.innerHTML = `<span class="di-rot">Resumo · ${pl(d.n, 'partida', 'partidas')}</span>
+      <h2 class="rs-frase">${frase}</h2>
+      <p class="rs-desc">${desc}${faixa}</p>
+      ${cards}
+      ${nums.length ? `<div class="rs-nums">${nums.join('')}</div>` : ''}`;
+    renderEstilo(d);
+  }
+  // Detalhes do estilo: a mistura de estilos e os traços, cada um com uma frase
+  function renderEstilo(d) {
+    const box = $('dna-estilo');
+    if (!box) return;
+    const E = d.estilo;
+    if (!E || d.n < MIN_ESTILO) { box.hidden = true; return; }
+    box.hidden = false;
+    const SIG = { agress: 'quanto você parte para o ataque', golpes: 'quanto acha os golpes decisivos', calmo: 'quanto acerta os lances tranquilos', resist: 'quanto resiste quando está pior' };
+    const mix = E.ranking.filter(x => x.pct >= 10).slice(0, 3);
+    box.innerHTML = `<h2>Seu estilo</h2>
+      <p class="dna-sub">${mix.length > 1 ? `Mais ${esc(sem(mix[0].nome))}, com um pouco de ${mix.slice(1).map(x => esc(sem(x.nome))).join(' e ')}.` : esc(E.estilo.desc)}</p>
+      <ul class="di-tracos" aria-label="Traços do seu estilo">${Object.entries(E.tracos).filter(([k, v]) => v != null && SIG[k]).map(([k, v]) => `<li title="${esc(SIG[k])}"><span>${esc(E.nomes[k])}</span><i style="width:${Math.max(4, v)}%"></i><b>${v}</b></li>`).join('')}</ul>
+      <p class="dna-sub">De 0 a 100: ${Object.keys(SIG).filter(k => E.tracos[k] != null).map(k => `${esc(sem(E.nomes[k]))} é ${SIG[k]}`).join('; ')}.</p>`;
   }
 
   /* ── Radar ───────────────────────────────────────────────── */
@@ -147,14 +193,14 @@
     const area = el('polygon', { class: 'rd-area', points: eixos.map((_, i) => `${cx},${cy}`).join(' ') }, svg);
     requestAnimationFrame(() => requestAnimationFrame(() => area.setAttribute('points', eixos.map((e, i) => P(i, e.v == null ? 0 : e.v).join(',')).join(' '))));
     eixos.forEach((e, i) => {
-      const g = el('g', { class: 'rd-eixo-g' + (eixoAtivo === e.k ? ' on' : ''), tabindex: 0, role: 'button', 'aria-label': `${e.nome}: ${e.v == null ? 'sem dados' : e.v + ' de 100'}` }, svg);
+      const g = el('g', { class: 'rd-eixo-g' + (eixoAtivo === e.k ? ' on' : ''), tabindex: 0, role: 'button', 'aria-label': `${e.nome}: ${e.v == null ? 'sem dados' : rotuloEixo(e.v)[0]}` }, svg);
       const [px, py] = P(i, e.v == null ? 0 : e.v);
       const [lx, ly] = P(i, 128);
       el('circle', { class: 'rd-alvo', cx: lx, cy: ly, r: 34 }, g);
       if (e.v != null) el('circle', { class: 'rd-pt', cx: px, cy: py, r: 4 }, g);
       const anc = Math.abs(lx - cx) < 8 ? 'middle' : lx > cx ? 'start' : 'end';
       const t = el('text', { class: 'rd-rot', x: lx, y: ly - 2, 'text-anchor': anc }, g); t.textContent = e.nome;
-      const v = el('text', { class: 'rd-val' + (e.v == null ? ' rd-sem' : ''), x: lx, y: ly + 15, 'text-anchor': anc }, g); v.textContent = e.v == null ? 'sem dados' : e.v;
+      const v = el('text', { class: 'rd-val' + (e.v == null ? ' rd-sem' : ''), x: lx, y: ly + 15, 'text-anchor': anc }, g); v.textContent = e.v == null ? 'sem dados' : rotuloEixo(e.v)[0];
       const mostrar = () => {
         eixoAtivo = e.k;
         svg.querySelectorAll('.rd-eixo-g').forEach(x => x.classList.toggle('on', x === g));
@@ -167,7 +213,7 @@
           const va = antes.radar[i] && antes.radar[i].v;
           if (va != null && e.v != null) comparar = e.v - va >= 3 ? `Subiu ${e.v - va} pontos com as 5 partidas mais recentes.` : va - e.v >= 3 ? `Caiu ${va - e.v} pontos com as 5 partidas mais recentes.` : 'Estável nas partidas mais recentes.';
         }
-        $('dna-radar-info').innerHTML = `<b class="ri-tit">${e.nome}${e.v != null ? ' · ' + e.v : ''}</b>
+        $('dna-radar-info').innerHTML = `<b class="ri-tit">${e.nome}${e.v != null ? ' · ' + rotuloEixo(e.v)[0] + ' (' + e.v + ' de 100)' : ''}</b>
           <span class="ri-l"><i>O que é</i>${esc(e.o || '')}</span>
           <span class="ri-l"><i>Como foi calculado</i>${esc(e.como || '')}</span>
           <span class="ri-l"><i>Você</i>${esc(e.info)}</span>
@@ -251,16 +297,17 @@
 
   /* ── Erros e aberturas ───────────────────────────────────── */
   function renderErros(d) {
-    const itens = [['Gafes', d.erros.blunder, 'var(--blunder)'], ['Erros', d.erros.mistake, 'var(--mistake)'], ['Chances perdidas', d.erros.miss, 'var(--miss)'], ['Imprecisões', d.erros.inaccuracy, 'var(--inaccuracy)']];
+    const itens = [['Gafes', d.erros.blunder, 'var(--blunder)'], ['Erros', d.erros.mistake, 'var(--mistake)'], ['Golpes que passaram', d.erros.miss, 'var(--miss)'], ['Imprecisões', d.erros.inaccuracy, 'var(--inaccuracy)']];
     const mx = Math.max(4, ...itens.map(i => i[1]));
+    // (os números já são por 40 lances seus, o tamanho de uma partida típica)
     $('dna-erros').innerHTML = itens.map(([n, v, c]) => `<div class="db-linha"><span>${n}</span><div class="db-trilho"><div class="db-barra" style="--c:${c}" data-w="${(v / mx * 100).toFixed(1)}"></div></div><span class="db-num">${num(v)}</span></div>`).join('');
     requestAnimationFrame(() => requestAnimationFrame(() => $('dna-erros').querySelectorAll('.db-barra').forEach(b => { b.style.width = b.dataset.w + '%'; })));
   }
   function renderAberturas(d) {
     const box = $('dna-aberturas');
     if (!d.aberturas.length) { box.innerHTML = '<p class="dna-vazio-txt">As aberturas aparecem quando a partida é reconhecida pelo livro de aberturas.</p>'; return; }
-    box.innerHTML = `<div class="da-linha"><span class="da-nome da-cab" style="text-align:left">Abertura</span><span class="da-cab">Jogos</span><span class="da-cab">Pontos</span><span class="da-cab">Prec.</span></div>` +
-      d.aberturas.map(a => `<div class="da-linha"><span class="da-nome" title="${esc(a.nome)}"><i class="da-cor da-cor-${a.cor}" title="${a.cor === 'w' ? 'de brancas' : 'de pretas'}"></i>${esc(a.nome)}</span><span>${a.n}</span><span>${a.pontos == null ? '—' : Math.round(a.pontos * 100) + '%'}</span><span>${a.acc == null ? '—' : Math.round(a.acc) + '%'}</span></div>`).join('');
+    box.innerHTML = `<div class="da-linha"><span class="da-nome da-cab" style="text-align:left">Abertura</span><span class="da-cab">Jogos</span><span class="da-cab">Pontos</span><span class="da-cab">Precisão</span></div>` +
+      d.aberturas.slice(0, 5).map(a => `<div class="da-linha"><span class="da-nome" title="${esc(a.nome)}"><i class="da-cor da-cor-${a.cor}" title="${a.cor === 'w' ? 'de brancas' : 'de pretas'}"></i>${esc(a.nome)}</span><span>${a.n}</span><span>${a.pontos == null ? '—' : Math.round(a.pontos * 100) + '%'}</span><span>${a.acc == null ? '—' : Math.round(a.acc) + '%'}</span></div>`).join('');
   }
 
   /* ── Tudo ────────────────────────────────────────────────── */
@@ -288,15 +335,6 @@
     renderIdentidade(todas);
     renderRating(todas);
     renderRadar(mostrado, comp);
-    $('dna-prec').textContent = pct(todas.precisao);
-    $('dna-prec-sub').textContent = todas.n >= 12 ? `Últimas 12: ${pct(todas.precisaoUlt)}` : 'Média das partidas';
-    $('dna-res').textContent = todas.pontos == null ? '—' : Math.round(todas.pontos * 100) + '%';
-    const pl = (n, um, v) => `${n} ${n === 1 ? um : v}`;
-    $('dna-res-sub').textContent = `${pl(todas.vde.v, 'vitória', 'vitórias')}, ${pl(todas.vde.e, 'empate', 'empates')}, ${pl(todas.vde.d, 'derrota', 'derrotas')}`;
-    $('dna-n').textContent = String(todas.n);
-    $('dna-n-sub').textContent = todas.n < todas.minimo ? `Faltam ${todas.minimo - todas.n} para a faixa confiável` : PlayerDNA.emExemplo() ? 'Partidas do exemplo' : 'Neste aparelho';
-    $('dna-elo').textContent = todas.eloPgn ? milhar(todas.eloPgn.media) : '—';
-    $('dna-elo-sub').textContent = todas.eloPgn ? `Média de ${todas.eloPgn.n} PGNs. Só referência: não entra direto no cálculo.` : 'Os PGNs não trazem o seu Elo.';
     renderEvolucao(todas);
     renderErros(todas);
     renderAberturas(todas);
@@ -319,6 +357,22 @@
     render();
     window.dispatchEvent(new Event('dna:nomes'));
   });
+  // Detalhes recolhidos; a escolha fica guardada no aparelho
+  const KEY_DET = 'gambyte_dna_detalhes';
+  const btnDet = $('dna-detalhes-btn'), det = $('dna-detalhes');
+  function abrirDetalhes(abrir) {
+    det.hidden = !abrir;
+    btnDet.setAttribute('aria-expanded', String(abrir));
+    btnDet.textContent = abrir ? 'Esconder os detalhes' : 'Ver todos os detalhes';
+    try { localStorage.setItem(KEY_DET, abrir ? '1' : '0'); } catch (e) { /* sem armazenamento */ }
+    if (abrir) render();
+  }
+  let detAberto = false;
+  try { detAberto = localStorage.getItem(KEY_DET) === '1'; } catch (e) { /* ok */ }
+  det.hidden = !detAberto; btnDet.setAttribute('aria-expanded', String(detAberto)); btnDet.textContent = detAberto ? 'Esconder os detalhes' : 'Ver todos os detalhes';
+  btnDet.addEventListener('click', () => abrirDetalhes(det.hidden));
+  if (typeof AuthSystem !== 'undefined' && AuthSystem.onChange) AuthSystem.onChange(() => { try { render(); } catch (e) { /* ainda carregando */ } });
+  window.addEventListener('dna:nomes', () => { try { renderIdentidade(PlayerDNA.calcular(PlayerDNA.meusNomes())); } catch (e) { /* sem partidas */ } });
   let t = 0;
   window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(render, 200); });
   window.DNAPagina = { render };

@@ -61,6 +61,11 @@ const TreinadorDNA = (() => {
   const GUIA_ABERTURA = nome => /sicil/i.test(nome) ? 'defesa-siciliana' : /italian/i.test(nome) ? 'abertura-italiana' : /gambito da dama|queen's gambit/i.test(nome) ? 'gambito-da-dama' : 'principios-de-abertura';
   const outrasFases = x => [x.fases.abertura, x.fases.meio].filter(v => v != null);
   const media = l => l.length ? l.reduce((s, v) => s + v, 0) / l.length : null;
+  // Abertura e meio-jogo só viram problema se forem a fase mais fraca: assim o
+  // treinador nunca contradiz o gráfico de cada parte do jogo.
+  const piorFase = x => [['abertura', x.fases.abertura], ['meio', x.fases.meio], ['final', x.fases.final]].filter(f => f[1] != null).sort((a, b) => a[1] - b[1])[0]?.[0];
+  // Diferenças menores que 3 pontos de precisão não contam
+  const acima = (a, b) => (a - b >= 3 ? a - b : 0);
   const piorAbertura = x => x.aberturas.filter(a => a.jogos >= 4 && a.pontos_pct != null && a.pontos_pct <= 35).sort((a, b) => a.pontos_pct - b.pontos_pct)[0] || null;
 
   const DIAGNOSTICOS = [
@@ -68,7 +73,7 @@ const TreinadorDNA = (() => {
       k: 'final',
       nota: x => {
         const f = x.fases.final, o = media(outrasFases(x));
-        if (f == null || o == null) return 0;
+        if (f == null || o == null || piorFase(x) !== 'final') return 0;
         return Math.max(0, (o - f) / 12) + Math.max(0, (75 - f) / 15);
       },
       manchete: x => `Os finais estão custando pontos: sua precisão cai para ${pct(x.fases.final)} quando sobram poucas peças.`,
@@ -101,9 +106,9 @@ const TreinadorDNA = (() => {
     {
       k: 'gafes',
       nota: x => Math.max(0, (x.erros.gafes - 0.6) / 0.8),
-      manchete: x => `As gafes decidem suas partidas: são ${n1(x.erros.gafes)} a cada 40 lances.`,
+      manchete: x => `As gafes decidem suas partidas: são ${n1(x.erros.gafes)} por partida, em média.`,
       titulo: 'Parar de entregar peças',
-      porque: x => `Você comete ${n1(x.erros.gafes)} gafes a cada 40 lances, o tipo de erro que perde a partida de uma vez.`,
+      porque: x => `Você comete ${n1(x.erros.gafes)} gafes por partida, o tipo de erro que perde a partida de uma vez.`,
       como: 'Antes de soltar a peça, pergunte: ela fica defendida? O adversário tem xeque, captura ou ameaça depois do meu lance? Faça isso em todo lance por uma semana, mesmo nos fáceis.',
       guia: 'pecas-indefesas',
       tarefa: 'Revise as gafes das 3 últimas partidas e escreva o que o adversário ameaçava.',
@@ -115,9 +120,9 @@ const TreinadorDNA = (() => {
         const p = x.tatica.achou / x.tatica.momentos;
         return Math.max(0, (0.7 - p) * 4) + Math.max(0, (x.erros.chances - 0.8) / 1.5);
       },
-      manchete: x => `A tática está escapando: você achou ${x.tatica.achou} de ${x.tatica.momentos} lances únicos.`,
+      manchete: x => `Os golpes estão escapando: você achou ${x.tatica.achou} de ${x.tatica.momentos} lances decisivos.`,
       titulo: 'Enxergar mais lances táticos',
-      porque: x => `Nos momentos em que só um lance resolvia, você achou ${x.tatica.achou} de ${x.tatica.momentos} (${Math.round(100 * x.tatica.achou / x.tatica.momentos)}%)${x.erros.chances >= 0.5 ? `, e deixou passar ${n1(x.erros.chances)} chances a cada 40 lances` : ''}.`,
+      porque: x => `Nos momentos em que só um lance resolvia, você achou ${x.tatica.achou} de ${x.tatica.momentos} (${Math.round(100 * x.tatica.achou / x.tatica.momentos)}%)${x.erros.chances >= 0.5 ? `, e deixou passar ${n1(x.erros.chances)} golpes por partida` : ''}.`,
       como: 'Resolva 15 exercícios de tática por dia, sem pressa, calculando até o fim antes de jogar. Comece por garfos e cravadas. Melhorou quando passar de 70% dos lances únicos.',
       guia: 'garfo',
       tarefa: '15 exercícios de tática por dia (garfos, cravadas, ataques descobertos).',
@@ -136,12 +141,12 @@ const TreinadorDNA = (() => {
       k: 'abertura',
       nota: x => {
         const a = x.fases.abertura, m = x.fases.meio;
-        if (a == null) return 0;
-        return Math.max(0, (82 - a) / 10) + (m != null ? Math.max(0, (m - a) / 15) : 0);
+        if (a == null || piorFase(x) !== 'abertura') return 0;
+        return Math.max(0, (82 - a) / 10) + (m != null ? acima(m, a) / 15 : 0);
       },
       manchete: x => `A partida começa mal: sua precisão na abertura é ${pct(x.fases.abertura)}.`,
       titulo: 'Sair melhor da abertura',
-      porque: x => `Nos primeiros lances sua precisão é ${pct(x.fases.abertura)}${x.fases.meio != null ? `, contra ${pct(x.fases.meio)} no meio-jogo` : ''}.`,
+      porque: x => `Nos primeiros lances sua precisão é ${pct(x.fases.abertura)}${x.fases.meio != null && acima(x.fases.meio, x.fases.abertura) ? `, contra ${pct(x.fases.meio)} no meio-jogo` : ''}.`,
       como: 'Siga os princípios: centro, desenvolvimento das peças menores e roque cedo, sem mexer a mesma peça duas vezes. Escolha uma abertura de brancas e uma defesa de pretas e jogue sempre as mesmas por um mês.',
       guia: 'principios-de-abertura',
       tarefa: 'Escolha uma abertura de brancas e uma de pretas e estude os 8 primeiros lances de cada.',
@@ -150,13 +155,13 @@ const TreinadorDNA = (() => {
       k: 'meio',
       nota: x => {
         const m = x.fases.meio;
-        if (m == null) return 0;
+        if (m == null || piorFase(x) !== 'meio') return 0;
         const outras = [x.fases.abertura, x.fases.final].filter(v => v != null);
-        return Math.max(0, (78 - m) / 10) + (outras.length ? Math.max(0, (media(outras) - m) / 15) : 0);
+        return Math.max(0, (78 - m) / 10) + (outras.length ? acima(media(outras), m) / 15 : 0);
       },
       manchete: x => `O meio-jogo é onde você mais perde precisão: ${pct(x.fases.meio)}.`,
       titulo: 'Fortalecer o meio-jogo',
-      porque: x => `Sua precisão no meio-jogo é ${pct(x.fases.meio)}${x.erros.imprecisoes >= 4 ? `, com ${n1(x.erros.imprecisoes)} imprecisões a cada 40 lances` : ''}.`,
+      porque: x => `Sua precisão no meio-jogo é ${pct(x.fases.meio)}${x.erros.imprecisoes >= 4 ? `, com ${n1(x.erros.imprecisoes)} imprecisões por partida` : ''}.`,
       como: 'Quando não houver tática, escolha o lance pelo plano: qual peça está pior, qual é a casa boa para ela, onde a estrutura de peões manda jogar. Revise uma partida por dia procurando esses momentos.',
       guia: 'estrutura-de-peoes',
       tarefa: 'Revise 1 partida por dia marcando os lances em que você não tinha plano.',
@@ -166,7 +171,7 @@ const TreinadorDNA = (() => {
       nota: x => x.radar.consistencia != null ? Math.max(0, (50 - x.radar.consistencia) / 15) : 0,
       manchete: () => 'Seu nível varia muito de uma partida para outra.',
       titulo: 'Jogar sempre no seu nível',
-      porque: x => `Sua nota de consistência é ${x.radar.consistencia} de 100: algumas partidas são muito boas e outras bem abaixo.`,
+      porque: () => 'Algumas partidas são muito boas e outras bem abaixo do seu nível.',
       como: 'Jogue menos partidas seguidas e pare depois de duas derrotas. Antes de cada partida, lembre do checklist de 10 segundos. Revise as piores partidas para ver o que elas têm em comum.',
       guia: 'como-estudar-suas-partidas',
       tarefa: 'Jogue no máximo 5 partidas por dia e pare depois de 2 derrotas seguidas.',
@@ -181,8 +186,8 @@ const TreinadorDNA = (() => {
     if (melhor && x.fases[melhor[0]] >= 85) out.push({ titulo: melhor[1], detalhe: `${pct(x.fases[melhor[0]])} de precisão, a sua melhor fase.` });
     const boa = x.aberturas.filter(a => a.jogos >= 4 && a.pontos_pct != null && a.pontos_pct >= 60).sort((a, b) => b.pontos_pct - a.pontos_pct)[0];
     if (boa) out.push({ titulo: boa.abertura, detalhe: `De ${boa.cor}, ${boa.pontos_pct}% dos pontos em ${boa.jogos} partidas.` });
-    if (x.tatica.momentos >= 8 && x.tatica.achou / x.tatica.momentos >= 0.75) out.push({ titulo: 'Tática', detalhe: `Achou ${x.tatica.achou} de ${x.tatica.momentos} lances únicos.` });
-    if (x.erros.gafes != null && x.erros.gafes < 0.4) out.push({ titulo: 'Poucas gafes', detalhe: x.erros.gafes === 0 ? 'Nenhuma gafe nas partidas analisadas.' : `Só ${n1(x.erros.gafes)} a cada 40 lances.` });
+    if (x.tatica.momentos >= 8 && x.tatica.achou / x.tatica.momentos >= 0.75) out.push({ titulo: 'Tática', detalhe: `Achou ${x.tatica.achou} de ${x.tatica.momentos} lances decisivos.` });
+    if (x.erros.gafes != null && x.erros.gafes < 0.4) out.push({ titulo: 'Poucas gafes', detalhe: x.erros.gafes === 0 ? 'Nenhuma gafe nas partidas analisadas.' : `Só ${n1(x.erros.gafes)} por partida.` });
     if (x.precUlt != null && x.precAnt != null && x.precUlt - x.precAnt >= 2) out.push({ titulo: 'Em evolução', detalhe: `Precisão de ${pct(x.precUlt)} nas últimas 12 partidas, contra ${pct(x.precAnt)} antes.` });
     if (!out.length && melhor) out.push({ titulo: melhor[1], detalhe: `${pct(x.fases[melhor[0]])} de precisão, a sua melhor fase até aqui.` });
     return out.slice(0, 3);
