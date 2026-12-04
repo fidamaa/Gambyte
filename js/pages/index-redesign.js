@@ -206,7 +206,7 @@
     const outros = GameImport.recentes()
       .filter(r => r.site === site && (!meu || r.usuario.toLowerCase() !== meu.toLowerCase())).slice(0, 5);
     let html = '';
-    if (meu) html += `<button type="button" class="ha-chip ha-meu" data-usuario="${escT(meu)}"><b>${escT(meu)}</b><small>você</small></button>`;
+    if (meu) html += `<button type="button" class="ha-chip ha-meu" data-usuario="${escT(meu)}" title="Seu usuário"><svg class="peao" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5a3.2 3.2 0 0 0-2 5.7L8.6 9.6h6.8L14 8.2a3.2 3.2 0 0 0-2-5.7zM9.2 10.8c0 2.7-1 5.3-2.6 7.4h10.8c-1.6-2.1-2.6-4.7-2.6-7.4zM5.6 19.4h12.8v2.1H5.6z"/></svg><b>${escT(meu)}</b></button>`;
     html += outros.map(r => `<span class="ha-chip"><button type="button" data-usuario="${escT(r.usuario)}">${escT(r.usuario)}</button><button type="button" class="ha-x" data-esquecer="${escT(r.usuario)}" aria-label="Esquecer ${escT(r.usuario)}">&times;</button></span>`).join('');
     if (!meu) html += sess
       ? '<a class="ha-dica" href="gambyte-login.html">Vincular o meu usuário</a>'

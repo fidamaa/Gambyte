@@ -237,7 +237,7 @@ const GameImport = (() => {
     const perdeu = lado && ((lado === 'white' && g.resultado === '0-1') || (lado === 'black' && g.resultado === '1-0'));
     const res = !lado ? g.resultado : venceu ? 'Vitória' : perdeu ? 'Derrota' : g.resultado === '1/2-1/2' ? 'Empate' : '—';
     const cls = venceu ? 'win' : perdeu ? 'loss' : 'draw';
-    const jogador = (cor, nome, elo) => `<span class="imp-pl${lado === cor ? ' is-me' : ''}"><i class="ins-side ins-side-${cor}"></i><span class="imp-pl-name">${esc(nome)}${elo ? ` <small>${elo}</small>` : ''}</span>${scanHTML(g, cor)}</span>`;
+    const jogador = (cor, nome, elo) => `<span class="imp-pl${lado === cor ? ' is-me' : ''}"><i class="ins-side ins-side-${cor}"></i><span class="imp-pl-name">${lado === cor ? '<svg class="peao" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5a3.2 3.2 0 0 0-2 5.7L8.6 9.6h6.8L14 8.2a3.2 3.2 0 0 0-2-5.7zM9.2 10.8c0 2.7-1 5.3-2.6 7.4h10.8c-1.6-2.1-2.6-4.7-2.6-7.4zM5.6 19.4h12.8v2.1H5.6z"/></svg>' : ''}${esc(nome)}${elo ? ` <small>${elo}</small>` : ''}</span>${scanHTML(g, cor)}</span>`;
     return `<button type="button" class="imp-game" data-imp-game="${i}" id="imp-game-${i}">
         <span class="imp-g-date">${data}<small>${esc(g.ritmo)}</small></span>
         <span class="imp-g-players">${jogador('white', g.brancas, g.eloB)}${jogador('black', g.pretas, g.eloP)}</span>
@@ -289,6 +289,14 @@ const GameImport = (() => {
       const eu = ladoDe.toLowerCase();
       if (w.toLowerCase() === eu) InsightsUI.setPov('white');
       else if (b.toLowerCase() === eu) InsightsUI.setPov('black');
+    }
+    // O tabuleiro fica do lado de quem foi pesquisado
+    if (ladoDe && typeof UIController !== 'undefined' && UIController.orientar) {
+      const eu = ladoDe.toLowerCase();
+      const b = ((pgn.match(/\[Black "([^"]+)"\]/) || [])[1] || '').toLowerCase();
+      const w = ((pgn.match(/\[White "([^"]+)"\]/) || [])[1] || '').toLowerCase();
+      if (b === eu) UIController.orientar(false);
+      else if (w === eu) UIController.orientar(true);
     }
     // Chama a análise direto: durante uma análise o botão fica desativado,
     // e um clique nele não faria nada. App.run interrompe a anterior.

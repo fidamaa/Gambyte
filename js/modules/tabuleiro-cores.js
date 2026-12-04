@@ -31,7 +31,8 @@
   btn.setAttribute('aria-haspopup', 'dialog');
   btn.title = 'Cor do tabuleiro';
   btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.6-.8 1.6-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="7.8" r="1"/></svg>';
-  barra.appendChild(btn);
+  const ferr = document.getElementById('tab-ferr');
+  if (ferr) ferr.prepend(btn); else barra.appendChild(btn);
 
   let pop = null;
   const amostra = t => `<span class="tc-mini" aria-hidden="true">${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(k => `<i style="background:${k % 2 ? t.escuro : t.claro}"></i>`).join('')}</span>`;
@@ -66,4 +67,19 @@
   document.addEventListener('click', e => { if (pop && !pop.hidden && !e.target.closest('.tab-cores-pop, .tab-cores-btn')) fechar(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && pop && !pop.hidden) { fechar(); btn.focus(); } });
   addEventListener('resize', fechar);
+
+  // Popup das setas do motor (Melhor lance / Alternativas), na mesma coluna
+  const cfg = document.getElementById('btn-config-tab'), cfgPop = document.getElementById('config-tab-pop');
+  if (cfg && cfgPop) {
+    const fecharCfg = () => { cfgPop.hidden = true; cfg.setAttribute('aria-expanded', 'false'); };
+    cfg.addEventListener('click', e => { e.stopPropagation(); const abrirCfg = cfgPop.hidden; fechar(); cfgPop.hidden = !abrirCfg; cfg.setAttribute('aria-expanded', String(abrirCfg)); });
+    // Em captura: os botões param a propagação, então um popup fecha quando outro abre.
+    document.addEventListener('click', e => {
+      if (!cfgPop.hidden && !e.target.closest('#config-tab-wrap')) fecharCfg();
+      const pm = document.getElementById('pgn-menu');
+      if (pm && !pm.hidden && !e.target.closest('#pgn-menu-wrap')) pm.hidden = true;
+      if (pop && !pop.hidden && !e.target.closest('.tab-cores-pop, .tab-cores-btn:not(#btn-flip):not(#btn-config-tab):not(#btn-export-pgn)')) fechar();
+    }, true);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !cfgPop.hidden) { fecharCfg(); cfg.focus(); } });
+  }
 })();

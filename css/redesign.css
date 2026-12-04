@@ -561,3 +561,18 @@ body.em-analise .lances-vazio{display:none}
 .hero-form{position:relative}
 .hero-dica{position:absolute; left:14px; top:calc(100% + 6px); z-index:30; margin:0; max-width:calc(100% - 28px); padding:6px 11px; border-radius:9px; border:1px solid rgba(63,214,154,.25); background:rgba(10,15,17,.96); box-shadow:0 10px 24px rgba(0,0,0,.4); font-size:12.5px; color:var(--text2); text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none; animation:tc-entra .15s ease-out}
 .hero-form:not(:focus-within) .hero-dica{display:none}
+
+/* Coluna de ferramentas sob a barra de avaliação */
+.tab-ferr{display:flex; flex-direction:column; align-items:center; gap:6px; margin-top:4px}
+.tab-ferr .tab-cores-btn{margin-top:0}
+.tab-ferr-grupo{position:relative}
+#btn-flip.active{color:#e9fff6; border-color:rgba(63,214,154,.5); background:rgba(63,214,154,.12)}
+.tab-ferr-pop{position:absolute; left:calc(100% + 10px); bottom:0; top:auto; transform:none; z-index:1200; min-width:220px; padding:10px; border-radius:14px; border:1px solid var(--border2); background:rgba(12,16,18,.97); box-shadow:0 18px 40px rgba(0,0,0,.5); display:flex; flex-direction:column; gap:6px}
+.tab-ferr-pop[hidden]{display:none}
+.tab-ferr-pop .engine-toggle{justify-content:space-between; padding:6px 4px}
+.tab-ferr-pop .tc-tit{margin:0 0 2px}
+.tab-ferr .pgn-menu{min-width:236px; padding:6px}
+.peao{width:13px; height:13px; flex:none; vertical-align:-2px; margin-right:4px; color:var(--accent, #3fd69a)}
+.ha-meu .peao{margin-right:0}
+@media (min-width:521px){.nav-controls{gap:6px; margin-top:2px}.nav-btn{height:40px; font-size:14px}.nav-btn svg{width:19px; height:19px}}
+@media (max-width:760px){.tab-ferr{gap:4px}.tab-ferr .tab-cores-btn{width:26px; height:26px; border-radius:8px}.tab-ferr .tab-cores-btn svg{width:14px; height:14px}.eval-bar-track{min-height:120px}}

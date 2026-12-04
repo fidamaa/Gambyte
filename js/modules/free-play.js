@@ -808,7 +808,7 @@ const FreePlay = (() => {
     regras,
     start, stop, pause, resume, hasTree, isActive,
     isMovable, select, deselect, getSelection, pieceAt, tryMove, resolveTarget, lineLength: () => sans.length,
-    handleClick, undoMove, exportPGN, copyPGN,
+    handleClick, undoMove, exportPGN, copyPGN, pgnTexto: () => _buildPGN(),
     currentFEN: () => currentFEN, _redrawPublic,
     getBranchView, gotoIndex, goBack, goForward, canGoBack, canGoForward
   };

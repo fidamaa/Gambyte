@@ -12,7 +12,7 @@
 <!-- Veiculação de anúncios desativada durante a preparação para avaliação. -->
 <link rel="stylesheet" href="site-info.css?v=16"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#07090b"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
 <link rel="stylesheet" href="aprender.css?v=8">
-<link rel="stylesheet" href="css/redesign.css?v=20">
+<link rel="stylesheet" href="css/redesign.css?v=21">
 <link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" href="logo.png" type="image/png" sizes="192x192">
 <meta name="description" content="Analise suas partidas de xadrez de graça e em português: busque pelo usuário do Chess.com ou do Lichess, ou cole o PGN, e veja precisão, erros e o melhor lance de cada jogada com o Stockfish 18."><link rel="canonical" href="https://gambyte.com.br/"><meta property="og:title" content="Gambyte — Analise suas partidas de xadrez com Stockfish 18"><meta property="og:locale" content="pt_BR"><meta property="og:site_name" content="Gambyte"><meta property="og:description" content="Analise suas partidas de xadrez de graça e em português: busque pelo usuário do Chess.com ou do Lichess, ou cole o PGN, e veja precisão, erros e o melhor lance de cada jogada com o Stockfish 18."><meta property="og:url" content="https://gambyte.com.br/"><meta property="og:type" content="website"><meta property="og:image" content="https://gambyte.com.br/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Gambyte: análise de partidas de xadrez grátis, em português"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://gambyte.com.br/og-image.png">
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebApplication", "name": "Gambyte", "url": "https://gambyte.com.br/", "applicationCategory": "GameApplication", "operatingSystem": "Web", "inLanguage": "pt-BR", "description": "Analisador gratuito de partidas de xadrez: cole o PGN e veja gráfico de vantagem, precisão e classificação de cada lance com Stockfish 18, direto no navegador. Inclui guias de tática, finais e aberturas.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "BRL"}, "author": {"@type": "Person", "name": "Rampini"}}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "O Gambyte é gratuito?", "acceptedAnswer": {"@type": "Answer", "text": "Sim. A análise completa da partida até a profundidade 16, com gráfico, classificações, precisão, Modo Livre e exportação do PGN, é gratuita e não tem limite de partidas. O Gambyte Pro é opcional e acrescenta análise mais profunda e ferramentas de estudo."}}, {"@type": "Question", "name": "Preciso criar uma conta?", "acceptedAnswer": {"@type": "Answer", "text": "Não. Para analisar basta colar o PGN. A conta só é necessária para quem assina o Pro, porque é nela que o acesso fica registrado."}}, {"@type": "Question", "name": "Minhas partidas ficam guardadas em algum servidor?", "acceptedAnswer": {"@type": "Answer", "text": "A análise é feita no seu navegador. Sem conta, o resumo das partidas analisadas fica só no seu aparelho. Com conta, ele também fica guardado na conta, para o seu DNA abrir pronto em qualquer aparelho. Dá para apagar tudo pela página do DNA. Os detalhes estão na política de privacidade."}}, {"@type": "Question", "name": "O Gambyte tem aplicativo?", "acceptedAnswer": {"@type": "Answer", "text": "Sim, e de graça. O Gambyte é instalável direto do site, sem passar por loja: toque em \"Baixar o app\" no menu do celular e ele ganha um ícone na tela inicial e abre em tela cheia, como qualquer aplicativo. Funciona no Android e no iPhone (pelo Safari, em Compartilhar e \"Adicionar à Tela de Início\"). As atualizações chegam sozinhas."}}, {"@type": "Question", "name": "Que motor de xadrez é usado?", "acceptedAnswer": {"@type": "Answer", "text": "O Stockfish 18, um motor de código aberto, na versão Stockfish.js que roda dentro do navegador. Para começar rápido, o site abre com a versão Lite (7 MB) e, enquanto você analisa, baixa sozinho a versão completa (108 MB), que avalia ainda melhor e assume assim que termina. O Gambyte é um projeto independente e não representa o projeto Stockfish. Veja os créditos e a licença."}}, {"@type": "Question", "name": "Por que a classificação é diferente da de outros sites?", "acceptedAnswer": {"@type": "Answer", "text": "Cada ferramenta usa profundidade e critérios próprios. No Gambyte, por exemplo, um lance só é chamado de gafe quando há perda material real ou mate forçado. Os limites de cada etiqueta estão descritos em como o Gambyte classifica cada lance."}}, {"@type": "Question", "name": "Funciona no celular?", "acceptedAnswer": {"@type": "Answer", "text": "Funciona. Como o motor roda no próprio aparelho, a análise leva mais tempo e consome mais bateria do que em um computador. Mantenha a aba aberta até a barra de progresso terminar."}}, {"@type": "Question", "name": "Posso usar durante uma partida em andamento?", "acceptedAnswer": {"@type": "Answer", "text": "Não use. Consultar um motor durante o jogo viola as regras de fair play dos sites e dos torneios. O Gambyte foi feito para revisar partidas já terminadas."}}]}]</script>
@@ -230,6 +230,36 @@
               <div class="eval-bar-white" id="eval-bar-white" style="height:50%"></div>
             </div>
             <div class="eval-bar-label" id="eval-bar-bot-label"></div>
+            <!-- Ferramentas do tabuleiro: cor (tabuleiro-cores.js), inverter, opções e PGN -->
+            <div class="tab-ferr" id="tab-ferr">
+              <button type="button" class="tab-cores-btn" id="btn-flip" title="Inverter tabuleiro" aria-label="Inverter tabuleiro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l4 4-4 4"/><path d="M21 7H8a4 4 0 0 0-4 4"/><path d="M7 21l-4-4 4-4"/><path d="M3 17h13a4 4 0 0 0 4-4"/></svg></button>
+              <div class="tab-ferr-grupo" id="config-tab-wrap">
+                <button type="button" class="tab-cores-btn" id="btn-config-tab" title="Setas do motor" aria-label="Setas do motor" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+                <div class="tab-ferr-pop" id="config-tab-pop" role="dialog" aria-label="Setas do motor" hidden>
+                  <p class="tc-tit">Setas do motor</p>
+                  <label class="engine-toggle">
+                    <span class="engine-toggle-label">Melhor lance</span>
+                    <span class="switch switch-green"><input type="checkbox" id="show-engine-arrow" checked><span class="switch-slider"></span></span>
+                  </label>
+                  <label class="engine-toggle" title="Mostra também o segundo e o terceiro lances do motor">
+                    <span class="engine-toggle-label">Alternativas</span>
+                    <span class="switch switch-green"><input type="checkbox" id="show-alt-arrows"><span class="switch-slider"></span></span>
+                  </label>
+                </div>
+              </div>
+              <div class="tab-ferr-grupo" id="pgn-menu-wrap">
+                <button type="button" class="tab-cores-btn" id="btn-export-pgn" title="PGN: copiar, compartilhar ou baixar" aria-label="PGN: copiar, compartilhar ou baixar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M9 13h6M9 17h4"/></svg></button>
+                <div class="pgn-menu tab-ferr-pop" id="pgn-menu" hidden>
+                  <button type="button" id="pgn-menu-copy">Copiar PGN</button>
+                  <button type="button" id="pgn-menu-share" hidden>Compartilhar PGN</button>
+                  <button type="button" id="pgn-menu-download">Baixar arquivo .pgn</button>
+                  <div class="pgn-menu-sep" role="separator"></div>
+                  <button type="button" id="pgn-menu-annotated">Baixar PGN anotado <span class="menu-pro">Pro</span></button>
+                  <button type="button" id="pgn-menu-report">Baixar relatório de estudo <span class="menu-pro">Pro</span></button>
+                  <button type="button" id="pgn-menu-report-copy">Copiar relatório de estudo <span class="menu-pro">Pro</span></button>
+                </div>
+              </div>
+            </div>
           </div>
 
           <!-- Board wrapper -->
@@ -269,56 +299,6 @@
           <button class="nav-btn" id="nav-end" title="Fim (↑)" aria-label="Ir para o último lance">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5v14"/><path d="M16 12 6 5v14z"/></svg><span>Fim</span>
           </button>
-        </div>
-
-        <!-- Action buttons row -->
-        <div class="board-actions">
-          <label class="engine-toggle">
-            <span class="engine-toggle-label">Melhor lance</span>
-            <span class="switch switch-green">
-              <input type="checkbox" id="show-engine-arrow" checked>
-              <span class="switch-slider"></span>
-            </span>
-          </label>
-          <label class="engine-toggle" title="Mostra também o segundo e o terceiro lances do motor">
-            <span class="engine-toggle-label">Alternativas</span>
-            <span class="switch switch-green">
-              <input type="checkbox" id="show-alt-arrows">
-              <span class="switch-slider"></span>
-            </span>
-          </label>
-          <span class="action-divider"></span>
-          <button class="btn-board" id="btn-flip" title="Inverter tabuleiro">
-            <svg class="btn-board-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4-4 4"/><path d="M21 7H8a4 4 0 0 0-4 4"/><path d="M7 21l-4-4 4-4"/><path d="M3 17h13a4 4 0 0 0 4-4"/></svg>
-            <span>Inverter</span>
-          </button>
-          <div class="btn-board-group" id="foto-menu-wrap">
-            <button class="btn-board btn-foto" id="btn-foto" type="button" title="Analisar uma posição pela foto do tabuleiro (Gambyte Pro)">
-              <svg class="btn-board-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
-              <span>Foto</span><span class="tab-pro">PRO</span>
-            </button>
-            <div class="pgn-menu foto-menu" id="foto-menu" hidden>
-              <button type="button" data-foto="camera">Tirar foto do tabuleiro</button>
-              <button type="button" data-foto="galeria">Escolher imagem ou print</button>
-              <div class="pgn-menu-sep" role="separator"></div>
-              <button type="button" data-ir-foto>Ver como funciona</button>
-            </div>
-          </div>
-          <div class="btn-board-group" id="pgn-menu-wrap">
-            <button class="btn-board" id="btn-export-pgn" title="Exportar PGN">
-              <svg class="btn-board-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/></svg>
-              <span>PGN</span>
-              <svg class="btn-board-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-            </button>
-            <div class="pgn-menu" id="pgn-menu" hidden>
-              <button type="button" id="pgn-menu-copy">Copiar PGN</button>
-              <button type="button" id="pgn-menu-download">Baixar arquivo .pgn</button>
-              <div class="pgn-menu-sep" role="separator"></div>
-              <button type="button" id="pgn-menu-annotated">Baixar PGN anotado <span class="menu-pro">Pro</span></button>
-              <button type="button" id="pgn-menu-report">Baixar relatório de estudo <span class="menu-pro">Pro</span></button>
-              <button type="button" id="pgn-menu-report-copy">Copiar relatório de estudo <span class="menu-pro">Pro</span></button>
-            </div>
-          </div>
         </div>
 
         <!-- Gráfico de vantagem, logo abaixo do tabuleiro -->
@@ -611,7 +591,7 @@
 <!-- Módulos de baixo nível (tabuleiro, PGN, engine) -->
 <script src="js/modules/opening-detector.js"></script>
 <script src="js/modules/board-ui.js?v=2"></script>
-<script src="js/modules/tabuleiro-cores.js?v=1" defer></script>
+<script src="js/modules/tabuleiro-cores.js?v=2" defer></script>
 <script src="js/modules/arrow-system.js"></script>
 <script src="js/modules/engine-suggestion.js"></script>
 <script src="js/modules/pgn-parser.js"></script>
@@ -624,7 +604,7 @@
 <!-- Renderização auxiliar -->
 <script src="js/modules/chart-renderer.js"></script>
 <script src="js/modules/evaluation-bar.js"></script>
-<script src="js/modules/free-play.js?v=2"></script>
+<script src="js/modules/free-play.js?v=3"></script>
 <script src="js/modules/live-engine.js?v=2"></script>
 <script src="js/modules/pgn-exporter.js"></script>
 
@@ -641,20 +621,20 @@
 <script src="js/modules/player-dna.js?v=6"></script>
 <script src="js/modules/dna-nuvem.js?v=1"></script>
 <script src="js/modules/game-dna.js"></script>
-<script src="js/modules/game-import.js?v=3"></script>
+<script src="js/modules/game-import.js?v=4"></script>
 <script src="js/modules/board-scan.js"></script>
 <script src="js/modules/board-photo.js"></script>
 <script src="js/modules/photo-position.js?v=3"></script>
 
 <!-- Controlador de UI (precisa que o DOM acima já exista) -->
-<script src="js/modules/ui-controller.js?v=4"></script>
+<script src="js/modules/ui-controller.js?v=5"></script>
 
 <!-- Orquestrador principal + bootstrap -->
 <script src="js/app.js?v=3"></script>
 
 <script src="js/pages/index-events.js"></script>
 <script src="js/pages/index-home.js"></script>
-<script src="js/pages/index-redesign.js?v=6"></script>
+<script src="js/pages/index-redesign.js?v=7"></script>
 <script src="js/pages/foto-popup.js?v=2"></script>
 <footer class="info-footer"><div><strong>Gambyte</strong><p>Projeto independente de Rampini. Aprender com a prática.</p></div><nav aria-label="Informações institucionais"><a href="sobre">Sobre</a><a href="novidades">Novidades</a><a href="jogar">Jogar contra o bot</a><a href="aprender/">Aprender xadrez</a><a href="como-usar">Guia de análise</a><a href="gambyte-premium">Gambyte Pro</a><a href="contato">Contato</a><a href="privacidade">Privacidade</a><a href="termos">Termos de Uso</a><a href="licencas">Créditos e licença</a></nav><small>© 2026 Rampini · <a href="mailto:mrz0001474@gmail.com">mrz0001474@gmail.com</a></small></footer>
 </body>

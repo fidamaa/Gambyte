@@ -159,6 +159,15 @@ const UIController = (() => {
           : await PGNExporter.copyGame(parsedGameRef);
         _flashPgnFeedback(btnExport, ok ? 'PGN copiado!' : 'Não foi possível copiar.');
       });
+      const btnShare = document.getElementById('pgn-menu-share');
+      if (btnShare && navigator.share) {
+        btnShare.hidden = false;
+        btnShare.addEventListener('click', async () => {
+          pgnMenu.hidden = true;
+          const texto = _usarLinhaLivre() ? FreePlay.pgnTexto() : PGNExporter.buildPGN(parsedGameRef);
+          try { await navigator.share({ title: 'Partida (PGN)', text: texto }); } catch (e) { /* cancelado */ }
+        });
+      }
       if (btnDownload) btnDownload.addEventListener('click', () => {
         pgnMenu.hidden = true;
         if (_usarLinhaLivre()) { FreePlay.exportPGN(); return; }
@@ -170,7 +179,7 @@ const UIController = (() => {
   function _flashPgnFeedback(btnExport, msg) {
     if (!btnExport) return;
     const label = btnExport.querySelector('span');
-    if (!label) return;
+    if (!label) { if (typeof AuthUI !== 'undefined' && AuthUI.showToast) AuthUI.showToast(msg); return; }
     const original = label.textContent;
     label.textContent = msg;
     setTimeout(() => { label.textContent = original; }, 1500);
@@ -666,13 +675,18 @@ const UIController = (() => {
       headers: { White: 'Brancas', Black: 'Pretas', SetUp: '1', FEN: fen },
       moves: [], fensBefore: [], fensAfter: [], moveSquares: [], startFEN: fen,
     };
+    orientar(brancasEmbaixo);
+    showResults(game);
+    initMovesList(game);
+    _enterFreePlay();
+  }
+
+  // Põe as brancas embaixo (true) ou as pretas (false).
+  function orientar(brancasEmbaixo) {
     const virar = !brancasEmbaixo;
     BoardUI.setFlipped(virar);
     EvalBar.setFlipped(virar);
     document.getElementById('btn-flip')?.classList.toggle('active', virar);
-    showResults(game);
-    initMovesList(game);
-    _enterFreePlay();
   }
 
   function initMovesList(parsedGame) {
@@ -1052,7 +1066,7 @@ const UIController = (() => {
   return {
     showError, hideError, setAnalyzing, showResults,
     initMovesList, updateMoveElement, updateProgress,
-    updatePlayerStats, updateChart, showEmptyBoard, showPosition, resizeBoard,
+    updatePlayerStats, updateChart, showEmptyBoard, showPosition, resizeBoard, orientar,
     // Fim da análise da partida: a barra ao vivo volta a analisar a posição mostrada.
     refreshLive: () => { if (!FreePlay.isActive()) _barraRevisao(_fenRevisao()); }
   };
