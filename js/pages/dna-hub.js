@@ -76,7 +76,11 @@
       return;
     }
     const comeco = ev[0], agora = ev[ev.length - 1];
-    const melhor = ev.reduce((m, e) => e.valor > m.valor ? e : m, ev[0]);
+    const t0 = ev[0].t, t1 = ev[ev.length - 1].t, porTempo = t1 - t0 > DIA / 2 && ev.every(e => e.t);
+    // Pontos do desenho: partidas juntadas em grupos e média leve, para a linha
+    // mostrar a tendência sem degraus. Início e Agora ficam com o valor real.
+    const pts = suavizar(ev, porTempo);
+    const melhor = pts.reduce((m, e) => e.valor > m.valor ? e : m, pts[0]);
     const dif = agora.valor - comeco.valor;
     const dataDe = e => { const d = new Date(e.t); return !e.t || isNaN(d) ? '' : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' }); };
     const dataLonga = e => { const d = new Date(e.t); return !e.t || isNaN(d) ? '?' : d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/ de /g, ' ').replace('.', ''); };
@@ -87,10 +91,10 @@
       <div class="h-evo-dif ${dif > 0 ? 'sobe' : dif < 0 ? 'desce' : ''}"><span>Evolução</span><b>${dif > 0 ? '+' : ''}${dif}</b><small>em ${ev.length} partidas</small></div>
       <div><span>Tempo</span><b>${duracao(agora.t - comeco.t)}</b><small>${dataLonga(comeco)} a ${dataLonga(agora)}</small></div>
       <div><span>Melhor momento</span><b>${melhor.valor}</b><small>${dataDe(melhor)}</small></div>`;
-    let lo = Math.min(...ev.map(e => e.min)), hi = Math.max(...ev.map(e => e.max));
-    lo = Math.max(100, Math.floor((lo - 50) / 100) * 100); hi = Math.ceil((hi + 50) / 100) * 100;
-    const t0 = ev[0].t, t1 = ev[ev.length - 1].t, porTempo = t1 - t0 > DIA / 2 && ev.every(e => e.t);
-    const pos = k => porTempo ? (ev[k].t - t0) / (t1 - t0) : k / (ev.length - 1);
+    let lo = Math.min(...pts.map(e => e.valor)), hi = Math.max(...pts.map(e => e.valor));
+    if (hi - lo < 160) { const m = (hi + lo) / 2; lo = m - 80; hi = m + 80; }
+    lo = Math.max(100, Math.floor((lo - 40) / 50) * 50); hi = Math.ceil((hi + 40) / 50) * 50;
+    const pos = k => porTempo ? (pts[k].t - t0) / (t1 - t0) : k / (pts.length - 1);
     const X = k => pad.l + pos(k) * (W - pad.l - pad.r);
     // Marcas do tempo embaixo: dias, meses ou anos, conforme o período
     if (porTempo) {
@@ -107,41 +111,96 @@
       el('line', { class: 'ev-grade', x1: pad.l, x2: W - pad.r, y1: y, y2: y }, svg);
       el('text', { class: 'ev-rot', x: pad.l - 8, y: y + 4, 'text-anchor': 'end' }, svg).textContent = Math.round(v);
     }
-    const faixa = ev.map((e, k) => `${k ? 'L' : 'M'}${X(k).toFixed(1)},${Y(e.max).toFixed(1)}`).join('') +
-      ev.slice().reverse().map((e, j) => `L${X(ev.length - 1 - j).toFixed(1)},${Y(e.min).toFixed(1)}`).join('') + 'Z';
-    el('path', { d: faixa, fill: 'rgba(63,214,154,.12)' }, svg);
+    const P = pts.map((e, k) => [X(k), Y(e.valor)]);
+    const caminho = curva(P);
+    // área com degradê embaixo da linha
+    const gid = 'h-evo-grad';
+    const defs = el('defs', {}, svg), lg = el('linearGradient', { id: gid, x1: 0, x2: 0, y1: 0, y2: 1 }, defs);
+    el('stop', { offset: '0', 'stop-color': '#3fd69a', 'stop-opacity': '.28' }, lg);
+    el('stop', { offset: '1', 'stop-color': '#3fd69a', 'stop-opacity': '0' }, lg);
+    const area = el('path', { d: `${caminho}L${P[P.length - 1][0].toFixed(1)},${H - pad.b}L${P[0][0].toFixed(1)},${H - pad.b}Z`, fill: `url(#${gid})` }, svg);
     // linha tracejada do ponto de partida, para ver o quanto subiu
     el('line', { x1: pad.l, x2: W - pad.r, y1: Y(comeco.valor), y2: Y(comeco.valor), stroke: 'rgba(255,255,255,.22)', 'stroke-dasharray': '4 5' }, svg);
-    const linha = el('path', { class: 'ev-linha', d: ev.map((e, k) => `${k ? 'L' : 'M'}${X(k).toFixed(1)},${Y(e.valor).toFixed(1)}`).join('') }, svg);
+    const linha = el('path', { class: 'ev-linha', d: caminho }, svg);
     if (!reduzir && linha.getTotalLength) {
       const c = linha.getTotalLength(); linha.style.strokeDasharray = c; linha.style.strokeDashoffset = c; linha.getBoundingClientRect();
       linha.style.transition = 'stroke-dashoffset 1.1s cubic-bezier(.2,.75,.2,1)'; requestAnimationFrame(() => { linha.style.strokeDashoffset = 0; });
+      area.style.opacity = 0; area.style.transition = 'opacity .9s ease .35s'; requestAnimationFrame(() => { area.style.opacity = 1; });
     }
     const marca = (k, txt, cls) => {
-      el('circle', { cx: X(k), cy: Y(ev[k].valor), r: 5, class: 'h-marca ' + cls }, svg);
-      const anc = k === 0 ? 'start' : k === ev.length - 1 ? 'end' : 'middle';
-      el('text', { x: X(k), y: Y(ev[k].valor) - 11, 'text-anchor': anc, class: 'h-marca-rot ' + cls }, svg).textContent = txt;
+      el('circle', { cx: P[k][0], cy: P[k][1], r: 5, class: 'h-marca ' + cls }, svg);
+      const anc = k === 0 ? 'start' : k === pts.length - 1 ? 'end' : 'middle';
+      el('text', { x: P[k][0], y: P[k][1] - 11, 'text-anchor': anc, class: 'h-marca-rot ' + cls }, svg).textContent = txt;
     };
-    const kMelhor = ev.indexOf(melhor);
+    const kMelhor = pts.indexOf(melhor);
     marca(0, `Início ${comeco.valor}`, 'ini');
-    if (kMelhor !== 0 && kMelhor !== ev.length - 1) marca(kMelhor, `Melhor ${melhor.valor}`, 'top');
-    marca(ev.length - 1, `Agora ${agora.valor}`, 'fim');
+    if (kMelhor !== 0 && kMelhor !== pts.length - 1 && melhor.valor > agora.valor) marca(kMelhor, `Melhor ${melhor.valor}`, 'top');
+    marca(pts.length - 1, `Agora ${agora.valor}`, 'fim');
     const cursor = el('line', { class: 'ev-cursor', y1: pad.t, y2: H - pad.b, visibility: 'hidden' }, svg);
     const pt = el('circle', { class: 'ev-pt on', r: 5, visibility: 'hidden' }, svg);
     const alvo = el('rect', { x: pad.l, y: 0, width: W - pad.l - pad.r, height: H, fill: 'transparent' }, svg);
     const mover = e => {
       const r = svg.getBoundingClientRect();
       const xm = (e.clientX - r.left) / r.width * W;
-      let k = 0; ev.forEach((_, j) => { if (Math.abs(X(j) - xm) < Math.abs(X(k) - xm)) k = j; });
-      const p = ps[ev[k].i], d = new Date(p.quando);
-      cursor.setAttribute('x1', X(k)); cursor.setAttribute('x2', X(k)); cursor.setAttribute('visibility', 'visible');
-      pt.setAttribute('cx', X(k)); pt.setAttribute('cy', Y(ev[k].valor)); pt.setAttribute('visibility', 'visible');
-      const desde = ev[k].valor - comeco.valor;
-      tip.innerHTML = `Partida ${ev[k].i + 1}${nomeR ? ' de ' + nomeR : ''} · ${isNaN(d) ? '' : d.toLocaleDateString('pt-BR')}<br>Rating estimado <b>${ev[k].valor}</b> (${ev[k].min}–${ev[k].max})<br>${desde ? `${desde > 0 ? '+' : ''}${desde} desde o início · ` : ''}contra ${esc(p.adv.nome)} · ${p.pontos === 1 ? 'vitória' : p.pontos === 0 ? 'derrota' : p.pontos === .5 ? 'empate' : 'sem resultado'}`;
-      tip.style.left = (X(k) / W * r.width) + 'px'; tip.style.top = (Y(ev[k].valor) / H * r.height) + 'px'; tip.hidden = false;
+      let k = 0; P.forEach((q, j) => { if (Math.abs(q[0] - xm) < Math.abs(P[k][0] - xm)) k = j; });
+      const g = pts[k], p = ps[g.i], d = new Date(g.t || p.quando);
+      cursor.setAttribute('x1', P[k][0]); cursor.setAttribute('x2', P[k][0]); cursor.setAttribute('visibility', 'visible');
+      pt.setAttribute('cx', P[k][0]); pt.setAttribute('cy', P[k][1]); pt.setAttribute('visibility', 'visible');
+      const desde = g.valor - comeco.valor;
+      const quem = g.n > 1 ? `${g.n} partidas${nomeR ? ' de ' + nomeR : ''}` : `Partida ${g.i + 1}${nomeR ? ' de ' + nomeR : ''}`;
+      const res = g.n > 1 ? '' : ` · contra ${esc(p.adv.nome)} · ${p.pontos === 1 ? 'vitória' : p.pontos === 0 ? 'derrota' : p.pontos === .5 ? 'empate' : 'sem resultado'}`;
+      tip.innerHTML = `${quem} · ${isNaN(d) ? '' : d.toLocaleDateString('pt-BR')}<br>Rating estimado <b>${g.valor}</b><br>${desde ? `${desde > 0 ? '+' : ''}${desde} desde o início` : 'igual ao início'}${res}`;
+      tip.style.left = (P[k][0] / W * r.width) + 'px'; tip.style.top = (P[k][1] / H * r.height) + 'px'; tip.hidden = false;
     };
     alvo.addEventListener('pointermove', mover); alvo.addEventListener('pointerdown', mover);
     alvo.addEventListener('pointerleave', () => { tip.hidden = true; cursor.setAttribute('visibility', 'hidden'); pt.setAttribute('visibility', 'hidden'); });
+  }
+  // Junta as partidas em até 40 grupos (pelo tempo, ou pela ordem) e tira a
+  // média de cada um; depois uma média móvel leve (pesos 1-2-3-2-1).
+  function suavizar(ev, porTempo) {
+    const N = 40;
+    let grupos;
+    if (ev.length <= N) grupos = ev.map(e => [e]);
+    else {
+      grupos = Array.from({ length: N }, () => []);
+      const t0 = ev[0].t, t1 = ev[ev.length - 1].t;
+      ev.forEach((e, k) => { const f = porTempo ? (e.t - t0) / (t1 - t0) : k / (ev.length - 1); grupos[Math.min(N - 1, Math.floor(f * N))].push(e); });
+      grupos = grupos.filter(g => g.length);
+    }
+    const media = (g, c) => g.reduce((s, e) => s + e[c], 0) / g.length;
+    const pts = grupos.map(g => ({ i: g[g.length - 1].i, t: media(g, 't'), valor: media(g, 'valor'), n: g.length }));
+    const v = pts.map(x => x.valor);
+    pts.forEach((x, k) => {
+      if (k === 0 || k === pts.length - 1) return;
+      let s = 0, w = 0;
+      for (let j = -2; j <= 2; j++) { const q = v[k + j]; if (q == null) continue; const peso = 3 - Math.abs(j); s += q * peso; w += peso; }
+      x.valor = s / w;
+    });
+    const a = ev[0], b = ev[ev.length - 1];
+    Object.assign(pts[0], { valor: a.valor, t: a.t });
+    Object.assign(pts[pts.length - 1], { valor: b.valor, t: b.t, i: b.i });
+    pts.forEach(x => { x.valor = Math.round(x.valor); });
+    return pts;
+  }
+  // Curva suave que passa por todos os pontos sem inventar picos (cúbica monótona).
+  function curva(P) {
+    const f = n => n.toFixed(1), n = P.length;
+    if (n < 3) return P.map((q, k) => `${k ? 'L' : 'M'}${f(q[0])},${f(q[1])}`).join('');
+    const d = [], m = [];
+    for (let k = 0; k < n - 1; k++) d.push((P[k + 1][1] - P[k][1]) / ((P[k + 1][0] - P[k][0]) || 1e-6));
+    m[0] = d[0]; m[n - 1] = d[n - 2];
+    for (let k = 1; k < n - 1; k++) m[k] = d[k - 1] * d[k] <= 0 ? 0 : (d[k - 1] + d[k]) / 2;
+    for (let k = 0; k < n - 1; k++) {
+      if (d[k] === 0) { m[k] = m[k + 1] = 0; continue; }
+      const a = m[k] / d[k], b = m[k + 1] / d[k], s = a * a + b * b;
+      if (s > 9) { const t = 3 / Math.sqrt(s); m[k] = t * a * d[k]; m[k + 1] = t * b * d[k]; }
+    }
+    let s = `M${f(P[0][0])},${f(P[0][1])}`;
+    for (let k = 0; k < n - 1; k++) {
+      const h = (P[k + 1][0] - P[k][0]) / 3;
+      s += `C${f(P[k][0] + h)},${f(P[k][1] + m[k] * h)} ${f(P[k + 1][0] - h)},${f(P[k + 1][1] - m[k + 1] * h)} ${f(P[k + 1][0])},${f(P[k + 1][1])}`;
+    }
+    return s;
   }
   function duracao(ms) {
     const dias = Math.max(0, Math.round(ms / DIA));
