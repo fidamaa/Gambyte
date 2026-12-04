@@ -405,7 +405,13 @@
       (c.pro ? '<span class="perfil-pro">PRO</span>' : '') + '</a>';
   }
 
-  function iniciar() { montar(); perfil(); montarInstalar(); }
+  // Feedback do site (botão no canto), em todas as páginas.
+  function carregarFeedback() {
+    if (document.querySelector('script[src^="/feedback.js"]')) return;
+    const sc = document.createElement('script'); sc.src = '/feedback.js?v=1'; sc.defer = true; document.head.appendChild(sc);
+  }
+
+  function iniciar() { montar(); perfil(); montarInstalar(); carregarFeedback(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
   else iniciar();
 })();
