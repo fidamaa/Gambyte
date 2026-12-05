@@ -222,7 +222,7 @@
   }
 
   const resultadoDe = j => (!j.fim ? 'andamento' : j.fim.vencedor == null ? 'empate' : j.fim.vencedor === j.cor ? 'vitoria' : 'derrota');
-  const TITULO = { vitoria: 'Você venceu!', derrota: 'O bot venceu', empate: 'Empate', andamento: 'Em andamento' };
+  const TITULO = { vitoria: 'Você venceu', derrota: 'O bot venceu', empate: 'Empate', andamento: 'Em andamento' };
   function tituloDe(j) {
     const r = resultadoDe(j);
     return r === 'derrota' && botDe(j) ? botDe(j).nome + ' venceu' : TITULO[r];

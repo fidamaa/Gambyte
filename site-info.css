@@ -395,3 +395,15 @@ html body[data-site="gambyte"]::before{background:none!important}
   mask-image:radial-gradient(circle 245px at var(--mx,-999px) var(--my,-999px),#000,transparent 75%)}
 .fv-lanterna.acesa{opacity:1}
 @media(max-width:760px){.fv-lanterna{display:none}}
+
+/* Acabamento: botões principais lisos e sem brilho, como o Analisar; sem negrito falso; rótulos sem caixa alta */
+body[data-site] .btn-primary,body[data-site] .btn-ap-solid,body[data-site] .dna-btn:not(.dna-btn-sec),body[data-site] .btn-plan.premium-cta,body[data-site] .btn-pay,body[data-site] .btn-go-analyze,body[data-site] .app-secao-btn,body[data-site] .app-faixa-btn,body[data-site] .fp-principal{background:#3fd69a;border-color:transparent;box-shadow:none;color:#04140d;font-weight:600;letter-spacing:0}
+body[data-site] .btn-primary:hover:not(:disabled),body[data-site] .btn-ap-solid:hover,body[data-site] .dna-btn:not(.dna-btn-sec):hover,body[data-site] .btn-plan.premium-cta:hover,body[data-site] .btn-pay:hover:not(:disabled),body[data-site] .btn-go-analyze:hover,body[data-site] .app-secao-btn:hover,body[data-site] .app-faixa-btn:hover{background:#5ae0aa;box-shadow:none;transform:none;opacity:1}
+body[data-site] .hero-logo-pro,body[data-site] .rd-area,body[data-site] .ev-linha,body[data-site] .nav-pro.so-logo:hover::before{filter:none}
+body[data-site] .progress-bar-fill,body[data-site] .ap-barra span{box-shadow:none}
+body[data-site] .info-links>a[aria-current="page"]::after,body[data-site] .nav-mais.tem-atual .nav-mais-btn::after{background:#3fd69a}
+body[data-site] .hero-title{font-weight:400;letter-spacing:-.5px}
+body[data-site] .dna-vazio-radar{animation:none}
+body[data-site] :is(.info-kicker,.dna-rot,.dna-kicker,.di-rot,.di-passo-rot,.tr-rot,.tr-prios p i,.tr-plano>summary,.rs-card>span,.ri-l i,.da-cab,.hc-cab,.h-evo-resumo span,.gd-selo,.gd-padroes h3,.rs-como h4,.rs-q h4,.tc-tit){text-transform:none;letter-spacing:0}
+body[data-site] #dna-exemplo,body[data-site] .rs-card:is(.rs-bom,.rs-treinar,.rs-fraco),body[data-site] #dna-treinador,body[data-site] .h-evo-dif.desce{border-color:#ffffff14;background:#ffffff05}
+body[data-site] :is(.hp-atencao,.hp-info){border-left:1px solid #ffffff0f}
