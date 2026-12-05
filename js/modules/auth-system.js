@@ -231,6 +231,16 @@ const AuthSystem = (() => {
 
   function _friendlyError(err) {
     const msg = (err && err.message) || '';
+    // O código do erro vem antes do texto: o texto do Supabase pode mudar.
+    const COD = {
+      same_password: 'Essa é a sua senha antiga. Escolha uma senha diferente.',
+      weak_password: 'Use uma senha de pelo menos 12 caracteres.',
+      otp_expired: 'Código errado ou vencido. Confira ou peça outro.',
+      email_not_confirmed: 'Confirme seu e-mail antes de entrar.',
+      over_email_send_rate_limit: 'Espere um minuto antes de pedir outro e-mail.',
+    };
+    if (err && COD[err.code]) return COD[err.code];
+    if (/different from the old|same.?password/i.test(msg)) return COD.same_password;
     const map = [
       [/already registered/i,      'Email já cadastrado. Tente fazer login.'],
       [/invalid login credentials/i,'Email ou senha incorretos.'],
@@ -239,7 +249,6 @@ const AuthSystem = (() => {
       [/email not confirmed/i, 'Confirme seu e-mail antes de entrar.'],
       [/token has expired|otp_expired|invalid.*(otp|token)/i, 'Código errado ou vencido. Confira ou peça outro.'],
       [/only request this (once|after)/i, 'Espere um minuto antes de pedir outro e-mail.'],
-      [/different from the old/i, 'A senha nova precisa ser diferente da antiga.'],
       [/rate limit/i,               'Muitas tentativas. Tente novamente em alguns minutos.'],
       [/network/i,                  'Falha de conexão. Verifique sua internet.'],
     ];

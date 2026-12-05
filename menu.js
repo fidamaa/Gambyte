@@ -64,7 +64,7 @@
     let foto = user && cache && /^https:\/\//.test(cache.foto || '') ? cache.foto : '';
     // No analisador e na página do Pro o AuthSystem sabe mais (e na hora).
     try {
-      if (window.AuthSystem && AuthSystem.currentSession) {
+      if (typeof AuthSystem !== 'undefined' && AuthSystem.currentSession) {
         const s = AuthSystem.currentSession();
         if (s) { nome = s.name || (s.email || '').split('@')[0] || nome || 'Minha conta'; pro = !!s.premium; if (s.foto) foto = s.foto; }
       }
@@ -436,7 +436,24 @@
     const sc = document.createElement('script'); sc.src = '/fundo-vivo.js?v=2'; sc.defer = true; document.head.appendChild(sc);
   }
 
-  function iniciar() { montar(); perfil(); montarInstalar(); carregarFeedback(); carregarFundo(); }
+  // O canto da conta acompanha a sessão: entrar pelo link do e-mail, sair,
+  // trocar de conta ou o plano mudar, nesta aba ou em outra.
+  let ultimoPerfil = '';
+  function atualizarPerfil() {
+    const c = lerConta(), chave = JSON.stringify(c);
+    if (chave === ultimoPerfil) return;
+    ultimoPerfil = chave;
+    perfil();
+    if (document.documentElement.classList.contains('gaveta-aberta')) preencherGaveta();
+  }
+  function seguirConta() {
+    ultimoPerfil = JSON.stringify(lerConta());
+    try { if (typeof AuthSystem !== 'undefined' && AuthSystem.onChange) AuthSystem.onChange(() => setTimeout(atualizarPerfil, 0)); } catch (e) { /* ok */ }
+    addEventListener('storage', e => { if (!e.key || e.key === 'gambyte_perfil' || /^sb-.*-auth-token$/.test(e.key)) atualizarPerfil(); });
+    addEventListener('pageshow', e => { if (e.persisted) atualizarPerfil(); });
+  }
+
+  function iniciar() { montar(); perfil(); seguirConta(); montarInstalar(); carregarFeedback(); carregarFundo(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
   else iniciar();
 })();
