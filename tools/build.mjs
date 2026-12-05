@@ -209,6 +209,8 @@ const ICONES = {
   gambyte: '<g fill="currentColor" stroke="none"><rect x="2" y="7.5" width="4.2" height="4.2" rx="1"/><rect x="7.4" y="7.5" width="4.2" height="4.2" rx="1"/><rect x="12.8" y="7.5" width="4.2" height="4.2" rx="1"/><rect x="18.2" y="7.5" width="4.2" height="4.2" rx="1"/><rect x="2" y="12.9" width="4.2" height="4.2" rx="1"/><rect x="7.4" y="12.9" width="4.2" height="4.2" rx="1"/><rect x="12.8" y="12.9" width="4.2" height="4.2" rx="1"/><rect x="18.2" y="12.9" width="4.2" height="4.2" rx="1"/></g>',
   relogio: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
   tabuleiro: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',
+  banco: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  livro: '<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
   esq: '<path d="m15 18-6-6 6-6"/>',
   dir: '<path d="m9 18 6-6-6-6"/>',
@@ -408,11 +410,11 @@ const puzzlesDe = slug => pzGuia[slug] || [];
 
 /* ── Molde das páginas ─────────────────────────────────────────── */
 const NAV = atual => `<nav class="info-nav" aria-label="Navegação do Gambyte"><a class="info-brand" href="/" aria-label="Gambyte: página inicial"><img src="/logo.png" alt="" width="32" height="32"><span>Gambyte</span></a><div class="info-links">`
-  + [['/', 'Analisar partida'], ['/aprender/', 'Aprender xadrez'], ['/como-usar', 'Guia de análise'], ['/sobre', 'Sobre'], ['/contato', 'Contato']]
+  + [['/', 'Analisar partida'], ['/aprender/', 'Biblioteca'], ['/como-usar', 'Guia de análise'], ['/sobre', 'Sobre'], ['/contato', 'Contato']]
     .map(([h, t]) => `<a href="${h}"${h === atual ? ' aria-current="page"' : ''}>${t}</a>`).join('')
   + `<a class="nav-loja" href="/gambyte-premium">Gambyte Pro</a>`
   + `</div><div class="info-nav-side"><a class="nav-pro so-logo" href="/gambyte-premium" aria-label="Gambyte Pro" title="Gambyte Pro"></a></div></nav>`;
-const FOOTER = `<footer class="info-footer"><div><strong>Gambyte</strong><p>Projeto independente de Rampini. Aprender com a prática.</p></div><nav aria-label="Informações institucionais"><a href="/sobre">Sobre</a><a href="/novidades">Novidades</a><a href="/aprender/">Aprender xadrez</a><a href="/como-usar">Guia de análise</a><a href="/gambyte-premium">Gambyte Pro</a><a href="/contato">Contato</a><a href="/privacidade">Privacidade</a><a href="/termos">Termos de Uso</a><a href="/licencas">Créditos e licença</a></nav><small>© 2026 Rampini · <a href="mailto:mrz0001474@gmail.com">mrz0001474@gmail.com</a></small></footer>`;
+const FOOTER = `<footer class="info-footer"><div><strong>Gambyte</strong><p>Projeto independente de Rampini. Aprender com a prática.</p></div><nav aria-label="Informações institucionais"><a href="/sobre">Sobre</a><a href="/novidades">Novidades</a><a href="/aprender/">Biblioteca</a><a href="/como-usar">Guia de análise</a><a href="/gambyte-premium">Gambyte Pro</a><a href="/contato">Contato</a><a href="/privacidade">Privacidade</a><a href="/termos">Termos de Uso</a><a href="/licencas">Créditos e licença</a></nav><small>© 2026 Rampini · <a href="mailto:mrz0001474@gmail.com">mrz0001474@gmail.com</a></small></footer>`;
 const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=9'], cedo = '' }) => `<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -434,7 +436,7 @@ const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=9'], ced
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site-info.css?v=29"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#07090b"><link rel="apple-touch-icon" href="/apple-touch-icon-v2.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
-<link rel="stylesheet" href="/aprender.css?v=18">${cedo ? `<script src="${cedo}"></script>` : ''}
+<link rel="stylesheet" href="/aprender.css?v=22">${cedo ? `<script src="${cedo}"></script>` : ''}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 <script src="/menu.js" defer></script>
 ${js.map(j => `<script src="${j}" defer></script>`).join('')}
@@ -493,7 +495,7 @@ for (const art of artigos) {
   }, {
     '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Gambyte', item: SITE + '/' },
-      { '@type': 'ListItem', position: 2, name: 'Aprender xadrez', item: SITE + '/aprender/' },
+      { '@type': 'ListItem', position: 2, name: 'Biblioteca', item: SITE + '/aprender/' },
       { '@type': 'ListItem', position: 3, name: meta.titulo, item: url }],
   }];
   const sumario = subt.length >= 3 ? `<nav class="ap-toc" aria-label="Neste artigo"><strong>Neste artigo</strong><ol>${subt.map(s => `<li><a href="#${s.id}">${s.t}</a></li>`).join('')}</ol></nav>` : '';
@@ -516,7 +518,7 @@ for (const art of artigos) {
 ${NAV('/aprender/')}
 <main class="info-content ap-content">
 <article>
-<p class="info-kicker"><a href="/aprender/">Aprender xadrez</a> / ${nomeCat(meta.categoria)}</p>
+<p class="info-kicker"><a href="/aprender/">Biblioteca</a> / ${nomeCat(meta.categoria)}</p>
 <h1>${esc(meta.titulo)}</h1>
 <p class="info-summary">${esc(meta.descricao)}</p>
 ${chips}
@@ -553,7 +555,7 @@ ${dadosJS({ guias: guiasJSON, pz: Object.fromEntries(pzs.map(p => [p.id, p.dados
     return `<a class="ap-tema" href="#c-${id}" data-cat="${id}"><span class="ap-tema-ic">${ic(id)}</span><span class="ap-tema-txt"><strong>${nome}</strong><span class="ap-tema-n" data-total="${n}">${n} ${n > 1 ? 'guias' : 'guia'}</span></span><span class="ap-tema-barra" aria-hidden="true"><span></span></span></a>`;
   }).join('');
   const ld = [{
-    '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Aprender xadrez', description: descricao, inLanguage: 'pt-BR', url,
+    '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Biblioteca de xadrez do Gambyte', description: descricao, inLanguage: 'pt-BR', url,
     hasPart: artigos.map(a => ({ '@type': 'Article', headline: a.meta.titulo, url: `${SITE}/aprender/${a.meta.slug}` })),
   }];
   const total = artigos.reduce((n, a) => n + a.meta.minutos, 0);
@@ -574,10 +576,11 @@ ${dadosJS({ guias: guiasJSON, pz: Object.fromEntries(pzs.map(p => [p.id, p.dados
     + `<div class="ap-filtros" role="group" aria-label="Filtrar guias"><button type="button" data-filtro="" aria-pressed="true">Todos</button>${niveisTrilha.map(([id, nome]) => `<button type="button" data-filtro="${id}" aria-pressed="false">${nome}</button>`).join('')}<button type="button" data-filtro="naolidos" aria-pressed="false">Não lidos</button></div></div>`
     + `<p class="ap-busca-vazio" hidden>Nenhum guia encontrado. Tente outra palavra.</p>`;
   const recente = artigos.map(a => a.meta.atualizado).sort().pop();
-  fs.writeFileSync(path.join(OUT, 'index.html'), `${head({ titulo: 'Aprender xadrez: guias de tática, finais e aberturas', descricao, url, tipo: 'website', ld })}
+  fs.writeFileSync(path.join(OUT, 'index.html'), `${head({ titulo: 'Biblioteca de xadrez: guias, glossário e banco de partidas', descricao, url, tipo: 'website', ld })}
 <body class="info-page ap-page ap-hub-page" data-site="gambyte">
 ${NAV('/aprender/')}
 <main class="info-content ap-content ap-hub">
+<section class="bib-topo" aria-labelledby="bib-t"><h1 id="bib-t">Biblioteca</h1><p class="info-summary">Tudo o que o Gambyte tem para estudar, num lugar só: guias, glossário e um banco com milhares de partidas de torneio para ver lance a lance.</p><nav class="bib-acervo" aria-label="O que tem na Biblioteca">${[[ '#trilha', 'livro', 'Guias de estudo', `${artigos.length} guias, do primeiro lance aos finais` ],[ '/partidas', 'banco', 'Banco de partidas', 'Milhares de partidas de torneios recentes entre jogadores 2200+, renovadas todo mês' ],[ '/aprender/glossario', 'fundamentos', 'Glossário', 'Os termos do xadrez explicados em português' ],[ '#c-partidas', 'partidas', 'Partidas comentadas', 'Clássicas explicadas lance a lance' ],].map(([h, i, t, d]) => `<a class="bib-item" href="${h}"><span class="bib-ic">${ic(i)}</span><span><strong>${t}</strong><small>${d}</small></span></a>`).join('')}</nav></section>
 <div class="ap-hero ap-hero-so">
 <div class="ap-prog" data-total="${artigos.length}">
 <div class="ap-prog-topo"><span class="ap-prog-anel" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5"/><circle class="ap-prog-arco" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="0 100"/></svg><b class="ap-prog-pct">0%</b></span><div><strong>Seu progresso</strong><span class="ap-prog-txt">Nenhum guia lido ainda. Os guias que você terminar ficam marcados aqui, neste aparelho.</span></div></div>
@@ -590,7 +593,7 @@ ${buscaHTML}
 <nav class="ap-temas" aria-label="Temas">${temas}</nav>
 ${secoes}
 <section class="ap-sobre">
-<h1>Aprenda xadrez com exemplos que você pode testar</h1>
+<h2>Aprenda xadrez com exemplos que você pode testar</h2>
 <p class="info-summary">${artigos.length} guias originais em português, com diagramas e sequências conferidas lance a lance. Leia um tema, depois procure o mesmo padrão em uma partida sua.</p>
 <p class="ap-meta">${artigos.length} artigos · cerca de ${total} minutos de leitura no total · Atualizado em ${dataExtenso(recente)}</p>
 </section>

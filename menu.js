@@ -10,7 +10,6 @@
     puzzles: '<path d="M19.44 7.85c-.05.32.06.65.29.88l1.57 1.57a2.4 2.4 0 0 1 0 3.4l-1.61 1.61a.98.98 0 0 1-.84.28c-.47-.07-.8-.48-.97-.93a2.5 2.5 0 1 0-3.21 3.21c.45.17.86.5.93.97a.98.98 0 0 1-.28.84l-1.61 1.61a2.4 2.4 0 0 1-3.4 0l-1.57-1.57a1.03 1.03 0 0 0-.88-.29c-.49.07-.84.5-1.02.97a2.5 2.5 0 1 1-3.24-3.24c.46-.18.9-.53.97-1.02a1.03 1.03 0 0 0-.29-.88l-1.57-1.57a2.4 2.4 0 0 1 0-3.4L4.23 8.77c.24-.24.58-.35.92-.3.51.08.88.53 1.07 1.01a2.5 2.5 0 1 0 3.26-3.26c-.48-.2-.93-.56-1.01-1.07-.05-.34.06-.68.3-.92L10.3 2.7a2.4 2.4 0 0 1 3.4 0l1.57 1.57c.23.23.56.34.88.29.49-.07.84-.5 1.02-.97a2.5 2.5 0 1 1 3.24 3.24c-.46.18-.9.53-.97 1.02z"/>',
     aprender: '<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',
     'como-usar': '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14"/><path d="M15 6v14"/>',
-    partidas: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
     sobre: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
     dna: '<path d="M12 2.5 21 9l-3.4 10.5H6.4L3 9z"/><path d="M12 8.2 15.6 10.8 14.2 15H9.8L8.4 10.8z"/>',
     contato: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
@@ -28,9 +27,8 @@
     { id: 'puzzles', href: '/puzzles', nome: 'Puzzles', aba: 'Puzzles' },
     { id: 'jogar', href: '/jogar', nome: 'Jogar contra o bot', aba: 'Jogar' },
     { id: 'dna', href: '/dna', nome: 'Seu DNA no xadrez', aba: 'DNA' },
-    { id: 'aprender', href: '/aprender/', nome: 'Aprender xadrez', aba: 'Aprender' },
+    { id: 'aprender', href: '/aprender/', nome: 'Biblioteca', aba: 'Biblioteca' },
     { id: 'como-usar', href: '/como-usar', nome: 'Guia de análise', mais: true },
-    { id: 'partidas', href: '/partidas', nome: 'Banco de partidas', mais: true },
     { id: 'sobre', href: '/sobre', nome: 'Sobre', mais: true },
     { id: 'contato', href: '/contato', nome: 'Contato', mais: true },
   ];
@@ -38,7 +36,7 @@
   function idDe(caminho) {
     const p = caminho.replace(/^\/+/, '').replace(/\.html$/, '').replace(/\/+$/, '');
     if (p === '' || p === 'index') return 'analisar';
-    if (p === 'aprender' || p.startsWith('aprender/')) return 'aprender';
+    if (p === 'aprender' || p.startsWith('aprender/') || p === 'partidas') return 'aprender'; // o Banco de partidas é parte da Biblioteca
     if (p === 'gambyte-premium') return 'pro';
     return PAGINAS.some(x => x.id === p) ? p : null;
   }
@@ -378,8 +376,8 @@
       for (const a of links.querySelectorAll(':scope > a')) if (idDe(new URL(a.href, location.href).pathname) === atual) { a.setAttribute('aria-current', 'page'); break; }
     }
     // Nomes curtos no PC quando falta espaço (o resto some abaixo de 1280 px):
-    // "Analisar partida" → "Analisar", "Aprender xadrez" → "Aprender"...
-    const CURTO = { analisar: ['Analisar', ' partida'], aprender: ['Aprender', ' xadrez'], 'como-usar': ['Guia', ' de análise'] };
+    // "Analisar partida" → "Analisar", "Guia de análise" → "Guia"...
+    const CURTO = { analisar: ['Analisar', ' partida'], 'como-usar': ['Guia', ' de análise'] };
     for (const a of links.querySelectorAll(':scope > a')) {
       const c = CURTO[idDe(new URL(a.href, location.href).pathname)];
       if (c && a.textContent.trim() === c[0] + c[1]) a.innerHTML = `${c[0]}<span class="nav-longo">${c[1]}</span>`;

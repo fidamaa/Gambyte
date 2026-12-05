@@ -639,3 +639,15 @@ html.pz-montou body{transition:opacity .16s ease-out}
   .pzp .pz-lado .pzp-pe{order:9}.pzp .pz-lado .pzp-hist-tit{order:10}.pzp .pz-lado .pzp-hist{order:11}
   .pzp .pz-bts .pz-bt{flex:1}
 }
+
+/* Biblioteca: o que tem no acervo (topo de /aprender/) */
+.bib-topo{margin:0 0 34px}
+.bib-topo h1{margin:8px 0 10px}
+.bib-acervo{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:20px}
+.bib-item{display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:16px;border:1px solid var(--info-line);background:var(--info-surface);text-decoration:none!important;color:var(--info-text);transition:border-color .18s}
+.bib-item:hover{border-color:#3fd69a}
+.bib-item:focus-visible{outline:2px solid #3fd69a;outline-offset:2px}
+.bib-ic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#3fd69a14;color:#3fd69a}
+.bib-ic svg{width:21px;height:21px}
+.bib-item strong{display:block;font-size:16px;font-weight:600;margin-bottom:3px}
+.bib-item small{display:block;font-size:14px;line-height:1.45;color:var(--info-muted)}
