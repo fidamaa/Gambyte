@@ -76,7 +76,7 @@
     botao.setAttribute('aria-busy', 'true');
     try {
       const arq = `/banco/${g.mes}/${Math.floor(g.i / porArquivo)}.txt`;
-      if (!pedacos.has(arq)) pedacos.set(arq, fetch(arq).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(t => t.split('\n')));
+      if (!pedacos.has(arq)) pedacos.set(arq, fetch(arq).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(t => t.split(/\r?\n/)));
       const linha = (await pedacos.get(arq))[g.i % porArquivo];
       const d = String(g.d);
       const headers = { White: g.b, Black: g.p, Result: RES_PGN[g.r], WhiteElo: g.eb, BlackElo: g.ep, Date: d.length === 8 ? `${d.slice(0, 4)}.${d.slice(4, 6)}.${d.slice(6, 8)}` : '' };
