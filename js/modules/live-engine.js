@@ -43,7 +43,7 @@ const LiveEngine = (() => {
   function querAlts() {
     const c = $('show-alt-arrows');
     if (c) return c.checked;
-    try { return localStorage.getItem('gambyte_setas_alt') === '1'; } catch (e) { return false; }
+    try { return localStorage.getItem('gambyte_alternativas') === '1'; } catch (e) { return false; }
   }
 
   // Quantas alternativas a pessoa quer ver (1 a 3).
