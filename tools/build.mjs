@@ -436,7 +436,7 @@ const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=9'], ced
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site-info.css?v=29"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#07090b"><link rel="apple-touch-icon" href="/apple-touch-icon-v2.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
-<link rel="stylesheet" href="/aprender.css?v=22">${cedo ? `<script src="${cedo}"></script>` : ''}
+<link rel="stylesheet" href="/aprender.css?v=23">${cedo ? `<script src="${cedo}"></script>` : ''}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 <script src="/menu.js" defer></script>
 ${js.map(j => `<script src="${j}" defer></script>`).join('')}
@@ -636,7 +636,7 @@ ${NAV('')}
 <p class="pzp-seguinte" hidden>Próximo puzzle em instantes…</p>
 <div class="pzp-pe">
 <label class="pzt-sel"><span>Tema</span><select class="pzp-tema"><option value="">Todos os temas</option>${temas.map(t => `<option value="${t}">${TEMAS_TREINO[t]}</option>`).join('')}</select></label>
-<p class="pzp-placar"><span><b class="pzp-n">0</b> feitos</span><span><b class="pzp-seq">0</b> seguidos</span><span>recorde <b class="pzp-rec">0</b></span></p>
+<p class="pzp-placar"><span><b class="pzp-n">0</b> feitos</span><span><b class="pzp-seq">0</b> seguidos</span><span><b class="pzp-rec">0</b> recorde</span></p>
 </div>
 <p class="pzp-hist-tit">Últimos puzzles <small>· toque para rever</small></p><ol class="pzp-hist" aria-label="Últimos puzzles"></ol>
 </div></div>

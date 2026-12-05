@@ -640,6 +640,50 @@ html.pz-montou body{transition:opacity .16s ease-out}
   .pzp .pz-bts .pz-bt{flex:1}
 }
 
+/* Painel dos puzzles, redesenho 2026-12-05: rating em destaque com o placar
+   colado embaixo; depois o puzzle (dificuldade, vez, instrução, botões);
+   no pé, tema e histórico. A ordem é só CSS: o HTML vem de tools/build.mjs. */
+.pzp .pz-lado{gap:12px;padding:20px;align-self:start}
+.pzp .pz-lado .pzp-pe{display:contents}
+.pzp .pz-lado .pzp-topo{order:1;display:block;margin:0;padding:0;border:0}
+.pzp .pz-lado .pzp-topo h1{font-size:28px!important}
+.pzp .pz-lado .pzp-sub{margin:2px 0 0!important}
+.pzp .pz-lado .pzp-rating{display:grid;grid-template-columns:auto 1fr;align-items:baseline;column-gap:10px;margin-top:16px;padding:14px 16px 12px;border:1px solid var(--info-line);border-bottom:0;border-radius:14px 14px 0 0;background:#0d1316;line-height:1}
+.pzp .pz-lado .pzp-rating:hover{border-color:var(--info-line);background:#101a1d}
+.pzp .pz-lado .pzp-rating span{grid-column:1/-1;margin-bottom:6px;font-size:13px;color:#8a9a96}
+.pzp .pz-lado .pzp-rating b{font-size:40px;font-weight:600}
+.pzp .pz-lado .pzp-delta{justify-self:start;align-self:center;min-height:0;padding:3px 8px;border-radius:999px;background:#ffffff0d;font-size:14px}
+.pzp .pz-lado .pzp-delta.sobe{background:#3fd69a1a}
+.pzp .pz-lado .pzp-delta.desce{background:#f08a8a1a}
+.pzp .pz-lado .pzp-delta:empty{display:none}
+.pzp .pz-lado .pzp-placar{order:2;display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:-12px 0 0!important;border:1px solid var(--info-line);border-radius:0 0 14px 14px;background:#0d1316;font-size:12.5px!important}
+.pzp .pz-lado .pzp-placar span{display:flex;flex-direction:column;gap:3px;padding:10px 16px}
+.pzp .pz-lado .pzp-placar span+span{border-left:1px solid var(--info-line)}
+.pzp .pz-lado .pzp-placar b{font-size:18px;line-height:1.1;font-variant-numeric:tabular-nums}
+.pzp .pz-lado .pz-kicker{order:3;margin-top:6px!important;padding-top:18px;border-top:1px solid var(--info-line);font-size:13px!important;font-weight:500;color:#8a9a96!important}
+.pzp .pz-lado .pz-obj{order:4;margin-top:-4px!important}
+.pzp .pz-lado .pz-obj .tab-vez{margin:0;font-size:14px;color:#e9efed}
+.pzp .pz-lado .pz-msg{order:5}
+.pzp .pz-lado .pz-expl{order:6}
+.pzp .pz-lado .pz-bts{order:7;gap:8px}
+.pzp .pz-lado .pz-bt{flex:1 1 0}
+.pzp .pz-lado .pz-bt-prox{flex-basis:100%}
+.pzp .pz-lado .pzp-seguinte{order:8}
+.pzp .pz-lado .pzt-sel{order:9;flex:none;display:grid;grid-template-columns:auto 1fr;gap:10px;margin-top:6px;padding-top:18px;border-top:1px solid var(--info-line)}
+.pzp .pz-lado .pzt-sel select{width:100%}
+.pzp .pz-lado .pzp-hist-tit{order:10;margin:4px 0 -4px!important}
+.pzp .pz-lado .pzp-hist{order:11}
+/* celular: o puzzle primeiro, logo abaixo do tabuleiro; rating e placar depois */
+@media (max-width:760px){
+  .pzp .pz-lado{padding:16px}
+  .pzp .pz-lado .pz-kicker{order:1;margin-top:0!important;padding-top:0;border-top:0}
+  .pzp .pz-lado .pz-obj{order:2}.pzp .pz-lado .pz-msg{order:3}.pzp .pz-lado .pz-bts{order:4}
+  .pzp .pz-lado .pz-expl{order:5}.pzp .pz-lado .pzp-seguinte{order:6}
+  .pzp .pz-lado .pzp-topo{order:7;margin-top:6px;padding-top:18px;border-top:1px solid var(--info-line)}
+  .pzp .pz-lado .pzp-placar{order:8}
+  .pzp .pz-lado .pzt-sel{order:9}
+}
+
 /* Biblioteca: o que tem no acervo (topo de /aprender/) */
 .bib-topo{margin:0 0 34px}
 .bib-topo h1{margin:8px 0 10px}
