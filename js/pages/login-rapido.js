@@ -107,7 +107,7 @@
   });
 
   /* ── Senha nova com o código do e-mail, nesta mesma página ── */
-  const KEY_COD = 'gambyte_codigo';   // sobrevive a um recarregar (celular indo ao e-mail)
+  const KEY_COD = 'gambyte_codigo';   // só para limpar o que versões antigas guardaram
   let cod = null;   // { email, conferido }
 
   function mostrarPainel(id) {
@@ -116,7 +116,6 @@
   }
   function abrirCodigo(email) {
     cod = { email, conferido: false };
-    try { sessionStorage.setItem(KEY_COD, JSON.stringify({ email, em: Date.now() })); } catch (e) { /* ok */ }
     $('cod-sub').textContent = `Mandamos um código para ${email}. Digite o código e escolha a senha nova.`;
     $('cod-email').value = email;
     $('cod-num').value = ''; $('cod-senha').value = '';
@@ -127,7 +126,6 @@
   }
   function esquecerCodigo() {
     cod = null;
-    try { sessionStorage.removeItem(KEY_COD); } catch (e) { /* ok */ }
   }
 
   $('cod-voltar')?.addEventListener('click', () => {
@@ -211,11 +209,8 @@
   // Link do e-mail vencido ou já usado.
   if (/error_code=otp_expired/.test(location.hash + location.search)) showErr('login-error', 'Esse link venceu ou já foi usado. Peça outro.');
 
-  // Página recarregada no meio do código (até 30 min): volta para ele.
-  try {
-    const p = JSON.parse(sessionStorage.getItem(KEY_COD) || 'null');
-    if (p && p.email && Date.now() - p.em < 1800000 && !/type=recovery/.test(location.hash)) setTimeout(() => { if (!AuthSystem.currentSession()) abrirCodigo(p.email); }, 600);
-  } catch (e) { /* ok */ }
+  // Restos da versão que reabria esta tela sozinha.
+  try { sessionStorage.removeItem(KEY_COD); } catch (e) { /* ok */ }
 
   desenharContas();
 })();

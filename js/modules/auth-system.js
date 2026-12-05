@@ -39,6 +39,8 @@ const AuthSystem = (() => {
   // (menu.js mostra o perfil sem precisar carregar o login inteiro).
   function _lembrarPerfil() {
     if (!_ready) return;
+    // Plano ainda não carregou: não grava "grátis" por cima do que já se sabia.
+    if (_session && !_session.planoConhecido) return;
     try {
       if (_session) localStorage.setItem('gambyte_perfil', JSON.stringify({
         nome: _session.name || (_session.email || '').split('@')[0],
@@ -46,7 +48,7 @@ const AuthSystem = (() => {
         foto: _session.foto || '',
         linked: _session.linked || {},
       }));
-      else localStorage.removeItem('gambyte_perfil');
+      else { localStorage.removeItem('gambyte_perfil'); localStorage.removeItem(KEY_PLANO); }
     } catch (e) { /* sem armazenamento */ }
     if (_session && _session.email) lembrarConta(_session);
   }
@@ -121,15 +123,38 @@ const AuthSystem = (() => {
 
   function isReady() { return _ready; }
 
+  // Último plano lido do servidor. Sem isso, cada F5 (ou renovação do login)
+  // começava como "grátis" e virava Pro depois, piscando na tela. O servidor
+  // continua mandando: a resposta dele substitui isto assim que chega.
+  const KEY_PLANO = 'gambyte_plano_v1';
+  function _planoDe(p) {
+    return { premium: activePremium(p), expiresAt: p.proximo_vencimento,
+             assinaturaCartao: p.stripe_status || null, cancelada: !!p.cancelado_em };
+  }
+  function _guardarPlano(uid, p) {
+    try { localStorage.setItem(KEY_PLANO, JSON.stringify({ uid, ..._planoDe(p) })); } catch (e) { /* ok */ }
+  }
+  function _planoLembrado(uid) {
+    // A sessão que já está na memória vale mais que o guardado.
+    if (_session && _session.uid === uid && _session.planoConhecido) {
+      const { premium, expiresAt, assinaturaCartao, cancelada, name } = _session;
+      return { premium, expiresAt, assinaturaCartao, cancelada, name, planoConhecido: true };
+    }
+    try {
+      const c = JSON.parse(localStorage.getItem(KEY_PLANO) || 'null');
+      if (!c || c.uid !== uid) return null;
+      return { premium: activePremium({ premium: c.premium, proximo_vencimento: c.expiresAt }), expiresAt: c.expiresAt,
+               assinaturaCartao: c.assinaturaCartao, cancelada: !!c.cancelada, planoConhecido: true };
+    } catch (e) { return null; }
+  }
+
   async function _loadProfile(uid) {
     const { data, error } = await supabaseClient
       .from('profiles').select('*').eq('id', uid).single();
     if (error) { console.error('[AuthSystem] Erro ao carregar perfil:', error); return; }
     if (_session && _session.uid === uid && data) {
-      _session.premium = activePremium(data);
-      _session.expiresAt = data.proximo_vencimento;
-      _session.assinaturaCartao = data.stripe_status || null;   // assinatura no Stripe (cartão)
-      _session.cancelada = !!data.cancelado_em;
+      Object.assign(_session, _planoDe(data), { planoConhecido: true });
+      _guardarPlano(uid, data);
       if (data.name) _session.name = data.name;
       _notify();
     }
@@ -143,10 +168,8 @@ const AuthSystem = (() => {
         { event: 'UPDATE', schema: 'public', table: 'profiles', filter: `id=eq.${uid}` },
         (payload) => {
           if (_session && _session.uid === uid) {
-            _session.premium = activePremium(payload.new);
-            _session.expiresAt = payload.new.proximo_vencimento;
-            _session.assinaturaCartao = payload.new.stripe_status || null;
-            _session.cancelada = !!payload.new.cancelado_em;
+            Object.assign(_session, _planoDe(payload.new), { planoConhecido: true });
+            _guardarPlano(uid, payload.new);
             if (payload.new.name) _session.name = payload.new.name;
             _notify();
           }
@@ -158,15 +181,17 @@ const AuthSystem = (() => {
     if (_premiumChannel) { supabaseClient.removeChannel(_premiumChannel); _premiumChannel = null; }
     const user = session && session.user;
     if (user) {
+      const lembrado = _planoLembrado(user.id);
       _session = {
         uid:     user.id,
         email:   user.email,
         name:    (user.user_metadata && user.user_metadata.name) || (user.email ? user.email.split('@')[0] : ''),
-        premium: false, // atualizado assim que o perfil carregar
+        premium: false, // vem do último plano lido e é conferido no servidor
         // Usuários de xadrez vinculados pelo próprio usuário (só leitura de
         // partidas públicas). Ficam nos metadados da conta no Supabase Auth.
         linked:  _linkedFrom(user),
       };
+      if (lembrado) Object.assign(_session, lembrado);
       _notify();
       _fotoDe(user).then(f => { if (f && _session && _session.uid === user.id && _session.foto !== f) { _session.foto = f; _notify(); } });
       await _loadProfile(user.id);
