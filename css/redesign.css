@@ -555,7 +555,9 @@ body.em-analise .lances-vazio{display:none}
 /* Dica da barra (ex.: "Vamos listar as partidas de..."): flutua embaixo
    do campo, sem empurrar a página. */
 .hero-form{position:relative}
-.hero-dica{position:absolute; left:14px; top:calc(100% + 6px); z-index:30; margin:0; max-width:calc(100% - 28px); padding:6px 11px; border-radius:9px; border:1px solid rgba(63,214,154,.25); background:rgba(10,15,17,.96); box-shadow:0 10px 24px rgba(0,0,0,.4); font-size:12.5px; color:var(--text2); text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none; animation:tc-entra .15s ease-out}
+.hero-form:focus-within{z-index:40}
+.hero-dica{position:absolute; left:10px; top:calc(100% + 8px); z-index:40; margin:0; max-width:min(560px, calc(100% - 20px)); display:flex; align-items:center; gap:10px; padding:11px 16px; border-radius:12px; border:1px solid rgba(63,214,154,.3); background:#0c1312; box-shadow:0 14px 34px rgba(0,0,0,.55); font-size:13.5px; line-height:1.35; color:var(--text1, #e6efe9); text-align:left; pointer-events:none; animation:tc-entra .15s ease-out}
+.hero-dica::before{content:''; flex:none; width:8px; height:8px; border-radius:50%; background:#3fd69a; box-shadow:0 0 0 3px rgba(63,214,154,.18)}
 .hero-form:not(:focus-within) .hero-dica{display:none}
 
 /* Coluna de ferramentas sob a barra de avaliação */
