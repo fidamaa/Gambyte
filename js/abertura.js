@@ -26,10 +26,34 @@
   if ((teste || forcar) && Element.prototype.animate) rodar = true;
   // "abertura-rodando" mantém a vinheta na tela; "abertura-segura" só
   // segura a entrada do conteúdo até a hora certa.
+  conferirMontagem();
   raiz.classList.add(rodar ? 'abertura-rodando' : 'sem-abertura');
   if (rodar) raiz.classList.add('abertura-segura');
   if (!rodar) { montarDeUmaVez(); return; }
   try { sessionStorage.setItem('gambyte_abertura', '1'); } catch (e) { /* ok */ }
+
+  /* Se a página vier incompleta (menu sem montar, tabuleiro vazio ou logo
+     quebrada, por uma falha passageira de rede), ela se recarrega sozinha
+     uma vez, em vez de ficar pela metade. */
+  function conferirMontagem() {
+    if (!document.addEventListener) return;
+    document.addEventListener('DOMContentLoaded', function () {
+      setTimeout(function () {
+        var logo = document.querySelector('.info-brand img');
+        var tab = document.getElementById('board-canvas');
+        var ok = document.querySelector('.info-links svg') &&
+          (!logo || (logo.complete && logo.naturalWidth > 0)) &&
+          (!tab || (typeof BoardUI !== 'undefined' && tab.width > 0));
+        if (ok) return;
+        try {
+          var ultima = +sessionStorage.getItem('gambyte_recarga') || 0;
+          if (Date.now() - ultima < 30000) return;   // já tentou há pouco: não fica em laço
+          sessionStorage.setItem('gambyte_recarga', String(Date.now()));
+        } catch (e) { return; }
+        location.reload();
+      }, 2500);
+    });
+  }
 
   /* Sem a vinheta (F5, segunda visita da sessão), a página fica escondida
      enquanto se monta e aparece de uma vez, já pronta: menu, barra, texto

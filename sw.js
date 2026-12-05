@@ -4,7 +4,7 @@
    guardado; sem internet, o app abre com o que já foi visto e o motor, que
    roda no aparelho, continua analisando.
    Não mexe no cache do motor completo (gambyte-motor-*), que é do site. */
-const CACHE = 'gambyte-site-v1';
+const CACHE = 'gambyte-site-v2';
 const BASICO = ['/', '/menu.js', '/manifest.webmanifest', '/icone-192.png', '/logo.png'];
 
 self.addEventListener('install', e => {
@@ -26,7 +26,11 @@ self.addEventListener('fetch', e => {
   if (url.origin !== self.location.origin || url.pathname.startsWith('/_prints/')) return;
   e.respondWith((async () => {
     try {
-      const resp = await fetch(req);
+      // Uma falha passageira (F5 seguido, rede piscando) não pode virar uma
+      // página velha do cache: tenta de novo antes de usar a cópia guardada.
+      let resp;
+      try { resp = await fetch(req); }
+      catch (e1) { await new Promise(ok => setTimeout(ok, 350)); resp = await fetch(req); }
       if (resp.ok && resp.type === 'basic') {
         const copia = resp.clone();
         // Páginas ficam guardadas sem o "?..." do endereço (uma cópia por página).
