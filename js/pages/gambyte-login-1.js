@@ -247,6 +247,30 @@ function renderPlano(sess) {
   conferir();
 })();
 
+/* ── Apagar a conta ── */
+(function apagarConta() {
+  const $ = id => document.getElementById(id);
+  const caixa = $('apagar-caixa'), inp = $('apagar-email'), btn = $('btn-apagar');
+  if (!caixa) return;
+  const conta = () => (AuthSystem.currentSession() || {}).email || '';
+  const confere = () => { btn.disabled = !conta() || inp.value.trim().toLowerCase() !== conta().toLowerCase(); };
+  $('btn-apagar-abrir').addEventListener('click', () => {
+    caixa.hidden = false; $('btn-apagar-abrir').hidden = true;
+    inp.value = ''; inp.placeholder = conta(); hideErr('apagar-error'); confere(); inp.focus();
+  });
+  $('btn-apagar-cancelar').addEventListener('click', () => { caixa.hidden = true; $('btn-apagar-abrir').hidden = false; });
+  inp.addEventListener('input', confere);
+  btn.addEventListener('click', async () => {
+    hideErr('apagar-error');
+    btn.disabled = true; btn.textContent = 'Apagando…';
+    const r = await AuthSystem.apagarConta(inp.value.trim());
+    btn.textContent = 'Apagar conta para sempre';
+    if (!r.ok) { showErr('apagar-error', r.msg); confere(); return; }
+    showToast('Conta apagada.', 'success');
+    setTimeout(() => { location.href = '/'; }, 1200);
+  });
+})();
+
 // Link direto para #plano: rola até o plano assim que a conta carrega.
 if (location.hash === '#plano') {
   let rolou = false;

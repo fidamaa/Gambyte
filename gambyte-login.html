@@ -361,6 +361,14 @@ body::before {
 .label-linha{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .link-mini{background:none;border:0;padding:0 0 7px;color:#3fd69a;font:500 12.5px 'Outfit',sans-serif;cursor:pointer}
 .link-mini:hover{text-decoration:underline}
+.link-apagar{display:block;margin:14px auto 0;background:none;border:0;color:var(--text3);font:500 12.5px 'Outfit',sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.link-apagar:hover{color:var(--red)}
+.apagar-caixa{margin-top:14px;padding:16px;border:1px solid #e05c5c66;border-radius:12px;background:#e05c5c0f;text-align:left}
+.apagar-caixa h3{margin:0 0 8px;font-size:15px;color:#f0a0a0}
+.apagar-caixa ul{margin:0 0 14px;padding-left:18px;color:var(--text2);font-size:13px;line-height:1.6}
+.apagar-acoes{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+.btn-apagar{padding:10px 14px;border-radius:var(--radius);border:0;background:var(--red);color:#fff;font:600 13.5px 'Outfit',sans-serif;cursor:pointer}
+.btn-apagar:disabled{opacity:.4;cursor:not-allowed}
 .cod-spam{margin:-12px 0 16px;padding:10px 12px;border-radius:10px;border:1px solid #f0c94a55;background:#f0c94a14;color:#f2dc8f;font-size:13px;line-height:1.5}
 .cod-num{font-family:'JetBrains Mono',monospace;font-size:22px;letter-spacing:6px;text-align:center}
 .cod-rodape{display:flex;justify-content:space-between;gap:12px;margin-top:14px}
@@ -584,6 +592,23 @@ body::before {
       </section>
       <a class="btn-back-analyze" href="/">Analisar uma partida</a>
       <button class="btn-logout" data-onclick="gambyte-login-10">Sair da conta</button>
+      <button type="button" class="link-apagar" id="btn-apagar-abrir">Apagar minha conta</button>
+      <section class="apagar-caixa" id="apagar-caixa" hidden aria-labelledby="apagar-tit">
+        <h3 id="apagar-tit">Apagar a conta para sempre</h3>
+        <ul>
+          <li>Somem a conta, o DNA guardado nela, as contas de xadrez vinculadas e o histórico do plano.</li>
+          <li>Não dá para desfazer.</li>
+          <li>Esse e-mail fica <strong>7 dias</strong> sem poder criar conta nova.</li>
+          <li>Se o Pro ainda renova no cartão, cancele a assinatura em "Seu plano" primeiro.</li>
+        </ul>
+        <label class="form-label" for="apagar-email">Digite o e-mail da conta para confirmar</label>
+        <input class="form-input" type="email" id="apagar-email" autocomplete="off" autocapitalize="none" spellcheck="false">
+        <div class="form-error" id="apagar-error" role="alert"></div>
+        <div class="apagar-acoes">
+          <button type="button" class="btn-apagar" id="btn-apagar" disabled>Apagar conta para sempre</button>
+          <button type="button" class="link-mini" id="btn-apagar-cancelar">Cancelar</button>
+        </div>
+      </section>
     </div>
   </div>
 
@@ -596,8 +621,8 @@ body::before {
 
 <script src="js/vendor/supabase-2.118.0.js"></script>
 <script src="js/modules/supabase-config.js"></script>
-<script src="js/modules/auth-system.js?v=8"></script>
-<script src="js/pages/gambyte-login-1.js?v=8"></script>
+<script src="js/modules/auth-system.js?v=9"></script>
+<script src="js/pages/gambyte-login-1.js?v=9"></script>
 <script src="js/pages/gambyte-login-events.js?v=3"></script>
 <script src="js/pages/gambyte-login-linked.js"></script>
 <script src="js/pages/login-rapido.js?v=5"></script>

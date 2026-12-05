@@ -243,6 +243,7 @@ const AuthSystem = (() => {
     if (/different from the old|same.?password/i.test(msg)) return COD.same_password;
     const map = [
       [/already registered/i,      'Email já cadastrado. Tente fazer login.'],
+      [/database error saving new user/i, 'Esse e-mail teve uma conta apagada nos últimos 7 dias. Espere esse prazo ou use outro e-mail.'],
       [/invalid login credentials/i,'Email ou senha incorretos.'],
       [/invalid email/i,            'Email inválido.'],
       [/password should be at least|weak password/i, 'Use uma senha de pelo menos 12 caracteres.'],
@@ -318,6 +319,27 @@ const AuthSystem = (() => {
     return { ok: true };
   }
 
+  // Apaga a conta de quem está logado (Edge Function apagar-conta). A
+  // pessoa digita o e-mail da conta para confirmar.
+  async function apagarConta(confirmar) {
+    if (!_session) return { ok: false, msg: 'Entre na sua conta primeiro.' };
+    try {
+      const { data, error } = await supabaseClient.functions.invoke('apagar-conta', { body: { confirmar } });
+      if (error || !data || !data.ok) {
+        let msg = 'Não consegui apagar a conta agora. Tente de novo em instantes.', codigo = '';
+        try { const j = error && error.context && await error.context.json(); if (j && j.error) { msg = j.error; codigo = j.codigo || ''; } } catch (e) { /* sem corpo */ }
+        if (data && data.error) msg = data.error;
+        return { ok: false, msg, codigo };
+      }
+      // A conta já não existe: limpa tudo dela neste aparelho.
+      const email = _session.email;
+      try { await supabaseClient.auth.signOut({ scope: 'local' }); } catch (e) { /* ok */ }
+      try { localStorage.removeItem('gambyte_perfil'); localStorage.removeItem(KEY_PLANO); } catch (e) { /* ok */ }
+      esquecerConta(email);
+      return { ok: true };
+    } catch (err) { return { ok: false, msg: _friendlyError(err) }; }
+  }
+
   // Ao voltar do pagamento: confere a assinatura direto no Stripe (segunda
   // via do webhook) e recarrega o perfil.
   async function sincronizarStripe() {
@@ -332,6 +354,6 @@ const AuthSystem = (() => {
   return {
     register, login, logout, currentSession, isPremium, setLinkedAccounts,
     contasSalvas, esquecerConta, linkDeAcesso, esqueciSenha, confirmarCodigo, reenviarCadastro, novaSenha,
-    onChange, isReady, escapeHTML, abrirStripe, sincronizarStripe,
+    onChange, isReady, escapeHTML, abrirStripe, sincronizarStripe, apagarConta,
   };
 })();
