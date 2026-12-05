@@ -809,7 +809,7 @@ const FreePlay = (() => {
     start, stop, pause, resume, hasTree, isActive,
     isMovable, select, deselect, getSelection, pieceAt, tryMove, resolveTarget, lineLength: () => sans.length,
     handleClick, undoMove, exportPGN, copyPGN, pgnTexto: () => _buildPGN(),
-    currentFEN: () => currentFEN, _redrawPublic,
+    currentFEN: () => currentFEN, _redrawPublic, reavaliar: () => _requestEval(),
     getBranchView, gotoIndex, goBack, goForward, canGoBack, canGoForward
   };
 })();

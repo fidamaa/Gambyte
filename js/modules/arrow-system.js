@@ -156,9 +156,10 @@ const ArrowSystem = (() => {
       lctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    if (showEngine && showAlts) {
+    // As alternativas aparecem mesmo com a seta do melhor lance desligada.
+    if (showAlts) {
       altArrows.forEach((a, k) => {
-        if (engineArrow && a.from === engineArrow.from && a.to === engineArrow.to) return;
+        if (showEngine && engineArrow && a.from === engineArrow.from && a.to === engineArrow.to) return;
         drawArrow(a.from, a.to, CORES.alternativa, k === 0 ? 0.62 : 0.42, 0.72);
       });
     }

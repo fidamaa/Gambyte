@@ -39,6 +39,13 @@ const LiveEngine = (() => {
 
   const $ = id => document.getElementById(id);
 
+  // Chave "Alternativas" ligada: a busca ao vivo traz 3 linhas (setas finas).
+  function querAlts() {
+    const c = $('show-alt-arrows');
+    if (c) return c.checked;
+    try { return localStorage.getItem('gambyte_alternativas') === '1'; } catch (e) { return false; }
+  }
+
   function alvo() {
     const pro = typeof AuthSystem !== 'undefined' && AuthSystem.isPremium && AuthSystem.isPremium();
     return pro ? DEPTH_PRO : DEPTH_FREE;
@@ -87,7 +94,7 @@ const LiveEngine = (() => {
     if (!r) {
       if (linhaEl) linhaEl.textContent = 'Calculando…';
       if (profEl) profEl.textContent = '';
-      if (modo.arrow) EngineSuggestion.updateArrow(null);
+      if (modo.arrow) { EngineSuggestion.updateArrow(null); if (EngineSuggestion.updateAlts) EngineSuggestion.updateAlts(null); }
       return;
     }
     const brancasJogam = fen.split(' ')[1] === 'w';
@@ -103,7 +110,10 @@ const LiveEngine = (() => {
       const n = mate ? Math.max(1, 30000 - Math.abs(cpW)) : 0;
       EvalBar.update(mate ? 0 : cpW, mate, mate ? (cpW > 0 ? n : -n) : 0);
     }
-    if (modo.arrow) EngineSuggestion.updateArrow(r.pv && r.pv[0] ? r.pv[0] : null);
+    if (modo.arrow) {
+      EngineSuggestion.updateArrow(r.pv && r.pv[0] ? r.pv[0] : null);
+      if (EngineSuggestion.updateAlts) EngineSuggestion.updateAlts(r.alts || null);
+    }
   }
 
   /**
@@ -141,13 +151,27 @@ const LiveEngine = (() => {
 
     // 2) Busca ao vivo (pequena espera para juntar cliques rápidos)
     const profundidade = alvo();
-    if (r && !previa && r.depth >= profundidade) return;
-    const buscar = (k, extra) => StockfishManager.analyzeLive(hist ? hist.inicio : fen, profundidade, u => {
-      if (tok !== token || !u || !u.pv || !u.pv.length) return;
-      const res = { cp: u.eval, pv: u.pv, depth: u.depth };
-      guardar(k, res);
-      mostrar(fen, res, false);
-    }, { movesUCI: hist ? hist.lances : [], ...extra });
+    const alts = querAlts();
+    if (r && !previa && r.depth >= profundidade && (!alts || r.alts)) return;
+    const buscar = (k, extra) => {
+      let ultimo = null;
+      const pr = StockfishManager.analyzeLive(hist ? hist.inicio : fen, profundidade, u => {
+        if (tok !== token || !u || !u.pv || !u.pv.length) return;
+        const res = { cp: u.eval, pv: u.pv, depth: u.depth };
+        ultimo = res;
+        guardar(k, res);
+        mostrar(fen, res, false);
+      }, { movesUCI: hist ? hist.lances : [], multiPV: alts ? 3 : 1, ...extra });
+      if (!alts || !pr) return pr;
+      // Fim da busca: as 3 linhas viram as setas das alternativas.
+      return pr.then(fim => {
+        if (tok === token && fim && !fim.cancelled && fim.pvLines && ultimo) {
+          const lista = fim.pvLines.map((pv, i) => ({ uci: pv ? pv.split(' ')[0] : null, ev: fim.evals ? fim.evals[i] : null })).filter(a => a.uci);
+          if (lista.length > 1) { ultimo.alts = lista; guardar(k, ultimo); mostrar(fen, ultimo, false); }
+        }
+        return fim;
+      });
+    };
     timer = setTimeout(() => {
       if (tok !== token) return;
       if (!evitar) { buscar(chave); return; }

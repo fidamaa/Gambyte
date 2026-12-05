@@ -646,7 +646,7 @@ const StockfishManager = (() => {
         it.resolve({ evals: [null], mateNs: [null], pvLines: [null], bestMove: null, cancelled: true });
         return false;
       });
-      const item = { fen, depth, multiPV: 1, movesUCI: opts.movesUCI || [], searchMoves: opts.searchMoves || null, resolve, onUpdate, movetime: 0, live: true };
+      const item = { fen, depth, multiPV: opts.multiPV || 1, movesUCI: opts.movesUCI || [], searchMoves: opts.searchMoves || null, resolve, onUpdate, movetime: 0, live: true };
       // Na frente de tudo, menos das notas rápidas de lance (urgentes).
       let pos = 0;
       while (pos < analysisQueue.length && analysisQueue[pos].urgente) pos++;

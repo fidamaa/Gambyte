@@ -29,8 +29,8 @@ const Selos = (() => {
     st.id = 'selos-css';
     st.textContent = `
 .selo{overflow:visible}
-.selo .selo-luz{transform-origin:12px 12px;transform-box:view-box;animation:selo-luz 1.1s cubic-bezier(.3,.6,.3,1) .15s both}
-@keyframes selo-luz{0%{opacity:0;transform:rotate(25deg) translateX(0)}15%{opacity:.24}75%{opacity:.24}100%{opacity:0;transform:rotate(25deg) translateX(34px)}}
+.selo .selo-luz{transform-origin:12px 12px;transform-box:view-box;animation:selo-luz .6s cubic-bezier(.3,.6,.3,1) .05s both}
+@keyframes selo-luz{0%{opacity:0;transform:rotate(25deg) translateX(0)}15%{opacity:.12}75%{opacity:.12}100%{opacity:0;transform:rotate(25deg) translateX(34px)}}
 @media (prefers-reduced-motion:reduce){.selo .selo-luz{animation:none;opacity:0}}`;
     (document.head || document.documentElement).appendChild(st);
   }

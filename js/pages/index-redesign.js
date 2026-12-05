@@ -404,6 +404,11 @@
     chaveAlt.addEventListener('change', () => {
       try { localStorage.setItem('gambyte_alternativas', chaveAlt.checked ? '1' : '0'); } catch (e) { /* ok */ }
       aplicar();
+      // Tabuleiro livre (sem partida, ou numa linha jogada): busca de novo já com as 3 linhas.
+      if (chaveAlt.checked && typeof FreePlay !== 'undefined' && FreePlay.isActive && FreePlay.isActive() && FreePlay.reavaliar) {
+        const p = typeof UIController !== 'undefined' && UIController.partida && UIController.partida();
+        if (FreePlay.lineLength() > 0 || !(p && p.moves && p.moves.length)) FreePlay.reavaliar();
+      }
     });
     aplicar();
   }
