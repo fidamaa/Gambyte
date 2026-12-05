@@ -383,14 +383,15 @@ html body[data-site="gambyte"]::before{background:none!important}
 
 /* Fundo vivo (fundo-vivo.js): luz atrás das caixas e lanterna do mouse que
    acende a grade bem de leve. Camada fixa atrás do conteúdo. */
-.fundo-vivo{position:fixed;inset:0;z-index:-1;pointer-events:none}
+/* !important: nas páginas de conteúdo, "body.info-page>*" deixaria a camada relativa */
+.fundo-vivo{position:fixed!important;inset:0;z-index:-1!important;pointer-events:none}
 .fundo-vivo>div{position:absolute;inset:0}
 .fv-lanterna{opacity:0;transition:opacity .5s ease;
   background:
-    radial-gradient(circle 260px at var(--mx,-999px) var(--my,-999px),rgba(190,255,228,.006),transparent 70%),
+    radial-gradient(circle 310px at var(--mx,-999px) var(--my,-999px),rgba(190,255,228,.006),transparent 70%),
     linear-gradient(rgba(150,230,200,.045) 1px,transparent 1px) 50% 0/64px 64px,
     linear-gradient(90deg,rgba(150,230,200,.045) 1px,transparent 1px) 50% 0/64px 64px;
-  -webkit-mask-image:radial-gradient(circle 200px at var(--mx,-999px) var(--my,-999px),#000,transparent 75%);
-  mask-image:radial-gradient(circle 200px at var(--mx,-999px) var(--my,-999px),#000,transparent 75%)}
+  -webkit-mask-image:radial-gradient(circle 245px at var(--mx,-999px) var(--my,-999px),#000,transparent 75%);
+  mask-image:radial-gradient(circle 245px at var(--mx,-999px) var(--my,-999px),#000,transparent 75%)}
 .fv-lanterna.acesa{opacity:1}
 @media(max-width:760px){.fv-lanterna{display:none}}
