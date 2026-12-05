@@ -589,12 +589,6 @@ body.em-analise .lances-vazio{display:none}
    POLIMENTO 2026-12
    ══════════════════════════════════════════════════════════════ */
 
-/* Tabuleiro inteiro na primeira tela do computador: a coluna dele tem a
-   altura da janela, o painel ao lado fica com o resto da largura. */
-@media (min-width:1101px){
-  .analysis-layout{grid-template-columns:minmax(0,calc(100svh - 190px)) minmax(330px,1fr)!important}
-}
-
 /* Botão Analisar: a palavra basta, sem a seta */
 .hero-btn>svg{display:none}
 
