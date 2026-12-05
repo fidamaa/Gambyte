@@ -387,9 +387,9 @@ html body[data-site="gambyte"]::before{background:none!important}
 .fundo-vivo>div{position:absolute;inset:0}
 .fv-lanterna{opacity:0;transition:opacity .5s ease;
   background:
-    radial-gradient(circle 260px at var(--mx,-999px) var(--my,-999px),rgba(190,255,228,.035),transparent 70%),
-    linear-gradient(rgba(150,230,200,.11) 1px,transparent 1px) 50% 0/64px 64px,
-    linear-gradient(90deg,rgba(150,230,200,.11) 1px,transparent 1px) 50% 0/64px 64px;
+    radial-gradient(circle 260px at var(--mx,-999px) var(--my,-999px),rgba(190,255,228,.01),transparent 70%),
+    linear-gradient(rgba(150,230,200,.055) 1px,transparent 1px) 50% 0/64px 64px,
+    linear-gradient(90deg,rgba(150,230,200,.055) 1px,transparent 1px) 50% 0/64px 64px;
   -webkit-mask-image:radial-gradient(circle 200px at var(--mx,-999px) var(--my,-999px),#000,transparent 75%);
   mask-image:radial-gradient(circle 200px at var(--mx,-999px) var(--my,-999px),#000,transparent 75%)}
 .fv-lanterna.acesa{opacity:1}
