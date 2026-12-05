@@ -398,7 +398,8 @@
   /* ── Chave "Alternativas" ────────────────────────────────────── */
   const chaveAlt = $('show-alt-arrows');
   if (chaveAlt) {
-    try { chaveAlt.checked = localStorage.getItem('gambyte_alternativas') === '1'; } catch (e) { /* ok */ }
+    // Chave com nome novo (dez/2026): começa desligada para todos, inclusive quem ligou antes.
+    try { chaveAlt.checked = localStorage.getItem('gambyte_setas_alt') === '1'; } catch (e) { /* ok */ }
     const aplicar = () => {
       if (typeof ArrowSystem !== 'undefined' && ArrowSystem.setShowAlts) ArrowSystem.setShowAlts(chaveAlt.checked);
       renderInfo(ultimoParsed, ultimoIdx);
@@ -429,7 +430,7 @@
       });
     }
     chaveAlt.addEventListener('change', () => {
-      try { localStorage.setItem('gambyte_alternativas', chaveAlt.checked ? '1' : '0'); } catch (e) { /* ok */ }
+      try { localStorage.setItem('gambyte_setas_alt', chaveAlt.checked ? '1' : '0'); } catch (e) { /* ok */ }
       aplicar();
       aplicarQtd();
       reavaliarLivre();
