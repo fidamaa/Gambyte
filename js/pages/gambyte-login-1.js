@@ -71,9 +71,9 @@ async function doLogin() {
     showToast('Login feito.', 'success');
     setTimeout(() => window.location.href = '/', 800);
   } else if (/Confirme seu e-mail/.test(res.msg)) {
-    // Conta criada mas ainda não confirmada: manda outro código.
+    // Conta criada mas ainda não confirmada: manda o link de novo.
     await AuthSystem.reenviarCadastro(email);
-    window.abrirCodigo('signup', email);
+    showErr('login-error', 'Confirme seu e-mail antes de entrar. Mandamos o link de novo. Pode ser que caia na caixa de spam.');
   } else {
     showErr('login-error', res.msg);
   }
@@ -94,7 +94,7 @@ async function doRegister() {
   btn.disabled = false; btn.textContent = 'Criar conta grátis';
   if (res.ok) {
     if (res.needsConfirmation) {
-      window.abrirCodigo('signup', email);
+      showSuc('register-success', 'Mandamos um link para o seu e-mail. Clique nele para confirmar o cadastro. Pode ser que o e-mail caia na caixa de spam: procure lá também. Se já tinha conta, entre pela aba de login.');
     } else {
       showToast('Conta criada com sucesso!', 'success');
       setTimeout(() => window.location.href = 'index.html', 900);

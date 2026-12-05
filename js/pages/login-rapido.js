@@ -2,9 +2,9 @@
    - Contas que já entraram neste aparelho aparecem em cima do formulário:
      um toque escolhe a conta, e só falta a senha (o navegador costuma
      preencher) ou pedir o link de acesso por e-mail.
-   - Cadastro, "Entrar sem senha" e "Esqueci minha senha" mandam um código
-     no e-mail, digitado nesta mesma página. Link antigo de senha nova ainda
-     funciona (mostra o formulário da senha nova).
+   - "Entrar sem senha": manda um link de acesso para o e-mail da conta.
+   - "Esqueci minha senha": manda um código, digitado nesta mesma página
+     junto da senha nova. Link antigo de senha nova ainda funciona.
    A lista fica só neste navegador (e-mail, nome e foto; nunca a senha).
    Depende de: auth-system.js, gambyte-login-1.js (showErr, showSuc, hideErr,
    showToast, switchTab). */
@@ -93,7 +93,7 @@
     const email = emailAtual();
     if (!email) return;
     const r = await comBotao(e.currentTarget, 'Enviando…', () => AuthSystem.linkDeAcesso(email));
-    if (r.ok) abrirCodigo('email', email);
+    if (r.ok) showSuc('login-success', `Mandamos um link de acesso para ${email}. Toque nele para entrar. Pode ser que o e-mail caia na caixa de spam: procure lá também.`);
     else showErr('login-error', r.msg);
   });
 
@@ -102,42 +102,29 @@
     const email = emailAtual();
     if (!email) return;
     const r = await comBotao(e.currentTarget, 'Enviando…', () => AuthSystem.esqueciSenha(email));
-    if (r.ok) abrirCodigo('recovery', email);
+    if (r.ok) abrirCodigo(email);
     else showErr('login-error', r.msg);
   });
 
-  /* ── Código do e-mail, digitado aqui mesmo (uma aba só) ── */
+  /* ── Senha nova com o código do e-mail, nesta mesma página ── */
   const KEY_COD = 'gambyte_codigo';   // sobrevive a um recarregar (celular indo ao e-mail)
-  const TELAS = {
-    signup:   { titulo: 'Confirme seu e-mail', botao: 'Confirmar cadastro',
-                sub: m => `Mandamos um código para ${m}. Se esse e-mail já tinha conta, volte e entre, ou use "Esqueci minha senha".` },
-    email:    { titulo: 'Entrar sem senha', botao: 'Entrar',
-                sub: m => `Mandamos um código para ${m}. Digite aqui para entrar.` },
-    recovery: { titulo: 'Crie uma senha nova', botao: 'Salvar senha nova',
-                sub: m => `Mandamos um código para ${m}. Digite o código e escolha a senha nova.` }
-  };
-  let cod = null;   // { tipo, email, conferido }
+  let cod = null;   // { email, conferido }
 
   function mostrarPainel(id) {
     document.querySelectorAll('.form-panel').forEach(p => p.classList.remove('active'));
     $(id).classList.add('active');
   }
-  function abrirCodigo(tipo, email) {
-    const t = TELAS[tipo];
-    cod = { tipo, email, conferido: false };
-    try { sessionStorage.setItem(KEY_COD, JSON.stringify({ tipo, email, em: Date.now() })); } catch (e) { /* ok */ }
-    $('cod-titulo').textContent = t.titulo;
-    $('cod-sub').textContent = t.sub(email);
-    $('btn-codigo').textContent = t.botao;
+  function abrirCodigo(email) {
+    cod = { email, conferido: false };
+    try { sessionStorage.setItem(KEY_COD, JSON.stringify({ email, em: Date.now() })); } catch (e) { /* ok */ }
+    $('cod-sub').textContent = `Mandamos um código para ${email}. Digite o código e escolha a senha nova.`;
     $('cod-email').value = email;
     $('cod-num').value = ''; $('cod-senha').value = '';
-    $('cod-grupo-senha').hidden = tipo !== 'recovery';
     hideErr('cod-error'); $('cod-success').classList.remove('visible');
     $('auth-tabs').style.display = 'none';
     mostrarPainel('form-codigo');
     $('cod-num').focus();
   }
-  window.abrirCodigo = abrirCodigo;
   function esquecerCodigo() {
     cod = null;
     try { sessionStorage.removeItem(KEY_COD); } catch (e) { /* ok */ }
@@ -155,8 +142,7 @@
   $('cod-reenviar')?.addEventListener('click', async e => {
     if (!cod) return;
     hideErr('cod-error'); $('cod-success').classList.remove('visible');
-    const envia = { signup: AuthSystem.reenviarCadastro, email: AuthSystem.linkDeAcesso, recovery: AuthSystem.esqueciSenha }[cod.tipo];
-    const r = await comBotao(e.currentTarget, 'Enviando…', () => envia(cod.email));
+    const r = await comBotao(e.currentTarget, 'Enviando…', () => AuthSystem.esqueciSenha(cod.email));
     if (r.ok) showSuc('cod-success', 'Mandamos outro e-mail. Use o código mais novo.');
     else showErr('cod-error', r.msg);
   });
@@ -166,23 +152,21 @@
     if (!cod) return;
     hideErr('cod-error'); $('cod-success').classList.remove('visible');
     const num = $('cod-num').value.replace(/\D/g, ''), senha = $('cod-senha').value;
-    const trocar = cod.tipo === 'recovery';
     if (!cod.conferido && num.length < 6) { showErr('cod-error', 'Digite o código que está no e-mail.'); return; }
-    if (trocar && senha.length < 12) { showErr('cod-error', 'Use uma senha de pelo menos 12 caracteres.'); return; }
+    if (senha.length < 12) { showErr('cod-error', 'Use uma senha de pelo menos 12 caracteres.'); return; }
     // Ao conferir o código a conta já entra; o formulário continua na tela.
     window.recuperandoSenha = true;
     const r = await comBotao($('btn-codigo'), 'Conferindo…', async () => {
       if (!cod.conferido) {
-        const v = await AuthSystem.confirmarCodigo(cod.email, num, cod.tipo);
+        const v = await AuthSystem.confirmarCodigo(cod.email, num, 'recovery');
         if (!v.ok) return v;
         cod.conferido = true;   // o código só vale uma vez
       }
-      return trocar ? AuthSystem.novaSenha(senha) : { ok: true };
+      return AuthSystem.novaSenha(senha);
     });
     if (!r.ok) { if (!cod.conferido) window.recuperandoSenha = false; showErr('cod-error', r.msg); return; }
-    const aviso = { signup: 'Conta confirmada.', email: 'Login feito.', recovery: 'Senha nova salva. Você já está na sua conta.' }[cod.tipo];
     esquecerCodigo();
-    showToast(aviso, 'success');
+    showToast('Senha nova salva. Você já está na sua conta.', 'success');
     setTimeout(() => { location.href = '/'; }, 900);
   });
 
@@ -230,7 +214,7 @@
   // Página recarregada no meio do código (até 30 min): volta para ele.
   try {
     const p = JSON.parse(sessionStorage.getItem(KEY_COD) || 'null');
-    if (p && TELAS[p.tipo] && Date.now() - p.em < 1800000 && !/type=recovery/.test(location.hash)) setTimeout(() => { if (!AuthSystem.currentSession()) abrirCodigo(p.tipo, p.email); }, 600);
+    if (p && p.email && Date.now() - p.em < 1800000 && !/type=recovery/.test(location.hash)) setTimeout(() => { if (!AuthSystem.currentSession()) abrirCodigo(p.email); }, 600);
   } catch (e) { /* ok */ }
 
   desenharContas();
