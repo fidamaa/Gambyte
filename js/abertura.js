@@ -43,7 +43,7 @@
     removeEventListener('keydown', fim);
   }
   addEventListener('keydown', fim);
-  if (!teste) setTimeout(fim, 5000);   // garantia: nunca prende o site
+  if (!teste) setTimeout(fim, 6000);   // garantia: nunca prende o site
 
   // Cores do tabuleiro escolhidas em "Cor do tabuleiro"
   // (mesma lista de js/modules/tabuleiro-cores.js).
@@ -58,10 +58,10 @@
 
   // Tempos (ms)
   var T0 = 100, PASSO_BIT = 48;
-  // A logo fica parada ~0,5 s depois de pronta antes de se duplicar.
-  var T_LADO = 1300, T_CIMA1 = 1580, T_CIMA2 = 1860, ABRE = 320;
-  var T_TAB = 2250;   // os 64 bits prontos viram tabuleiro
-  var T_VOO = 2850, VOO = 760;
+  // A logo fica parada ~1 s depois de pronta antes de se duplicar.
+  var T_LADO = 1800, T_CIMA1 = 2080, T_CIMA2 = 2360, ABRE = 320;
+  var T_TAB = 2750;   // os 64 bits prontos viram tabuleiro
+  var T_VOO = 3350, VOO = 760;
   var SUAVE = 'cubic-bezier(.25,.1,.25,1)';
 
   function rodarVinheta() {

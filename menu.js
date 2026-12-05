@@ -430,7 +430,13 @@
     const sc = document.createElement('script'); sc.src = '/feedback.js?v=1'; sc.defer = true; document.head.appendChild(sc);
   }
 
-  function iniciar() { montar(); perfil(); montarInstalar(); carregarFeedback(); }
+  // Fundo vivo: luz atrás das caixas e lanterna do mouse na grade (fundo-vivo.js)
+  function carregarFundo() {
+    if (document.querySelector('script[src^="/fundo-vivo.js"]')) return;
+    const sc = document.createElement('script'); sc.src = '/fundo-vivo.js?v=1'; sc.defer = true; document.head.appendChild(sc);
+  }
+
+  function iniciar() { montar(); perfil(); montarInstalar(); carregarFeedback(); carregarFundo(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
   else iniciar();
 })();
