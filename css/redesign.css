@@ -376,10 +376,8 @@ body:not(.em-analise) .game-strip>.opening-banner{border-color:transparent; padd
 .gd-padroes h3{display:flex; align-items:center; gap:8px; margin:0 0 10px; font:600 13px/1 'Outfit',sans-serif; letter-spacing:.06em; text-transform:uppercase; color:var(--text2)}
 @media (prefers-reduced-motion:reduce){.gd-barra i,.gd-t{transition:none}.gd-exp{animation:none}}
 
-/* Seções da página inicial entram ao chegar na tela (só com JS ligado) */
-html.revelar .info-home{opacity:0; transform:translateY(18px); transition:opacity .6s cubic-bezier(.2,.75,.2,1), transform .6s cubic-bezier(.2,.75,.2,1)}
-html.revelar .info-home.visto{opacity:1; transform:none}
-@media (prefers-reduced-motion:reduce){html.revelar .info-home{opacity:1; transform:none; transition:none}}
+/* Seções da página inicial: aparecem já prontas. A única entrada animada
+   do site é a vinheta de abertura; texto não fica escondido esperando rolagem. */
 
 .history-panel{background:transparent!important; border:0!important; padding:0!important}
 .hist-atalho{display:flex; align-items:center; justify-content:space-between; gap:14px; padding:14px 18px; border-radius:14px; border:1px solid var(--linha); color:var(--text2); text-decoration:none; font-size:14px; line-height:1.5; transition:border-color .2s, background .2s}
@@ -586,3 +584,45 @@ body.em-analise .lances-vazio{display:none}
 @keyframes selo-entra{from{transform:scale(.4); opacity:0}to{transform:scale(1); opacity:1}}
 .li-selo{display:inline-grid; place-items:center}
 .legend-selo{display:inline-grid; place-items:center; width:18px; height:18px; flex:none}
+
+/* ══════════════════════════════════════════════════════════════
+   POLIMENTO 2026-12
+   ══════════════════════════════════════════════════════════════ */
+
+/* Tabuleiro inteiro na primeira tela do computador: a coluna dele tem a
+   altura da janela, o painel ao lado fica com o resto da largura. */
+@media (min-width:1101px){
+  .analysis-layout{grid-template-columns:minmax(0,calc(100svh - 190px)) minmax(330px,1fr)!important}
+}
+
+/* Botão Analisar: a palavra basta, sem a seta */
+.hero-btn>svg{display:none}
+
+/* Rótulos em caixa normal. Os rótulos pequenos em MAIÚSCULAS espaçadas
+   viravam ruído; aqui eles ficam em caixa de frase, peso médio. */
+.section-label,.player-color-badge,.player-rating-label,.player-stat-label,.accuracy-title,
+.legend-col-label,.insight-card-label,.insight-wide-title,.dna-title,.bml-item-label,.mie-label,
+.rating-est-label,.logo-tagline,.gd-selo,.gd-padroes h3,.rs-como h4,.rs-q h4,.tc-tit,
+.ap-card-cat,.info-kicker,.hero-badge,.section-title{
+  text-transform:none!important; letter-spacing:.01em!important
+}
+.section-label,.section-title,.accuracy-title,.insight-wide-title,.tc-tit{font-size:13.5px!important; color:var(--text2)!important}
+.legend-col-label,.player-stat-label,.mie-label,.bml-item-label,.insight-card-label{font-size:11.5px!important}
+
+/* Guias da página inicial: categoria, título e resumo empilhados, em vez
+   de três colunas espremidas lado a lado. */
+.home-cards .ap-card{flex-direction:column; gap:6px; padding:18px 20px 20px}
+.home-cards .ap-card-cat{font-size:13px; font-weight:500; color:var(--text3)}
+.home-cards .ap-card strong{font-family:'DM Serif Display',Georgia,serif; font-weight:400; font-size:21px; line-height:1.2; letter-spacing:-.005em}
+.home-cards .ap-card-desc{-webkit-line-clamp:3}
+.home-cards .ap-card:hover{transform:none}
+
+/* Pro: título de uma cor só; o destaque fica no preço e no botão */
+.hero-title .gold{color:inherit}
+.hero-badge{font-size:13px!important; padding:5px 12px!important}
+
+/* Contagem por classificação no celular: nomes inteiros, sem reticências */
+@media (max-width:520px){
+  .classification-legend .legend-grid{grid-template-columns:1fr; grid-template-rows:none; grid-auto-flow:row}
+  .classification-legend .legend-grid .legend-label,.classification-legend .legend-grid .legend-label span{overflow:visible; text-overflow:clip}
+}

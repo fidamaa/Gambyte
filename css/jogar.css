@@ -33,11 +33,11 @@ body.jg-jogando .jg-intro{display:none}
 .jg-card[hidden]{display:none}
 .jg-card h2{margin:0;font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:24px}
 .jg-campo{display:flex;flex-direction:column;gap:9px}
-.jg-rot{font-size:12.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--text2);font-weight:600}
+.jg-rot{font-size:14px;letter-spacing:.01em;color:var(--text2);font-weight:600}
 .jg-niveis{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
 .jg-niveis button,.jg-cores button{font:inherit;color:var(--text);background:var(--bg3);border:1px solid var(--border2);border-radius:11px;cursor:pointer;transition:border-color .15s,background .15s}
 .jg-niveis button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:9px 4px;min-height:54px}
-.jg-niveis b{font-family:'JetBrains Mono',monospace;font-size:15.5px;font-weight:600}
+.jg-niveis b{font-family:'Outfit',sans-serif;font-variant-numeric:tabular-nums;font-size:16px;font-weight:600}
 .jg-niveis span{font-size:10.5px;color:var(--text2);line-height:1.2;text-align:center}
 .jg-niveis button:hover,.jg-cores button:hover{border-color:var(--text3)}
 .jg-niveis button[aria-checked="true"],.jg-cores button[aria-checked="true"]{border-color:var(--accent);background:#3fd69a1c;box-shadow:inset 0 0 0 1px var(--accent)}

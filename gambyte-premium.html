@@ -512,6 +512,12 @@ body::before{display:none}
   .cmp-rodape .btn-plan{font-size:13px;padding:10px 4px}
   .cmp-linha>span:last-child{margin-right:-12px;padding-right:12px}
 }
+
+/* Polimento 2026-12: rótulos em caixa de frase, um destaque só (preço e botão) */
+.hero-stat-label,.section-title,.feature-badge,.pay-section-title,.form-label,.cmp-cab{text-transform:none; letter-spacing:.01em}
+.feature-badge{font-size:11px}
+.pay-section-title,.form-label{font-size:12.5px}
+.cmp-cab{font-size:14px}
 </style>
 <link rel="stylesheet" href="site-info.css?v=16"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#07090b"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
 <script src="/menu.js" defer></script>
@@ -528,8 +534,7 @@ body::before{display:none}
 
   <!-- Hero -->
   <div class="hero">
-    <div class="hero-badge">Gambyte Pro</div>
-    <h1 class="hero-title">Estude suas partidas<br><span class="gold">mais a fundo</span></h1>
+    <h1 class="hero-title">Estude suas partidas<br>mais a fundo</h1>
     <p class="hero-sub">A análise grátis continua completa. O Pro vai mais fundo, explica cada lance e tira os anúncios.</p>
     <div class="hero-preco"><strong>R$ 9,90</strong> por mês no cartão · cancele quando quiser</div>
     <button class="btn-plan premium-cta hero-cta" id="btn-subscribe" data-action="assinar">Assinar o Pro</button>
