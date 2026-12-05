@@ -2,9 +2,9 @@
    - Contas que já entraram neste aparelho aparecem em cima do formulário:
      um toque escolhe a conta, e só falta a senha (o navegador costuma
      preencher) ou pedir o link de acesso por e-mail.
-   - "Entrar sem senha": manda um link de acesso para o e-mail da conta.
-   - "Esqueci minha senha": manda o link para criar uma senha nova; ao
-     voltar por ele, a página mostra o formulário da senha nova.
+   - Cadastro, "Entrar sem senha" e "Esqueci minha senha" mandam um código
+     no e-mail, digitado nesta mesma página. Link antigo de senha nova ainda
+     funciona (mostra o formulário da senha nova).
    A lista fica só neste navegador (e-mail, nome e foto; nunca a senha).
    Depende de: auth-system.js, gambyte-login-1.js (showErr, showSuc, hideErr,
    showToast, switchTab). */
@@ -93,7 +93,7 @@
     const email = emailAtual();
     if (!email) return;
     const r = await comBotao(e.currentTarget, 'Enviando…', () => AuthSystem.linkDeAcesso(email));
-    if (r.ok) showSuc('login-success', `Pronto! Mandamos um link de acesso para ${email}. Abra o e-mail neste aparelho e toque no link para entrar. Se não aparecer na caixa de entrada, olhe também no spam.`);
+    if (r.ok) abrirCodigo('email', email);
     else showErr('login-error', r.msg);
   });
 
@@ -102,13 +102,94 @@
     const email = emailAtual();
     if (!email) return;
     const r = await comBotao(e.currentTarget, 'Enviando…', () => AuthSystem.esqueciSenha(email));
-    if (r.ok) showSuc('login-success', `Mandamos um link para ${email}. Ele abre esta página para você criar uma senha nova. Se não aparecer na caixa de entrada, olhe também no spam.`);
+    if (r.ok) abrirCodigo('recovery', email);
     else showErr('login-error', r.msg);
+  });
+
+  /* ── Código do e-mail, digitado aqui mesmo (uma aba só) ── */
+  const KEY_COD = 'gambyte_codigo';   // sobrevive a um recarregar (celular indo ao e-mail)
+  const TELAS = {
+    signup:   { titulo: 'Confirme seu e-mail', botao: 'Confirmar cadastro',
+                sub: m => `Mandamos um código para ${m}. Se esse e-mail já tinha conta, volte e entre, ou use "Esqueci minha senha".` },
+    email:    { titulo: 'Entrar sem senha', botao: 'Entrar',
+                sub: m => `Mandamos um código para ${m}. Digite aqui para entrar.` },
+    recovery: { titulo: 'Crie uma senha nova', botao: 'Salvar senha nova',
+                sub: m => `Mandamos um código para ${m}. Digite o código e escolha a senha nova.` }
+  };
+  let cod = null;   // { tipo, email, conferido }
+
+  function mostrarPainel(id) {
+    document.querySelectorAll('.form-panel').forEach(p => p.classList.remove('active'));
+    $(id).classList.add('active');
+  }
+  function abrirCodigo(tipo, email) {
+    const t = TELAS[tipo];
+    cod = { tipo, email, conferido: false };
+    try { sessionStorage.setItem(KEY_COD, JSON.stringify({ tipo, email, em: Date.now() })); } catch (e) { /* ok */ }
+    $('cod-titulo').textContent = t.titulo;
+    $('cod-sub').textContent = t.sub(email);
+    $('btn-codigo').textContent = t.botao;
+    $('cod-email').value = email;
+    $('cod-num').value = ''; $('cod-senha').value = '';
+    $('cod-grupo-senha').hidden = tipo !== 'recovery';
+    hideErr('cod-error'); $('cod-success').classList.remove('visible');
+    $('auth-tabs').style.display = 'none';
+    mostrarPainel('form-codigo');
+    $('cod-num').focus();
+  }
+  window.abrirCodigo = abrirCodigo;
+  function esquecerCodigo() {
+    cod = null;
+    try { sessionStorage.removeItem(KEY_COD); } catch (e) { /* ok */ }
+  }
+
+  $('cod-voltar')?.addEventListener('click', () => {
+    esquecerCodigo();
+    window.recuperandoSenha = false;
+    $('auth-tabs').style.display = '';
+    switchTab('login');
+    $('form-codigo').classList.remove('active');
+    $('form-nova-senha').classList.remove('active');
+  });
+
+  $('cod-reenviar')?.addEventListener('click', async e => {
+    if (!cod) return;
+    hideErr('cod-error'); $('cod-success').classList.remove('visible');
+    const envia = { signup: AuthSystem.reenviarCadastro, email: AuthSystem.linkDeAcesso, recovery: AuthSystem.esqueciSenha }[cod.tipo];
+    const r = await comBotao(e.currentTarget, 'Enviando…', () => envia(cod.email));
+    if (r.ok) showSuc('cod-success', 'Mandamos outro e-mail. Use o código mais novo.');
+    else showErr('cod-error', r.msg);
+  });
+
+  $('form-codigo-f')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!cod) return;
+    hideErr('cod-error'); $('cod-success').classList.remove('visible');
+    const num = $('cod-num').value.replace(/\D/g, ''), senha = $('cod-senha').value;
+    const trocar = cod.tipo === 'recovery';
+    if (!cod.conferido && num.length < 6) { showErr('cod-error', 'Digite o código que está no e-mail.'); return; }
+    if (trocar && senha.length < 12) { showErr('cod-error', 'Use uma senha de pelo menos 12 caracteres.'); return; }
+    // Ao conferir o código a conta já entra; o formulário continua na tela.
+    window.recuperandoSenha = true;
+    const r = await comBotao($('btn-codigo'), 'Conferindo…', async () => {
+      if (!cod.conferido) {
+        const v = await AuthSystem.confirmarCodigo(cod.email, num, cod.tipo);
+        if (!v.ok) return v;
+        cod.conferido = true;   // o código só vale uma vez
+      }
+      return trocar ? AuthSystem.novaSenha(senha) : { ok: true };
+    });
+    if (!r.ok) { if (!cod.conferido) window.recuperandoSenha = false; showErr('cod-error', r.msg); return; }
+    const aviso = { signup: 'Conta confirmada.', email: 'Login feito.', recovery: 'Senha nova salva. Você já está na sua conta.' }[cod.tipo];
+    esquecerCodigo();
+    showToast(aviso, 'success');
+    setTimeout(() => { location.href = '/'; }, 900);
   });
 
   // Voltou pelo link de "Esqueci minha senha": formulário da senha nova.
   // window.recuperandoSenha também segura o painel "Minha conta" (gambyte-login-1.js).
   function mostrarNovaSenha() {
+    if (cod) return;   // com código, a senha nova já está no mesmo formulário
     window.recuperandoSenha = true;
     setTimeout(() => {
       document.querySelectorAll('.form-panel').forEach(p => p.classList.remove('active'));
@@ -145,6 +226,12 @@
 
   // Link do e-mail vencido ou já usado.
   if (/error_code=otp_expired/.test(location.hash + location.search)) showErr('login-error', 'Esse link venceu ou já foi usado. Peça outro.');
+
+  // Página recarregada no meio do código (até 30 min): volta para ele.
+  try {
+    const p = JSON.parse(sessionStorage.getItem(KEY_COD) || 'null');
+    if (p && TELAS[p.tipo] && Date.now() - p.em < 1800000 && !/type=recovery/.test(location.hash)) setTimeout(() => { if (!AuthSystem.currentSession()) abrirCodigo(p.tipo, p.email); }, 600);
+  } catch (e) { /* ok */ }
 
   desenharContas();
 })();

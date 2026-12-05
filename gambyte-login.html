@@ -361,6 +361,9 @@ body::before {
 .label-linha{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .link-mini{background:none;border:0;padding:0 0 7px;color:#3fd69a;font:500 12.5px 'Outfit',sans-serif;cursor:pointer}
 .link-mini:hover{text-decoration:underline}
+.cod-spam{margin:-12px 0 16px;padding:10px 12px;border-radius:10px;border:1px solid #f0c94a55;background:#f0c94a14;color:#f2dc8f;font-size:13px;line-height:1.5}
+.cod-num{font-family:'JetBrains Mono',monospace;font-size:22px;letter-spacing:6px;text-align:center}
+.cod-rodape{display:flex;justify-content:space-between;gap:12px;margin-top:14px}
 .link-mini:disabled{opacity:.5;cursor:default}
 .btn-auth{border-radius:11px;box-shadow:0 8px 22px rgba(63,214,154,.18)}
 .btn-auth-sec{width:100%;margin-top:10px;padding:12px;display:flex;align-items:center;justify-content:center;gap:9px;border-radius:11px;border:1px solid var(--border2);background:rgba(255,255,255,.03);color:var(--text);font:500 14px 'Outfit',sans-serif;cursor:pointer;transition:border-color .2s,background .2s}
@@ -479,6 +482,30 @@ body::before {
           <button class="btn-auth" id="btn-nova" type="submit">Salvar senha nova</button>
         </form>
       </div>
+      <!-- CÓDIGO DO E-MAIL (cadastro, entrar sem senha, senha nova) -->
+      <div class="form-panel" id="form-codigo">
+        <div class="form-title" id="cod-titulo">Digite o código</div>
+        <div class="form-sub" id="cod-sub"></div>
+        <p class="cod-spam">Pode ser que o e-mail caia na <strong>caixa de spam</strong>. Procure lá também.</p>
+        <div class="form-error" id="cod-error" role="alert"></div>
+        <div class="form-success" id="cod-success" role="status"></div>
+        <form id="form-codigo-f" novalidate>
+          <input type="email" id="cod-email" name="email" autocomplete="username" hidden>
+          <div class="form-group">
+            <label class="form-label" for="cod-num">Código do e-mail</label>
+            <input class="form-input cod-num" type="text" id="cod-num" inputmode="numeric" autocomplete="one-time-code" maxlength="12" spellcheck="false">
+          </div>
+          <div class="form-group" id="cod-grupo-senha" hidden>
+            <label class="form-label" for="cod-senha">Senha nova</label>
+            <input class="form-input" type="password" id="cod-senha" placeholder="Mín. 12 caracteres" autocomplete="new-password">
+          </div>
+          <button class="btn-auth" id="btn-codigo" type="submit">Confirmar</button>
+        </form>
+        <div class="cod-rodape">
+          <button type="button" class="link-mini" id="cod-reenviar">Mandar de novo</button>
+          <button type="button" class="link-mini" id="cod-voltar">Voltar</button>
+        </div>
+      </div>
       <!-- REGISTER FORM -->
       <div class="form-panel" id="form-register">
         <div class="form-title">Crie sua conta</div>
@@ -569,11 +596,11 @@ body::before {
 
 <script src="js/vendor/supabase-2.118.0.js"></script>
 <script src="js/modules/supabase-config.js"></script>
-<script src="js/modules/auth-system.js?v=5"></script>
-<script src="js/pages/gambyte-login-1.js?v=6"></script>
+<script src="js/modules/auth-system.js?v=6"></script>
+<script src="js/pages/gambyte-login-1.js?v=7"></script>
 <script src="js/pages/gambyte-login-events.js?v=3"></script>
 <script src="js/pages/gambyte-login-linked.js"></script>
-<script src="js/pages/login-rapido.js?v=2"></script>
+<script src="js/pages/login-rapido.js?v=3"></script>
 <footer class="info-footer"><div><strong>Gambyte</strong><p>Projeto independente de Rampini. Aprender com a prática.</p></div><nav aria-label="Informações institucionais"><a href="sobre">Sobre</a><a href="novidades">Novidades</a><a href="aprender/">Aprender xadrez</a><a href="como-usar">Guia de análise</a><a href="gambyte-premium">Gambyte Pro</a><a href="contato">Contato</a><a href="privacidade">Privacidade</a><a href="termos">Termos de Uso</a><a href="licencas">Créditos e licença</a></nav><small>© 2026 Rampini · <a href="mailto:mrz0001474@gmail.com">mrz0001474@gmail.com</a></small></footer>
 </body>
 </html>

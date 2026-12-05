@@ -86,6 +86,22 @@ const AuthSystem = (() => {
       return { ok: true };
     } catch (err) { return { ok: false, msg: _friendlyError(err) }; }
   }
+  // Código que chega no e-mail ({{ .Token }}): confirma na própria página,
+  // sem abrir outra aba. tipo: 'recovery', 'signup' ou 'email' (entrar).
+  async function confirmarCodigo(email, codigo, tipo) {
+    try {
+      const { error } = await supabaseClient.auth.verifyOtp({ email, token: codigo, type: tipo });
+      if (error) return { ok: false, msg: _friendlyError(error) };
+      return { ok: true };
+    } catch (err) { return { ok: false, msg: _friendlyError(err) }; }
+  }
+  async function reenviarCadastro(email) {
+    try {
+      const { error } = await supabaseClient.auth.resend({ type: 'signup', email });
+      if (error) return { ok: false, msg: _friendlyError(error) };
+      return { ok: true };
+    } catch (err) { return { ok: false, msg: _friendlyError(err) }; }
+  }
   async function novaSenha(senha) {
     try {
       const { error } = await supabaseClient.auth.updateUser({ password: senha });
@@ -196,6 +212,9 @@ const AuthSystem = (() => {
       [/invalid email/i,            'Email inválido.'],
       [/password should be at least|weak password/i, 'Use uma senha de pelo menos 12 caracteres.'],
       [/email not confirmed/i, 'Confirme seu e-mail antes de entrar.'],
+      [/token has expired|otp_expired|invalid.*(otp|token)/i, 'Código errado ou vencido. Confira ou peça outro.'],
+      [/only request this (once|after)/i, 'Espere um minuto antes de pedir outro e-mail.'],
+      [/different from the old/i, 'A senha nova precisa ser diferente da antiga.'],
       [/rate limit/i,               'Muitas tentativas. Tente novamente em alguns minutos.'],
       [/network/i,                  'Falha de conexão. Verifique sua internet.'],
     ];
@@ -278,7 +297,7 @@ const AuthSystem = (() => {
 
   return {
     register, login, logout, currentSession, isPremium, setLinkedAccounts,
-    contasSalvas, esquecerConta, linkDeAcesso, esqueciSenha, novaSenha,
+    contasSalvas, esquecerConta, linkDeAcesso, esqueciSenha, confirmarCodigo, reenviarCadastro, novaSenha,
     onChange, isReady, escapeHTML, abrirStripe, sincronizarStripe,
   };
 })();
