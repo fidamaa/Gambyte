@@ -629,14 +629,17 @@ body.em-analise .lances-vazio{display:none}
 .aviso-tab.erro::before{content:"!";color:#ff8a8a}
 .aviso-tab.mostra{opacity:1;transform:translate(-50%,-50%) scale(1)}
 
-/* Usuários salvos dentro da barra, ao lado do Chess.com/Lichess (compacto) */
-.hero-form .hero-atalhos{flex:none; display:flex; flex-wrap:nowrap; align-items:center; gap:5px; max-width:300px; overflow:hidden; padding:0 2px}
-.hero-form .hero-atalhos:empty{display:none}
-.hero-form .ha-chip{font-size:13px; white-space:nowrap}
-.hero-form .ha-chip button{padding:6px 3px 6px 11px}
-.hero-form .ha-chip button.ha-x{padding:6px 9px 6px 4px}
-.hero-form button.ha-chip{padding:6px 11px}
-.hero-form .ha-chip b,.hero-form .ha-chip button:not(.ha-x){max-width:130px; overflow:hidden; text-overflow:ellipsis}
+/* Usuários salvos fora da barra, à esquerda dela, na mesma linha (compacto) */
+.hero-topo{display:flex; align-items:center; gap:10px}
+.hero-topo>.hero-form{flex:1; min-width:0}
+.hero-topo>.hero-atalhos{flex:none; display:flex; flex-direction:column; align-items:stretch; gap:5px; max-width:170px}
+.hero-topo>.hero-atalhos:empty{display:none}
+.hero-topo .ha-chip{font-size:13px; white-space:nowrap; justify-content:space-between}
+.hero-topo .ha-chip button{padding:5px 3px 5px 11px; overflow:hidden; text-overflow:ellipsis}
+.hero-topo .ha-chip button.ha-x{padding:5px 9px 5px 4px}
+.hero-topo button.ha-chip{padding:5px 11px; justify-content:flex-start}
+.hero-topo .ha-chip b{overflow:hidden; text-overflow:ellipsis}
 @media (max-width:760px){
-  .hero-form .hero-atalhos{order:2; max-width:none; flex:1 1 auto}
+  .hero-topo{flex-direction:column; align-items:stretch; gap:8px}
+  .hero-topo>.hero-atalhos{flex-direction:row; flex-wrap:wrap; max-width:none}
 }

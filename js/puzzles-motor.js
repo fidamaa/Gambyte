@@ -139,7 +139,9 @@
      Arrastar com o botão direito desenha uma seta (de novo, apaga);
      clicar com o direito marca a casa. Shift, Ctrl ou Alt mudam a cor.
      Um clique esquerdo ou um lance apaga tudo. */
-  const COR_SETA = { padrao: '#ffaa00', verde: '#9fcf3f', vermelho: '#f8553f', azul: '#48c1f9' };
+  // Mesmas cores, medidas e transparência das setas da análise (js/modules/arrow-system.js)
+  const COR_SETA = { padrao: 'rgb(255,170,0)', verde: 'rgb(159,207,63)', vermelho: 'rgb(248,85,63)', azul: 'rgb(72,193,249)' };
+  const COR_MARCA = { padrao: 'rgba(235,97,80,0.80)', verde: 'rgba(172,206,89,0.80)', vermelho: 'rgba(248,85,63,0.80)', azul: 'rgba(82,176,220,0.80)' };
   function Setas(tab) {
     const NS = 'http://www.w3.org/2000/svg';
     const camada = document.createElementNS(NS, 'svg');
@@ -147,29 +149,40 @@
     camada.setAttribute('viewBox', '0 0 8 8');
     camada.setAttribute('aria-hidden', 'true');
     tab.appendChild(camada);
-    const pos = {};
-    [...tab.querySelectorAll('[data-sq]')].forEach((c, i) => { pos[c.dataset.sq] = [(i & 7) + 0.5, (i >> 3) + 0.5]; });
+    const pos = {}, celDe = {};
+    [...tab.querySelectorAll('[data-sq]')].forEach((c, i) => { pos[c.dataset.sq] = [(i & 7) + 0.5, (i >> 3) + 0.5]; celDe[c.dataset.sq] = c; });
     let setas = [], marcas = [], previa = null, de = null, cor = 'padrao';
     const corDe = e => (e.shiftKey ? 'verde' : e.ctrlKey || e.metaKey ? 'vermelho' : e.altKey ? 'azul' : 'padrao');
     const casaEm = e => { const el = document.elementFromPoint(e.clientX, e.clientY); const c = el && el.closest('[data-sq]'); return c && tab.contains(c) ? c.dataset.sq : null; };
 
+    // Seta como a da análise: haste 0,24 da casa, ponta 0,56 × 0,44, sai a
+    // 0,28 do centro de origem e para 0,10 antes do centro do destino;
+    // cavalo em L (primeiro no eixo mais longo). Opaca e com 82% no grupo.
     function seta([a, b, c]) {
       const [x1, y1] = pos[a], [x2, y2] = pos[b];
       const dx = x2 - x1, dy = y2 - y1;
-      // cavalo: seta em L, primeiro no eixo mais longo
       const pts = Math.abs(dx * dy) === 2
         ? (Math.abs(dx) > Math.abs(dy) ? [[x1, y1], [x2, y1], [x2, y2]] : [[x1, y1], [x1, y2], [x2, y2]])
         : [[x1, y1], [x2, y2]];
-      const [px, py] = pts[pts.length - 2];
-      const len = Math.hypot(x2 - px, y2 - py), ux = (x2 - px) / len, uy = (y2 - py) / len;
-      const cab = 0.42, meia = 0.26, bx = x2 - ux * cab, by = y2 - uy * cab;
-      const linha = pts.slice(0, -1).concat([[bx, by]]).map(p => p.join(',')).join(' ');
-      const ponta = [[x2, y2], [bx - uy * meia, by + ux * meia], [bx + uy * meia, by - ux * meia]].map(p => p.join(',')).join(' ');
-      return `<g opacity=".8" fill="${COR_SETA[c]}" stroke="${COR_SETA[c]}"><polyline points="${linha}" fill="none" stroke-width=".18" stroke-linejoin="round"/><polygon points="${ponta}" stroke="none"/></g>`;
+      const bodyW = 0.24, headW = 0.56, headLen = 0.44, startPad = 0.28, tipBack = 0.10;
+      const [ax, ay] = pts[0], [bx0, by0] = pts[1];
+      const fl = Math.hypot(bx0 - ax, by0 - ay) || 1;
+      const sx = ax + (bx0 - ax) / fl * startPad, sy = ay + (by0 - ay) / fl * startPad;
+      const [lx, ly] = pts[pts.length - 1], [px0, py0] = pts[pts.length - 2];
+      const ll = Math.hypot(lx - px0, ly - py0) || 1;
+      const ux = (lx - px0) / ll, uy = (ly - py0) / ll;
+      const tx = lx - ux * tipBack, ty = ly - uy * tipBack;
+      const bx = tx - ux * headLen, by = ty - uy * headLen;
+      const px = -uy, py = ux;
+      const haste = [[sx, sy]].concat(pts.slice(1, -1)).concat([[bx + ux * 0.01, by + uy * 0.01]]).map(q => q.join(',')).join(' ');
+      const ponta = [[bx + px * headW / 2, by + py * headW / 2], [tx, ty], [bx - px * headW / 2, by - py * headW / 2]].map(q => q.join(',')).join(' ');
+      return `<g opacity=".82"><polyline points="${haste}" fill="none" stroke="${COR_SETA[c]}" stroke-width="${bodyW}" stroke-linejoin="miter" stroke-linecap="butt"/><polygon points="${ponta}" fill="${COR_SETA[c]}"/></g>`;
     }
     function desenhar() {
-      camada.innerHTML = marcas.map(([sq, c]) => `<circle cx="${pos[sq][0]}" cy="${pos[sq][1]}" r=".44" fill="none" stroke="${COR_SETA[c]}" stroke-width=".08" opacity=".85"/>`).join('')
-        + setas.concat(previa ? [previa] : []).map(seta).join('');
+      // Casas marcadas: pintadas por baixo das peças, como na análise
+      Object.keys(celDe).forEach(sq => { celDe[sq].style.boxShadow = ''; });
+      marcas.forEach(([sq, c]) => { celDe[sq].style.boxShadow = `inset 0 0 0 999px ${COR_MARCA[c]}`; });
+      camada.innerHTML = setas.concat(previa ? [previa] : []).map(seta).join('');
     }
     function limpar() { if (!setas.length && !marcas.length && !previa) return; setas = []; marcas = []; previa = null; de = null; desenhar(); }
     tab.addEventListener('contextmenu', e => e.preventDefault());
@@ -191,10 +204,12 @@
       de = null; previa = null;
       if (s === a) {
         const i = marcas.findIndex(m => m[0] === a);
-        if (i >= 0) marcas.splice(i, 1); else marcas.push([a, cor]);
+        if (i >= 0 && marcas[i][1] === cor) marcas.splice(i, 1);
+        else { if (i >= 0) marcas.splice(i, 1); marcas.push([a, cor]); }
       } else if (s) {
         const i = setas.findIndex(x => x[0] === a && x[1] === s);
-        if (i >= 0) setas.splice(i, 1); else setas.push([a, s, cor]);
+        if (i >= 0 && setas[i][2] === cor) setas.splice(i, 1);
+        else { if (i >= 0) setas.splice(i, 1); setas.push([a, s, cor]); }
       }
       desenhar();
     });
