@@ -49,6 +49,14 @@
 
   /* ── Tabuleiro ──────────────────────────────────────────────────── */
   const NOMES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
+  // Estilo das peças escolhido no tabuleiro de análise (gambyte_pecas_v1)
+  const ESTILOS = ['chessnut', 'merida', 'spatial', 'fantasy', 'rhosgfx'];
+  function dirPecas() {
+    let e = '';
+    try { e = localStorage.getItem('gambyte_pecas_v1') || ''; } catch (er) { /* ok */ }
+    return ESTILOS.includes(e) ? `/pieces/${e}/` : '/pieces/';
+  }
+  const pecaSrc = p => `${dirPecas()}${NOMES[p.toLowerCase()]}-${branca(p) ? 'w' : 'b'}.svg`;
   function casasDe(fen) {
     const c = [];
     for (const fil of fen.split(' ')[0].split('/')) for (const ch of fil) {
@@ -63,7 +71,7 @@
     for (let i = 0; i < 64; i++) {
       const k = virado ? 63 - i : i, sq = CASAS[k], p = casas[k];
       const coord = ((i & 7) === 0 ? ` data-r="${sq[1]}"` : '') + ((i >> 3) === 7 ? ` data-f="${sq[0]}"` : '');
-      const img = p ? `<img src="/pieces/${NOMES[p.toLowerCase()]}-${branca(p) ? 'w' : 'b'}.svg" alt="" width="60" height="60" draggable="false">` : '';
+      const img = p ? `<img src="${pecaSrc(p)}" alt="" width="60" height="60" draggable="false">` : '';
       cel += `<span class="c ${((k >> 3) + (k & 7)) % 2 ? 'cd' : 'cl'}" data-sq="${sq}"${coord}>${img}</span>`;
     }
     return `<div class="tab" role="group" aria-label="Tabuleiro do puzzle">${cel}</div>`;
@@ -74,7 +82,7 @@
       const p = casas[k];
       let img = c.querySelector('img:not(.fantasma)');
       if (p) {
-        const src = `/pieces/${NOMES[p.toLowerCase()]}-${branca(p) ? 'w' : 'b'}.svg`;
+        const src = pecaSrc(p);
         if (!img) { img = document.createElement('img'); img.alt = ''; img.width = 60; img.height = 60; img.draggable = false; c.appendChild(img); }
         if (img.getAttribute('src') !== src) img.setAttribute('src', src);
       } else if (img) img.remove();
@@ -101,7 +109,7 @@
       if (de[k] && imgsAntes[k]) {
         const f = imgsAntes[k].cloneNode();
         f.classList.add('fantasma');
-        f.src = `/pieces/${NOMES[de[k].toLowerCase()]}-${branca(de[k]) ? 'w' : 'b'}.svg`;
+        f.src = pecaSrc(de[k]);
         f.style.zIndex = 1;
         cel[k].insertBefore(f, img);
         f.animate([{ opacity: 1 }, { opacity: 0 }], { duration: tempo, easing: 'ease-out' }).onfinish = () => f.remove();
@@ -410,5 +418,5 @@
     return s.r - antes;
   }
 
-  window.GambytePuzzle = { Puzzle, tabuleiroHTML, legais, ehMate, jogar, lerRating, gravarRating, registrar };
+  window.GambytePuzzle = { Puzzle, tabuleiroHTML, pecaSrc, legais, ehMate, jogar, lerRating, gravarRating, registrar };
 })();

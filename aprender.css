@@ -595,3 +595,20 @@ html.ap-folha-aberta .ap-folha{opacity:1;visibility:visible;transform:none;trans
 
 /* Polimento 2026-12: trilha do artigo em caixa de frase */
 .info-kicker{font-size:13.5px;letter-spacing:.01em;text-transform:none}
+
+/* Puzzles com o tabuleiro do tamanho do Jogar (2026-12-05): título e rating
+   no painel da direita; a página só aparece com o puzzle montado (pz-cedo.js). */
+html.pz-montando body{opacity:0}
+html.pz-montou body{transition:opacity .16s ease-out}
+.pzp{width:min(1180px,calc(100% - 40px));margin-top:14px}
+.pzp .pz{grid-template-columns:minmax(0,1fr) minmax(300px,380px);gap:28px;justify-content:stretch}
+.pzp .pz-tab{width:min(800px,calc(100svh - 188px),100%);justify-self:center;max-width:none}
+.pzp .pz-lado .pzp-topo{align-items:center;margin:0 0 14px;padding-bottom:14px;border-bottom:1px solid var(--info-line)}
+.pzp .pz-lado .pzp-topo h1{font-size:30px!important;line-height:1.1}
+.pzp .pz-lado .pzp-sub{font-size:14px!important}
+.pzp .pz-lado .pzp-rating{padding:8px 13px}
+.pzp .pz-lado .pzp-rating b{font-size:28px}
+.pzp .pz-bt[data-acao="recomecar"]{display:none!important}
+.pzp-seguinte{margin:0!important;font-size:13.5px!important;color:#8fd9b6!important}
+.pzp-seguinte[hidden]{display:none}
+@media(max-width:900px){.pzp .pz{grid-template-columns:1fr}.pzp .pz-tab{width:100%;max-width:640px}}

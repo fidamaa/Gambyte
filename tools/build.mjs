@@ -413,7 +413,7 @@ const NAV = atual => `<nav class="info-nav" aria-label="Navegação do Gambyte">
   + `<a class="nav-loja" href="/gambyte-premium">Gambyte Pro</a>`
   + `</div><div class="info-nav-side"><a class="nav-pro so-logo" href="/gambyte-premium" aria-label="Gambyte Pro" title="Gambyte Pro"></a></div></nav>`;
 const FOOTER = `<footer class="info-footer"><div><strong>Gambyte</strong><p>Projeto independente de Rampini. Aprender com a prática.</p></div><nav aria-label="Informações institucionais"><a href="/sobre">Sobre</a><a href="/novidades">Novidades</a><a href="/aprender/">Aprender xadrez</a><a href="/como-usar">Guia de análise</a><a href="/gambyte-premium">Gambyte Pro</a><a href="/contato">Contato</a><a href="/privacidade">Privacidade</a><a href="/termos">Termos de Uso</a><a href="/licencas">Créditos e licença</a></nav><small>© 2026 Rampini · <a href="mailto:mrz0001474@gmail.com">mrz0001474@gmail.com</a></small></footer>`;
-const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=9'] }) => `<!doctype html>
+const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=9'], cedo = '' }) => `<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
@@ -434,7 +434,7 @@ const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=9'] }) =
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site-info.css?v=25"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#07090b"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
-<link rel="stylesheet" href="/aprender.css?v=18">
+<link rel="stylesheet" href="/aprender.css?v=18">${cedo ? `<script src="${cedo}"></script>` : ''}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 <script src="/menu.js" defer></script>
 ${js.map(j => `<script src="${j}" defer></script>`).join('')}
@@ -614,23 +614,23 @@ ${dadosJS({ guias: guiasJSON })}
       { '@type': 'ListItem', position: 2, name: 'Puzzles', item: url }] }];
   const faixas = Object.keys(faixasPz).map(Number).sort((a, b) => a - b);
   const temas = Object.keys(TEMAS_TREINO).filter(t => Object.values(faixasPz).some(l => l.some(p => p[4].split(' ').includes(t))));
-  fs.writeFileSync(path.join(ROOT, 'puzzles.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, js: ['/js/modules/pgn-parser.js', '/js/puzzles-motor.js?v=2', '/js/pages/puzzles.js?v=2'] })}
+  fs.writeFileSync(path.join(ROOT, 'puzzles.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, js: ['/js/modules/pgn-parser.js', '/js/puzzles-motor.js?v=3', '/js/pages/puzzles.js?v=3'], cedo: '/js/pz-cedo.js' })}
 <body class="info-page ap-page pzp-page" data-site="gambyte">
 ${NAV('')}
 <main class="info-content ap-content pzp">
-<div class="pzp-topo">
-<div><h1>Puzzles</h1><p class="pzp-sub">Posições de partidas reais. Ache a sequência que ganha.</p></div>
-<a class="pzp-rating" href="/dna#dna-puzzles" title="Ver no seu DNA"><span>Seu rating</span><b class="pzp-r">1000</b><small class="pzp-delta"></small></a>
-</div>
 <section class="pzp-palco" aria-label="Puzzle">
 <div class="pz pzp-pz"><div class="pz-tab">${tabPuzzle(PGNParser.INITIAL_FEN, false)}</div><div class="pz-lado">
+<div class="pzp-topo">
+<div><h1>Puzzles</h1><p class="pzp-sub">Posições de partidas reais.</p></div>
+<a class="pzp-rating" href="/dna#dna-puzzles" title="Ver no seu DNA"><span>Seu rating</span><b class="pzp-r">1000</b><small class="pzp-delta"></small></a>
+</div>
 <p class="pz-kicker">Carregando o puzzle…</p>
 <p class="pz-obj"></p>
 <p class="pz-msg" role="status" aria-live="polite"></p>
 <noscript><p>Os puzzles precisam do JavaScript ligado.</p></noscript>
 <div class="pz-expl" hidden><strong>Solução:</strong> <span class="lances pz-linha"></span></div>
 <div class="pz-bts"></div>
-<button type="button" class="btn-ap btn-ap-solid pzp-prox" hidden>Próximo puzzle</button>
+<p class="pzp-seguinte" hidden>Próximo puzzle em instantes…</p>
 <div class="pzp-pe">
 <label class="pzt-sel"><span>Tema</span><select class="pzp-tema"><option value="">Todos os temas</option>${temas.map(t => `<option value="${t}">${TEMAS_TREINO[t]}</option>`).join('')}</select></label>
 <p class="pzp-placar"><span><b class="pzp-n">0</b> feitos</span><span><b class="pzp-seq">0</b> seguidos</span><span>recorde <b class="pzp-rec">0</b></span></p>

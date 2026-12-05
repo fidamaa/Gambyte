@@ -2,7 +2,11 @@
    As posições ficam em js/data/puzzles/f<faixa>.json (faixas de 100 pontos,
    geradas por tools/build.mjs). Errar um lance ou ver a solução conta como
    erro; o rating (Elo) e os puzzles já vistos ficam neste aparelho
-   (GambytePuzzle.lerRating) e aparecem no DNA. */
+   (GambytePuzzle.lerRating) e aparecem no DNA.
+   - O puzzle da vez fica guardado (gambyte_pz_atual): o F5 volta nele, e um
+     erro já contado continua contando (não dá para fugir de um puzzle).
+   - Terminou (acertando, errando ou vendo a solução): vai sozinho para o
+     próximo, sem botão. */
 (function () {
   const G = window.GambytePuzzle;
   const raiz = document.querySelector('.pzp-pz');
@@ -16,14 +20,41 @@
   const el = {
     r: $('.pzp-r'), delta: $('.pzp-delta'), kicker: raiz.querySelector('.pz-kicker'), obj: raiz.querySelector('.pz-obj'),
     msg: raiz.querySelector('.pz-msg'), expl: raiz.querySelector('.pz-expl'), linha: raiz.querySelector('.pz-linha'),
-    prox: $('.pzp-prox'), tema: $('.pzp-tema'), n: $('.pzp-n'), seq: $('.pzp-seq'), rec: $('.pzp-rec'), hist: $('.pzp-hist'),
+    seguinte: $('.pzp-seguinte'), tema: $('.pzp-tema'), n: $('.pzp-n'), seq: $('.pzp-seq'), rec: $('.pzp-rec'), hist: $('.pzp-hist'),
   };
   const tt = document.createElement('p');
   tt.className = 'pzp-tt';
   el.expl.append(tt);
 
   let s = G.lerRating();
-  let atual = null, contado = false, jogo = null, pedido = 0;
+  let atual = null, contado = false, jogo = null, pedido = 0, terminado = false, timerProx = 0;
+
+  // Puzzle da vez, para o F5 voltar nele
+  const CHAVE_ATUAL = 'gambyte_pz_atual';
+  function lerAtual() {
+    try { const a = JSON.parse(localStorage.getItem(CHAVE_ATUAL) || 'null'); return a && Array.isArray(a.p) && a.p.length >= 5 ? a : null; }
+    catch (e) { return null; }
+  }
+  function gravarAtual(p, extra) {
+    try { localStorage.setItem(CHAVE_ATUAL, JSON.stringify(Object.assign({ p }, extra))); } catch (e) { /* sem armazenamento */ }
+  }
+  let ultimoP = null;
+
+  // A página aparece de uma vez, já com o puzzle e as peças (ver js/pz-cedo.js)
+  let revelado = false;
+  function revelar() {
+    if (revelado) return;
+    revelado = true;
+    const imgs = [...raiz.querySelectorAll('.pz-tab img')];
+    const prontas = imgs.map(i => i.complete ? Promise.resolve() : new Promise(ok => { i.onload = i.onerror = ok; }));
+    const fontes = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    Promise.race([Promise.all(prontas.concat(fontes)), new Promise(ok => setTimeout(ok, 1200))]).then(() => {
+      requestAnimationFrame(() => {
+        document.documentElement.classList.add('pz-montou');
+        document.documentElement.classList.remove('pz-montando');
+      });
+    });
+  }
 
   const cache = {};
   function carregar(fx) {
@@ -66,23 +97,27 @@
   function contar(acertou) {
     if (contado || !atual) return;
     contado = true;
+    if (ultimoP && !terminado) gravarAtual(ultimoP, { contado: true });
     const d = G.registrar(s, atual, acertou);
     el.delta.textContent = d > 0 ? `+${d}` : d < 0 ? `−${-d}` : '±0';
     el.delta.className = 'pzp-delta ' + (d > 0 ? 'sobe' : d < 0 ? 'desce' : '');
     placar();
   }
 
-  function mostrar(p) {
+  function mostrar(p, jaContado) {
     const [id, fen, lances, rating, temas] = p;
+    ultimoP = p; terminado = false;
+    clearTimeout(timerProx);
     const m = lances.split(' ');
     let f = fen;
     for (const u of m) f = G.jogar(f, u);
     const mate = f && G.ehMate(f), n = m.length / 2;
     const meu = fen.split(' ')[1] === 'w' ? 'b' : 'w';
     atual = { i: id, r: rating, t: temas ? temas.split(' ') : [] };
-    contado = false;
+    contado = !!jaContado;
     s.vistos[id] = 1;
     G.gravarRating(s);
+    gravarAtual(p, { contado });
 
     if (jogo) jogo.parar();
     raiz.querySelector('.pz-tab').innerHTML = G.tabuleiroHTML(fen, meu === 'b');
@@ -91,7 +126,7 @@
     raiz.classList.remove('feito', 'vivo');
     el.linha.textContent = '';
     el.expl.hidden = true;
-    el.prox.hidden = true;
+    el.seguinte.hidden = true;
     el.delta.textContent = '';
     el.kicker.textContent = `Dificuldade ${rating}`;
     el.obj.innerHTML = `<span class="tab-vez ${meu === 'w' ? 'vb' : 'vp'}">Você joga de ${meu === 'w' ? 'brancas' : 'pretas'}</span>`;
@@ -104,25 +139,38 @@
       aoTerminar: ({ acertou }) => {
         if (acertou && !contado) contar(true);
         else if (acertou) el.msg.textContent = 'Resolvido, mas conta como erro.';
-        el.prox.hidden = false;
-        el.prox.focus({ preventScroll: true });
+        terminado = true;
+        gravarAtual(p, { contado: true, fim: true });
+        // Vai sozinho para o próximo: um pouco mais de tempo para ler a solução.
+        el.seguinte.textContent = 'Próximo puzzle em instantes…';
+        el.seguinte.hidden = false;
+        timerProx = setTimeout(proximo, acertou ? 1600 : 2800);
       },
     });
+    revelar();
   }
 
   async function proximo() {
     const meu = ++pedido;
-    el.prox.hidden = true;
+    clearTimeout(timerProx);
+    el.seguinte.hidden = true;
     const p = await escolher();
     if (meu !== pedido) return;
     if (p) mostrar(p);
-    else el.msg.textContent = 'Não foi possível carregar os puzzles. Confira a conexão e recarregue a página.';
+    else { el.msg.textContent = 'Não foi possível carregar os puzzles. Confira a conexão e recarregue a página.'; revelar(); }
   }
 
-  el.prox.addEventListener('click', proximo);
-  el.tema.addEventListener('change', proximo);
+  // Trocar o tema não pula o puzzle da vez: vale a partir do próximo.
+  el.tema.addEventListener('change', () => {
+    if (!atual || terminado) { proximo(); return; }
+    el.seguinte.textContent = 'O tema escolhido vale a partir do próximo puzzle.';
+    el.seguinte.hidden = false;
+  });
   // outra aba resolveu puzzles: o rating mostrado acompanha
   addEventListener('storage', e => { if (e.key === 'gambyte_puzzles') { s = G.lerRating(); placar(); } });
   placar();
-  proximo();
+  // F5: volta no puzzle da vez (se ele não terminou); senão, um novo.
+  const guardado = lerAtual();
+  if (guardado && !guardado.fim) mostrar(guardado.p, guardado.contado);
+  else proximo();
 })();
