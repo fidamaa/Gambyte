@@ -1,0 +1,46 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Banco de partidas de xadrez | Gambyte</title><meta name="description" content="Milhares de partidas de torneios recentes entre jogadores 2200+. Filtre por jogador, abertura, resultado e ano e abra qualquer uma na análise do Gambyte."><meta name="robots" content="index,follow"><link rel="canonical" href="https://gambyte.com.br/partidas"><meta property="og:type" content="website"><meta property="og:image" content="https://gambyte.com.br/og-image.png?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://gambyte.com.br/og-image.png?v=2"><meta property="og:title" content="Banco de partidas de xadrez | Gambyte"><meta property="og:description" content="Partidas de torneios recentes, com filtro por jogador, abertura, resultado e ano."><meta property="og:url" content="https://gambyte.com.br/partidas"><meta property="og:locale" content="pt_BR"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="site-info.css?v=29"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#07090b"><link rel="apple-touch-icon" href="/apple-touch-icon-v2.png"><meta name="apple-mobile-web-app-title" content="Gambyte"><link rel="stylesheet" href="aprender.css?v=8"><link rel="icon" href="favicon.ico?v=2" sizes="48x48"><link rel="icon" href="icone-v2-192.png" type="image/png" sizes="192x192"><script src="/menu.js" defer></script>
+<meta name="google-adsense-account" content="ca-pub-7858747311725137"><script src="/js/anuncios.js"></script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7858747311725137" crossorigin="anonymous"></script>
+<style>
+.bp{width:min(1080px,calc(100% - 32px))}
+.bp-filtros{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin:22px 0 8px}
+.bp-filtros label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--info-muted)}
+.bp-filtros input,.bp-filtros select{font:inherit;font-size:15px;color:#e9efed;background:#0e1417;border:1px solid #24323a;border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+.bp-filtros input:focus-visible,.bp-filtros select:focus-visible{outline:2px solid #3fd69a;outline-offset:1px;border-color:#3fd69a}
+.bp-estado{font-size:14px;color:var(--info-muted);margin:6px 0 12px;min-height:1.7em}
+.bp-lista{list-style:none;margin:0;padding:0;border-top:1px solid #1c272d}
+.bp-lista li{margin:0}
+.bp-lista button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:86px 1fr 1fr 54px minmax(0,1.2fr);gap:12px;align-items:center;width:100%;padding:11px 10px;border-bottom:1px solid #1c272d;cursor:pointer;font-size:14.5px;line-height:1.4;color:#d4dfdb}
+.bp-lista button:hover{background:#ffffff08}
+.bp-lista button:focus-visible{outline:2px solid #3fd69a;outline-offset:-2px}
+.bp-lista button[aria-busy="true"]{opacity:.55}
+.bp-data,.bp-ev,.bp-elo{color:var(--info-muted)}
+.bp-data,.bp-res{font-variant-numeric:tabular-nums}
+.bp-jog{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bp-elo{font-size:13px;margin-left:4px}
+.bp-venceu{color:#fff;font-weight:600}
+.bp-res{text-align:center;font-weight:600}
+.bp-ev{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bp-eco{color:#3fd69a;font-weight:600;margin-right:6px}
+.bp-mais{display:block;margin:18px auto 0;font:inherit;font-size:15px;color:#e9efed;background:#0e1417;border:1px solid #24323a;border-radius:10px;padding:11px 22px;min-height:44px;cursor:pointer}
+.bp-mais:hover{border-color:#3fd69a}
+.bp-nota{font-size:14px!important;color:var(--info-muted);margin-top:28px!important}
+@media(max-width:720px){
+ .bp-filtros{grid-template-columns:1fr 1fr}
+ .bp-filtros label:first-child{grid-column:1/-1}
+ .bp-lista button{grid-template-columns:1fr auto;grid-template-areas:"b r" "p r" "e d";gap:2px 12px;padding:12px 4px}
+ .bp-b{grid-area:b}.bp-p{grid-area:p}.bp-res{grid-area:r}.bp-ev{grid-area:e}.bp-data{grid-area:d;font-size:13px}
+}
+</style></head><body class="info-page ap-page" data-site="gambyte"><nav class="info-nav" aria-label="Navegação do Gambyte"><a class="info-brand" href="/" aria-label="Gambyte: página inicial"><img src="logo.png" alt="" width="32" height="32"><span>Gambyte</span></a><div class="info-links"><a href="/">Analisar partida</a><a href="aprender/">Aprender xadrez</a><a href="como-usar">Guia de análise</a><a href="sobre">Sobre</a><a href="contato">Contato</a><a class="nav-loja" href="gambyte-premium">Gambyte Pro</a></div><div class="info-nav-side"><a class="nav-pro so-logo" href="gambyte-premium" aria-label="Gambyte Pro" title="Gambyte Pro"></a></div></nav>
+<main class="info-content ap-content bp"><h1>Banco de partidas</h1><p class="info-summary">Partidas de torneios recentes em que os dois jogadores têm 2200 ou mais. Filtre e toque numa partida para abrir na análise.</p>
+<form class="bp-filtros" id="bp-filtros" role="search">
+<label>Jogador<input id="bp-jogador" type="search" autocomplete="off" placeholder="Ex.: Carlsen, Magnus"></label>
+<label>Abertura (ECO)<input id="bp-eco" type="search" autocomplete="off" placeholder="Ex.: B90 ou C4" maxlength="3"></label>
+<label>Resultado<select id="bp-res"><option value="">Todos</option><option value="0">Brancas venceram</option><option value="1">Pretas venceram</option><option value="2">Empate</option></select></label>
+<label>Ano<select id="bp-ano"><option value="">Todos</option></select></label>
+</form>
+<p class="bp-estado" id="bp-estado" role="status" aria-live="polite">Carregando o banco…</p>
+<ul class="bp-lista" id="bp-lista"></ul>
+<button type="button" class="bp-mais" id="bp-mais" hidden>Mostrar mais</button>
+<p class="bp-nota">As partidas vêm das transmissões de torneios do <a href="https://database.lichess.org/#broadcasts" rel="noopener">Lichess</a>, que são de domínio público (CC0). O banco guarda os últimos seis meses e é atualizado uma vez por mês.</p>
+</main><footer class="info-footer"><div><strong>Gambyte</strong><p>Projeto independente de Rampini. Aprender com a prática.</p></div><nav aria-label="Informações institucionais"><a href="sobre">Sobre</a><a href="novidades">Novidades</a><a href="aprender/">Aprender xadrez</a><a href="como-usar">Guia de análise</a><a href="gambyte-premium">Gambyte Pro</a><a href="contato">Contato</a><a href="privacidade">Privacidade</a><a href="termos">Termos de Uso</a><a href="licencas">Créditos e licença</a></nav><small>© 2026 Rampini · <a href="mailto:mrz0001474@gmail.com">mrz0001474@gmail.com</a></small></footer>
+<script src="/js/modules/compartilhar.js"></script><script src="/js/pages/partidas.js"></script></body></html>
