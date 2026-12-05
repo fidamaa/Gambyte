@@ -606,3 +606,13 @@ body.em-analise .lances-vazio{display:none}
   .classification-legend .legend-grid{grid-template-columns:1fr; grid-template-rows:none; grid-auto-flow:row}
   .classification-legend .legend-grid .legend-label,.classification-legend .legend-grid .legend-label span{overflow:visible; text-overflow:clip}
 }
+
+/* Aviso no meio do tabuleiro ("Link copiado!") */
+.aviso-tab{position:fixed;z-index:9999;transform:translate(-50%,-50%) scale(.92);opacity:0;pointer-events:none;
+  padding:14px 22px;border-radius:12px;background:rgba(11,15,17,.94);color:#e9efed;font-family:inherit;font-weight:600;font-size:16px;line-height:1.2;
+  border:1px solid rgba(63,214,154,.55);box-shadow:0 12px 40px rgba(0,0,0,.5);white-space:nowrap;
+  transition:opacity .18s ease-out,transform .18s ease-out}
+.aviso-tab::before{content:"✓";color:#3fd69a;margin-right:8px;font-weight:700}
+.aviso-tab.erro{border-color:rgba(255,120,120,.55)}
+.aviso-tab.erro::before{content:"!";color:#ff8a8a}
+.aviso-tab.mostra{opacity:1;transform:translate(-50%,-50%) scale(1)}

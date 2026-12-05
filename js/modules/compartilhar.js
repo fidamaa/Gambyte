@@ -93,5 +93,29 @@ const Compartilhar = (() => {
     return true;
   }
 
-  return { link, enviar, abrirDoLink, pgnMinimo };
+  // Aviso curto no meio do tabuleiro ("Link copiado!"), bem à vista.
+  let avisoEl = null, avisoT = 0;
+  function aviso(msg, erro) {
+    if (!avisoEl) {
+      avisoEl = document.createElement('div');
+      avisoEl.className = 'aviso-tab';
+      avisoEl.setAttribute('role', 'status');
+      avisoEl.setAttribute('aria-live', 'polite');
+      document.body.appendChild(avisoEl);
+    }
+    const alvo = document.getElementById('board-canvas');
+    const r = alvo && alvo.getBoundingClientRect();
+    const visivel = r && r.width > 0 && r.bottom > 0 && r.top < innerHeight;
+    avisoEl.style.left = (visivel ? r.left + r.width / 2 : innerWidth / 2) + 'px';
+    avisoEl.style.top = (visivel ? r.top + r.height / 2 : innerHeight / 2) + 'px';
+    avisoEl.textContent = msg;
+    avisoEl.classList.toggle('erro', !!erro);
+    avisoEl.classList.remove('mostra');
+    void avisoEl.offsetWidth;
+    avisoEl.classList.add('mostra');
+    clearTimeout(avisoT);
+    avisoT = setTimeout(() => avisoEl.classList.remove('mostra'), 1800);
+  }
+
+  return { link, enviar, abrirDoLink, pgnMinimo, aviso };
 })();

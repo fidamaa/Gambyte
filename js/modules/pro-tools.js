@@ -195,7 +195,7 @@ const ProTools = (() => {
     liga('pgn-menu-report', () => { if (podeExportar()) baixar(buildReport(), nomeArquivo('relatorio.txt')); });
     liga('pgn-menu-report-copy', async () => {
       if (!podeExportar()) return;
-      try { await navigator.clipboard.writeText(buildReport()); AuthUI.showToast('Relatório copiado.', 'success'); }
+      try { await navigator.clipboard.writeText(buildReport()); if (typeof Compartilhar !== 'undefined' && Compartilhar.aviso) Compartilhar.aviso('Relatório copiado!'); else AuthUI.showToast('Relatório copiado.', 'success'); }
       catch (e) { AuthUI.showToast('Não foi possível copiar. Use a opção de baixar.', 'error'); }
     });
   }

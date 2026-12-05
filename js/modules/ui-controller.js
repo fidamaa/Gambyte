@@ -187,6 +187,10 @@ const UIController = (() => {
   }
 
   function _flashPgnFeedback(btnExport, msg) {
+    if (typeof Compartilhar !== 'undefined' && Compartilhar.aviso) {
+      Compartilhar.aviso(msg, /não|analise uma/i.test(msg));
+      return;
+    }
     if (!btnExport) return;
     const label = btnExport.querySelector('span');
     if (!label) { if (typeof AuthUI !== 'undefined' && AuthUI.showToast) AuthUI.showToast(msg); return; }
