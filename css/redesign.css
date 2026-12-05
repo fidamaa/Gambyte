@@ -29,36 +29,19 @@ body[data-site="gambyte"]>.info-nav{background:linear-gradient(135deg,rgba(14,20
 
 /* ══════════════════════════════════════════════════════════════
    VINHETA DE ABERTURA (uma vez por sessão; js/abertura.js anima)
-   O tabuleiro da logo surge; cada coluna do "gráfico" é o lance de uma
-   peça (torre sobe a coluna inteira, peão avança duas casas, peão uma,
-   cavalo pula em L, bispo desce na diagonal); cada peça vira o quadrado
-   claro do topo da coluna. Com a logo pronta, o nome aparece e a logo
-   voa para o lugar dela na barra de cima enquanto a cortina sobe.
+   O byte da logo surge bit a bit, vira casas de tabuleiro e se abre para
+   o lado e duas vezes para cima até as 64 casas; o tabuleiro voa até o
+   lugar do tabuleiro da página, nas cores escolhidas pela pessoa.
    ══════════════════════════════════════════════════════════════ */
 .abertura{display:none}
 html.abertura-rodando .abertura{display:block; position:fixed; inset:0; z-index:10000; cursor:pointer}
 html.abertura-rodando body{overflow:hidden}
-.ab-fundo{position:absolute; inset:0; background:radial-gradient(ellipse 70% 60% at 50% 45%, #1bc489 0%, #10a170 62%, #0b8a5f 100%); will-change:transform}
-.ab-fundo::after{content:""; position:absolute; left:-15%; right:-15%; top:calc(100% - 1px); height:18vh; background:#0b8a5f; border-radius:0 0 50% 50%}
-.ab-palco{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:calc(var(--t) * .14); --t:min(230px, 42vw)}
-.ab-tile{position:relative; flex:none; width:var(--t); height:var(--t); border-radius:21.9%; background:#0e1316;
-  box-shadow:inset 0 0 0 calc(var(--t) * .031) rgba(63,214,154,.3), 0 30px 60px rgba(2,40,26,.35); opacity:0; will-change:transform}
-.ab-c,.ab-b,.ab-p,.ab-luz{position:absolute; width:14.06%; height:14.06%}
-.ab-c{background:#18211f; opacity:0}
-.ab-b{width:11.56%; height:11.56%; border-radius:6%; transform:scaleY(0); transform-origin:50% 100%}
-.ab-b.esc{background:#14a372}
-.ab-b.cla{background:#8ff0c4; transform:scale(0); transform-origin:50% 50%}
-.ab-luz{border-radius:50%; background:radial-gradient(circle, rgba(170,255,220,.9), rgba(143,240,196,0) 70%); opacity:0; pointer-events:none}
-.ab-p{background:#eafff5; opacity:0; filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));
-  -webkit-mask:var(--peca) center/82% no-repeat; mask:var(--peca) center/82% no-repeat}
-.ab-risco{position:absolute; width:11.56%; border-radius:6%; background:linear-gradient(180deg, rgba(200,255,232,.95), rgba(63,214,154,.35) 45%, rgba(63,214,154,0)); transform-origin:50% 100%; opacity:0; pointer-events:none; filter:blur(.5px)}
-.ab-onda{position:absolute; inset:-3%; border-radius:24%; border:2px solid rgba(170,255,220,.85); opacity:0; pointer-events:none}
-.ab-tab8{position:absolute; inset:0; display:grid; grid-template-columns:repeat(8,1fr); grid-template-rows:repeat(8,1fr); border-radius:inherit; overflow:hidden}
-.ab-tab8 i{opacity:0}
-.ab-tab8 .cl{background:#e4e9e3} .ab-tab8 .cd{background:#6f8c80}
-.ab-nome{display:flex; font:400 calc(var(--t) * .34)/1 'DM Serif Display',Georgia,serif; letter-spacing:-.02em; color:#04160e; will-change:transform}
-.ab-nome span{display:inline-block; opacity:0}
-@media (max-width:640px){.ab-palco{--t:min(150px, 30vw)}}
+.ab-fundo{position:absolute; inset:0; background:radial-gradient(ellipse 70% 60% at 50% 45%, #13201b 0%, #0b0f11 72%)}
+.ab-palco{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; --t:min(420px, 72vw, 60vh)}
+.ab-voo,.ab-cam{width:var(--t); height:var(--t); will-change:transform}
+.ab-cam{transform-origin:50% 50%}
+.ab-tab{position:relative; width:100%; height:100%}
+.ab-tab i{position:absolute; width:calc(12.5% + .6px); height:calc(12.5% + .6px); opacity:0}
 
 /* ══════════════════════════════════════════════════════════════
    BARRA DE ANÁLISE — o topo é só ela, colada no tabuleiro
