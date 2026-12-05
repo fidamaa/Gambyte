@@ -382,13 +382,13 @@
       if (atual === 'dna') a.setAttribute('aria-current', 'page');
       if (jogar) jogar.after(a); else links.append(a);
     }
-    // "Puzzles" logo depois de "Jogar".
+    // "Puzzles" logo antes de "Jogar".
     if (!links.querySelector('a[href="/puzzles"],a[href="puzzles"],a[href="../puzzles"]')) {
       const jogar = links.querySelector('a[href="/jogar"],a[href="jogar"],a[href="../jogar"]');
       const a = document.createElement('a');
       a.href = '/puzzles'; a.textContent = 'Puzzles';
       if (atual === 'puzzles') a.setAttribute('aria-current', 'page');
-      if (jogar) jogar.after(a); else links.append(a);
+      if (jogar) jogar.before(a); else links.append(a);
     }
     // Ícone pequeno em cada página da barra (os do "Mais" entram em montarMais).
     for (const a of links.querySelectorAll(':scope > a')) {
