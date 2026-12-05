@@ -389,3 +389,75 @@ body[data-hub="historico"] .dna-pz{display:none}
 .tr-ico{width:44px; height:44px; background:none; border-radius:0}
 .tr-ico img{width:44px; height:44px; display:block}
 .dna-radar-info .ri-l{display:grid; grid-template-columns:118px minmax(0,1fr); gap:10px; align-items:baseline}.dna-radar-info .ri-l i{min-width:0; margin:0}
+
+/* ── Painel (v3): sem luz verde nem brilho; números no topo, cartões em lista, notas em lista ── */
+.dna-page::before{display:none}
+.dna-sintese,.dna-identidade,.dna-treinador{background:rgba(12,16,19,.4)}
+.rd-area,.ev-linha{filter:none}
+.dna-rating-valor{text-shadow:none}
+.dna-btn{background:var(--accent); box-shadow:none}
+.dna-btn-sec{background:transparent}
+.dc-ok{box-shadow:none}
+.di-rot,.rs-card>span,.da-cab,.tr-rot,.ri-l i,.h-evo-resumo span,.hc-cab,.dna-rot,.tr-plano>summary,.tr-prios p i,.di-passo-rot{text-transform:none; letter-spacing:0}
+.di-rot,.rs-card>span,.tr-rot,.h-evo-resumo span{font-size:13px}
+.da-cab,.hc-cab{font-size:12px!important}
+.rr-barra i{background:rgba(63,214,154,.4)}
+.rr-geral .rr-barra i{background:rgba(143,240,196,.55)}
+.rr-barra b{box-shadow:none; border:2px solid #07090b}
+.di-tracos i{background:#8b9bd9}
+.dc-barra i{background:var(--accent)}
+.dna-hub button,.dna-seg button,.dna-quem-nomes button{transition:color .2s, background-color .2s}
+.dna-radar-topo{flex-wrap:wrap}
+.dna-stats{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); margin:0 0 24px; border:1px solid var(--linha); border-radius:14px}
+.dna-stats>div{display:flex; flex-direction:column; gap:4px; padding:16px 20px; border-left:1px solid var(--linha); min-width:0}
+.dna-stats>div:first-child{border-left:0}
+.dna-stats span{font-size:13px; color:var(--text3)}
+.dna-stats b{font:500 30px/1.1 'JetBrains Mono',monospace; color:#f3f7f5; font-variant-numeric:tabular-nums}
+.dna-stats>div:first-child b{color:#8ff0c4}
+.dna-stats small{font-size:12.5px; color:var(--text3); line-height:1.4}
+.dna-sintese .rs-frase{font-size:clamp(22px,2.4vw,28px)}
+
+.dna-sintese .rs-cards{grid-template-columns:1fr; gap:0; margin:0; border-top:1px solid var(--linha)}
+body[data-site] .rs-card{display:grid; grid-template-columns:160px 220px minmax(0,1fr); align-items:baseline; gap:4px 20px; padding:14px 0; border:0; border-bottom:1px solid var(--linha); border-radius:0; background:none}
+body[data-site] .rs-card:last-child{border-bottom:0; padding-bottom:0}
+.rs-card>span{position:relative; padding-left:16px}
+.rs-card>span::before{content:""; position:absolute; left:0; top:.45em; width:7px; height:7px; border-radius:50%; background:currentColor}
+.rs-card>b{font-size:16px; font-weight:500}
+.rs-card a{grid-column:3}
+
+.dna-radar{display:none}
+.dna-notas{list-style:none; margin:14px 0 0; padding:0; display:flex; flex-direction:column; gap:2px}
+.dna-notas button{width:100%; display:grid; grid-template-columns:104px minmax(0,1fr) 32px 70px; gap:12px; align-items:center; padding:8px 10px; border:0; border-radius:8px; background:none; color:var(--text2); font:400 14px 'Outfit',sans-serif; text-align:left; cursor:pointer; transition:background-color .2s}
+.dna-notas button:hover,.dna-notas button.on{background:rgba(255,255,255,.04); color:var(--text)}
+.dna-notas button:focus-visible{outline:2px solid var(--accent); outline-offset:1px}
+.dna-notas button>i{height:6px; border-radius:3px; background:rgba(255,255,255,.06); overflow:hidden}
+.dna-notas button>i>i{display:block; height:100%; border-radius:3px; background:#6b7a76}
+.dna-notas .forte>i>i{background:var(--accent)} .dna-notas .fraco>i>i{background:#e88a6f}
+.dna-notas b{font:600 14px 'JetBrains Mono',monospace; color:#f3f7f5; text-align:right}
+.dna-notas small{font-size:12.5px; color:var(--text3)}
+.dna-notas .forte small{color:#8ff0c4} .dna-notas .fraco small{color:#f0a48d}
+
+.ev-area{fill:rgba(63,214,154,.05)}
+.ev-pt{fill:#6b7a76} .ev-pt.v{fill:#3fd69a} .ev-pt.d{fill:#e57d5f} .ev-pt.e{fill:#b7c5c0}
+.dna-corpo>.dna-evo-bloco .dna-evo{height:240px}
+
+.dna-bloco h2,.dna-radar-tit{font-size:20px}
+.db-trilho{height:6px; border-radius:3px}
+.db-barra{border-radius:3px}
+
+.hl-res{background:none!important; width:auto}
+.h-evo-resumo>div{background:none}
+.h-lista .hl:nth-child(even) .hl-btn{background:rgba(255,255,255,.015)}
+
+@media (max-width:760px){
+  .dna-stats{grid-template-columns:1fr 1fr}
+  .dna-stats>div:nth-child(3){border-left:0}
+  .dna-stats>div:nth-child(n+3){border-top:1px solid var(--linha)}
+  .dna-stats b{font-size:24px}
+  .dna-stats>div{padding:12px 14px}
+  body[data-site] .rs-card{grid-template-columns:1fr}
+  .rs-card a{grid-column:1}
+  .dna-notas button{grid-template-columns:92px minmax(0,1fr) 28px; gap:10px}
+  .dna-notas small{display:none}
+}
+#h-rating path[fill^="url"]{fill:rgba(63,214,154,.05)}

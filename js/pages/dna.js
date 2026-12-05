@@ -156,14 +156,16 @@
       const f = MIN_ESTILO - d.n;
       cards = `<p class="di-falta">Ponto forte e o que treinar aparecem a partir de ${MIN_ESTILO} partidas. ${f === 1 ? 'Falta 1' : 'Faltam ' + f}.</p>`;
     }
-    const nums = [];
-    if (d.pontos != null) nums.push(`<span>Resultados <b>${Math.round(d.pontos * 100)}%</b><small>${pl(d.vde.v, 'vitória', 'vitórias')}, ${pl(d.vde.e, 'empate', 'empates')}, ${pl(d.vde.d, 'derrota', 'derrotas')}</small></span>`);
-    if (d.precisao != null) nums.push(`<span>Precisão média <b>${pct(d.precisao)}</b></span>`);
-    box.innerHTML = `<span class="di-rot">Resumo · ${pl(d.n, 'partida', 'partidas')}</span>
+    // Faixa de números no topo: nível, resultados, precisão e partidas
+    const tile = (rot, val, sub) => `<div><span>${rot}</span><b>${val}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
+    let nums = tile('Nível estimado', milhar(r.valor), `${r.preliminar ? 'por enquanto, ' : ''}entre ${milhar(r.min)} e ${milhar(r.max)}`);
+    if (d.pontos != null) nums += tile('Resultados', `${Math.round(d.pontos * 100)}%`, `${pl(d.vde.v, 'vitória', 'vitórias')}, ${pl(d.vde.e, 'empate', 'empates')}, ${pl(d.vde.d, 'derrota', 'derrotas')}`);
+    if (d.precisao != null) nums += tile('Precisão média', pct(d.precisao));
+    nums += tile('Partidas', d.n, 'analisadas');
+    box.innerHTML = `<div class="dna-stats">${nums}</div>
       <h2 class="rs-frase">${frase}</h2>
       <p class="rs-desc">${desc}${faixa}</p>
-      ${cards}
-      ${nums.length ? `<div class="rs-nums">${nums.join('')}</div>` : ''}`;
+      ${cards}`;
     renderEstilo(d);
   }
   // Detalhes do estilo: a mistura de estilos e os traços, cada um com uma frase
@@ -196,6 +198,7 @@
     const comNota = eixos.filter(e => e.v != null).sort((a, b) => b.v - a.v);
     const forte = comNota.length > 1 ? comNota[0].k : null, fraco = comNota.length > 1 ? comNota[comNota.length - 1].k : null;
     if (!eixoAtivo && fraco) eixoAtivo = fraco;
+    const notas = [];
     eixos.forEach((e, i) => {
       const g = el('g', { class: 'rd-eixo-g' + (e.k === forte ? ' rd-forte' : e.k === fraco ? ' rd-fraco' : '') + (eixoAtivo === e.k ? ' on' : ''), tabindex: 0, role: 'button', 'aria-label': `${e.nome}: ${e.v == null ? 'sem dados' : rotuloEixo(e.v)[0]}` }, svg);
       const [px, py] = P(i, e.v == null ? 0 : e.v);
@@ -207,6 +210,7 @@
       const v = el('text', { class: 'rd-val' + (e.v == null ? ' rd-sem' : ''), x: lx, y: ly + 15, 'text-anchor': anc }, g); v.textContent = e.v == null ? 'sem dados' : `${e.v} · ${rotuloEixo(e.v)[0]}`;
       const mostrar = () => {
         eixoAtivo = e.k;
+        document.querySelectorAll('#dna-notas button').forEach(x => x.classList.toggle('on', x.dataset.k === e.k));
         svg.querySelectorAll('.rd-eixo-g').forEach(x => x.classList.toggle('on', x === g));
         // Comparação com as partidas anteriores: as 5 mais recentes contra as outras
         let comparar = '';
@@ -224,7 +228,18 @@
           ${comparar ? `<span class="ri-l"><i>Comparação</i>${esc(comparar)}</span>` : ''}`;
         $('dna-radar-info').classList.add('aberta');
       };
+      notas.push({ e, mostrar });
       g.addEventListener('mouseenter', mostrar); g.addEventListener('focus', mostrar); g.addEventListener('click', mostrar);
+    });
+    // Notas em lista, da melhor para a pior (a teia fica escondida e guarda a explicação)
+    let ul = $('dna-notas');
+    if (!ul) { ul = document.createElement('ul'); ul.id = 'dna-notas'; ul.className = 'dna-notas'; svg.after(ul); }
+    ul.innerHTML = '';
+    notas.filter(x => x.e.v != null).sort((a, b) => b.e.v - a.e.v).forEach(({ e, mostrar }) => {
+      const li = document.createElement('li');
+      li.innerHTML = `<button type="button" data-k="${esc(e.k)}" class="${e.k === forte ? 'forte' : e.k === fraco ? 'fraco' : ''}"><span>${esc(e.nome)}</span><i><i style="width:${e.v}%"></i></i><b>${e.v}</b><small>${esc(rotuloEixo(e.v)[0])}</small></button>`;
+      li.firstChild.addEventListener('click', mostrar);
+      ul.appendChild(li);
     });
     if (eixoAtivo) { const g = Array.from(svg.querySelectorAll('.rd-eixo-g')).find(x => x.classList.contains('on')); g && g.dispatchEvent(new Event('focus')); }
   }
