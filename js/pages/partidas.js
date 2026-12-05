@@ -3,108 +3,438 @@
    Os dados vêm de banco/, gerado por tools/banco-partidas.mjs:
    meses.json (lista), AAAA-MM.json (índice de um mês) e
    AAAA-MM/N.txt (lances, 500 partidas por arquivo).
-   Sem filtro só o mês mais novo é baixado; com filtro, todos os meses.
-   Os lances só são baixados ao abrir uma partida.
+   Ao abrir, só o mês mais novo é baixado; ao tocar na busca ou num
+   filtro, os outros meses. Os lances só vêm ao abrir uma partida.
+   O estado da busca fica no endereço (?j=...&eco=...), dá para compartilhar.
+   Depende de: pgn-parser.js (posições) e compartilhar.js (link da análise).
    ============================================================== */
 (() => {
   const $ = id => document.getElementById(id);
   const POR_TELA = 50;
   const RES_TXT = ['1-0', '0-1', '½-½'];
   const RES_PGN = ['1-0', '0-1', '1/2-1/2'];
-  const sem = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const sem = t => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const num = n => n.toLocaleString('pt-BR');
+  const ICX = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  const largo = matchMedia('(min-width: 1061px)');
 
-  let lista = null, porArquivo = 500, mostrando = POR_TELA, achadas = [], filtrado = false;
+  // ── Estado da busca ───────────────────────────────────────────
+  const VAZIO = { j: [], cor: '', q: '', eco: '', ab: '', ev: '', res: '', elo: '', mes: '', dur: '', ord: 'rec' };
+  let F = { ...VAZIO, j: [] };
+  const algumFiltro = () => F.j.length || F.q || F.eco || F.ab || F.ev || F.res || F.elo || F.mes || F.dur || F.ord !== 'rec';
+
+  // ── Dados ─────────────────────────────────────────────────────
+  let lista = null, porArquivo = 500, tudo = false;
   const meses = new Map(); // mes → Promise<partidas[]>
+  let contagem = null;     // { jog, ev, ab, eco }: Map nome → nº de partidas
 
   function carregarMes(mes) {
     if (!meses.has(mes)) {
-      meses.set(mes, fetch(`/banco/${mes}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(ix =>
-        ix.p.map((l, i) => ({
-          mes, i, b: ix.jogadores[l[0]], p: ix.jogadores[l[1]], r: l[2], eco: l[3], d: l[4],
-          eb: l[5], ep: l[6], ev: ix.eventos[l[7]], ab: ix.aberturas[l[8]] || '',
-        }))));
-      meses.get(mes).catch(() => meses.delete(mes)); // tenta de novo na próxima vez
+      const p = fetch(`/banco/${mes}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(ix =>
+        ix.p.map((l, i) => {
+          const g = { mes, i, b: ix.jogadores[l[0]], p: ix.jogadores[l[1]], r: l[2], eco: l[3], d: l[4], eb: l[5], ep: l[6], ev: ix.eventos[l[7]], ab: ix.aberturas[l[8]] || '', n: l[9] || 0 };
+          g.s = sem(`${g.b}|${g.p}|${g.ev}|${g.ab}|${g.eco}`);
+          return g;
+        }));
+      meses.set(mes, p);
+      p.catch(() => meses.delete(mes)); // tenta de novo na próxima vez
     }
     return meses.get(mes);
   }
+  async function partidas() {
+    const alvo = tudo ? lista.meses.map(m => m.mes) : [lista.meses[0].mes];
+    return (await Promise.all(alvo.map(carregarMes))).flat();
+  }
+  // Primeiro toque na busca/filtros: traz todos os meses.
+  function querTudo() {
+    if (tudo) return;
+    tudo = true;
+    contagem = null;
+    filtrar();
+  }
+  async function contar() {
+    if (contagem && contagem.tudo === tudo) return contagem;
+    const c = { tudo, jog: new Map(), ev: new Map(), ab: new Map(), eco: new Map() };
+    const mais = (m, k) => { if (k) m.set(k, (m.get(k) || 0) + 1); };
+    for (const g of await partidas()) { mais(c.jog, g.b); mais(c.jog, g.p); mais(c.ev, g.ev); mais(c.ab, g.ab); mais(c.eco, g.eco); }
+    return (contagem = c);
+  }
 
-  const filtros = () => ({ jog: sem($('bp-jogador').value.trim()), eco: $('bp-eco').value.trim().toUpperCase(), res: $('bp-res').value, ano: $('bp-ano').value });
+  // ── Filtro ────────────────────────────────────────────────────
+  let achadas = [], mostrando = POR_TELA, pedido = 0;
+  function passa(g) {
+    const [j0, j1] = F.j;
+    if (j0 && g.b !== j0 && g.p !== j0) return false;
+    if (j1 && g.b !== j1 && g.p !== j1) return false;
+    if (j0 && F.cor && (F.cor === 'b' ? g.b : g.p) !== j0) return false;
+    if (F.q && !g.s.includes(F.q_)) return false;
+    if (F.eco && !g.eco.startsWith(F.eco)) return false;
+    if (F.ab && g.ab !== F.ab) return false;
+    if (F.ev && g.ev !== F.ev) return false;
+    if (F.elo && Math.min(g.eb, g.ep) < +F.elo) return false;
+    if (F.mes && g.mes !== F.mes) return false;
+    if (F.dur === 'c' && g.n > 60 || F.dur === 'm' && (g.n <= 60 || g.n > 120) || F.dur === 'l' && g.n <= 120) return false;
+    switch (F.res) {
+      case 'b': return g.r === 0;
+      case 'p': return g.r === 1;
+      case 'e': return g.r === 2;
+      case 'd': return g.r !== 2;
+      case 'v': return j0 && (g.b === j0 ? g.r === 0 : g.r === 1);
+      case 'r': return j0 && (g.b === j0 ? g.r === 1 : g.r === 0);
+    }
+    return true;
+  }
+  const ORDEM = {
+    rec: (a, b) => b.d - a.d,
+    ant: (a, b) => a.d - b.d,
+    elo: (a, b) => (b.eb + b.ep) - (a.eb + a.ep),
+    cur: (a, b) => a.n - b.n || b.d - a.d,
+    lon: (a, b) => b.n - a.n || b.d - a.d,
+  };
 
-  let pedido = 0;
   async function filtrar() {
-    const f = filtros(), meu = ++pedido;
-    const algum = f.jog || f.eco || f.res || f.ano;
-    const alvo = algum ? lista.meses.map(m => m.mes) : [lista.meses[0].mes];
-    if (alvo.some(m => !meses.has(m))) $('bp-estado').textContent = 'Carregando as partidas…';
+    const meu = ++pedido;
+    if (algumFiltro()) tudo = true;
+    F.q_ = sem(F.q);
+    gravarEndereco();
+    desenharControles();
+    const faltam = (tudo ? lista.meses.map(m => m.mes) : [lista.meses[0].mes]).some(m => !meses.has(m));
+    if (faltam) $('bp-estado').textContent = 'Carregando as partidas…';
     let todas;
-    try { todas = (await Promise.all(alvo.map(carregarMes))).flat(); }
+    try { todas = await partidas(); }
     catch (e) { if (meu === pedido) $('bp-estado').textContent = 'Não consegui carregar o banco. Confira a internet e tente de novo.'; return; }
     if (meu !== pedido) return;
-    achadas = todas.filter(g =>
-      (!f.jog || sem(g.b).includes(f.jog) || sem(g.p).includes(f.jog)) &&
-      (!f.eco || g.eco.startsWith(f.eco)) &&
-      (!f.res || g.r === +f.res) &&
-      (!f.ano || String(g.d).startsWith(f.ano)));
-    if (algum) achadas.sort((a, b) => b.d - a.d);
-    mostrando = POR_TELA; filtrado = !!algum;
-    desenhar();
+    achadas = todas.filter(passa);
+    achadas.sort(ORDEM[F.ord] || ORDEM.rec);
+    mostrando = POR_TELA;
+    desenharLista();
+    desenharFicha();
+    if (largo.matches && achadas.length && (!atual || !achadas.includes(atual))) mostrar(achadas[0], false);
+  }
+
+  // ── Endereço (?j=...&eco=...) ─────────────────────────────────
+  function gravarEndereco() {
+    const u = new URLSearchParams();
+    F.j.forEach(j => u.append('j', j));
+    for (const k of ['cor', 'q', 'eco', 'ab', 'ev', 'res', 'elo', 'mes', 'dur']) if (F[k]) u.set(k, F[k]);
+    if (F.ord !== 'rec') u.set('ord', F.ord);
+    const s = u.toString();
+    history.replaceState(history.state, '', location.pathname + (s ? '?' + s : ''));
+  }
+  function lerEndereco() {
+    const u = new URLSearchParams(location.search);
+    F = { ...VAZIO, j: u.getAll('j').slice(0, 2) };
+    for (const k of ['cor', 'q', 'eco', 'ab', 'ev', 'res', 'elo', 'mes', 'dur', 'ord']) if (u.get(k)) F[k] = u.get(k);
+  }
+
+  // ── Desenho: filtros ativos e selects ─────────────────────────
+  function desenharControles() {
+    const chips = [];
+    F.j.forEach((j, k) => chips.push([k === 0 ? 'Jogador' : 'Contra', j, () => { F.j.splice(k, 1); if (!F.j.length) F.cor = ''; }]));
+    if (F.q) chips.push(['Texto', F.q, () => { F.q = ''; }]);
+    if (F.eco) chips.push(['ECO', F.eco, () => { F.eco = ''; }]);
+    if (F.ab) chips.push(['Abertura', F.ab, () => { F.ab = ''; }]);
+    if (F.ev) chips.push(['Torneio', F.ev, () => { F.ev = ''; }]);
+    $('bp-chips').innerHTML = chips.map(([rot, val], k) => `<button type="button" class="bp-chip" data-chip="${k}" aria-label="Tirar o filtro ${esc(rot)}: ${esc(val)}"><span>${esc(rot)}</span><b>${esc(val)}</b>${ICX}</button>`).join('');
+    $('bp-chips').onclick = e => { const b = e.target.closest('[data-chip]'); if (b) { chips[+b.dataset.chip][2](); filtrar(); $('bp-q').focus(); } };
+    const temJog = F.j.length > 0;
+    $('bp-cor-l').hidden = !temJog;
+    for (const o of $('bp-res').options) if (o.value === 'v' || o.value === 'r') o.hidden = !temJog;
+    if (!temJog && (F.res === 'v' || F.res === 'r')) F.res = '';
+    for (const k of ['cor', 'res', 'elo', 'mes', 'dur', 'ord']) $('bp-' + k).value = F[k];
+    $('bp-limpar').hidden = !algumFiltro();
   }
 
   const dataTxt = d => { const s = String(d); return s.length === 8 && +s.slice(4, 6) ? `${s.slice(6, 8)}/${s.slice(4, 6)}/${s.slice(0, 4)}` : s.slice(0, 4); };
-  const nomeMes = m => new Date(`${m}-15`).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  const nomeMes = m => { const t = new Date(`${m}-15T12:00`).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }); return t.charAt(0).toUpperCase() + t.slice(1); };
 
-  function desenhar() {
-    const algum = filtrado;
-    const n = achadas.length.toLocaleString('pt-BR');
-    $('bp-estado').textContent = algum
-      ? (achadas.length ? `${n} ${achadas.length === 1 ? 'partida encontrada' : 'partidas encontradas'}.` : 'Nenhuma partida com esses filtros.')
-      : `${n} partidas de ${nomeMes(lista.meses[0].mes)}. Use um filtro para buscar em todos os ${lista.meses.length} meses.`;
-    $('bp-lista').innerHTML = achadas.slice(0, mostrando).map((g, k) => {
-      const jog = (nome, elo, venceu, cls, cor) => `<span class="bp-jog ${cls}${venceu ? ' bp-venceu' : ''}"><span class="bp-cor" aria-hidden="true">${cor}</span> ${esc(nome)}<span class="bp-elo">${elo || ''}</span></span>`;
-      return `<li><button type="button" data-k="${k}" aria-label="Abrir na análise: ${esc(g.b)} contra ${esc(g.p)}, ${RES_TXT[g.r]}">` +
-        `<span class="bp-data">${dataTxt(g.d)}</span>` +
-        jog(g.b, g.eb, g.r === 0, 'bp-b', '○') + jog(g.p, g.ep, g.r === 1, 'bp-p', '●') +
-        `<span class="bp-res">${RES_TXT[g.r]}</span>` +
-        `<span class="bp-ev">${g.eco ? `<span class="bp-eco">${esc(g.eco)}</span>` : ''}${esc(g.ab || g.ev)}${g.ab ? ` · ${esc(g.ev)}` : ''}</span></button></li>`;
-    }).join('');
+  function desenharLista() {
+    const n = num(achadas.length);
+    $('bp-estado').textContent = algumFiltro()
+      ? (achadas.length ? `${n} ${achadas.length === 1 ? 'partida' : 'partidas'}` : 'Nenhuma partida com esses filtros. Tire um filtro ou busque outro nome.')
+      : `${n} partidas de ${nomeMes(lista.meses[0].mes).toLowerCase()}, as mais novas primeiro. ${num(lista.meses.reduce((s, m) => s + m.n, 0))} no banco todo.`;
+    const jog = (nome, elo, venceu, cls, cor) => `<span class="bp-jog ${cls}${venceu ? ' bp-venceu' : ''}"><i class="bp-cor ${cor}" aria-hidden="true"></i>${esc(nome)}<span class="bp-elo">${elo || ''}</span></span>`;
+    $('bp-lista').innerHTML = achadas.slice(0, mostrando).map((g, k) =>
+      `<li><button type="button" data-k="${k}"${g === atual ? ' aria-current="true"' : ''} aria-label="${esc(g.b)} contra ${esc(g.p)}, ${RES_TXT[g.r]}, ${dataTxt(g.d)}">` +
+      `<span class="bp-data">${dataTxt(g.d)}</span>` +
+      jog(g.b, g.eb, g.r === 0, 'bp-b', 'br') + `<span class="bp-res">${RES_TXT[g.r]}</span>` + jog(g.p, g.ep, g.r === 1, 'bp-p', 'pr') +
+      `<span class="bp-ev">${g.eco ? `<span class="bp-eco">${esc(g.eco)}</span>` : ''}${esc(g.ab || '')}${g.ab ? ' · ' : ''}${esc(g.ev)}${g.n ? ` · ${Math.ceil(g.n / 2)} lances` : ''}</span></button></li>`).join('');
     $('bp-mais').hidden = achadas.length <= mostrando;
   }
 
-  const pedacos = new Map();
-  async function abrir(g, botao) {
-    botao.setAttribute('aria-busy', 'true');
-    try {
-      const arq = `/banco/${g.mes}/${Math.floor(g.i / porArquivo)}.txt`;
-      if (!pedacos.has(arq)) pedacos.set(arq, fetch(arq).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(t => t.split(/\r?\n/)));
-      const linha = (await pedacos.get(arq))[g.i % porArquivo];
-      const d = String(g.d);
-      const headers = { White: g.b, Black: g.p, Result: RES_PGN[g.r], WhiteElo: g.eb, BlackElo: g.ep, Date: d.length === 8 ? `${d.slice(0, 4)}.${d.slice(4, 6)}.${d.slice(6, 8)}` : '' };
-      location.href = await Compartilhar.link({ headers, moves: linha.split(' ') });
-    } catch (e) {
-      pedacos.clear();
-      botao.removeAttribute('aria-busy');
-      $('bp-estado').textContent = 'Não consegui abrir essa partida. Tente de novo.';
+  // Ficha: um jogador (placar, aberturas, torneios) ou o confronto de dois.
+  function desenharFicha() {
+    const ficha = $('bp-ficha');
+    const [j0, j1] = F.j;
+    if (!j0 || !achadas.length) { ficha.hidden = true; return; }
+    let v = 0, e = 0, d = 0, br = 0, ultimoElo = 0;
+    const abs = new Map(), evs = new Map();
+    for (const g of achadas) {
+      const deBrancas = g.b === j0;
+      if (deBrancas) br++;
+      if (g.r === 2) e++; else if ((g.r === 0) === deBrancas) v++; else d++;
+      if (!ultimoElo) ultimoElo = deBrancas ? g.eb : g.ep;
+      const ka = `${g.eco}|${g.ab}`; abs.set(ka, (abs.get(ka) || 0) + 1);
+      evs.set(g.ev, (evs.get(g.ev) || 0) + 1);
     }
+    const tot = achadas.length, pts = ((v + e / 2) / tot * 100).toFixed(0);
+    const top = (m, k) => [...m].sort((a, b) => b[1] - a[1]).slice(0, k);
+    const placar = j1
+      ? `<div><strong>${v}</strong><span>vitórias de ${esc(j0.split(',')[0])}</span></div><div><strong>${e}</strong><span>empates</span></div><div><strong>${d}</strong><span>vitórias de ${esc(j1.split(',')[0])}</span></div>`
+      : `<div><strong>${num(tot)}</strong><span>partidas</span></div><div><strong>${v}</strong><span>vitórias</span></div><div><strong>${e}</strong><span>empates</span></div><div><strong>${d}</strong><span>derrotas</span></div><div><strong>${pts}%</strong><span>dos pontos</span></div>${ultimoElo ? `<div><strong>${ultimoElo}</strong><span>rating mais recente</span></div>` : ''}`;
+    ficha.innerHTML = `<h2>${esc(j0)}${j1 ? ` <span style="color:#7f958d">contra</span> ${esc(j1)}` : ''}</h2>` +
+      `<p>${j1 ? `${num(tot)} ${tot === 1 ? 'partida' : 'partidas'} entre os dois.` : `De brancas em ${num(br)}, de pretas em ${num(tot - br)}.`} Toque num item para filtrar.</p>` +
+      `<div class="bp-placar">${placar}</div>` +
+      `<div class="bp-ficha-lin">Aberturas: ${top(abs, 5).map(([k, n]) => { const [eco, ab] = k.split('|'); return `<button type="button" class="bp-tag" data-ab="${esc(ab)}" data-eco="${esc(eco)}"><em>${esc(eco)}</em>${esc(ab || 'sem nome')}<small>${n}</small></button>`; }).join('')}</div>` +
+      `<div class="bp-ficha-lin">Torneios: ${top(evs, 4).map(([ev, n]) => `<button type="button" class="bp-tag" data-ev="${esc(ev)}">${esc(ev)}<small>${n}</small></button>`).join('')}</div>`;
+    ficha.hidden = false;
   }
-
-  let espera = 0;
-  const depois = () => { clearTimeout(espera); espera = setTimeout(filtrar, 250); };
-  $('bp-filtros').addEventListener('submit', e => { e.preventDefault(); filtrar(); });
-  $('bp-jogador').addEventListener('input', depois);
-  $('bp-eco').addEventListener('input', depois);
-  $('bp-res').addEventListener('change', filtrar);
-  $('bp-ano').addEventListener('change', filtrar);
-  $('bp-mais').addEventListener('click', () => { mostrando += POR_TELA; desenhar(); });
-  $('bp-lista').addEventListener('click', e => {
-    const b = e.target.closest('button[data-k]');
-    if (b && !b.hasAttribute('aria-busy')) abrir(achadas[+b.dataset.k], b);
+  $('bp-ficha').addEventListener('click', e => {
+    const t = e.target.closest('.bp-tag');
+    if (!t) return;
+    if (t.dataset.ev != null) F.ev = t.dataset.ev;
+    else if (t.dataset.ab) { F.ab = t.dataset.ab; F.eco = ''; }
+    else F.eco = t.dataset.eco;
+    filtrar();
   });
 
+  // ── Busca única com sugestões ─────────────────────────────────
+  const q = $('bp-q'), sug = $('bp-sug');
+  let opcoes = [], marcada = -1;
+  async function sugerir() {
+    const txt = q.value.trim(), t = sem(txt);
+    const c = await contar();
+    if (sem(q.value.trim()) !== t) return; // a pessoa já digitou outra coisa
+    const achar = (m, k) => [...m].filter(([nome]) => !t || sem(nome).includes(t)).sort((a, b) => b[1] - a[1]).slice(0, k);
+    const grupos = [];
+    const jogs = achar(c.jog, t ? 6 : 8).filter(([n]) => !F.j.includes(n));
+    if (jogs.length) grupos.push([t ? 'Jogadores' : 'Jogadores com mais partidas', jogs.map(([n, k]) => ({ tipo: 'j', val: n, txt: n, n: k }))]);
+    if (t) {
+      if (/^[a-e]\d{0,2}$/.test(t)) {
+        const eco = t.toUpperCase();
+        let k = 0; for (const [e, n] of c.eco) if (e.startsWith(eco)) k += n;
+        if (k) grupos.push(['Código ECO', [{ tipo: 'eco', val: eco, txt: `Aberturas ${eco}${eco.length < 3 ? '…' : ''}`, n: k }]]);
+      }
+      const abs = achar(c.ab, 4);
+      if (abs.length) grupos.push(['Aberturas', abs.map(([n, k]) => ({ tipo: 'ab', val: n, txt: n, n: k }))]);
+      const evs = achar(c.ev, 4);
+      if (evs.length) grupos.push(['Torneios', evs.map(([n, k]) => ({ tipo: 'ev', val: n, txt: n, n: k }))]);
+      grupos.push(['', [{ tipo: 'q', val: txt, txt: `Buscar “${txt}” em tudo` }]]);
+    }
+    opcoes = grupos.flatMap(g => g[1]);
+    marcada = t ? 0 : -1;
+    let k = 0;
+    sug.innerHTML = grupos.map(([rot, ops]) => (rot ? `<li class="bp-sug-grupo" role="presentation">${esc(rot)}</li>` : '') +
+      ops.map(o => `<li role="option" id="bp-op-${k}" data-op="${k}" aria-selected="${k++ === marcada}"><span>${esc(o.txt)}</span>${o.n ? `<small>${num(o.n)} ${o.n === 1 ? 'partida' : 'partidas'}</small>` : ''}</li>`).join('')).join('');
+    abrirSug(opcoes.length > 0);
+  }
+  function abrirSug(sim) {
+    sug.hidden = !sim;
+    q.setAttribute('aria-expanded', String(sim));
+    if (!sim) q.removeAttribute('aria-activedescendant');
+  }
+  function marcar(k) {
+    marcada = k;
+    for (const li of sug.querySelectorAll('[role=option]')) li.setAttribute('aria-selected', String(+li.dataset.op === k));
+    const li = $('bp-op-' + k);
+    if (li) { q.setAttribute('aria-activedescendant', li.id); li.scrollIntoView({ block: 'nearest' }); }
+  }
+  function escolher(o) {
+    if (!o) return;
+    if (o.tipo === 'j') { if (F.j.length >= 2) F.j[1] = o.val; else F.j.push(o.val); }
+    else if (o.tipo === 'eco') { F.eco = o.val; F.ab = ''; }
+    else F[o.tipo] = o.val;
+    q.value = '';
+    abrirSug(false);
+    filtrar();
+  }
+  let esperaSug = 0;
+  q.addEventListener('focus', () => { querTudo(); sugerir(); });
+  q.addEventListener('input', () => { clearTimeout(esperaSug); esperaSug = setTimeout(sugerir, 120); });
+  q.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (sug.hidden) { sugerir(); return; }
+      marcar((marcada + (e.key === 'ArrowDown' ? 1 : -1) + opcoes.length) % opcoes.length);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (marcada >= 0 && !sug.hidden) escolher(opcoes[marcada]);
+      else if (q.value.trim()) escolher({ tipo: 'q', val: q.value.trim() });
+    } else if (e.key === 'Escape') abrirSug(false);
+    else if (e.key === 'Backspace' && !q.value && F.j.length) { F.j.pop(); if (!F.j.length) F.cor = ''; filtrar(); }
+  });
+  sug.addEventListener('mousedown', e => e.preventDefault()); // não tira o foco da busca
+  sug.addEventListener('click', e => { const li = e.target.closest('[data-op]'); if (li) escolher(opcoes[+li.dataset.op]); });
+  q.addEventListener('blur', () => setTimeout(() => abrirSug(false), 100));
+
+  for (const k of ['cor', 'res', 'elo', 'mes', 'dur', 'ord']) {
+    const s = $('bp-' + k);
+    s.addEventListener('focus', querTudo);
+    s.addEventListener('change', () => { F[k] = s.value; filtrar(); });
+  }
+  $('bp-limpar').addEventListener('click', () => { F = { ...VAZIO, j: [] }; filtrar(); });
+  $('bp-mais').addEventListener('click', () => { mostrando += POR_TELA; desenharLista(); });
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { if (es[0].isIntersecting && !$('bp-mais').hidden) $('bp-mais').click(); }, { rootMargin: '300px' }).observe($('bp-mais'));
+
+  // ── Visor: a partida no tabuleiro ─────────────────────────────
+  const PECA = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
+  let atual = null, jogo = null, pos = 0, girado = false, tocando = 0;
+  const pedacos = new Map();
+
+  async function lances(g) {
+    const arq = `/banco/${g.mes}/${Math.floor(g.i / porArquivo)}.txt`;
+    if (!pedacos.has(arq)) {
+      const p = fetch(arq).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(t => t.split(/\r?\n/));
+      pedacos.set(arq, p);
+      p.catch(() => pedacos.delete(arq));
+    }
+    return (await pedacos.get(arq))[g.i % porArquivo].split(' ');
+  }
+  function pgnDe(g, mv) {
+    const d = String(g.d), data = d.length === 8 ? `${d.slice(0, 4)}.${d.slice(4, 6)}.${d.slice(6, 8)}` : '????.??.??';
+    const cab = [['Event', g.ev], ['Date', data], ['White', g.b], ['Black', g.p], ['Result', RES_PGN[g.r]], ['WhiteElo', g.eb], ['BlackElo', g.ep], ['ECO', g.eco], ['Opening', g.ab]]
+      .filter(([, v]) => v).map(([k, v]) => `[${k} "${String(v).replace(/"/g, "'")}"]`).join('\n');
+    let txt = '';
+    mv.forEach((m, i) => { txt += (i % 2 ? '' : `${i / 2 + 1}. `) + m + ' '; });
+    return `${cab}\n\n${txt}${RES_PGN[g.r]}`;
+  }
+
+  async function mostrar(g, abrirNoCelular = true) {
+    parar();
+    atual = g;
+    for (const b of $('bp-lista').querySelectorAll('button[data-k]')) b.setAttribute('aria-current', String(achadas[+b.dataset.k] === g));
+    if (abrirNoCelular && !largo.matches) abrirVisor();
+    let mv;
+    try { mv = await lances(g); }
+    catch (e) { $('bp-v-vazio').textContent = 'Não consegui baixar essa partida. Confira a internet e toque nela de novo.'; $('bp-v-vazio').hidden = false; $('bp-v-conteudo').hidden = true; return; }
+    if (atual !== g) return;
+    const pgn = pgnDe(g, mv);
+    const p = PGNParser.parsePGN(pgn);
+    jogo = { g, mv, pgn, fens: [PGNParser.INITIAL_FEN, ...p.fensAfter], casas: [null, ...p.moveSquares], sans: p.moves };
+    $('bp-v-aviso').hidden = p.moves.length >= mv.length;
+    $('bp-v-aviso').textContent = `O lance ${Math.floor(p.moves.length / 2) + 1} desta partida veio com erro da transmissão; o tabuleiro vai até ali. A análise usa a partida inteira.`;
+    const jogador = (nome, elo, cor) => `<div class="bp-v-jog"><span style="min-width:0;display:flex;align-items:center"><i class="bp-cor ${cor}" aria-hidden="true"></i><button type="button" data-filtra-j="${esc(nome)}" title="Ver as partidas de ${esc(nome)}">${esc(nome)}</button><span class="bp-elo">${elo || ''}</span></span>`;
+    const r = RES_TXT[g.r].split('-');
+    $('bp-v-cab').innerHTML = jogador(g.b, g.eb, 'br') + `<strong>${g.r === 2 ? '½' : r[0]}</strong></div>` + jogador(g.p, g.ep, 'pr') + `<strong>${g.r === 2 ? '½' : r[1]}</strong></div>` +
+      `<div class="bp-v-info">${g.eco || g.ab ? `<button type="button" class="bp-tag" data-filtra-ab="${esc(g.ab)}" data-filtra-eco="${esc(g.eco)}"><em>${esc(g.eco)}</em>${esc(g.ab || '')}</button>` : ''}<button type="button" class="bp-tag" data-filtra-ev="${esc(g.ev)}">${esc(g.ev)}<small>${dataTxt(g.d)}</small></button></div>`;
+    let html = '';
+    for (let i = 0; i < jogo.sans.length; i += 2) {
+      html += `<span>${i / 2 + 1}.</span><button type="button" data-pos="${i + 1}">${esc(jogo.sans[i])}</button>` + (jogo.sans[i + 1] ? `<button type="button" data-pos="${i + 2}">${esc(jogo.sans[i + 1])}</button>` : '<i></i>');
+    }
+    $('bp-lances').innerHTML = html;
+    $('bp-v-vazio').hidden = true;
+    $('bp-v-conteudo').hidden = false;
+    ir(0);
+  }
+
+  function desenharTab() {
+    const fen = jogo.fens[pos].split(' ')[0], casas = jogo.casas[pos] || {};
+    const linhas = fen.split('/').map(l => l.replace(/\d/g, n => '.'.repeat(+n)));
+    let html = '';
+    for (let a = 0; a < 8; a++) for (let b = 0; b < 8; b++) {
+      const lin = girado ? 7 - a : a, col = girado ? 7 - b : b;
+      const nome = 'abcdefgh'[col] + (8 - lin), pc = linhas[lin][col];
+      const cls = ((lin + col) % 2 ? 'e' : '') + (nome === casas.from || nome === casas.to ? ' u' : '');
+      html += `<div class="${cls}">` +
+        (pc !== '.' ? `<img src="/pieces/${PECA[pc.toLowerCase()]}-${pc === pc.toUpperCase() ? 'w' : 'b'}.svg" alt="" draggable="false">` : '') +
+        (a === 7 ? `<span class="co f">${'abcdefgh'[col]}</span>` : '') + (b === 0 ? `<span class="co r">${8 - lin}</span>` : '') + '</div>';
+    }
+    $('bp-tab').innerHTML = html;
+    $('bp-tab').setAttribute('aria-label', pos ? `Tabuleiro depois de ${Math.ceil(pos / 2)}${pos % 2 ? '.' : '...'} ${jogo.sans[pos - 1]}` : 'Tabuleiro na posição inicial');
+  }
+  function ir(k) {
+    if (!jogo) return;
+    pos = Math.max(0, Math.min(jogo.sans.length, k));
+    desenharTab();
+    const caixa = $('bp-lances');
+    for (const b of caixa.querySelectorAll('button[aria-current]')) b.removeAttribute('aria-current');
+    const b = caixa.querySelector(`[data-pos="${pos}"]`);
+    if (b) {
+      b.setAttribute('aria-current', 'true');
+      // Rola só a caixa dos lances, nunca a página.
+      if (b.offsetTop < caixa.scrollTop || b.offsetTop + b.offsetHeight > caixa.scrollTop + caixa.clientHeight) caixa.scrollTop = b.offsetTop - caixa.clientHeight / 2;
+    } else if (!pos) caixa.scrollTop = 0;
+    if (pos >= jogo.sans.length) parar();
+  }
+  function parar() { clearInterval(tocando); tocando = 0; $('bp-tocar').setAttribute('aria-pressed', 'false'); }
+  function tocar() {
+    if (tocando) { parar(); return; }
+    if (pos >= jogo.sans.length) ir(0);
+    $('bp-tocar').setAttribute('aria-pressed', 'true');
+    tocando = setInterval(() => ir(pos + 1), 900);
+  }
+  document.querySelector('.bp-ctrl').addEventListener('click', e => {
+    const b = e.target.closest('[data-ir]');
+    if (!b || !jogo) return;
+    const acao = b.dataset.ir;
+    if (acao === 'tocar') return tocar();
+    if (acao === 'girar') { girado = !girado; return desenharTab(); }
+    parar();
+    ir({ inicio: 0, voltar: pos - 1, avancar: pos + 1, fim: Infinity }[acao]);
+  });
+  $('bp-lances').addEventListener('click', e => { const b = e.target.closest('[data-pos]'); if (b) { parar(); ir(+b.dataset.pos); } });
+  document.addEventListener('keydown', e => {
+    if (!jogo || e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName)) return;
+    const k = { ArrowLeft: pos - 1, ArrowRight: pos + 1, Home: 0, End: Infinity }[e.key];
+    if (k === undefined) { if (e.key === 'Escape' && $('bp-visor').classList.contains('aberto')) fecharVisor(); return; }
+    e.preventDefault(); parar(); ir(k);
+  });
+  // Nome, abertura ou torneio no visor: vira filtro.
+  $('bp-v-cab').addEventListener('click', e => {
+    const t = e.target.closest('[data-filtra-j],[data-filtra-ab],[data-filtra-ev]');
+    if (!t) return;
+    if (t.dataset.filtraJ) { if (!F.j.includes(t.dataset.filtraJ)) F.j = [t.dataset.filtraJ]; }
+    else if (t.dataset.filtraEv != null) F.ev = t.dataset.filtraEv;
+    else if (t.dataset.filtraAb) { F.ab = t.dataset.filtraAb; F.eco = ''; }
+    else F.eco = t.dataset.filtraEco;
+    if (!largo.matches) fecharVisor();
+    filtrar();
+    $('bp-chips').scrollIntoView({ block: 'center', behavior: 'smooth' });
+  });
+  $('bp-analisar').addEventListener('click', async () => {
+    if (!jogo) return;
+    const { g, mv } = jogo;
+    const d = String(g.d);
+    const headers = { White: g.b, Black: g.p, Result: RES_PGN[g.r], WhiteElo: g.eb, BlackElo: g.ep, Date: d.length === 8 ? `${d.slice(0, 4)}.${d.slice(4, 6)}.${d.slice(6, 8)}` : '' };
+    location.href = await Compartilhar.link({ headers, moves: mv }, pos > 0 ? pos - 1 : null);
+  });
+  $('bp-pgn').addEventListener('click', async () => {
+    if (!jogo) return;
+    const b = $('bp-pgn');
+    try { await navigator.clipboard.writeText(jogo.pgn); b.textContent = 'PGN copiado'; }
+    catch (e) { window.prompt('Copie o PGN:', jogo.pgn); }
+    setTimeout(() => { b.textContent = 'Copiar PGN'; }, 1600);
+  });
+
+  // Celular: o visor cobre a tela; o botão Voltar do aparelho fecha.
+  function abrirVisor() {
+    if ($('bp-visor').classList.contains('aberto')) return;
+    $('bp-visor').classList.add('aberto');
+    document.documentElement.classList.add('bp-travado');
+    history.pushState({ visor: 1 }, '', location.href);
+    $('bp-fechar').focus();
+  }
+  function fecharVisor() { if (history.state && history.state.visor) history.back(); else esconderVisor(); }
+  function esconderVisor() {
+    parar();
+    $('bp-visor').classList.remove('aberto');
+    document.documentElement.classList.remove('bp-travado');
+    $('bp-lista').querySelector('button[aria-current="true"]')?.focus();
+  }
+  addEventListener('popstate', () => { if ($('bp-visor').classList.contains('aberto')) esconderVisor(); });
+  $('bp-fechar').addEventListener('click', fecharVisor);
+
+  $('bp-lista').addEventListener('click', e => {
+    const b = e.target.closest('button[data-k]');
+    if (b) mostrar(achadas[+b.dataset.k]);
+  });
+
+  // ── Início ────────────────────────────────────────────────────
   fetch('/banco/meses.json').then(r => r.json()).then(j => {
     lista = j; porArquivo = j.porArquivo || 500;
-    const anos = [...new Set(j.meses.map(m => m.mes.slice(0, 4)))];
-    $('bp-ano').insertAdjacentHTML('beforeend', anos.map(a => `<option value="${a}">${a}</option>`).join(''));
+    $('bp-mes').insertAdjacentHTML('beforeend', j.meses.map(m => `<option value="${m.mes}">${nomeMes(m.mes)}</option>`).join(''));
+    lerEndereco();
     filtrar();
   }).catch(() => { $('bp-estado').textContent = 'Não consegui carregar o banco. Confira a internet e recarregue a página.'; });
 })();

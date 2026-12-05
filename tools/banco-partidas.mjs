@@ -12,8 +12,10 @@
    apaga os meses que saíram da janela (padrão: os 6 mais recentes).
 
    Gera, por mês:
-     banco/AAAA-MM.json   índice: jogadores, eventos, aberturas e uma
-                          linha curta por partida (é o que a página filtra)
+     banco/AAAA-MM.json   índice: jogadores, eventos, aberturas e uma linha
+                          curta por partida (é o que a página filtra):
+                          [brancas, pretas, resultado 0/1/2, ECO, AAAAMMDD,
+                           elo brancas, elo pretas, evento, abertura, meios-lances]
      banco/AAAA-MM/N.txt  os lances, uma partida por linha, 500 por
                           arquivo (só é baixado ao abrir uma partida)
    e banco/meses.json, a lista dos meses com quantas partidas cada um tem.
@@ -86,10 +88,10 @@ function montarMes(pgn) {
 
   const dic = () => { const lista = [], pos = new Map(); return { lista, de: t => { if (!pos.has(t)) { pos.set(t, lista.length); lista.push(t); } return pos.get(t); } }; };
   const jog = dic(), ev = dic(), ab = dic();
-  const linhas = partidas.map(({ cab }) => [
+  const linhas = partidas.map(({ cab, lances }) => [
     jog.de(cab.White || '?'), jog.de(cab.Black || '?'), RES[cab.Result], cab.ECO || '',
     data({ cab }), +cab.WhiteElo, +cab.BlackElo, ev.de(cab.BroadcastName || cab.Event || ''),
-    ab.de((cab.Opening || '').split(':')[0]),
+    ab.de((cab.Opening || '').split(':')[0]), lances.length,
   ]);
   return { indice: { jogadores: jog.lista, eventos: ev.lista, aberturas: ab.lista, p: linhas }, lances: partidas.map(p => p.lances.join(' ')) };
 }

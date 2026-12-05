@@ -18,3 +18,6 @@ tools/
 
 # Documentos internos do projeto (não fazem parte do site)
 docs/
+
+# Automação do GitHub (atualização mensal do banco de partidas)
+.github/
