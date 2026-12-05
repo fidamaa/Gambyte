@@ -19,7 +19,7 @@ const BoardUI = (() => {
 
   // Estilo das peças (escolhido no quadrinho de aparência; guardado no aparelho).
   // 'classica' = pasta ./pieces/; os outros ficam em ./pieces/<estilo>/.
-  const ESTILOS_PECAS = ['classica', 'chessnut', 'merida', 'spatial', 'fantasy', 'rhosgfx'];
+  const ESTILOS_PECAS = ['classica', 'merida', 'pirouetti', 'chessnut', 'celtic', 'spatial', 'fantasy'];
   let _estilo = 'classica';
   try { const e = localStorage.getItem('gambyte_pecas_v1'); if (ESTILOS_PECAS.includes(e)) _estilo = e; } catch (e) { /* ok */ }
   const _dirPecas = est => est === 'classica' ? 'pieces/' : `pieces/${est}/`;

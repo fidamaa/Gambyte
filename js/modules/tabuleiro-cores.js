@@ -15,12 +15,13 @@
   ];
   // Estilos de peças (arquivos em /pieces/<id>/; créditos em /licencas).
   const PECAS = [
-    { id: 'classica', nome: 'Clássica' },
-    { id: 'chessnut', nome: 'Moderna' },
-    { id: 'merida',   nome: 'Torneio' },
-    { id: 'spatial',  nome: '3D' },
-    { id: 'fantasy',  nome: 'Artística' },
-    { id: 'rhosgfx',  nome: 'Madeira' },
+    { id: 'classica',  nome: 'Clássica' },
+    { id: 'merida',    nome: 'Merida' },
+    { id: 'pirouetti', nome: 'Pirouetti' },
+    { id: 'chessnut',  nome: 'Chessnut' },
+    { id: 'celtic',    nome: 'Celtic' },
+    { id: 'spatial',   nome: 'Spatial' },
+    { id: 'fantasy',   nome: 'Fantasy' },
   ];
   const KEY_PECAS = 'gambyte_pecas_v1';
   const lerPecas = () => { try { const v = localStorage.getItem(KEY_PECAS); return PECAS.some(p => p.id === v) ? v : 'classica'; } catch (e) { return 'classica'; } };
