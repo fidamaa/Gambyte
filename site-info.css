@@ -25,7 +25,7 @@ body[data-site="gambyte"]>.info-nav>.info-links{display:flex;flex-wrap:nowrap;al
 .info-links a[aria-current="page"],.nav-mais.tem-atual .nav-mais-btn{color:#fff;font-weight:600}
 .info-links>a[aria-current="page"]::after,.nav-mais.tem-atual .nav-mais-btn::after{content:"";position:absolute;left:14px;right:14px;bottom:3px;height:2px;border-radius:2px;background:linear-gradient(90deg,#6ee7b4,#14a372)}
 .info-links a:focus-visible,.nav-mais-btn:focus-visible{outline:2px solid #8ff0c4;outline-offset:2px}
-.info-links a.nav-loja{color:#ffd977}.info-links>a.nav-loja[aria-current="page"]{color:#ffd977;background:rgba(232,185,74,.1)}.info-links>a.nav-loja[aria-current="page"]::after{background:linear-gradient(90deg,#ffd977,#c9962f)}
+.info-links a.nav-loja{color:#3fd69a}
 @media(max-width:1279px){.info-links .nav-longo{display:none}}
 .info-links a.nav-loja:not([aria-current]){display:none}
 .nav-mais{position:relative}
@@ -63,7 +63,7 @@ body[data-site="gambyte"]{--ic-coroa:url("data:image/svg+xml,%3Csvg xmlns='http:
 .nav-pro.so-logo,body[data-site="gambyte"] .info-nav-side .btn-premium-header.so-logo{width:38px;min-height:38px;height:38px;padding:0;justify-content:center;border:0;background:none;box-shadow:none}
 .nav-pro.so-logo::before,body[data-site="gambyte"] .info-nav-side .btn-premium-header.so-logo::before{width:32px;height:32px;margin:0;transition:filter .18s}
 .nav-pro.so-logo:hover::before,body[data-site="gambyte"] .info-nav-side .btn-premium-header.so-logo:hover::before{filter:drop-shadow(0 0 8px #3fd69a88)}
-body[data-site="gambyte"] .info-nav .info-brand.marca-pro span{color:#ffd977}
+body[data-site="gambyte"] .info-nav .info-brand.marca-pro span{color:#e9efed}
 /* Botão ☰ (só no celular) */
 .info-menu-btn{display:none}
 .info-menu-btn span{display:block;height:2px;border-radius:2px;background:#e9efed}
@@ -356,28 +356,27 @@ body[data-site="gambyte"]::after{content:"";position:fixed;inset:0;z-index:-2;po
 .perfil-ini{overflow:hidden}.perfil-ini img{width:100%;height:100%;object-fit:cover;display:block}
 
 /* ══════════════════════════════════════════════════════════════
-   PRO EM DOURADO: tudo que é do Gambyte Pro usa o dourado e a logo
+   PRO: tudo que é do Gambyte Pro mostra a logo
    do Pro: o cubo (os 8 bits juntos, /logo-pro.svg). O resto do site
    continua verde.
    Os selos "PRO"/"Pro" viram só a logo (o texto fica para leitores
    de tela).
    ══════════════════════════════════════════════════════════════ */
-:root{--pro-1:#ffd977;--pro-2:#e8b94a;--pro-3:#b8862b;--pro-fundo:linear-gradient(135deg,#ffd977,#e8b94a 55%,#c9962f)}
+:root{--pro-1:#8ff0c4;--pro-2:#3fd69a;--pro-3:#14a372;--pro-fundo:linear-gradient(135deg,#6ee7b4,#14a372)}
 body .tab-pro.tab-pro,body .menu-pro.menu-pro{display:inline-block;width:16px;height:16px;padding:0;margin-left:4px;border:0;border-radius:0;vertical-align:-3px;font-size:0;line-height:0;color:transparent;background:url(/logo-pro.svg?v=2) center/contain no-repeat}
 body .hero-pro .hero-pro-logo{display:block;width:20px;height:20px;flex:none}
 body .tr-topo h2 .tab-pro.tab-pro{width:20px;height:20px;vertical-align:-2px}
 body .lock-icon.lock-icon{width:34px;height:34px;color:transparent;background:url(/logo-pro.svg?v=2) center/contain no-repeat}
 body .lock-icon.lock-icon>*{display:none}
-body .hero-pro.hero-pro{border-color:rgba(232,185,74,.42);background:rgba(232,185,74,.07)}
-body .hero-pro.hero-pro:hover{border-color:rgba(232,185,74,.65);background:rgba(232,185,74,.12)}
+body .hero-pro.hero-pro{border-color:rgba(63,214,154,.42);background:rgba(63,214,154,.07)}
+body .hero-pro.hero-pro:hover{border-color:rgba(63,214,154,.65);background:rgba(63,214,154,.12)}
 body .hero-pro .hero-pro-caixa{border-color:var(--pro-2)}
 body .hero-pro input:checked + .hero-pro-caixa{background:var(--pro-2)}
-body .btn-unlock-premium.btn-unlock-premium,body .foto-lock .btn-primary,body .nav-gaveta-pro .nav-pro{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--pro-fundo);color:#1d1404!important;border-color:#ffd97788;box-shadow:0 3px 14px rgba(232,185,74,.25)}
+body .btn-unlock-premium.btn-unlock-premium,body .foto-lock .btn-primary,body .nav-gaveta-pro .nav-pro{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--pro-fundo);color:#04140d!important;border-color:#8ff0c466;box-shadow:0 3px 14px rgba(63,214,154,.25)}
 body .btn-unlock-premium.btn-unlock-premium::before,body .foto-lock .btn-primary::before,body .nav-gaveta-pro .nav-pro::before{content:"";width:18px;height:18px;flex:none;margin:0;background:url(/logo-pro.svg?v=2) center/contain no-repeat;-webkit-mask:none;mask:none}
-body .pro-badge.pro-badge{color:var(--pro-1);background:rgba(232,185,74,.14);border-color:rgba(232,185,74,.45)}
-body .foto-lock.foto-lock{border-color:rgba(232,185,74,.45);background:rgba(232,185,74,.07)}
+body .pro-badge.pro-badge{color:var(--pro-1);background:rgba(63,214,154,.14);border-color:rgba(63,214,154,.45)}
+body .foto-lock.foto-lock{border-color:rgba(63,214,154,.45);background:rgba(63,214,154,.07)}
 body .foto-lock.foto-lock strong,body .nav-gaveta-pro.nav-gaveta-pro strong,body .home-pro-line a{color:var(--pro-1)}
-body .nav-gaveta-pro.nav-gaveta-pro{border-color:rgba(232,185,74,.35);background:linear-gradient(135deg,#1c1a12,#0f1518)}
-body .hero-pro .hero-pro-txt{color:var(--pro-1)}
+body .nav-gaveta-pro.nav-gaveta-pro{border-color:rgba(63,214,154,.35);background:linear-gradient(135deg,#121e1a,#0f1518)}
 /* Sem os brilhos coloridos de fundo que cada página tinha no ::before */
 html body[data-site="gambyte"]::before{background:none!important}
