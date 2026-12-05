@@ -69,7 +69,7 @@ async function doLogin() {
   btn.disabled = false; btn.textContent = 'Entrar na conta';
   if (res.ok) {
     showToast('Login feito.', 'success');
-    setTimeout(() => window.location.href = 'index.html', 800);
+    setTimeout(() => window.location.href = '/', 800);
   } else {
     showErr('login-error', res.msg);
   }
@@ -107,9 +107,9 @@ async function doLogout() {
 }
 
 // Enter key support
-['login-email','login-password'].forEach(id => {
-  document.getElementById(id)?.addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
-});
+// Entrar: o formulário de verdade (Enter e o botão), para o gerenciador de
+// senhas do navegador oferecer salvar e preencher (também no celular).
+document.getElementById('form-login-f')?.addEventListener('submit', e => { e.preventDefault(); doLogin(); });
 ['reg-name','reg-email','reg-password','reg-confirm'].forEach(id => {
   document.getElementById(id)?.addEventListener('keydown', e => { if(e.key==='Enter') doRegister(); });
 });

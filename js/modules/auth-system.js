@@ -47,6 +47,50 @@ const AuthSystem = (() => {
       }));
       else localStorage.removeItem('gambyte_perfil');
     } catch (e) { /* sem armazenamento */ }
+    if (_session && _session.email) lembrarConta(_session);
+  }
+
+  // Contas que já entraram neste aparelho (para "entrar rápido" no login).
+  // Fica só neste navegador: e-mail, nome e foto. Nunca a senha.
+  const KEY_CONTAS = 'gambyte_contas_v1';
+  function contasSalvas() {
+    try { const l = JSON.parse(localStorage.getItem(KEY_CONTAS) || '[]'); return Array.isArray(l) ? l.filter(c => c && typeof c.email === 'string') : []; }
+    catch (e) { return []; }
+  }
+  function lembrarConta(s) {
+    try {
+      const email = s.email.trim().toLowerCase();
+      const resto = contasSalvas().filter(c => c.email !== email);
+      resto.unshift({ email, nome: s.name || email.split('@')[0], foto: s.foto || '', em: Date.now() });
+      localStorage.setItem(KEY_CONTAS, JSON.stringify(resto.slice(0, 4)));
+    } catch (e) { /* sem armazenamento */ }
+  }
+  function esquecerConta(email) {
+    try { localStorage.setItem(KEY_CONTAS, JSON.stringify(contasSalvas().filter(c => c.email !== email))); } catch (e) { /* ok */ }
+  }
+
+  const _voltar = () => location.origin + '/gambyte-login';
+  // Link de acesso por e-mail (entra sem senha). Só para contas que já existem.
+  async function linkDeAcesso(email) {
+    try {
+      const { error } = await supabaseClient.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: _voltar() } });
+      if (error) return { ok: false, msg: /signups not allowed|not found|user not/i.test(error.message || '') ? 'Não há conta com esse e-mail. Crie uma na aba Cadastrar.' : _friendlyError(error) };
+      return { ok: true };
+    } catch (err) { return { ok: false, msg: _friendlyError(err) }; }
+  }
+  async function esqueciSenha(email) {
+    try {
+      const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: _voltar() });
+      if (error) return { ok: false, msg: _friendlyError(error) };
+      return { ok: true };
+    } catch (err) { return { ok: false, msg: _friendlyError(err) }; }
+  }
+  async function novaSenha(senha) {
+    try {
+      const { error } = await supabaseClient.auth.updateUser({ password: senha });
+      if (error) return { ok: false, msg: _friendlyError(error) };
+      return { ok: true };
+    } catch (err) { return { ok: false, msg: _friendlyError(err) }; }
   }
 
   // Chama cb toda vez que login/logout ou o status premium mudar. Chama
@@ -233,6 +277,7 @@ const AuthSystem = (() => {
 
   return {
     register, login, logout, currentSession, isPremium, setLinkedAccounts,
+    contasSalvas, esquecerConta, linkDeAcesso, esqueciSenha, novaSenha,
     onChange, isReady, escapeHTML, abrirStripe, sincronizarStripe,
   };
 })();

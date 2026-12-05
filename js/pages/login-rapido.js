@@ -1,0 +1,147 @@
+/* Entrar rápido (página de login).
+   - Contas que já entraram neste aparelho aparecem em cima do formulário:
+     um toque escolhe a conta, e só falta a senha (o navegador costuma
+     preencher) ou pedir o link de acesso por e-mail.
+   - "Entrar sem senha": manda um link de acesso para o e-mail da conta.
+   - "Esqueci minha senha": manda o link para criar uma senha nova; ao
+     voltar por ele, a página mostra o formulário da senha nova.
+   A lista fica só neste navegador (e-mail, nome e foto; nunca a senha).
+   Depende de: auth-system.js, gambyte-login-1.js (showErr, showSuc, hideErr,
+   showToast, switchTab). */
+(function () {
+  const $ = id => document.getElementById(id);
+  const esc = v => AuthSystem.escapeHTML(v);
+  const emailInp = $('login-email'), senhaInp = $('login-password');
+  let escolhida = null;
+
+  function iniciais(nome) { return (nome || '?').trim().charAt(0).toUpperCase(); }
+  function avatar(c) {
+    return c.foto && /^https:\/\//.test(c.foto)
+      ? `<img src="${esc(c.foto)}" alt="" referrerpolicy="no-referrer">`
+      : esc(iniciais(c.nome || c.email));
+  }
+
+  function desenharContas() {
+    const caixa = $('contas-salvas'), lista = $('cs-lista');
+    const contas = AuthSystem.contasSalvas();
+    if (!caixa || !contas.length || escolhida) { if (caixa) caixa.hidden = true; return; }
+    lista.innerHTML = contas.map(c => `
+      <div class="cs-item">
+        <button type="button" class="cs-conta" data-email="${esc(c.email)}">
+          <span class="ce-av">${avatar(c)}</span>
+          <span class="ce-txt"><b>${esc(c.nome || c.email.split('@')[0])}</b><small>${esc(c.email)}</small></span>
+          <span class="cs-seta" aria-hidden="true">›</span>
+        </button>
+        <button type="button" class="cs-esquecer" data-esquecer="${esc(c.email)}" title="Tirar desta lista" aria-label="Tirar ${esc(c.email)} desta lista">×</button>
+      </div>`).join('');
+    caixa.hidden = false;
+  }
+
+  function escolher(email) {
+    const c = AuthSystem.contasSalvas().find(x => x.email === email);
+    if (!c) return;
+    escolhida = c;
+    emailInp.value = c.email;
+    $('grupo-email').hidden = true;
+    $('ce-av').innerHTML = avatar(c);
+    $('ce-nome').textContent = c.nome || c.email.split('@')[0];
+    $('ce-email').textContent = c.email;
+    $('conta-escolhida').hidden = false;
+    $('contas-salvas').hidden = true;
+    $('login-sub').textContent = 'Digite a senha, ou entre sem senha com o link no e-mail.';
+    hideErr('login-error');
+    senhaInp.focus();
+  }
+
+  function trocar() {
+    escolhida = null;
+    emailInp.value = '';
+    $('grupo-email').hidden = false;
+    $('conta-escolhida').hidden = true;
+    $('login-sub').textContent = 'Entre com sua conta para acessar análises completas.';
+    desenharContas();
+    emailInp.focus();
+  }
+
+  $('cs-lista')?.addEventListener('click', e => {
+    const x = e.target.closest('[data-esquecer]');
+    if (x) { AuthSystem.esquecerConta(x.dataset.esquecer); desenharContas(); return; }
+    const b = e.target.closest('[data-email]');
+    if (b) escolher(b.dataset.email);
+  });
+  $('ce-trocar')?.addEventListener('click', trocar);
+
+  function emailAtual() {
+    const v = emailInp.value.trim();
+    if (!v || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) {
+      showErr('login-error', 'Digite o seu e-mail primeiro.');
+      $('grupo-email').hidden = false;
+      emailInp.focus();
+      return '';
+    }
+    return v;
+  }
+
+  async function comBotao(btn, texto, fn) {
+    const original = btn.innerHTML;
+    btn.disabled = true; btn.textContent = texto;
+    try { return await fn(); } finally { btn.disabled = false; btn.innerHTML = original; }
+  }
+
+  $('btn-link-acesso')?.addEventListener('click', async e => {
+    hideErr('login-error'); $('login-success').classList.remove('visible');
+    const email = emailAtual();
+    if (!email) return;
+    const r = await comBotao(e.currentTarget, 'Enviando…', () => AuthSystem.linkDeAcesso(email));
+    if (r.ok) showSuc('login-success', `Pronto! Mandamos um link de acesso para ${email}. Abra o e-mail neste aparelho e toque no link para entrar.`);
+    else showErr('login-error', r.msg);
+  });
+
+  $('btn-esqueci')?.addEventListener('click', async e => {
+    hideErr('login-error'); $('login-success').classList.remove('visible');
+    const email = emailAtual();
+    if (!email) return;
+    const r = await comBotao(e.currentTarget, 'Enviando…', () => AuthSystem.esqueciSenha(email));
+    if (r.ok) showSuc('login-success', `Mandamos um link para ${email}. Ele abre esta página para você criar uma senha nova.`);
+    else showErr('login-error', r.msg);
+  });
+
+  // Voltou pelo link de "Esqueci minha senha": formulário da senha nova.
+  let recuperando = false;
+  function mostrarNovaSenha() {
+    recuperando = true;
+    setTimeout(() => {
+      document.querySelectorAll('.form-panel').forEach(p => p.classList.remove('active'));
+      $('form-nova-senha').classList.add('active');
+      $('auth-tabs').style.display = 'none';
+      $('auth-forms').style.display = '';
+      $('logged-in-panel').classList.remove('visible');
+      const s = AuthSystem.currentSession();
+      if (s) $('nova-email').value = s.email;
+      $('nova-senha').focus();
+    }, 50);
+  }
+  supabaseClient.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') mostrarNovaSenha(); });
+  // O evento pode ter saído antes deste arquivo carregar: o link traz type=recovery.
+  if (/type=recovery/.test(location.hash + location.search)) mostrarNovaSenha();
+  // Enquanto cria a senha nova, o painel "Minha conta" não toma a frente.
+  AuthSystem.onChange(() => {
+    if (!recuperando) return;
+    $('auth-tabs').style.display = 'none';
+    $('auth-forms').style.display = '';
+    $('logged-in-panel').classList.remove('visible');
+  });
+  $('form-nova-f')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    hideErr('nova-error');
+    const senha = $('nova-senha').value;
+    if (senha.length < 12) { showErr('nova-error', 'Use uma senha de pelo menos 12 caracteres.'); return; }
+    const r = await comBotao($('btn-nova'), 'Salvando…', () => AuthSystem.novaSenha(senha));
+    if (!r.ok) { showErr('nova-error', r.msg); return; }
+    recuperando = false;
+    showToast('Senha nova salva. Você já está na sua conta.', 'success');
+    setTimeout(() => { location.href = '/'; }, 900);
+  });
+
+  desenharContas();
+})();
