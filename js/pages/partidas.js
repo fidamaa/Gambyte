@@ -110,6 +110,7 @@
     mostrando = POR_TELA;
     desenharLista();
     desenharFicha();
+    desenharExplorar();
     if (largo.matches && achadas.length && (!atual || !achadas.includes(atual))) mostrar(achadas[0], false);
   }
 
@@ -144,6 +145,8 @@
     if (!temJog && (F.res === 'v' || F.res === 'r')) F.res = '';
     for (const k of ['cor', 'res', 'elo', 'mes', 'dur', 'ord']) $('bp-' + k).value = F[k];
     $('bp-limpar').hidden = !algumFiltro();
+    const nSel = ['cor', 'res', 'elo', 'mes', 'dur'].filter(k => F[k]).length + (F.ord !== 'rec' ? 1 : 0);
+    $('bp-filtros-btn').textContent = nSel ? `Filtros e ordem (${nSel})` : 'Filtros e ordem';
   }
 
   const dataTxt = d => { const s = String(d); return s.length === 8 && +s.slice(4, 6) ? `${s.slice(6, 8)}/${s.slice(4, 6)}/${s.slice(0, 4)}` : s.slice(0, 4); };
@@ -162,6 +165,48 @@
       `<span class="bp-ev">${g.eco ? `<span class="bp-eco">${esc(g.eco)}</span>` : ''}${esc(g.ab || '')}${g.ab ? ' · ' : ''}${esc(g.ev)}${g.n ? ` · ${Math.ceil(g.n / 2)} lances` : ''}</span></button></li>`).join('');
     $('bp-mais').hidden = achadas.length <= mostrando;
   }
+
+  // Explorar: atalhos e destaques do mês mais novo (já baixado), só sem filtro.
+  async function desenharExplorar() {
+    const caixa = $('bp-explorar');
+    if (algumFiltro()) { caixa.hidden = true; return; }
+    const mes = lista.meses[0].mes, doMes = await carregarMes(mes);
+    if (algumFiltro()) return;
+    const contar = (chaves) => { const m = new Map(); chaves.forEach(k => k && m.set(k, (m.get(k) || 0) + 1)); return [...m].sort((a, b) => b[1] - a[1]); };
+    const elo = new Map();
+    for (const g of doMes) { elo.set(g.b, Math.max(elo.get(g.b) || 0, g.eb)); elo.set(g.p, Math.max(elo.get(g.p) || 0, g.ep)); }
+    const fortes = [...elo].sort((a, b) => b[1] - a[1]).slice(0, 10);
+    const evs = contar(doMes.map(g => g.ev)).slice(0, 6), abs = contar(doMes.map(g => g.ab)).slice(0, 8);
+    const tag = (attr, val, txt, extra) => `<button type="button" class="bp-tag" ${attr}="${esc(val)}">${esc(txt)}${extra ? `<small>${extra}</small>` : ''}</button>`;
+    caixa.innerHTML = `<h2 id="bp-exp-t">Explorar</h2><p>Não sabe por onde começar? Toque num atalho, num jogador, torneio ou abertura.</p>` +
+      `<div class="bp-atalhos">${[['sorte', 'Partida aleatória'], ['elite', 'Só jogadores 2700+'], ['curtas', 'Partidas curtas'], ['pretas', 'Vitórias das pretas'], ['longas', 'As mais longas']]
+        .map(([k, t]) => `<button type="button" class="bp-atalho" data-atalho="${k}">${t}</button>`).join('')}</div>` +
+      `<div class="bp-exp-grupo"><h3>Jogadores mais fortes de ${nomeMes(mes).toLowerCase()}</h3><div>${fortes.map(([n, e]) => tag('data-j', n, n, e)).join('')}</div></div>` +
+      `<div class="bp-exp-grupo"><h3>Torneios do mês</h3><div>${evs.map(([n, k]) => tag('data-ev', n, n, k)).join('')}</div></div>` +
+      `<div class="bp-exp-grupo"><h3>Aberturas mais jogadas</h3><div>${abs.map(([n, k]) => tag('data-ab', n, n, k)).join('')}</div></div>`;
+    caixa.hidden = false;
+  }
+  $('bp-explorar').addEventListener('click', e => {
+    const b = e.target.closest('[data-atalho],[data-j],[data-ev],[data-ab]');
+    if (!b) return;
+    const d = b.dataset;
+    if (d.atalho === 'sorte') {
+      const g = achadas[Math.floor(Math.random() * achadas.length)];
+      if (g) { mostrar(g); if (largo.matches) $('bp-visor').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+      return;
+    }
+    if (d.atalho) Object.assign(F, { elite: { elo: '2700' }, curtas: { dur: 'c' }, pretas: { res: 'p' }, longas: { ord: 'lon' } }[d.atalho]);
+    else if (d.j) F.j = [d.j];
+    else if (d.ev) F.ev = d.ev;
+    else F.ab = d.ab;
+    filtrar();
+  });
+
+  // Celular: os filtros ficam recolhidos atrás de um botão.
+  $('bp-filtros-btn').addEventListener('click', () => {
+    const aberto = $('bp-filtros').classList.toggle('aberto');
+    $('bp-filtros-btn').setAttribute('aria-expanded', String(aberto));
+  });
 
   // Ficha: um jogador (placar, aberturas, torneios) ou o confronto de dois.
   function desenharFicha() {
