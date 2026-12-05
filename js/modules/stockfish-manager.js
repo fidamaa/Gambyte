@@ -440,7 +440,10 @@ const StockfishManager = (() => {
         const scoreMatch   = data.match(/score (cp|mate) (-?\d+)/);
         const depthMatch   = data.match(/\bdepth (\d+)\b/);
         const pvLineMatch  = data.match(/\spv\s(.+)$/);
-        if (pvNum === 1 && scoreMatch && pvLineMatch) {
+        // Busca ao vivo com várias linhas: as linhas 2+ também avisam, para
+        // as setas alternativas aparecerem logo depois da melhor, sem
+        // esperar a busca terminar (vão se ajustando a cada profundidade).
+        if (scoreMatch && pvLineMatch && (pvNum === 1 || (slot.item && slot.item.live))) {
           const type  = scoreMatch[1];
           const val   = parseInt(scoreMatch[2]);
           const depth = depthMatch ? parseInt(depthMatch[1]) : 0;
@@ -450,8 +453,12 @@ const StockfishManager = (() => {
           else cpVal = val;
           const pv = pvLineMatch[1].trim().split(/\s+/);
           if (firstMove) {
-            try { slot.onUpdate({ bestMove: firstMove, eval: cpVal, mateN, depth, pv }); }
-            catch (err) { console.warn('[Stockfish] erro em onUpdate:', err && err.message); }
+            (slot.vivas || (slot.vivas = []))[pvNum - 1] = { uci: firstMove, ev: cpVal };
+            if (pvNum === 1) slot.u1 = { bestMove: firstMove, eval: cpVal, mateN, depth, pv };
+            if (slot.u1) {
+              try { slot.onUpdate({ ...slot.u1, linhas: slot.vivas.filter(Boolean) }); }
+              catch (err) { console.warn('[Stockfish] erro em onUpdate:', err && err.message); }
+            }
           }
         }
       }
@@ -515,6 +522,7 @@ const StockfishManager = (() => {
     const movetime = item.travaAuto ? _travaPara(depth, slot.kind, item.movetime) : item.movetime;
     slot.onUpdate = onUpdate || null;
     slot.lines = [];
+    slot.vivas = []; slot.u1 = null;
     const movesSuffix = (movesUCI && movesUCI.length) ? ` moves ${movesUCI.join(' ')}` : '';
     // Prazo da busca para o vigia: com movetime, ele mais uma folga; só por
     // profundidade, um teto. Passou do prazo: pede o resultado ('stop').

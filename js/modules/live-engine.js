@@ -163,6 +163,8 @@ const LiveEngine = (() => {
       const pr = StockfishManager.analyzeLive(hist ? hist.inicio : fen, profundidade, u => {
         if (tok !== token || !u || !u.pv || !u.pv.length) return;
         const res = { cp: u.eval, pv: u.pv, depth: u.depth };
+        // Alternativas já durante a busca (ver StockfishManager.handleMessage).
+        if (alts && u.linhas && u.linhas.length > 1) { res.alts = u.linhas; res.pedido = u.linhas.length; }
         ultimo = res;
         guardar(k, res);
         mostrar(fen, res, false);
