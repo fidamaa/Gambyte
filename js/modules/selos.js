@@ -2,7 +2,8 @@
    Um círculo na cor da classificação com o símbolo do xadrez: !! brilhante,
    ! ótimo, estrela melhor lance, + excelente, check boa, ?! imprecisão,
    ? erro, x chance perdida, ?? gafe e um livro para lance de livro.
-   Vetor (SVG) desenhado aqui mesmo: nítido em qualquer tamanho.
+   Vetor (SVG) liso, desenhado aqui mesmo (os sinais também): nítido em
+   qualquer tamanho.
    Selos.svg(cls, tamanho) devolve o <svg> com o nome no title (leitor de
    tela e dica ao passar o mouse). */
 const Selos = (() => {
@@ -22,40 +23,31 @@ const Selos = (() => {
     miss: ['traco', 'x'], blunder: ['texto', '??']
   };
   const TINTA = '#0b0f0e';
-  let seq = 0;
-  // Animações do brilho (uma vez só por página).
-  if (!document.getElementById('selos-css')) {
-    const st = document.createElement('style');
-    st.id = 'selos-css';
-    st.textContent = `
-.selo{overflow:visible}
-.selo .selo-luz{transform-origin:12px 12px;transform-box:view-box;animation:selo-luz .6s cubic-bezier(.3,.6,.3,1) .05s both}
-@keyframes selo-luz{0%{opacity:0;transform:rotate(25deg) translateX(0)}15%{opacity:.12}75%{opacity:.12}100%{opacity:0;transform:rotate(25deg) translateX(34px)}}
-@media (prefers-reduced-motion:reduce){.selo .selo-luz{animation:none;opacity:0}}`;
-    (document.head || document.documentElement).appendChild(st);
-  }
+  // ! e ? desenhados em vetor (não em texto): nítidos a 16 px, sem depender da fonte.
+  // Centro do selo em (12,12); s escala o sinal para caber dois lado a lado.
+  const EXC = (x, s) => `<g transform="translate(${x} 12) scale(${s})"><path d="M0 -5.4v6" fill="none" stroke="${TINTA}" stroke-width="2.8" stroke-linecap="round"/><circle cy="4.9" r="1.6" fill="${TINTA}"/></g>`;
+  const INT = (x, s) => `<g transform="translate(${x} 12) scale(${s})"><path d="M-2.9 -3.1a2.95 2.95 0 1 1 4.1 2.7c-.8.4-1.2 1-1.2 1.8v.5" fill="none" stroke="${TINTA}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cy="4.9" r="1.6" fill="${TINTA}"/></g>`;
+  const SINAL = {
+    '!!': EXC(9.2, .9) + EXC(14.8, .9),
+    '!': EXC(12, 1),
+    '?': INT(12.2, 1),
+    '??': INT(8.9, .8) + INT(15.5, .8),
+    '?!': INT(9.7, .82) + EXC(15.6, .86),
+    '+': `<path d="M12 7v10M7 12h10" fill="none" stroke="${TINTA}" stroke-width="2.8" stroke-linecap="round"/>`
+  };
   const nome = cls => (typeof MoveClassifier !== 'undefined' && MoveClassifier.LABELS[cls]) || cls;
 
+  // Selo liso: círculo na cor da classificação e o sinal em tinta escura.
   function svg(cls, tamanho = 18) {
     const s = SIMBOLO[cls];
     if (!s) return '';
     const [tipo, v] = s;
     let g;
-    if (tipo === 'texto') {
-      g = `<text x="12" y="12.6" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono',monospace" font-weight="800" font-size="${v.length === 1 ? 13 : 10.5}" letter-spacing="-0.6" fill="${TINTA}">${v}</text>`;
-    } else if (tipo === 'cheio') {
-      g = `<path d="${P[v]}" transform="translate(4.2 4.4) scale(.65)" fill="${TINTA}"/>`;
-    } else {
-      g = `<path d="${P[v]}" transform="translate(4.2 4.2) scale(.65)" fill="none" stroke="${TINTA}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
-    }
-    // Brilho: luz suave vinda do alto à esquerda, aro claro e um reflexo
-    // fraco que passa uma vez quando o selo aparece e some.
-    const n = ++seq;
-    return `<svg class="selo selo-${cls}" width="${tamanho}" height="${tamanho}" viewBox="0 0 24 24" overflow="visible" role="img" aria-label="${nome(cls)}"><title>${nome(cls)}</title>` +
-      `<defs><radialGradient id="sl${n}" cx=".34" cy=".26" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".42" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></radialGradient><clipPath id="sc${n}"><circle cx="12" cy="12" r="11.5"/></clipPath></defs>` +
-      `<circle cx="12" cy="12" r="11.5" fill="${COR[cls]}"/><circle cx="12" cy="12" r="11.5" fill="url(#sl${n})"/>` +
-      `<g clip-path="url(#sc${n})"><rect class="selo-luz" x="-14" y="-6" width="7" height="36" fill="#fff" opacity="0" transform="rotate(25 12 12)"/></g>` +
-      `<circle cx="12" cy="12" r="11" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1"/>${g}</svg>`;
+    if (tipo === 'texto') g = SINAL[v];
+    else if (tipo === 'cheio') g = `<path d="${P[v]}" transform="translate(4.2 4.4) scale(.65)" fill="${TINTA}"/>`;
+    else g = `<path d="${P[v]}" transform="translate(4.2 4.2) scale(.65)" fill="none" stroke="${TINTA}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+    return `<svg class="selo selo-${cls}" width="${tamanho}" height="${tamanho}" viewBox="0 0 24 24" role="img" aria-label="${nome(cls)}"><title>${nome(cls)}</title>` +
+      `<circle cx="12" cy="12" r="11.5" fill="${COR[cls]}"/>${g}</svg>`;
   }
 
   // Preenche os [data-selo="cls"] que já estão na página (legenda).

@@ -44,11 +44,11 @@ for r in linhas:
 def compacto(r):
     return [r['PuzzleId'], r['FEN'], r['Moves'], r['_r'], ' '.join(r['_t'])]
 
-# ── Treino: até 140 por faixa de 100 pontos, de 400 a 2799, variando o tema principal
+# ── Treino: até 140 por faixa de 100 pontos, de 400 a 2999, variando o tema principal
 POR_FAIXA = 140
 faixas = defaultdict(list)
 for r in linhas:
-    if 400 <= r['_r'] < 2800 and r['_t']:
+    if 400 <= r['_r'] < 3000 and r['_t']:
         faixas[r['_r'] // 100].append(r)
 escolhidos, usados = [], set()
 for f in sorted(faixas):

@@ -645,3 +645,4 @@ body.em-analise .lances-vazio{display:none}
   .hero-topo{flex-direction:column; align-items:stretch; gap:8px}
   .hero-topo>.hero-atalhos{flex-direction:row; flex-wrap:wrap; max-width:none}
 }
+.classification-legend .legend-label>span:not(.legend-selo){color:#dfe7e4!important}
