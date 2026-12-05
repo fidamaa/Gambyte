@@ -44,6 +44,7 @@ const AuthSystem = (() => {
         nome: _session.name || (_session.email || '').split('@')[0],
         pro: isPremium(),
         foto: _session.foto || '',
+        linked: _session.linked || {},
       }));
       else localStorage.removeItem('gambyte_perfil');
     } catch (e) { /* sem armazenamento */ }
