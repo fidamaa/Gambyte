@@ -70,7 +70,11 @@ const UIController = (() => {
     // teto generoso, não um selo pequeno perdido ao lado dos outros painéis.
     const panel = document.querySelector('.board-panel');
     const width = panel && panel.clientWidth ? panel.clientWidth : Math.min(window.innerWidth - 32, 560);
-    const available = Math.max(160, width - 48);
+    // 48 = barra de avaliação; mais a coluna de ferramentas, quando ela fica
+    // ao lado (painel largo). No painel estreito ela vai para baixo.
+    const ferr = document.getElementById('tab-ferr');
+    const lado = ferr && getComputedStyle(ferr).flexDirection === 'column' ? ferr.offsetWidth + 8 : 0;
+    const available = Math.max(160, width - 48 - lado);
     // No computador, o tabuleiro inteiro cabe na tela quando a página rola
     // até a análise (a abertura fica acima; descontamos barra e placar).
     const alturaUtil = window.innerWidth > 760 ? Math.max(320, window.innerHeight - 170) : 9999;
