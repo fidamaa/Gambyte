@@ -24,8 +24,8 @@
   const svg = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
   const PAGINAS = [
     { id: 'analisar', href: '/', nome: 'Analisar partida', aba: 'Analisar' },
-    { id: 'jogar', href: '/jogar', nome: 'Jogar contra o bot', aba: 'Jogar' },
     { id: 'puzzles', href: '/puzzles', nome: 'Puzzles', aba: 'Puzzles' },
+    { id: 'jogar', href: '/jogar', nome: 'Jogar contra o bot', aba: 'Jogar' },
     { id: 'dna', href: '/dna', nome: 'Seu DNA no xadrez', aba: 'DNA' },
     { id: 'aprender', href: '/aprender/', nome: 'Aprender xadrez', aba: 'Aprender' },
     { id: 'como-usar', href: '/como-usar', nome: 'Guia de análise', mais: true },
