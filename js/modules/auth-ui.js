@@ -36,7 +36,9 @@ const AuthUI = (() => {
     // Update pro toggle
     const proToggle = document.getElementById('pro-deep-toggle');
     if (proToggle) {
+      // Análise Profunda é automática para quem é Pro (sem botão).
       proToggle.disabled = !AuthSystem.isPremium();
+      proToggle.checked = AuthSystem.isPremium();
     }
     // Update premium gates in insights
     InsightsUI.updatePremiumGates();

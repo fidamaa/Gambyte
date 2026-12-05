@@ -939,9 +939,14 @@ const UIController = (() => {
     }
     els.progressFill.style.width = pct.toFixed(1) + '%';
     _avisar('gambyte:progresso', { phase, depth, deep: !!deep });
-    els.progressTitle.textContent = phase === 1
-      ? `Leitura rápida · profundidade ${depth}`
-      : deep ? `Análise Profunda · profundidade ${depth}` : `Refinamento · profundidade ${depth}`;
+    // "Etapa N de M" com o nome da etapa: a leitura rápida e uma por passada.
+    const nEtapas = (data.passCount || 0) + 1;
+    const nAgora = phase === 1 ? 1 : Math.min(nEtapas, (data.pass || 0) + 2);
+    const nome = phase === 1 ? 'Leitura rápida de todos os lances'
+      : deep ? 'Análise profunda dos lances difíceis'
+      : (data.pass || 0) === 0 ? 'Revisão dos lances' : 'Confirmação dos lances';
+    els.progressTitle.textContent = phase === 1 && !data.passCount
+      ? `Etapa 1 · ${nome}` : `Etapa ${nAgora} de ${nEtapas} · ${nome}`;
     els.progressDepth.textContent = liveDepth ? `profundidade ${liveDepth} de ${depth}` : `profundidade ${depth}`;
     els.progressMoves.textContent = phase === 1
       ? `${done} de ${total} lances`
