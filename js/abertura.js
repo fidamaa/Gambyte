@@ -1,8 +1,8 @@
 /* Abertura da página inicial (vinheta de marca, ~3 s).
    A logo é um byte: 8 bits em 2 linhas de 4, com o bit do canto aceso.
-   O byte surge bit a bit e pisca o bit aceso; então ele vira casas de
-   tabuleiro e se abre para o lado (2 bytes), para cima (4 bytes) e para
-   cima de novo (8 bytes = 64 casas). O tabuleiro pronto voa até o lugar
+   O byte surge bit a bit e pisca o bit aceso; então ele se copia para o
+   lado (2 bytes), para cima (4 bytes) e para cima de novo (8 bytes = 64
+   bits); só com tudo pronto os 64 bits viram as casas do tabuleiro. O tabuleiro pronto voa até o lugar
    do tabuleiro da página, nas cores que a pessoa escolheu em "Cor do
    tabuleiro", e o tabuleiro de verdade assume.
 
@@ -57,9 +57,10 @@
   var BIT = '#3fd69a', BIT2 = '#14a372', ACESO = '#8ff0c4';
 
   // Tempos (ms)
-  var T0 = 100, PASSO_BIT = 55;
-  var T_LADO = 950, T_CIMA1 = 1330, T_CIMA2 = 1710, ABRE = 380;
-  var T_VOO = 2300, VOO = 800;
+  var T0 = 100, PASSO_BIT = 48;
+  var T_LADO = 800, T_CIMA1 = 1110, T_CIMA2 = 1420, ABRE = 340;
+  var T_TAB = 1850;   // os 64 bits prontos viram tabuleiro
+  var T_VOO = 2500, VOO = 760;
   var SUAVE = 'cubic-bezier(.25,.1,.25,1)';
 
   function rodarVinheta() {
@@ -89,35 +90,33 @@
       var q = document.createElement('i');
       q.style.left = (c * 12.5) + '%';
       q.style.top = (r * 12.5) + '%';
-      var casa = (r + c) % 2 === 0 ? cores[0] : cores[1];
       tab.appendChild(q);
-      var noByte = r >= 6 && c < 4;
-      if (noByte) {
-        // o byte: bit a bit, com o bit do canto aceso, que pisca
-        var aceso = r === 6 && c === 3;
-        var corBit = aceso ? ACESO : (r === 6 ? BIT : BIT2);
+      // cada byte é igual à logo: linha de cima verde, de baixo escura, bit do canto aceso
+      var aceso = r % 2 === 0 && c % 4 === 3;
+      var corBit = aceso ? ACESO : (r % 2 === 0 ? BIT : BIT2);
+      var bit = { opacity: 1, transform: 'scale(.83)', background: corBit, borderRadius: '20%' };
+      if (r >= 6 && c < 4) {
+        // o primeiro byte: bit a bit, e o bit aceso pisca
         var i = ordemByte.indexOf(c + ',' + r);
-        anima(q, [{ opacity: 0, transform: 'scale(.5)', background: corBit, borderRadius: '20%' },
-                  { opacity: 1, transform: 'scale(.83)', background: corBit, borderRadius: '20%' }],
-          { duration: 260, delay: T0 + i * PASSO_BIT, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' });
+        anima(q, [{ opacity: 0, transform: 'scale(.5)', background: corBit, borderRadius: '20%' }, bit],
+          { duration: 240, delay: T0 + i * PASSO_BIT, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' });
         if (aceso) {
           anima(q, [{ filter: 'brightness(1)' }, { filter: 'brightness(1.5) drop-shadow(0 0 6px #8ff0c4)' }, { filter: 'brightness(1)' }],
-            { duration: 420, delay: T0 + 8 * PASSO_BIT + 140, easing: 'ease-in-out' });
+            { duration: 380, delay: T0 + 8 * PASSO_BIT + 120, easing: 'ease-in-out' });
         }
-        // vira casa do tabuleiro quando o primeiro "leque" se abre
-        anima(q, [{ opacity: 1, transform: 'scale(.83)', background: corBit, borderRadius: '20%' },
-                  { opacity: 1, transform: 'scale(1)', background: casa, borderRadius: '0%' }],
-          { duration: ABRE, delay: T_LADO, easing: SUAVE, fill: 'forwards' });
       } else {
-        // as outras casas só aparecem, em leque a partir do que já existe
+        // as cópias só aparecem, em leque: para o lado e duas vezes para cima
         var t, ordem;
-        if (r >= 6) { t = T_LADO; ordem = c - 4; }          // para o lado, coluna a coluna
-        else if (r >= 4) { t = T_CIMA1; ordem = 5 - r; }    // para cima, linha a linha
+        if (r >= 6) { t = T_LADO; ordem = c - 4; }          // coluna a coluna
+        else if (r >= 4) { t = T_CIMA1; ordem = 5 - r; }    // linha a linha
         else { t = T_CIMA2; ordem = 3 - r; }
-        q.style.background = casa;
-        anima(q, [{ opacity: 0, transform: 'scale(.92)' }, { opacity: 1, transform: 'scale(1)' }],
-          { duration: ABRE - 80, delay: t + ordem * 40, easing: SUAVE, fill: 'both' });
+        anima(q, [{ opacity: 0, transform: 'scale(.76)', background: corBit, borderRadius: '20%' }, bit],
+          { duration: ABRE - 80, delay: t + ordem * 35, easing: SUAVE, fill: 'both' });
       }
+      // com os 8 bytes prontos, tudo vira tabuleiro numa onda em diagonal
+      var casa = (r + c) % 2 === 0 ? cores[0] : cores[1];
+      anima(q, [bit, { opacity: 1, transform: 'scale(1)', background: casa, borderRadius: '0%' }],
+        { duration: 360, delay: T_TAB + (c + 7 - r) * 14, easing: SUAVE, fill: 'forwards' });
     }
 
     // O tabuleiro voa até o lugar do tabuleiro da página e o de verdade assume.
@@ -149,7 +148,7 @@
 
     if (teste) {
       todas.forEach(function (a) { a.pause(); a.currentTime = 0; });
-      window.aberturaInfo = { tabuleiroPronto: T_CIMA2 + ABRE + 160, voo: T_VOO, fim: T_VOO + VOO + 420 };
+      window.aberturaInfo = { tabuleiroPronto: T_TAB + 14 * 14 + 360, voo: T_VOO, fim: T_VOO + VOO + 420 };
       window.abertura = function (t) {
         todas.forEach(function (a) { a.currentTime = t; });
         if (t >= T_VOO) saida().forEach(function (a) { a.pause(); a.currentTime = t - T_VOO; });
