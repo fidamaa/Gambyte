@@ -259,7 +259,7 @@
     modalApp.className = 'app-modal-fundo';
     modalApp.innerHTML = `<div class="app-modal" role="dialog" aria-modal="true" aria-labelledby="app-modal-t">
       <button type="button" class="app-modal-x" aria-label="Fechar">${svg('fechar')}</button>
-      <img src="/icone-192.png" alt="" width="64" height="64" class="app-modal-icone">
+      <img src="/icone-v2-192.png" alt="" width="64" height="64" class="app-modal-icone">
       <h2 id="app-modal-t">Baixar o app do Gambyte</h2>
       <p class="app-modal-sub">Grátis, sem loja e sem ocupar espaço: o Gambyte ganha um ícone na tela e abre em tela cheia, como qualquer app.</p>
       <ol class="app-passos">${passos().map(p => `<li>${p}</li>`).join('')}</ol>
@@ -293,15 +293,26 @@
     faixa = null;
     document.body.classList.remove('com-faixa-app');
   }
+  // Nunca por cima do tabuleiro: com um tabuleiro na tela, espera a pessoa
+  // rolar para longe dele.
+  const naTela = () => [...document.querySelectorAll('#board-wrapper, .pz-tab, .jg-tab')].some(t => { const r = t.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight; });
+  let esperandoFaixa = false;
   function mostrarFaixa(titulo, texto, chave) {
     if (instalado() || faixa || document.querySelector('.app-modal')) return;
+    if (naTela()) {
+      if (esperandoFaixa) return;
+      esperandoFaixa = true;
+      const tentar = () => { if (naTela()) return; removeEventListener('scroll', tentar); esperandoFaixa = false; mostrarFaixa(titulo, texto, chave); };
+      addEventListener('scroll', tentar, { passive: true });
+      return;
+    }
     // Celular: texto curto para caber em duas linhas.
     if (matchMedia('(max-width: 520px)').matches) { titulo = titulo.curto || titulo; texto = 'Grátis, em tela cheia.'; }
     faixa = document.createElement('div');
     faixa.className = 'app-faixa';
     faixa.setAttribute('role', 'complementary');
     faixa.setAttribute('aria-label', 'Baixar o app do Gambyte');
-    faixa.innerHTML = `<img src="/icone-192.png" alt="" width="44" height="44"><div class="app-faixa-texto"><strong>${titulo}</strong><span>${texto}</span></div><button type="button" class="app-faixa-btn" data-instalar>Instalar</button><button type="button" class="app-faixa-x" aria-label="Agora não">${svg('fechar')}</button>`;
+    faixa.innerHTML = `<img src="/icone-v2-192.png" alt="" width="44" height="44"><div class="app-faixa-texto"><strong>${titulo}</strong><span>${texto}</span></div><button type="button" class="app-faixa-btn" data-instalar>Instalar</button><button type="button" class="app-faixa-x" aria-label="Agora não">${svg('fechar')}</button>`;
     faixa.querySelector('.app-faixa-x').addEventListener('click', () => fecharFaixa(chave));
     faixa.querySelector('.app-faixa-btn').addEventListener('click', () => { lembrar(chave, Date.now()); setTimeout(() => fecharFaixa(), 0); });
     document.body.appendChild(faixa);

@@ -575,7 +575,7 @@ body.em-analise .lances-vazio{display:none}
 @media (min-width:521px){.nav-controls{gap:6px; margin-top:2px}.nav-btn{height:40px; font-size:14px}.nav-btn svg{width:19px; height:19px}}
 /* Painel estreito (celular, tablet): ferramentas numa fileira logo abaixo do tabuleiro, à direita */
 .board-panel{container-type:inline-size}
-@container (max-width:480px){.board-panel-inner{flex-wrap:wrap}.tab-ferr{flex:0 0 100%; flex-direction:row; justify-content:flex-end; gap:6px; margin-top:-2px}.tab-ferr-pop{right:0; top:auto; bottom:calc(100% + 8px)}}
+@container (max-width:480px){.tab-ferr .tab-cores-btn{width:36px; height:36px}.board-panel-inner{flex-wrap:wrap}.tab-ferr{flex:0 0 100%; flex-direction:row; justify-content:flex-end; gap:6px; margin-top:-2px}.tab-ferr-pop{right:0; top:auto; bottom:calc(100% + 8px)}}
 
 /* Selos das classificações (js/modules/selos.js) no lugar das palavras */
 .selo{display:block; flex:none}
