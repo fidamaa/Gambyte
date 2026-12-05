@@ -433,7 +433,7 @@
   // Fundo vivo: luz atrás das caixas e lanterna do mouse na grade (fundo-vivo.js)
   function carregarFundo() {
     if (document.querySelector('script[src^="/fundo-vivo.js"]')) return;
-    const sc = document.createElement('script'); sc.src = '/fundo-vivo.js?v=1'; sc.defer = true; document.head.appendChild(sc);
+    const sc = document.createElement('script'); sc.src = '/fundo-vivo.js?v=2'; sc.defer = true; document.head.appendChild(sc);
   }
 
   function iniciar() { montar(); perfil(); montarInstalar(); carregarFeedback(); carregarFundo(); }

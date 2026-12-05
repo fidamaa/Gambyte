@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<script src="/js/abertura.js?v=7"></script>
+<script src="/js/abertura.js?v=8"></script>
 <link rel="preload" as="image" href="/pieces/king-w.svg"><link rel="preload" as="image" href="/pieces/king-b.svg"><link rel="preload" as="image" href="/pieces/queen-w.svg"><link rel="preload" as="image" href="/pieces/queen-b.svg"><link rel="preload" as="image" href="/pieces/rook-w.svg"><link rel="preload" as="image" href="/pieces/rook-b.svg"><link rel="preload" as="image" href="/pieces/bishop-w.svg"><link rel="preload" as="image" href="/pieces/bishop-b.svg"><link rel="preload" as="image" href="/pieces/knight-w.svg"><link rel="preload" as="image" href="/pieces/knight-b.svg"><link rel="preload" as="image" href="/pieces/pawn-w.svg"><link rel="preload" as="image" href="/pieces/pawn-b.svg">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Gambyte — Analise suas partidas de xadrez com Stockfish 18</title>
@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="css/styles.css?v=28">
 <meta name="google-adsense-account" content="ca-pub-7858747311725137"><script src="/js/anuncios.js"></script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7858747311725137" crossorigin="anonymous"></script>
 <!-- Veiculação de anúncios desativada durante a preparação para avaliação. -->
-<link rel="stylesheet" href="site-info.css?v=24"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#07090b"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
+<link rel="stylesheet" href="site-info.css?v=25"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#07090b"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
 <link rel="stylesheet" href="aprender.css?v=8">
 <link rel="stylesheet" href="css/redesign.css?v=26">
 <link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" href="logo.png" type="image/png" sizes="192x192">
@@ -246,10 +246,12 @@
                 </div>
               </div>
               <div class="tab-ferr-grupo" id="pgn-menu-wrap">
-                <button type="button" class="tab-cores-btn" id="btn-export-pgn" title="PGN: copiar, compartilhar ou baixar" aria-label="PGN: copiar, compartilhar ou baixar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M9 13h6M9 17h4"/></svg></button>
+                <button type="button" class="tab-cores-btn" id="btn-export-pgn" title="Compartilhar a partida" aria-label="Compartilhar a partida"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button>
                 <div class="pgn-menu tab-ferr-pop" id="pgn-menu" hidden>
+                  <button type="button" id="pgn-menu-link-analise">Compartilhar a análise</button>
+                  <button type="button" id="pgn-menu-link-lance">Compartilhar este lance</button>
+                  <div class="pgn-menu-sep" role="separator"></div>
                   <button type="button" id="pgn-menu-copy">Copiar PGN</button>
-                  <button type="button" id="pgn-menu-share" hidden>Compartilhar PGN</button>
                   <button type="button" id="pgn-menu-download">Baixar arquivo .pgn</button>
                   <div class="pgn-menu-sep" role="separator"></div>
                   <button type="button" id="pgn-menu-annotated">Baixar PGN anotado <span class="menu-pro">Pro</span></button>
@@ -605,6 +607,7 @@
 <script src="js/modules/free-play.js?v=3"></script>
 <script src="js/modules/live-engine.js?v=2"></script>
 <script src="js/modules/pgn-exporter.js"></script>
+<script src="js/modules/compartilhar.js?v=1"></script>
 
 <!-- Contas / Premium / Insights -->
 <!-- Supabase (Auth + Postgres + Edge Functions) — necessário pro auth-system.js -->
@@ -626,13 +629,13 @@
 
 <!-- Controlador de UI (precisa que o DOM acima já exista) -->
 <script src="js/modules/selos.js?v=3"></script>
-<script src="js/modules/ui-controller.js?v=6"></script>
+<script src="js/modules/ui-controller.js?v=7"></script>
 
 <!-- Orquestrador principal + bootstrap -->
 <script src="js/app.js?v=3"></script>
 
 <script src="js/pages/index-events.js"></script>
-<script src="js/pages/index-home.js"></script>
+<script src="js/pages/index-home.js?v=2"></script>
 <script src="js/pages/index-redesign.js?v=8"></script>
 <script src="js/pages/foto-popup.js?v=2"></script>
 <footer class="info-footer"><div><strong>Gambyte</strong><p>Projeto independente de Rampini. Aprender com a prática.</p></div><nav aria-label="Informações institucionais"><a href="sobre">Sobre</a><a href="novidades">Novidades</a><a href="jogar">Jogar contra o bot</a><a href="aprender/">Aprender xadrez</a><a href="como-usar">Guia de análise</a><a href="gambyte-premium">Gambyte Pro</a><a href="contato">Contato</a><a href="privacidade">Privacidade</a><a href="termos">Termos de Uso</a><a href="licencas">Créditos e licença</a></nav><small>© 2026 Rampini · <a href="mailto:mrz0001474@gmail.com">mrz0001474@gmail.com</a></small></footer>

@@ -25,7 +25,7 @@
       if (r.width < 40 || r.bottom < -200 || r.top > innerHeight + 200) return;
       var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       luzes.push('radial-gradient(ellipse ' + Math.round(r.width * .9 + 160) + 'px ' + Math.round(r.height * .9 + 160) +
-        'px at ' + Math.round(cx) + 'px ' + Math.round(cy) + 'px, rgba(190,255,228,.045), transparent 70%)');
+        'px at ' + Math.round(cx) + 'px ' + Math.round(cy) + 'px, rgba(190,255,228,.07), transparent 70%)');
     });
     caixas.style.background = luzes.join(',') || 'none';
   }

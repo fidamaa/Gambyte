@@ -159,15 +159,25 @@ const UIController = (() => {
           : await PGNExporter.copyGame(parsedGameRef);
         _flashPgnFeedback(btnExport, ok ? 'PGN copiado!' : 'Não foi possível copiar.');
       });
-      const btnShare = document.getElementById('pgn-menu-share');
-      if (btnShare && navigator.share) {
-        btnShare.hidden = false;
-        btnShare.addEventListener('click', async () => {
-          pgnMenu.hidden = true;
-          const texto = _usarLinhaLivre() ? FreePlay.pgnTexto() : PGNExporter.buildPGN(parsedGameRef);
-          try { await navigator.share({ title: 'Partida (PGN)', text: texto }); } catch (e) { /* cancelado */ }
-        });
-      }
+      // Compartilhar por link: a análise inteira ou o lance mostrado.
+      const compartilhar = async (soLance) => {
+        pgnMenu.hidden = true;
+        let url;
+        if (_usarLinhaLivre()) {
+          // Linha jogada no tabuleiro: o lance vira a posição (FEN); a análise, a linha inteira.
+          if (soLance) { url = new URL('/', location.origin); url.searchParams.set('fen', FreePlay.currentFEN()); url = url.toString(); }
+          else url = await Compartilhar.link(PGNParser.parsePGN(FreePlay.pgnTexto()));
+        } else if (_temPartida()) {
+          url = await Compartilhar.link(parsedGameRef, soLance ? currentMoveIdx : null);
+        } else {
+          _flashPgnFeedback(btnExport, 'Analise uma partida para compartilhar.');
+          return;
+        }
+        const r = await Compartilhar.enviar(url, soLance ? 'Lance no Gambyte' : 'Análise no Gambyte');
+        if (r === 'copiado') _flashPgnFeedback(btnExport, soLance ? 'Link do lance copiado!' : 'Link da análise copiado!');
+      };
+      document.getElementById('pgn-menu-link-analise')?.addEventListener('click', () => compartilhar(false));
+      document.getElementById('pgn-menu-link-lance')?.addEventListener('click', () => compartilhar(true));
       if (btnDownload) btnDownload.addEventListener('click', () => {
         pgnMenu.hidden = true;
         if (_usarLinhaLivre()) { FreePlay.exportPGN(); return; }
@@ -1071,6 +1081,9 @@ const UIController = (() => {
     initMovesList, updateMoveElement, updateProgress,
     updatePlayerStats, updateChart, showEmptyBoard, showPosition, resizeBoard, orientar,
     // Fim da análise da partida: a barra ao vivo volta a analisar a posição mostrada.
-    refreshLive: () => { if (!FreePlay.isActive()) _barraRevisao(_fenRevisao()); }
+    refreshLive: () => { if (!FreePlay.isActive()) _barraRevisao(_fenRevisao()); },
+    // Link compartilhado (?p=...&l=...): abrir a partida num lance.
+    partida: () => parsedGameRef,
+    irPara: idx => { if (_temPartida()) renderBoardAtMove(Math.max(-1, Math.min(idx, parsedGameRef.fensAfter.length - 1))); }
   };
 })();

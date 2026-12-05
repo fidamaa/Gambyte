@@ -95,6 +95,8 @@
     GameImport.init();
     // Partida que veio do "Jogar contra o bot": abre e já analisa.
     const params = new URLSearchParams(location.search);
+    // Link compartilhado (?p=...): abre a partida e já analisa.
+    if (params.get('p') && typeof Compartilhar !== 'undefined') { Compartilhar.abrirDoLink(); return; }
     if (params.get('analisar') === 'bot') {
       let pgn = null;
       try { pgn = sessionStorage.getItem('gambyte_pgn_analisar'); sessionStorage.removeItem('gambyte_pgn_analisar'); } catch (e) { /* sem armazenamento */ }
