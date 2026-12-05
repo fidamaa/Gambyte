@@ -411,7 +411,7 @@
     const lado = document.querySelector('body > .info-nav > .info-nav-side');
     if (!lado || lado.id) return;
     const c = lerConta();
-    const pro = `<a class="nav-pro" href="/gambyte-premium"><span class="so-pc">Gambyte&nbsp;</span>Pro</a>`;
+    const pro = `<a class="nav-pro so-logo" href="/gambyte-premium" aria-label="Gambyte Pro" title="Gambyte Pro"></a>`;
     if (!c.logado) {
       lado.innerHTML = `<a class="nav-entrar" href="/gambyte-login.html">Entrar</a>` + pro;
       return;
@@ -420,7 +420,7 @@
       `<a class="perfil-chip" href="/gambyte-login.html" title="Minha conta">` +
       ini(c) +
       `<span class="perfil-nome">${esc(c.nome)}</span>` +
-      (c.pro ? '<span class="perfil-pro">PRO</span>' : '') + '</a>';
+      (c.pro ? '<span class="perfil-pro"><img src="/logo-pro.svg" alt="Gambyte Pro" title="Gambyte Pro" width="20" height="20"></span>' : '') + '</a>';
     semFoto(lado, c);
   }
 
