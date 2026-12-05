@@ -14,14 +14,15 @@
     { id: 'grafite',   nome: 'Grafite',   claro: '#c9ced3', escuro: '#5f6b75' },
   ];
   // Estilos de peças (arquivos em /pieces/<id>/; créditos em /licencas).
+  // Olinda, Brasília e Facetada são desenhos do Gambyte; Madeira é a Merida com
+  // textura de madeira. Todos saem de tools/pecas.mjs.
   const PECAS = [
     { id: 'classica',  nome: 'Clássica' },
     { id: 'merida',    nome: 'Merida' },
-    { id: 'pirouetti', nome: 'Pirouetti' },
-    { id: 'chessnut',  nome: 'Chessnut' },
-    { id: 'celtic',    nome: 'Celtic' },
-    { id: 'spatial',   nome: 'Spatial' },
-    { id: 'fantasy',   nome: 'Fantasy' },
+    { id: 'olinda',    nome: 'Olinda' },
+    { id: 'madeira-merida', nome: 'Madeira' },
+    { id: 'brasilia',  nome: 'Brasília' },
+    { id: 'facetada',  nome: 'Facetada' },
   ];
   const KEY_PECAS = 'gambyte_pecas_v1';
   const lerPecas = () => { try { const v = localStorage.getItem(KEY_PECAS); return PECAS.some(p => p.id === v) ? v : 'classica'; } catch (e) { return 'classica'; } };

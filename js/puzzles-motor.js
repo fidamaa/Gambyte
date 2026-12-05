@@ -50,7 +50,7 @@
   /* ── Tabuleiro ──────────────────────────────────────────────────── */
   const NOMES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
   // Estilo das peças escolhido no tabuleiro de análise (gambyte_pecas_v1)
-  const ESTILOS = ['merida', 'pirouetti', 'chessnut', 'celtic', 'spatial', 'fantasy'];
+  const ESTILOS = ['merida', 'olinda', 'madeira-merida', 'brasilia', 'facetada'];
   function dirPecas() {
     let e = '';
     try { e = localStorage.getItem('gambyte_pecas_v1') || ''; } catch (er) { /* ok */ }
