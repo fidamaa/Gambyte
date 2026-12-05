@@ -13,7 +13,7 @@ const TreinadorDNA = (() => {
   const n1 = v => String(r1(v)).replace('.', ',');           // 64.3 → "64,3"
   const pct = v => n1(v) + '%';
   const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
-  const ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a4 4 0 0 1 4 4v1a4 4 0 0 1-8 0V7a4 4 0 0 1 4-4z"/><path d="M5 21a7 7 0 0 1 14 0"/><path d="m15 14 2 2 4-4"/></svg>';
+  const ICO = '<img src="/logo-pro.svg" alt="" width="44" height="44">';
 
   /* ── Os números do DNA que o treinador lê ─────────────────────── */
   function resumoDNA(d) {
@@ -256,7 +256,7 @@ const TreinadorDNA = (() => {
     if (!box) return;
     const s = AuthSystem.currentSession && AuthSystem.currentSession();
     const pro = !!(s && AuthSystem.isPremium());
-    const topo = `<header class="tr-topo"><span class="tr-ico">${ICO}</span><div><h2>Treinador do Gambyte <span class="tab-pro">PRO</span></h2><p>O que mais está segurando o seu jogo e o que treinar primeiro.</p></div></header>`;
+    const topo = `<header class="tr-topo"><span class="tr-ico">${ICO}</span><div><h2>Treinador do Gambyte</h2><p>O que mais está segurando o seu jogo e o que treinar primeiro.</p></div></header>`;
     if (!pro) {
       box.innerHTML = `${topo}<p class="tr-convite">Com o Pro, o treinador lê o seu DNA (precisão por fase, erros, tática, aberturas) e diz o que mais está segurando o seu jogo, o que treinar primeiro e um plano para a semana.</p>
         <a class="dna-btn" href="/gambyte-premium">Conhecer o Pro</a>`;

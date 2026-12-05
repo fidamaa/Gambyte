@@ -423,17 +423,17 @@ const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=9'], ced
 <meta name="author" content="Rampini">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="${url}">
-<meta property="og:type" content="${tipo}"><meta property="og:image" content="https://gambyte.com.br/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Gambyte: análise de partidas de xadrez grátis, em português"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://gambyte.com.br/og-image.png">
+<meta property="og:type" content="${tipo}"><meta property="og:image" content="https://gambyte.com.br/og-image.png?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Gambyte: análise de partidas de xadrez grátis, em português"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://gambyte.com.br/og-image.png?v=2">
 <meta property="og:title" content="${esc(titulo)} | Gambyte">
 <meta property="og:description" content="${esc(descricao)}">
 <meta property="og:url" content="${url}">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="Gambyte">
 <meta name="google-adsense-account" content="ca-pub-7858747311725137"><script src="/js/anuncios.js"></script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7858747311725137" crossorigin="anonymous"></script>
-<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/logo.png" type="image/png" sizes="192x192">
+<link rel="icon" href="/favicon.ico?v=2" sizes="48x48"><link rel="icon" href="/icone-v2-192.png" type="image/png" sizes="192x192">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/site-info.css?v=25"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#07090b"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
+<link rel="stylesheet" href="/site-info.css?v=29"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#07090b"><link rel="apple-touch-icon" href="/apple-touch-icon-v2.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
 <link rel="stylesheet" href="/aprender.css?v=18">${cedo ? `<script src="${cedo}"></script>` : ''}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 <script src="/menu.js" defer></script>
@@ -511,7 +511,7 @@ for (const art of artigos) {
     + (pzs.length ? `<a class="ap-chip ap-chip-link" href="#pratique">${ic('alvo')}${pzs.length} ${pzs.length > 1 ? 'exercícios' : 'exercício'}</a>` : '')
     + (art.diagramas ? `<span class="ap-chip">${ic('tabuleiro')}${art.diagramas} ${art.diagramas > 1 ? 'diagramas' : 'diagrama'}</span>` : '')
     + `</div>`;
-  const html = `${head({ titulo: meta.titulo, descricao: meta.descricao, url, tipo: 'article', ld, js: pzs.length ? ['/js/modules/pgn-parser.js', '/js/puzzles-motor.js?v=6', '/aprender.js?v=9'] : undefined })}
+  const html = `${head({ titulo: meta.titulo, descricao: meta.descricao, url, tipo: 'article', ld, js: pzs.length ? ['/js/modules/pgn-parser.js', '/js/puzzles-motor.js?v=7', '/aprender.js?v=9'] : undefined })}
 <body class="info-page ap-page ap-art" data-site="gambyte" data-slug="${meta.slug}">
 ${NAV('/aprender/')}
 <main class="info-content ap-content">
@@ -614,7 +614,7 @@ ${dadosJS({ guias: guiasJSON })}
       { '@type': 'ListItem', position: 2, name: 'Puzzles', item: url }] }];
   const faixas = Object.keys(faixasPz).map(Number).sort((a, b) => a - b);
   const temas = Object.keys(TEMAS_TREINO).filter(t => Object.values(faixasPz).some(l => l.some(p => p[4].split(' ').includes(t))));
-  fs.writeFileSync(path.join(ROOT, 'puzzles.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, js: ['/js/modules/pgn-parser.js', '/js/puzzles-motor.js?v=6', '/js/pages/puzzles.js?v=3'], cedo: '/js/pz-cedo.js' })}
+  fs.writeFileSync(path.join(ROOT, 'puzzles.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, js: ['/js/modules/pgn-parser.js', '/js/puzzles-motor.js?v=7', '/js/pages/puzzles.js?v=4'], cedo: '/js/pz-cedo.js' })}
 <body class="info-page ap-page pzp-page" data-site="gambyte">
 ${NAV('')}
 <main class="info-content ap-content pzp">
@@ -622,7 +622,7 @@ ${NAV('')}
 <div class="pz pzp-pz"><div class="pz-tab">${tabPuzzle(PGNParser.INITIAL_FEN, false)}</div><div class="pz-lado">
 <div class="pzp-topo">
 <div><h1>Puzzles</h1><p class="pzp-sub">Posições de partidas reais.</p></div>
-<a class="pzp-rating" href="/dna#dna-puzzles" title="Ver no seu DNA"><span>Seu rating</span><b class="pzp-r">1000</b><small class="pzp-delta"></small></a>
+<a class="pzp-rating" href="/dna#dna-puzzles" title="Ver no seu DNA"><span>Seu rating</span><b class="pzp-r">800</b><small class="pzp-delta"></small></a>
 </div>
 <p class="pz-kicker">Carregando o puzzle…</p>
 <p class="pz-obj"></p>
@@ -640,7 +640,7 @@ ${NAV('')}
 </section>
 <section class="ap-sobre"><h2>Como funciona</h2>
 <p>Cada puzzle vem de uma partida real. O adversário faz um lance que abre uma chance, e você acha a sequência que aproveita. Toque na peça e depois na casa, ou arraste a peça.</p>
-<p>Você começa com 1000 de rating. Acertou, o rating sobe e os próximos ficam mais difíceis. Errou um lance ou viu a solução, ele desce e os próximos ficam mais fáceis. No começo o rating anda mais rápido, até chegar ao seu nível.</p>
+<p>Você começa com 800 de rating. Acertou, o rating sobe e os próximos ficam mais difíceis. Errou um lance ou viu a solução, ele desce e os próximos ficam mais fáceis. No começo o rating anda mais rápido, até chegar ao seu nível.</p>
 <p>São ${totalTreino} posições, de 400 a 2800 de dificuldade. Os puzzles que você já fez não voltam enquanto houver outros no seu nível. O rating e o histórico ficam guardados neste aparelho e aparecem no <a href="/dna">seu DNA</a>.</p>
 <p>As posições vêm da base aberta de puzzles do Lichess (domínio público) e cada lance foi conferido pelo motor de regras do Gambyte.</p></section>
 <aside class="ap-cta"><div><strong>Quer entender o tema primeiro?</strong><p>Os guias de tática explicam garfo, cravada, ataque descoberto e os padrões de mate, com diagramas.</p></div><a class="btn-ap btn-ap-solid" href="/aprender/#trilha">Ver os guias</a></aside>

@@ -375,3 +375,17 @@ body[data-hub="historico"] .dna-pz{display:none}
 .dna-pz-r{font:600 30px/1 'Outfit',sans-serif; color:var(--accent)!important}
 .dna-pz-dica{font-size:14px; color:var(--text3)!important}
 @media(max-width:640px){.dna-pz{padding:14px 16px}.dna-pz .dna-btn{width:100%; justify-content:center}}
+
+/* Teia: título que diz o que é, nota em número, forte em verde e fraco em coral */
+.dna-radar-tit{margin:0; font:400 22px/1.2 'DM Serif Display',Georgia,serif; color:#f3f7f5}
+.dna-radar-sub{margin:6px 0 0}
+.rd-val{fill:#8fa19b; font:500 12px 'JetBrains Mono',monospace}
+.rd-forte .rd-val{fill:#3fd69a}
+.rd-fraco .rd-val{fill:#e88a6f}
+.rd-fraco .rd-pt{stroke:#e88a6f}
+.rd-eixo-g.rd-fraco:hover .rd-pt,.rd-eixo-g.rd-fraco:focus .rd-pt,.rd-eixo-g.rd-fraco.on .rd-pt{fill:#e88a6f}
+.dna-radar-info.aberta{border-left:1px solid var(--linha); background:rgba(255,255,255,.02)}
+/* Treinador: o cubo do Pro é a foto dele */
+.tr-ico{width:44px; height:44px; background:none; border-radius:0}
+.tr-ico img{width:44px; height:44px; display:block}
+.dna-radar-info .ri-l{display:grid; grid-template-columns:118px minmax(0,1fr); gap:10px; align-items:baseline}.dna-radar-info .ri-l i{min-width:0; margin:0}

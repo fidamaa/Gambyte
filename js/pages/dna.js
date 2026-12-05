@@ -192,15 +192,19 @@
     if (comp) el('polygon', { class: 'rd-area rd-comp', points: comp.radar.map((e, i) => P(i, e.v == null ? 0 : e.v).join(',')).join(' ') }, svg);
     const area = el('polygon', { class: 'rd-area', points: eixos.map((_, i) => `${cx},${cy}`).join(' ') }, svg);
     requestAnimationFrame(() => requestAnimationFrame(() => area.setAttribute('points', eixos.map((e, i) => P(i, e.v == null ? 0 : e.v).join(',')).join(' '))));
+    // o mais forte e o mais fraco ganham cor; a teia abre no mais fraco (o que treinar)
+    const comNota = eixos.filter(e => e.v != null).sort((a, b) => b.v - a.v);
+    const forte = comNota.length > 1 ? comNota[0].k : null, fraco = comNota.length > 1 ? comNota[comNota.length - 1].k : null;
+    if (!eixoAtivo && fraco) eixoAtivo = fraco;
     eixos.forEach((e, i) => {
-      const g = el('g', { class: 'rd-eixo-g' + (eixoAtivo === e.k ? ' on' : ''), tabindex: 0, role: 'button', 'aria-label': `${e.nome}: ${e.v == null ? 'sem dados' : rotuloEixo(e.v)[0]}` }, svg);
+      const g = el('g', { class: 'rd-eixo-g' + (e.k === forte ? ' rd-forte' : e.k === fraco ? ' rd-fraco' : '') + (eixoAtivo === e.k ? ' on' : ''), tabindex: 0, role: 'button', 'aria-label': `${e.nome}: ${e.v == null ? 'sem dados' : rotuloEixo(e.v)[0]}` }, svg);
       const [px, py] = P(i, e.v == null ? 0 : e.v);
       const [lx, ly] = P(i, 128);
       el('circle', { class: 'rd-alvo', cx: lx, cy: ly, r: 34 }, g);
       if (e.v != null) el('circle', { class: 'rd-pt', cx: px, cy: py, r: 4 }, g);
       const anc = Math.abs(lx - cx) < 8 ? 'middle' : lx > cx ? 'start' : 'end';
       const t = el('text', { class: 'rd-rot', x: lx, y: ly - 2, 'text-anchor': anc }, g); t.textContent = e.nome;
-      const v = el('text', { class: 'rd-val' + (e.v == null ? ' rd-sem' : ''), x: lx, y: ly + 15, 'text-anchor': anc }, g); v.textContent = e.v == null ? 'sem dados' : rotuloEixo(e.v)[0];
+      const v = el('text', { class: 'rd-val' + (e.v == null ? ' rd-sem' : ''), x: lx, y: ly + 15, 'text-anchor': anc }, g); v.textContent = e.v == null ? 'sem dados' : `${e.v} · ${rotuloEixo(e.v)[0]}`;
       const mostrar = () => {
         eixoAtivo = e.k;
         svg.querySelectorAll('.rd-eixo-g').forEach(x => x.classList.toggle('on', x === g));

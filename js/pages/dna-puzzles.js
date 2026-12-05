@@ -4,9 +4,21 @@
   const caixa = document.getElementById('dna-puzzles');
   if (!caixa) return;
   const TEMAS = { mate: 'Mate', garfo: 'Garfo', cravada: 'Cravada', espeto: 'Espeto', descoberto: 'Ataque descoberto', pecasolta: 'Peça solta', desvio: 'Desvio', sacrificio: 'Sacrifício', promocao: 'Promoção', final: 'Finais', abertura: 'Abertura' };
+  // mesma chave por conta de js/puzzles-motor.js (GambytePuzzle.chave)
+  function chave() {
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!/^sb-.+-auth-token$/.test(k)) continue;
+        const v = JSON.parse(localStorage.getItem(k) || 'null'), u = v && (v.user || (v.currentSession || {}).user);
+        if (u && u.id) return 'gambyte_puzzles:' + u.id;
+      }
+    } catch (e) { /* sem armazenamento */ }
+    return 'gambyte_puzzles';
+  }
   function render() {
     let s = null;
-    try { s = JSON.parse(localStorage.getItem('gambyte_puzzles') || 'null'); } catch (e) { s = null; }
+    try { s = JSON.parse(localStorage.getItem(chave()) || 'null'); } catch (e) { s = null; }
     if (!s || !s.n) {
       caixa.innerHTML = '<div class="dna-pz-txt"><span class="dna-rot">Puzzles</span><p>Resolva puzzles de partidas reais e ganhe um rating de puzzles aqui.</p></div>'
         + '<a class="dna-btn" href="/puzzles">Resolver puzzles</a>';
@@ -27,6 +39,6 @@
       + '<a class="dna-btn dna-btn-sec" href="/puzzles">Resolver mais</a>';
   }
   render();
-  addEventListener('storage', e => { if (e.key === 'gambyte_puzzles') render(); });
+  addEventListener('storage', e => { if (e.key === chave() || /-auth-token$/.test(e.key || '')) render(); });
   addEventListener('pageshow', e => { if (e.persisted) render(); });
 })();

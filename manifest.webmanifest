@@ -13,12 +13,12 @@
   "theme_color": "#07090b",
   "categories": ["games", "education", "sports"],
   "icons": [
-    { "src": "/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icone-mascara-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "/icone-v2-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icone-v2-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icone-mascara-v2-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Analisar partida", "url": "/", "icons": [{ "src": "/icone-192.png", "sizes": "192x192" }] },
-    { "name": "Aprender xadrez", "url": "/aprender/", "icons": [{ "src": "/icone-192.png", "sizes": "192x192" }] }
+    { "name": "Analisar partida", "url": "/", "icons": [{ "src": "/icone-v2-192.png", "sizes": "192x192" }] },
+    { "name": "Aprender xadrez", "url": "/aprender/", "icons": [{ "src": "/icone-v2-192.png", "sizes": "192x192" }] }
   ]
 }

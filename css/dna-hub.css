@@ -101,7 +101,7 @@
 .ex-saidas button:hover{background:rgba(255,255,255,.04); color:#fff}
 .ex-saidas b{font-family:'JetBrains Mono',monospace; color:#f0c48d}
 
-@media (max-width:1000px){.ex{grid-template-columns:1fr}.ex-lista ul{flex-direction:row; overflow-x:auto; max-height:none}.ex-lista li{flex:0 0 220px}.ex-corpo{grid-template-columns:1fr}.ex-tab{max-width:420px}}
+@media (max-width:1000px){.ex{grid-template-columns:minmax(0,1fr)}.ex-lista,.ex-palco{min-width:0}.ex-lista ul{flex-direction:row; overflow-x:auto; max-height:none}.ex-lista li{flex:0 0 220px}.ex-corpo{grid-template-columns:1fr}.ex-tab{max-width:420px}}
 @media (max-width:640px){
   .dna-hub{display:flex; width:100%}.dna-hub button{flex:1; padding:11px 8px; font-size:13.5px}
   .hl-btn{grid-template-columns:12px minmax(0,1fr) 26px 54px; gap:10px}
@@ -191,7 +191,7 @@ body.dna-modo-exemplo .dna-quem{display:none}
 .h-lista{max-height:480px; overflow:auto; scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.18) transparent; margin-top:6px}
 .h-baixo .h-padroes{max-height:520px; overflow:auto; scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.18) transparent}
 .h-baixo .h-padroes li{padding:9px 12px}
-@media (max-width:900px){.h-topo,.h-baixo{grid-template-columns:1fr}.h-topo .h-rating-bloco{grid-column:auto}}
+@media (max-width:900px){.h-topo,.h-baixo{grid-template-columns:minmax(0,1fr)}.h-topo .h-rating-bloco{grid-column:auto}}
 
 /* Evolução do rating: do ponto de partida até agora */
 .h-evo-resumo{display:flex; flex-wrap:wrap; align-items:stretch; gap:10px; margin:12px 0 4px}
@@ -209,3 +209,4 @@ body.dna-modo-exemplo .dna-quem{display:none}
 .h-topo .dna-evo{height:220px}
 .h-evo-per{margin-top:10px}
 .h-topo .h-rating-bloco .dna-evo{height:240px}
+@media (max-width:600px){.h-evo-resumo{display:grid; grid-template-columns:1fr 1fr; gap:8px}.h-evo-resumo .h-evo-seta{display:none}.h-evo-resumo>div:last-child{grid-column:1 / -1}.h-evo-resumo>div{min-width:0}.dna-seg{max-width:100%; overflow-x:auto; scrollbar-width:none}.dna-seg button{flex:none}}

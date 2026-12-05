@@ -410,14 +410,27 @@
   }
 
   /* ── Rating de puzzles (no aparelho) ─────────────────────────────── */
-  const CHAVE = 'gambyte_puzzles';
+  // Cada conta tem o seu rating: a chave leva o id do usuário logado (a sessão
+  // do Supabase fica em localStorage "sb-...-auth-token" e some ao sair).
+  // shortcut: fica só neste aparelho; outro aparelho começa do zero até existir tabela no servidor.
+  function chave(base) {
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!/^sb-.+-auth-token$/.test(k)) continue;
+        const v = JSON.parse(localStorage.getItem(k) || 'null'), u = v && (v.user || (v.currentSession || {}).user);
+        if (u && u.id) return base + ':' + u.id;
+      }
+    } catch (e) { /* sem armazenamento */ }
+    return base;
+  }
   function lerRating() {
     let s = null;
-    try { s = JSON.parse(localStorage.getItem(CHAVE) || 'null'); } catch (e) { s = null; }
+    try { s = JSON.parse(localStorage.getItem(chave('gambyte_puzzles')) || 'null'); } catch (e) { s = null; }
     s = s && typeof s === 'object' ? s : {};
-    return Object.assign({ r: 1000, n: 0, ok: 0, seq: 0, rec: 0, hist: [], vistos: {}, temas: {} }, s);
+    return Object.assign({ r: 800, n: 0, ok: 0, seq: 0, rec: 0, hist: [], vistos: {}, temas: {} }, s);
   }
-  function gravarRating(s) { try { localStorage.setItem(CHAVE, JSON.stringify(s)); } catch (e) { /* sem armazenamento */ } }
+  function gravarRating(s) { try { localStorage.setItem(chave('gambyte_puzzles'), JSON.stringify(s)); } catch (e) { /* sem armazenamento */ } }
   // Elo com passo maior no começo: o rating encontra o seu nível rápido
   function registrar(s, puzzle, acertou) {
     const esperado = 1 / (1 + Math.pow(10, (puzzle.r - s.r) / 400));
@@ -433,5 +446,5 @@
     return s.r - antes;
   }
 
-  window.GambytePuzzle = { Puzzle, tabuleiroHTML, pecaSrc, legais, ehMate, jogar, lerRating, gravarRating, registrar };
+  window.GambytePuzzle = { chave, Puzzle, tabuleiroHTML, pecaSrc, legais, ehMate, jogar, lerRating, gravarRating, registrar };
 })();

@@ -30,7 +30,7 @@
   let atual = null, contado = false, jogo = null, pedido = 0, terminado = false, timerProx = 0;
 
   // Puzzle da vez, para o F5 voltar nele
-  const CHAVE_ATUAL = 'gambyte_pz_atual';
+  const CHAVE_ATUAL = G.chave('gambyte_pz_atual');
   function lerAtual() {
     try { const a = JSON.parse(localStorage.getItem(CHAVE_ATUAL) || 'null'); return a && Array.isArray(a.p) && a.p.length >= 5 ? a : null; }
     catch (e) { return null; }
@@ -167,7 +167,7 @@
     el.seguinte.hidden = false;
   });
   // outra aba resolveu puzzles: o rating mostrado acompanha
-  addEventListener('storage', e => { if (e.key === 'gambyte_puzzles') { s = G.lerRating(); placar(); } });
+  addEventListener('storage', e => { if (e.key === G.chave('gambyte_puzzles')) { s = G.lerRating(); placar(); } });
   placar();
   // F5: volta no puzzle da vez (se ele não terminou); senão, um novo.
   const guardado = lerAtual();

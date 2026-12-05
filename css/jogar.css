@@ -249,3 +249,7 @@ body.jg-jogando .jg-intro{display:none}
 .jg-bots{grid-template-columns:repeat(2,minmax(0,1fr));overflow-x:hidden}
 .jg-bots button{min-width:0}
 @media(max-width:900px){.jg-bots{max-height:none}}
+
+/* o logo já tem a própria moldura: o avatar do bot é o logo inteiro, sem borda em volta */
+.jg-av.jg-av-bot{border:0;background:none}
+.jg-av.jg-av-bot img{width:100%;height:100%;border-radius:0}
