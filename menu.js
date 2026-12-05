@@ -420,7 +420,7 @@
       `<a class="perfil-chip" href="/gambyte-login.html" title="Minha conta">` +
       ini(c) +
       `<span class="perfil-nome">${esc(c.nome)}</span>` +
-      (c.pro ? '<span class="perfil-pro"><img src="/logo-pro.svg" alt="Gambyte Pro" title="Gambyte Pro" width="20" height="20"></span>' : '') + '</a>';
+      (c.pro ? '<span class="perfil-pro"><img src="/logo-pro.svg?v=2" alt="Gambyte Pro" title="Gambyte Pro" width="20" height="20"></span>' : '') + '</a>';
     semFoto(lado, c);
   }
 
