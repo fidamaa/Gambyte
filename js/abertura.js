@@ -71,9 +71,11 @@
       }); });
     }
     setTimeout(mostrar, 3000);   // garantia
+    var dirPecas = '/pieces/';
+    try { var est = localStorage.getItem('gambyte_pecas_v1'); if (/^(chessnut|merida|spatial|fantasy|rhosgfx)$/.test(est || '')) dirPecas += est + '/'; } catch (e) { /* ok */ }
     var pecas = ['king', 'queen', 'rook', 'bishop', 'knight', 'pawn'].reduce(function (l, n) {
       return l.concat(['w', 'b'].map(function (c) {
-        return new Promise(function (ok) { var i = new Image(); i.onload = i.onerror = ok; i.src = '/pieces/' + n + '-' + c + '.svg'; });
+        return new Promise(function (ok) { var i = new Image(); i.onload = i.onerror = ok; i.src = dirPecas + n + '-' + c + '.svg'; });
       }));
     }, []);
     var fontes = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();

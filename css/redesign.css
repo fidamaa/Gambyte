@@ -539,6 +539,18 @@ body.em-analise .lances-vazio{display:none}
 .tc-grade button:hover{background:rgba(255,255,255,.04)}
 .tc-grade button[aria-pressed="true"]{border-color:rgba(63,214,154,.55); background:rgba(63,214,154,.08); color:#e9fff6}
 .tc-mini{display:grid; grid-template-columns:repeat(3,14px); grid-template-rows:repeat(3,14px); border-radius:5px; overflow:hidden; box-shadow:0 0 0 1px rgba(255,255,255,.1)}
+.tc-tit2{margin-top:14px}
+.tc-pc{display:flex; border-radius:5px; overflow:hidden; box-shadow:0 0 0 1px rgba(255,255,255,.1)}
+.tc-pc i{width:28px; height:28px; display:grid; place-items:center}
+.tc-pc img{width:25px; height:25px; display:block}
+/* Barra "Quantas alternativas" (1 a 3) */
+.alt-qtd{display:flex; flex-direction:column; gap:4px; padding:2px 4px 6px}
+.alt-qtd-txt{font-size:12.5px; color:var(--text2)}
+.alt-qtd-linha{display:flex; align-items:center; gap:10px}
+.alt-qtd input[type=range]{flex:1; accent-color:#7aaaeb; cursor:pointer}
+.alt-qtd output{min-width:14px; text-align:center; font:600 13px 'JetBrains Mono',monospace; color:#9cc0f0}
+.alt-qtd.off{opacity:.4}
+.alt-qtd.off input{cursor:default}
 
 /* Dica da barra (ex.: "Vamos listar as partidas de..."): flutua embaixo
    do campo, sem empurrar a página. */

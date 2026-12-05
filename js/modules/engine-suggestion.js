@@ -22,10 +22,11 @@ const EngineSuggestion = (() => {
     return { from, to };
   }
 
-  // Setas finas da 2ª e da 3ª linha do motor (quando a chave "Alternativas" está ligada).
+  // Setas finas da 2ª à 4ª linha do motor (quando a chave "Alternativas" está ligada;
+  // o ArrowSystem desenha só quantas a pessoa escolheu).
   function updateAlts(lista) {
     if (typeof ArrowSystem.setAltArrows !== 'function') return;
-    ArrowSystem.setAltArrows((lista || []).slice(1, 3).map(a => _casas(a && a.uci)).filter(Boolean));
+    ArrowSystem.setAltArrows((lista || []).slice(1, 4).map(a => _casas(a && a.uci)).filter(Boolean));
   }
 
   function updateArrow(bestMoveUCI) {

@@ -118,6 +118,9 @@ const ArrowSystem = (() => {
     _scheduleRedraw();
   }
   function setShowAlts(val) { showAlts = !!val; _scheduleRedraw(); }
+  // Quantas alternativas desenhar (1 a 3).
+  let altQtd = 2;
+  function setAltQtd(n) { altQtd = Math.max(1, Math.min(3, +n || 2)); _scheduleRedraw(); }
 
   function setShowEngine(val) {
     showEngine = val;
@@ -158,7 +161,7 @@ const ArrowSystem = (() => {
 
     // As alternativas aparecem mesmo com a seta do melhor lance desligada.
     if (showAlts) {
-      altArrows.forEach((a, k) => {
+      altArrows.slice(0, altQtd).forEach((a, k) => {
         if (showEngine && engineArrow && a.from === engineArrow.from && a.to === engineArrow.to) return;
         drawArrow(a.from, a.to, CORES.alternativa, k === 0 ? 0.62 : 0.42, 0.72);
       });
@@ -244,5 +247,5 @@ const ArrowSystem = (() => {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  return { init, setEngineArrow, setShowEngine, setAltArrows, setShowAlts, clearManual, redraw, getMarks };
+  return { init, setEngineArrow, setShowEngine, setAltArrows, setShowAlts, setAltQtd, altQtd: () => altQtd, clearManual, redraw, getMarks };
 })();

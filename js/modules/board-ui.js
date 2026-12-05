@@ -17,15 +17,22 @@ const BoardUI = (() => {
   };
   const PIECE_COLOR = { K:'w',Q:'w',R:'w',B:'w',N:'w',P:'w', k:'b',q:'b',r:'b',b:'b',n:'b',p:'b' };
 
+  // Estilo das peças (escolhido no quadrinho de aparência; guardado no aparelho).
+  // 'classica' = pasta ./pieces/; os outros ficam em ./pieces/<estilo>/.
+  const ESTILOS_PECAS = ['classica', 'chessnut', 'merida', 'spatial', 'fantasy', 'rhosgfx'];
+  let _estilo = 'classica';
+  try { const e = localStorage.getItem('gambyte_pecas_v1'); if (ESTILOS_PECAS.includes(e)) _estilo = e; } catch (e) { /* ok */ }
+  const _dirPecas = est => est === 'classica' ? 'pieces/' : `pieces/${est}/`;
+
   // Cache de imagens — carrega uma vez, reutiliza sempre
-  const _pieceImgCache = {};
+  let _pieceImgCache = {};
 
   function _getPieceImg(piece) {
     if (_pieceImgCache[piece]) return _pieceImgCache[piece];
     const name  = PIECE_NAME[piece];
     const color = PIECE_COLOR[piece];
     const img   = new Image();
-    img.src = `pieces/${name}-${color}.svg`;
+    img.src = `${_dirPecas(_estilo)}${name}-${color}.svg`;
     img.onload = () => {
       // Força redesenho do tabuleiro quando a imagem carrega
       if (typeof BoardUI !== 'undefined' && BoardUI._forceRedraw) BoardUI._forceRedraw();
@@ -478,11 +485,31 @@ const BoardUI = (() => {
   function setPremove(sqs) { _preSqs = sqs || []; }
   function setDrag(sq)  { _dragSq = sq || null; _forceRedraw(); }
   function setHover(sq) { if (sq === _hoverSq) return; _hoverSq = sq || null; _forceRedraw(); }
-  function pieceSrc(piece) { return piece ? `pieces/${PIECE_NAME[piece]}-${PIECE_COLOR[piece]}.svg` : ''; }
+  function pieceSrc(piece) { return piece ? `${_dirPecas(_estilo)}${PIECE_NAME[piece]}-${PIECE_COLOR[piece]}.svg` : ''; }
+
+  // Troca o estilo das peças: carrega as 12 novas antes de trocar, para o
+  // tabuleiro nunca ficar sem peças no meio do caminho.
+  function setPecas(est) {
+    if (!ESTILOS_PECAS.includes(est) || est === _estilo) return;
+    const novo = {};
+    const esperas = 'KQRBNPkqrbnp'.split('').map(p => new Promise(ok => {
+      const img = new Image();
+      img.onload = img.onerror = ok;
+      img.src = `${_dirPecas(est)}${PIECE_NAME[p]}-${PIECE_COLOR[p]}.svg`;
+      novo[p] = img;
+    }));
+    Promise.all(esperas).then(() => {
+      _estilo = est;
+      _pieceImgCache = novo;
+      _forceRedraw();
+      window.dispatchEvent(new CustomEvent('gambyte:pecas', { detail: est }));
+    });
+  }
 
   // Cores das casas (escolha da pessoa, ver tabuleiro-cores.js)
   function setCores(claro, escuro) { THEME.light = claro; THEME.dark = escuro; _forceRedraw(); }
 
   return { init, render, renderWithAnim, setCores, sqToXY, xyToSq, sqSize: () => sqSize,
-           setFlipped, isFlipped, canvasToSq, _forceRedraw, setDrag, setHover, setPremove, pieceSrc };
+           setFlipped, isFlipped, canvasToSq, _forceRedraw, setDrag, setHover, setPremove, pieceSrc, setPecas,
+           estiloPecas: () => _estilo, ESTILOS_PECAS };
 })();

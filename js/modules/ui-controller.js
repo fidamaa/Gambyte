@@ -186,6 +186,29 @@ const UIController = (() => {
     }
   }
 
+  // A análise guarda 3 linhas por lance (2 alternativas). Quem pede 3
+  // alternativas: busca só essa posição de novo com 4 linhas (não mexe na
+  // análise nem na classificação; é só para as setas).
+  function _alternativasExtras(idx) {
+    const g = parsedGameRef;
+    const md = g && g.movesData && g.movesData[idx];
+    const fen = g && g.fensBefore && g.fensBefore[idx];
+    const chave = document.getElementById('show-alt-arrows');
+    if (!md || !fen || md._alt4 || md._alt4Busca || !chave || !chave.checked) return;
+    if (!(typeof ArrowSystem !== 'undefined' && ArrowSystem.altQtd && ArrowSystem.altQtd() >= 3)) return;
+    if (Array.isArray(md.altUCI) && md.altUCI.length >= 4) return;
+    if (typeof StockfishManager === 'undefined' || !StockfishManager.analyzePosition) return;
+    md._alt4Busca = true;
+    StockfishManager.analyzePosition(fen, 16, 4, [], null, { movetime: 2500 }).then(res => {
+      md._alt4Busca = false;
+      if (!res || res.cancelled || !res.pvLines) return;
+      const lista = res.pvLines.map((pv, k) => ({ uci: pv ? pv.split(' ')[0] : null, ev: res.evals ? res.evals[k] : null })).filter(a => a.uci);
+      if (lista.length < 2) return;
+      md._alt4 = lista;
+      if (parsedGameRef === g && currentMoveIdx === idx && EngineSuggestion.updateAlts) EngineSuggestion.updateAlts(lista);
+    });
+  }
+
   function _flashPgnFeedback(btnExport, msg) {
     if (typeof Compartilhar !== 'undefined' && Compartilhar.aviso) {
       Compartilhar.aviso(msg, /não|analise uma/i.test(msg));
@@ -436,7 +459,8 @@ const UIController = (() => {
       } else {
         EngineSuggestion.updateArrow(null);
       }
-      if (EngineSuggestion.updateAlts) EngineSuggestion.updateAlts(md && md.altUCI);
+      if (EngineSuggestion.updateAlts) EngineSuggestion.updateAlts(md && (md._alt4 || md.altUCI));
+      _alternativasExtras(idx);
       // ── module: evaluation-bar.js ── sync eval bar
       EvalBar.updateFromMoveData(md || null);
     } else if (idx < 0) {
@@ -1088,6 +1112,7 @@ const UIController = (() => {
     refreshLive: () => { if (!FreePlay.isActive()) _barraRevisao(_fenRevisao()); },
     // Link compartilhado (?p=...&l=...): abrir a partida num lance.
     partida: () => parsedGameRef,
+    alternativasDoLance: () => { if (currentMoveIdx >= 0) _alternativasExtras(currentMoveIdx); },
     irPara: idx => { if (_temPartida()) renderBoardAtMove(Math.max(-1, Math.min(idx, parsedGameRef.fensAfter.length - 1))); }
   };
 })();

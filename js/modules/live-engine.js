@@ -39,11 +39,16 @@ const LiveEngine = (() => {
 
   const $ = id => document.getElementById(id);
 
-  // Chave "Alternativas" ligada: a busca ao vivo traz 3 linhas (setas finas).
+  // Chave "Alternativas" ligada: a busca ao vivo traz 2 a 4 linhas (setas finas).
   function querAlts() {
     const c = $('show-alt-arrows');
     if (c) return c.checked;
     try { return localStorage.getItem('gambyte_alternativas') === '1'; } catch (e) { return false; }
+  }
+
+  // Quantas alternativas a pessoa quer ver (1 a 3).
+  function qtdAlts() {
+    try { const n = parseInt(localStorage.getItem('gambyte_alternativas_qtd'), 10); return n >= 1 && n <= 3 ? n : 2; } catch (e) { return 2; }
   }
 
   function alvo() {
@@ -151,8 +156,8 @@ const LiveEngine = (() => {
 
     // 2) Busca ao vivo (pequena espera para juntar cliques rápidos)
     const profundidade = alvo();
-    const alts = querAlts();
-    if (r && !previa && r.depth >= profundidade && (!alts || r.alts)) return;
+    const alts = querAlts(), linhas = qtdAlts() + 1;
+    if (r && !previa && r.depth >= profundidade && (!alts || (r.alts && r.pedido >= linhas))) return;
     const buscar = (k, extra) => {
       let ultimo = null;
       const pr = StockfishManager.analyzeLive(hist ? hist.inicio : fen, profundidade, u => {
@@ -161,13 +166,13 @@ const LiveEngine = (() => {
         ultimo = res;
         guardar(k, res);
         mostrar(fen, res, false);
-      }, { movesUCI: hist ? hist.lances : [], multiPV: alts ? 3 : 1, ...extra });
+      }, { movesUCI: hist ? hist.lances : [], multiPV: alts ? linhas : 1, ...extra });
       if (!alts || !pr) return pr;
-      // Fim da busca: as 3 linhas viram as setas das alternativas.
+      // Fim da busca: as linhas extras viram as setas das alternativas.
       return pr.then(fim => {
         if (tok === token && fim && !fim.cancelled && fim.pvLines && ultimo) {
           const lista = fim.pvLines.map((pv, i) => ({ uci: pv ? pv.split(' ')[0] : null, ev: fim.evals ? fim.evals[i] : null })).filter(a => a.uci);
-          if (lista.length > 1) { ultimo.alts = lista; guardar(k, ultimo); mostrar(fen, ultimo, false); }
+          if (lista.length > 1) { ultimo.alts = lista; ultimo.pedido = linhas; guardar(k, ultimo); mostrar(fen, ultimo, false); }
         }
         return fim;
       });

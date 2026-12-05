@@ -401,16 +401,40 @@
       if (typeof ArrowSystem !== 'undefined' && ArrowSystem.setShowAlts) ArrowSystem.setShowAlts(chaveAlt.checked);
       renderInfo(ultimoParsed, ultimoIdx);
     };
+    // Tabuleiro livre (sem partida, ou numa linha jogada): busca de novo já com as linhas pedidas.
+    const reavaliarLivre = () => {
+      if (!chaveAlt.checked || typeof FreePlay === 'undefined' || !FreePlay.isActive || !FreePlay.isActive() || !FreePlay.reavaliar) return;
+      const p = typeof UIController !== 'undefined' && UIController.partida && UIController.partida();
+      if (FreePlay.lineLength() > 0 || !(p && p.moves && p.moves.length)) FreePlay.reavaliar();
+    };
+    // Barra "Quantas alternativas" (1 a 3)
+    const qtd = $('alt-qtd'), qtdN = $('alt-qtd-n');
+    const aplicarQtd = () => {
+      if (!qtd) return;
+      if (qtdN) qtdN.textContent = qtd.value;
+      qtd.disabled = !chaveAlt.checked;
+      qtd.closest('.alt-qtd')?.classList.toggle('off', !chaveAlt.checked);
+      if (typeof ArrowSystem !== 'undefined' && ArrowSystem.setAltQtd) ArrowSystem.setAltQtd(+qtd.value);
+    };
+    if (qtd) {
+      try { const n = parseInt(localStorage.getItem('gambyte_alternativas_qtd'), 10); if (n >= 1 && n <= 3) qtd.value = String(n); } catch (e) { /* ok */ }
+      qtd.addEventListener('input', aplicarQtd);
+      qtd.addEventListener('change', () => {
+        try { localStorage.setItem('gambyte_alternativas_qtd', qtd.value); } catch (e) { /* ok */ }
+        aplicarQtd();
+        reavaliarLivre();
+        if (typeof UIController !== 'undefined' && UIController.alternativasDoLance) UIController.alternativasDoLance();
+      });
+    }
     chaveAlt.addEventListener('change', () => {
       try { localStorage.setItem('gambyte_alternativas', chaveAlt.checked ? '1' : '0'); } catch (e) { /* ok */ }
       aplicar();
-      // Tabuleiro livre (sem partida, ou numa linha jogada): busca de novo já com as 3 linhas.
-      if (chaveAlt.checked && typeof FreePlay !== 'undefined' && FreePlay.isActive && FreePlay.isActive() && FreePlay.reavaliar) {
-        const p = typeof UIController !== 'undefined' && UIController.partida && UIController.partida();
-        if (FreePlay.lineLength() > 0 || !(p && p.moves && p.moves.length)) FreePlay.reavaliar();
-      }
+      aplicarQtd();
+      reavaliarLivre();
+      if (typeof UIController !== 'undefined' && UIController.alternativasDoLance) UIController.alternativasDoLance();
     });
     aplicar();
+    aplicarQtd();
   }
 
   /* ── Seções de baixo entram ao aparecer na tela ──────────────── */

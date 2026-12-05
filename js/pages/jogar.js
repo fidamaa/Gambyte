@@ -710,7 +710,7 @@
       let h = '';
       for (const t of ['p', 'n', 'b', 'r', 'q']) {
         const n = Math.max(0, ini[dele][t] - agora[dele][t]);
-        if (n) h += `<span class="jg-capt-g">${`<img src="pieces/${NOME_PECA[t]}-${dele}.svg" alt="">`.repeat(n)}</span>`;
+        if (n) h += `<span class="jg-capt-g">${`<img src="${typeof BoardUI !== 'undefined' && BoardUI.pieceSrc ? BoardUI.pieceSrc(dele === 'w' ? t.toUpperCase() : t.toLowerCase()) : `pieces/${NOME_PECA[t]}-${dele}.svg`}" alt="">`.repeat(n)}</span>`;
       }
       const vant = quem === 'w' ? dif : -dif;
       return h + (vant > 0 ? `<b>+${vant}</b>` : '');
