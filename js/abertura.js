@@ -58,9 +58,10 @@
 
   // Tempos (ms)
   var T0 = 100, PASSO_BIT = 48;
-  var T_LADO = 800, T_CIMA1 = 1110, T_CIMA2 = 1420, ABRE = 340;
-  var T_TAB = 1850;   // os 64 bits prontos viram tabuleiro
-  var T_VOO = 2500, VOO = 760;
+  // A logo fica parada ~0,5 s depois de pronta antes de se duplicar.
+  var T_LADO = 1300, T_CIMA1 = 1580, T_CIMA2 = 1860, ABRE = 320;
+  var T_TAB = 2250;   // os 64 bits prontos viram tabuleiro
+  var T_VOO = 2850, VOO = 760;
   var SUAVE = 'cubic-bezier(.25,.1,.25,1)';
 
   function rodarVinheta() {
