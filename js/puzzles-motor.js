@@ -245,7 +245,7 @@
     raiz.classList.add('vivo');
     const setas = Setas(tab);
     bts.innerHTML = (op.dica ? `<button type="button" class="pz-bt" data-acao="dica">${svg('luz')}<span>Dica</span></button>` : '')
-      + `<button type="button" class="pz-bt" data-acao="resposta">${svg('olho')}<span>Ver solução</span></button>`
+      + `<button type="button" class="pz-bt" data-acao="resposta">${svg(op.rotuloVer ? 'prox' : 'olho')}<span>${op.rotuloVer || 'Ver solução'}</span></button>`
       + `<button type="button" class="pz-bt" data-acao="recomecar" hidden>${svg('refazer')}<span>Tentar de novo</span></button>`;
 
     const msg = (t, tipo) => { msgEl.textContent = t; msgEl.className = 'pz-msg' + (tipo ? ' ' + tipo : ''); };
@@ -332,7 +332,7 @@
       raiz.classList.add('feito');
       bts.querySelectorAll('[data-acao="dica"],[data-acao="resposta"]').forEach(b => { b.hidden = true; });
       bts.querySelector('[data-acao="recomecar"]').hidden = false;
-      if (op.aoTerminar) op.aoTerminar({ acertou, limpo });
+      if (op.aoTerminar) op.aoTerminar({ acertou, limpo, dica: usouDica, erros });
     }
     function verSolucao() {
       if (fim) return;
@@ -432,11 +432,14 @@
   }
   function gravarRating(s) { try { localStorage.setItem(chave('gambyte_puzzles'), JSON.stringify(s)); } catch (e) { /* sem armazenamento */ } }
   // Elo com passo maior no começo: o rating encontra o seu nível rápido
+  // acertou: true/false, ou uma nota entre 0 e 1 (resolveu usando a dica = 0,5).
   function registrar(s, puzzle, acertou) {
+    const pts = acertou === true ? 1 : acertou === false ? 0 : acertou;
+    acertou = pts === 1;
     const esperado = 1 / (1 + Math.pow(10, (puzzle.r - s.r) / 400));
     const K = s.n < 10 ? 60 : s.n < 30 ? 40 : s.n < 100 ? 24 : 16;
     const antes = s.r;
-    s.r = Math.max(100, Math.round(s.r + K * ((acertou ? 1 : 0) - esperado)));
+    s.r = Math.max(100, Math.round(s.r + K * (pts - esperado)));
     s.n++;
     if (acertou) { s.ok++; s.seq++; s.rec = Math.max(s.rec, s.seq); } else s.seq = 0;
     s.hist.push([Date.now(), s.r, puzzle.i, acertou ? 1 : 0]);

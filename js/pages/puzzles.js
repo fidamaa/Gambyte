@@ -1,12 +1,15 @@
 /* Puzzles (/puzzles): um puzzle atrás do outro, perto do rating do jogador.
    As posições ficam em js/data/puzzles/f<faixa>.json (faixas de 100 pontos,
-   geradas por tools/build.mjs). Errar um lance ou ver a solução conta como
-   erro; o rating (Elo) e os puzzles já vistos ficam neste aparelho
-   (GambytePuzzle.lerRating) e aparecem no DNA.
+   geradas por tools/build.mjs). Só a primeira tentativa conta: errar um
+   lance ou pular desconta na hora; acertar tudo sem erro soma; resolver com
+   a dica vale meio acerto. O rating (Elo) e os puzzles já vistos ficam
+   neste aparelho (GambytePuzzle.lerRating) e aparecem no DNA.
    - O puzzle da vez fica guardado (gambyte_pz_atual): o F5 volta nele, e um
      erro já contado continua contando (não dá para fugir de um puzzle).
-   - Terminou (acertando, errando ou vendo a solução): vai sozinho para o
-     próximo, sem botão. */
+   - Pular mostra o resto da sequência no tabuleiro, lance a lance.
+   - Resolvido de primeira: vai sozinho para o próximo. Nos outros casos,
+     espera o botão "Próximo puzzle", para dar tempo de ver a solução.
+   - Os quadradinhos do histórico abrem o puzzle de novo, só para rever. */
 (function () {
   const G = window.GambytePuzzle;
   const raiz = document.querySelector('.pzp-pz');
@@ -27,7 +30,7 @@
   el.expl.append(tt);
 
   let s = G.lerRating();
-  let atual = null, contado = false, jogo = null, pedido = 0, terminado = false, timerProx = 0;
+  let atual = null, contado = false, jogo = null, pedido = 0, terminado = false, timerProx = 0, revendo = false, refeito = false;
 
   // Puzzle da vez, para o F5 voltar nele
   const CHAVE_ATUAL = G.chave('gambyte_pz_atual');
@@ -71,7 +74,7 @@
     el.n.textContent = s.n;
     el.seq.textContent = s.seq;
     el.rec.textContent = s.rec;
-    el.hist.innerHTML = s.hist.slice(-12).map(h => `<li class="${h[3] ? 'ok' : 'erro'}" title="${h[3] ? 'Acertou' : 'Errou'} · rating ${h[1]}"></li>`).join('');
+    el.hist.innerHTML = s.hist.slice(-12).map(h => `<li><button type="button" class="${h[3] ? 'ok' : 'erro'}" data-id="${h[2]}" data-r="${h[1]}" title="${h[3] ? 'Acertou' : 'Errou'} · rating ${h[1]} · abrir de novo" aria-label="${h[3] ? 'Acertou' : 'Errou'}, rating ${h[1]}. Abrir de novo"></button></li>`).join('');
   }
 
   // alvo um pouco acima do rating, para o jogador subir; faixa vizinha se a dele acabar
@@ -104,7 +107,15 @@
     placar();
   }
 
-  function mostrar(p, jaContado) {
+  // Um puzzle já feito, pelo id: procura nas faixas perto do rating da época.
+  async function acharPorId(id, perto) {
+    const fx0 = Math.floor(perto / 100);
+    const ordem = faixas.slice().sort((a, b) => Math.abs(a - fx0) - Math.abs(b - fx0));
+    for (const fx of ordem) { const p = (await carregar(fx)).find(x => x[0] === id); if (p) return p; }
+    return null;
+  }
+
+  function mostrar(p, jaContado, rever) {
     const [id, fen, lances, rating, temas] = p;
     ultimoP = p; terminado = false;
     clearTimeout(timerProx);
@@ -114,7 +125,8 @@
     const mate = f && G.ehMate(f), n = m.length / 2;
     const meu = fen.split(' ')[1] === 'w' ? 'b' : 'w';
     atual = { i: id, r: rating, t: temas ? temas.split(' ') : [] };
-    contado = !!jaContado;
+    contado = !!jaContado || !!rever;
+    revendo = !!rever; refeito = false;
     s.vistos[id] = 1;
     G.gravarRating(s);
     gravarAtual(p, { contado });
@@ -123,29 +135,45 @@
     raiz.querySelector('.pz-tab').innerHTML = G.tabuleiroHTML(fen, meu === 'b');
     const bts = raiz.querySelector('.pz-bts'), novo = bts.cloneNode(false);
     bts.replaceWith(novo);
-    raiz.classList.remove('feito', 'vivo');
+    raiz.classList.remove('feito', 'vivo', 'perdeu');
     el.linha.textContent = '';
     el.expl.hidden = true;
     el.seguinte.hidden = true;
     el.delta.textContent = '';
-    el.kicker.textContent = `Dificuldade ${rating}`;
-    el.obj.innerHTML = `<span class="tab-vez ${meu === 'w' ? 'vb' : 'vp'}">Você joga de ${meu === 'w' ? 'brancas' : 'pretas'}</span>`;
+    el.kicker.textContent = (revendo ? 'Revendo · ' : '') + `Dificuldade ${rating}`;
+    el.obj.innerHTML = `<span class="tab-vez pzp-vez"><img src="${G.pecaSrc(meu === 'w' ? 'K' : 'k')}" alt="" width="22" height="22">Você joga de ${meu === 'w' ? 'brancas' : 'pretas'}</span>`;
+    if (revendo) { el.seguinte.textContent = 'Este puzzle já foi contado: aqui é só para rever.'; el.seguinte.hidden = false; }
     const obj = mate ? `Mate em ${n}.` : n > 1 ? 'Ache a sequência que ganha.' : 'Ache o melhor lance.';
     tt.textContent = atual.t.length ? 'Tema: ' + atual.t.map(t => TEMAS[t] || t).join(', ') : '';
 
     jogo = new G.Puzzle(raiz, { f: fen, m, o: true, obj }, {
-      erro: 'Não é esse lance. Este puzzle conta como erro, mas você pode continuar.',
+      dica: true,
+      rotuloVer: 'Pular',
+      erro: revendo ? 'Não é esse lance. Tente de novo.' : 'Não é esse lance. Conta como erro, mas você pode continuar.',
       aoErrar: () => contar(false),
-      aoTerminar: ({ acertou }) => {
-        if (acertou && !contado) contar(true);
-        else if (acertou) el.msg.textContent = 'Resolvido, mas conta como erro.';
+      aoTerminar: ({ acertou, limpo, dica }) => {
+        const rever = revendo || refeito; // já contado: só para treinar
+        if (acertou && !contado) contar(dica ? 0.5 : true);
+        if (acertou && rever) el.msg.textContent = 'Resolvido. Este já tinha sido contado.';
+        else if (acertou && dica) el.msg.textContent = 'Resolvido com a dica: vale meio acerto.';
+        else if (acertou && !limpo) el.msg.textContent = 'Resolvido, mas conta como erro (só a primeira tentativa vale).';
+        else if (!acertou) el.msg.textContent = 'Completo. Esta era a sequência.';
+        raiz.classList.toggle('perdeu', !acertou);
         terminado = true;
         gravarAtual(p, { contado: true, fim: true });
-        // Vai sozinho para o próximo: um pouco mais de tempo para ler a solução.
-        el.seguinte.textContent = 'Próximo puzzle em instantes…';
-        el.seguinte.hidden = false;
-        timerProx = setTimeout(proximo, acertou ? 1600 : 2800);
+        const bt = document.createElement('button');
+        bt.type = 'button'; bt.className = 'pz-bt pz-bt-prox'; bt.dataset.acao = 'proximo';
+        bt.innerHTML = '<span>Próximo puzzle</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+        raiz.querySelector('.pz-bts [data-acao="proximo"]')?.remove();
+        raiz.querySelector('.pz-bts').prepend(bt);
+        // De primeira: segue sozinho. Nos outros casos, a pessoa vê a solução e clica.
+        if (limpo && !rever) {
+          el.seguinte.textContent = 'Próximo puzzle em instantes…';
+          el.seguinte.hidden = false;
+          timerProx = setTimeout(proximo, 1600);
+        } else el.seguinte.hidden = true;
       },
+      aoRecomecar: () => { clearTimeout(timerProx); el.seguinte.hidden = true; raiz.classList.remove('perdeu'); refeito = true; },
     });
     revelar();
   }
@@ -159,6 +187,19 @@
     if (p) mostrar(p);
     else { el.msg.textContent = 'Não foi possível carregar os puzzles. Confira a conexão e recarregue a página.'; revelar(); }
   }
+
+  raiz.addEventListener('click', e => { if (e.target.closest('[data-acao="proximo"]')) proximo(); });
+  // Quadradinho do histórico: abre aquele puzzle de novo, sem mexer no rating.
+  el.hist.addEventListener('click', async e => {
+    const b = e.target.closest('button[data-id]');
+    if (!b || (atual && !terminado && !contado)) {
+      if (b) { el.seguinte.textContent = 'Termine ou pule o puzzle da vez para rever um anterior.'; el.seguinte.hidden = false; }
+      return;
+    }
+    const meu = ++pedido;
+    const p = await acharPorId(b.dataset.id, +b.dataset.r);
+    if (meu === pedido && p) mostrar(p, true, true);
+  });
 
   // Trocar o tema não pula o puzzle da vez: vale a partir do próximo.
   el.tema.addEventListener('change', () => {

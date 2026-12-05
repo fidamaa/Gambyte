@@ -511,7 +511,7 @@ for (const art of artigos) {
     + (pzs.length ? `<a class="ap-chip ap-chip-link" href="#pratique">${ic('alvo')}${pzs.length} ${pzs.length > 1 ? 'exercícios' : 'exercício'}</a>` : '')
     + (art.diagramas ? `<span class="ap-chip">${ic('tabuleiro')}${art.diagramas} ${art.diagramas > 1 ? 'diagramas' : 'diagrama'}</span>` : '')
     + `</div>`;
-  const html = `${head({ titulo: meta.titulo, descricao: meta.descricao, url, tipo: 'article', ld, js: pzs.length ? ['/js/modules/pgn-parser.js', '/js/puzzles-motor.js?v=7', '/aprender.js?v=9'] : undefined })}
+  const html = `${head({ titulo: meta.titulo, descricao: meta.descricao, url, tipo: 'article', ld, js: pzs.length ? ['/js/modules/pgn-parser.js', '/js/puzzles-motor.js?v=8', '/aprender.js?v=9'] : undefined })}
 <body class="info-page ap-page ap-art" data-site="gambyte" data-slug="${meta.slug}">
 ${NAV('/aprender/')}
 <main class="info-content ap-content">
@@ -614,7 +614,7 @@ ${dadosJS({ guias: guiasJSON })}
       { '@type': 'ListItem', position: 2, name: 'Puzzles', item: url }] }];
   const faixas = Object.keys(faixasPz).map(Number).sort((a, b) => a - b);
   const temas = Object.keys(TEMAS_TREINO).filter(t => Object.values(faixasPz).some(l => l.some(p => p[4].split(' ').includes(t))));
-  fs.writeFileSync(path.join(ROOT, 'puzzles.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, js: ['/js/modules/pgn-parser.js', '/js/puzzles-motor.js?v=7', '/js/pages/puzzles.js?v=4'], cedo: '/js/pz-cedo.js' })}
+  fs.writeFileSync(path.join(ROOT, 'puzzles.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, js: ['/js/modules/pgn-parser.js', '/js/puzzles-motor.js?v=8', '/js/pages/puzzles.js?v=5'], cedo: '/js/pz-cedo.js' })}
 <body class="info-page ap-page pzp-page" data-site="gambyte">
 ${NAV('')}
 <main class="info-content ap-content pzp">
@@ -635,12 +635,12 @@ ${NAV('')}
 <label class="pzt-sel"><span>Tema</span><select class="pzp-tema"><option value="">Todos os temas</option>${temas.map(t => `<option value="${t}">${TEMAS_TREINO[t]}</option>`).join('')}</select></label>
 <p class="pzp-placar"><span><b class="pzp-n">0</b> feitos</span><span><b class="pzp-seq">0</b> seguidos</span><span>recorde <b class="pzp-rec">0</b></span></p>
 </div>
-<ol class="pzp-hist" aria-label="Últimos puzzles"></ol>
+<p class="pzp-hist-tit">Últimos puzzles <small>· toque para rever</small></p><ol class="pzp-hist" aria-label="Últimos puzzles"></ol>
 </div></div>
 </section>
 <section class="ap-sobre"><h2>Como funciona</h2>
-<p>Cada puzzle vem de uma partida real. O adversário faz um lance que abre uma chance, e você acha a sequência que aproveita. Toque na peça e depois na casa, ou arraste a peça.</p>
-<p>Você começa com 800 de rating. Acertou, o rating sobe e os próximos ficam mais difíceis. Errou um lance ou viu a solução, ele desce e os próximos ficam mais fáceis. No começo o rating anda mais rápido, até chegar ao seu nível.</p>
+<p>Cada puzzle vem de uma partida real. O adversário faz um lance que abre uma chance, e você acha a sequência que aproveita. Toque na peça e depois na casa, ou arraste a peça. Pular mostra a sequência inteira no tabuleiro, e os quadradinhos dos últimos puzzles abrem cada um de novo para você rever.</p>
+<p>Você começa com 800 de rating. Acertou, o rating sobe e os próximos ficam mais difíceis. Errou um lance ou pulou, ele desce e os próximos ficam mais fáceis. Só a primeira tentativa conta: errou uma vez e depois acertou, conta como erro. A dica marca a peça que se mexe e vale meio acerto. No começo o rating anda mais rápido, até chegar ao seu nível.</p>
 <p>São ${totalTreino} posições, de 400 a 3000 de dificuldade. Os puzzles que você já fez não voltam enquanto houver outros no seu nível. O rating e o histórico ficam guardados neste aparelho e aparecem no <a href="/dna">seu DNA</a>.</p>
 <p>As posições vêm da base aberta de puzzles do Lichess (domínio público) e cada lance foi conferido pelo motor de regras do Gambyte.</p></section>
 <aside class="ap-cta"><div><strong>Quer entender o tema primeiro?</strong><p>Os guias de tática explicam garfo, cravada, ataque descoberto e os padrões de mate, com diagramas.</p></div><a class="btn-ap btn-ap-solid" href="/aprender/#trilha">Ver os guias</a></aside>

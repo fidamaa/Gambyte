@@ -608,7 +608,34 @@ html.pz-montou body{transition:opacity .16s ease-out}
 .pzp .pz-lado .pzp-sub{font-size:14px!important}
 .pzp .pz-lado .pzp-rating{padding:8px 13px}
 .pzp .pz-lado .pzp-rating b{font-size:28px}
-.pzp .pz-bt[data-acao="recomecar"]{display:none!important}
+.pzp .pz.perdeu .tab{box-shadow:0 0 0 3px #b04a4a,0 18px 50px #0007}
 .pzp-seguinte{margin:0!important;font-size:13.5px!important;color:#8fd9b6!important}
 .pzp-seguinte[hidden]{display:none}
 @media(max-width:900px){.pzp .pz{grid-template-columns:1fr}.pzp .pz-tab{width:100%;max-width:640px}}
+
+/* ── Puzzles (/puzzles): instrução em texto, lado com a peça do rei,
+   Próximo em destaque, histórico clicável, botões perto do tabuleiro no celular ── */
+.pzp .pz-msg{min-height:0;padding:0;border:0;background:none;font-size:17px!important;font-weight:500;color:#e9efed!important}
+.pzp .pz-msg.ok{background:none;color:#7fe3b2!important}
+.pzp .pz-msg.erro{background:none;color:#f3a6a0!important}
+.pzp .pz-msg.info{background:none;color:#b9dbe8!important}
+.pzp-vez::before{display:none}
+.pzp-vez img{width:22px;height:22px;margin:-3px 0}
+.pzp .pz-bt-prox{background:#3fd69a;border-color:#3fd69a;color:#04140d}
+.pzp .pz-bt-prox:hover{background:#5ae0aa;border-color:#5ae0aa}
+.pzp-hist-tit{margin:4px 0 -2px!important;font-size:13px!important;color:#b3c2bd!important}
+.pzp-hist-tit small{color:#7f8f8a;font-size:12.5px}
+.pzp-hist-tit:has(+ .pzp-hist:empty){display:none}
+.pzp-hist li{width:auto;height:auto;background:none!important}
+.pzp-hist button{display:block;width:22px;height:22px;padding:0;border:0;border-radius:5px;background:#2f9e6b;cursor:pointer}
+.pzp-hist button.erro{background:#b04a4a}
+.pzp-hist button:hover{filter:brightness(1.2)}
+.pzp-hist button:focus-visible{outline:2px solid #b5f5d8;outline-offset:2px}
+.pzp ~ .ap-sobre p,.pzp .ap-sobre p{max-width:72ch}
+@media (max-width:760px){
+  .pzp .pz-lado .pzp-topo{order:8;margin:6px 0 0;padding:14px 0 0;border-bottom:0;border-top:1px solid var(--info-line)}
+  .pzp .pz-lado .pz-kicker{order:1}.pzp .pz-lado .pz-obj{order:2}.pzp .pz-lado .pz-msg{order:3}
+  .pzp .pz-lado .pz-bts{order:4}.pzp .pz-lado .pz-expl{order:5}.pzp .pz-lado .pzp-seguinte{order:6}
+  .pzp .pz-lado .pzp-pe{order:9}.pzp .pz-lado .pzp-hist-tit{order:10}.pzp .pz-lado .pzp-hist{order:11}
+  .pzp .pz-bts .pz-bt{flex:1}
+}
