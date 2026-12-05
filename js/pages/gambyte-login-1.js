@@ -133,7 +133,6 @@ function renderSession(sess) {
     av.textContent = initials;
     if (sess.foto) { const img = new Image(); img.alt = ''; img.referrerPolicy = 'no-referrer'; img.onload = () => { av.textContent = ''; av.appendChild(img); av.classList.add('com-foto'); }; img.src = sess.foto; }
     document.getElementById('li-name').textContent   = sess.name || 'Usuário';
-    document.getElementById('li-email').textContent  = sess.email;
     document.title = 'Minha conta — Gambyte';
     renderPlano(sess);
   } else {
@@ -253,10 +252,12 @@ function renderPlano(sess) {
   const caixa = $('apagar-caixa'), inp = $('apagar-email'), btn = $('btn-apagar');
   if (!caixa) return;
   const conta = () => (AuthSystem.currentSession() || {}).email || '';
-  const confere = () => { btn.disabled = !conta() || inp.value.trim().toLowerCase() !== conta().toLowerCase(); };
+  // O e-mail da conta não aparece na tela: quem apaga tem que saber qual é.
+  // Quem confere é o servidor; aqui só pede algo com cara de e-mail.
+  const confere = () => { btn.disabled = !conta() || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(inp.value.trim()); };
   $('btn-apagar-abrir').addEventListener('click', () => {
     caixa.hidden = false; $('btn-apagar-abrir').hidden = true;
-    inp.value = ''; inp.placeholder = conta(); hideErr('apagar-error'); confere(); inp.focus();
+    inp.value = ''; hideErr('apagar-error'); confere(); inp.focus();
   });
   $('btn-apagar-cancelar').addEventListener('click', () => { caixa.hidden = true; $('btn-apagar-abrir').hidden = false; });
   inp.addEventListener('input', confere);

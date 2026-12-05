@@ -25,7 +25,7 @@ Deno.serve(async (req: Request) => {
     let confirmar = "";
     try { confirmar = String((await req.json())?.confirmar ?? ""); } catch { /* sem corpo */ }
     if (confirmar.trim().toLowerCase() !== user.email.trim().toLowerCase()) {
-      return json({ error: "Digite o e-mail da sua conta, igual ao que aparece acima, para confirmar." }, 400);
+      return json({ error: "Esse não é o e-mail desta conta." }, 400);
     }
 
     const entrou = user.last_sign_in_at ? Date.parse(user.last_sign_in_at) : 0;
