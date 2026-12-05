@@ -29,10 +29,10 @@
       <div class="cs-item">
         <button type="button" class="cs-conta" data-email="${esc(c.email)}">
           <span class="ce-av">${avatar(c)}</span>
-          <span class="ce-txt"><b>${esc(c.nome || c.email.split('@')[0])}</b><small>${esc(c.email)}</small></span>
+          <span class="ce-txt"><b>${esc(AuthSystem.nomeVisivel(c.nome, c.email))}</b><small>${esc(AuthSystem.mascararEmail(c.email))}</small></span>
           <span class="cs-seta" aria-hidden="true">›</span>
         </button>
-        <button type="button" class="cs-esquecer" data-esquecer="${esc(c.email)}" title="Tirar desta lista" aria-label="Tirar ${esc(c.email)} desta lista">×</button>
+        <button type="button" class="cs-esquecer" data-esquecer="${esc(c.email)}" title="Tirar desta lista" aria-label="Tirar ${esc(AuthSystem.mascararEmail(c.email))} desta lista">×</button>
       </div>`).join('');
     caixa.hidden = false;
   }
@@ -44,8 +44,8 @@
     emailInp.value = c.email;
     $('grupo-email').hidden = true;
     $('ce-av').innerHTML = avatar(c);
-    $('ce-nome').textContent = c.nome || c.email.split('@')[0];
-    $('ce-email').textContent = c.email;
+    $('ce-nome').textContent = AuthSystem.nomeVisivel(c.nome, c.email);
+    $('ce-email').textContent = AuthSystem.mascararEmail(c.email);
     $('conta-escolhida').hidden = false;
     $('contas-salvas').hidden = true;
     $('login-sub').textContent = 'Digite a senha, ou entre sem senha com o link no e-mail.';

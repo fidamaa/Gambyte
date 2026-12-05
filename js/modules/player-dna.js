@@ -69,6 +69,16 @@ const PlayerDNA = (() => {
     try { localStorage.setItem(KEY, JSON.stringify(lista.slice(0, MAX))); } catch (e) { /* cheio ou bloqueado */ }
   }
   function apagar() { if (_exemplo) return; try { localStorage.removeItem(KEY); } catch (e) { /* ok */ } }
+  // Tira deste aparelho as partidas que não passam no filtro (troca de conta).
+  // Devolve quantas saíram.
+  function manter(filtro) {
+    if (_exemplo) return 0;
+    const lista = lerTudo(), resto = lista.filter(filtro);
+    if (resto.length === lista.length) return 0;
+    if (resto.length) gravar(resto); else apagar();
+    try { localStorage.removeItem(KEY_EU); } catch (e) { /* ok */ }
+    return lista.length - resto.length;
+  }
 
   /* ── Registro de uma partida analisada ─────────────────────── */
   const CLS = ['brilliant', 'great', 'best-move', 'excellent', 'good', 'book', 'inaccuracy', 'mistake', 'miss', 'blunder'];
@@ -563,5 +573,5 @@ const PlayerDNA = (() => {
     return `${r.charAt(0).toUpperCase() + r.slice(1)} · ${tempo}`;
   }
 
-  return { registrar, aoRegistrar, mesclar, ler, lerTudo, usarContas, exigirConta, usarExemplo, emExemplo, sitesAtivos, fonteDe, idsGuardados, apagar, calcular, nomesDisponiveis, meusNomes, definirMeusNomes, rating, evolucaoRating, partidasDe, pgnDe, ritmoDe, ritmoRotulo, grupoRitmo, MIN_PARTIDAS, num, fmtPct, aberturaBrancas, classificarEstilo, tracosEstilo, tracosSan, sansDoPgn, ESTILOS };
+  return { registrar, aoRegistrar, mesclar, manter, ler, lerTudo, usarContas, exigirConta, usarExemplo, emExemplo, sitesAtivos, fonteDe, idsGuardados, apagar, calcular, nomesDisponiveis, meusNomes, definirMeusNomes, rating, evolucaoRating, partidasDe, pgnDe, ritmoDe, ritmoRotulo, grupoRitmo, MIN_PARTIDAS, num, fmtPct, aberturaBrancas, classificarEstilo, tracosEstilo, tracosSan, sansDoPgn, ESTILOS };
 })();

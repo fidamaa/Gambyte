@@ -8,6 +8,11 @@
    - Com a pessoa logada: baixa da conta os resumos que este aparelho
      ainda não tem e envia os que a conta ainda não tem.
    - Cada partida analisada depois disso vai para a conta logo em seguida.
+   - O DNA do aparelho é de uma conta só: ao entrar com outra conta, as
+     partidas que já estão na conta anterior saem deste aparelho e NÃO são
+     enviadas para a nova (computador dividido não mistura o DNA de duas
+     pessoas). Ao sair da conta, as partidas que já estão nela saem do
+     aparelho; continuam guardadas na conta.
    - Se a tabela ainda não existir (migração não aplicada) ou a internet
      falhar, tudo segue só no navegador, sem erro na tela.
 
@@ -30,6 +35,21 @@ const DNANuvem = (() => {
     t[uid] = Array.from(s).slice(-600);
     try { localStorage.setItem(KEY_ENVIADAS, JSON.stringify(t)); } catch (e) { /* cheio */ }
   }
+  // Partidas que já estão em outra conta (e não na conta `dono`): são de
+  // outra pessoa que usou este navegador.
+  function deOutrasContas(dono) {
+    const t = lerEnviadas(), minhas = new Set((dono && t[dono]) || []), out = new Set();
+    Object.keys(t).forEach(u => { if (u !== dono) (t[u] || []).forEach(c => { if (!minhas.has(c)) out.add(c); }); });
+    return out;
+  }
+  function tirarDeOutras(dono) {
+    try {
+      if (PlayerDNA.emExemplo()) return;
+      const outras = deOutrasContas(dono);
+      if (outras.size && PlayerDNA.manter(x => !outras.has(x.chave))) avisar(0);
+    } catch (e) { /* segue */ }
+  }
+
   // Tabela que não existe (migração não aplicada): para de tentar nesta visita.
   const semTabela = err => err && (err.code === '42P01' || err.code === 'PGRST205' || /does not exist|schema cache/i.test(err.message || ''));
 
@@ -74,8 +94,9 @@ const DNANuvem = (() => {
   AuthSystem.onChange(s => {
     if (!AuthSystem.isReady()) return;
     const novo = (s && s.uid) || null;
-    if (novo === uid) { if (!novo) fimPronto(); return; }
+    if (novo === uid) { if (!novo) { tirarDeOutras(null); fimPronto(); } return; }
     uid = novo; desligado = false;
+    tirarDeOutras(uid);
     if (!uid) { fimPronto(); return; }
     sincronizar().finally(() => fimPronto());
   });

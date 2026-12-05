@@ -59,14 +59,16 @@
       cache = JSON.parse(localStorage.getItem('gambyte_perfil') || 'null');
     } catch (e) { /* sem armazenamento */ }
     const user = sessao && (sessao.user || (sessao.currentSession && sessao.currentSession.user));
-    let nome = user ? ((cache && cache.nome) || (user.user_metadata && user.user_metadata.name) || (user.email || '').split('@')[0] || 'Minha conta') : null;
+    // Sem nome na conta: só o começo do e-mail (3 letras), nunca ele inteiro.
+    const meio = (n, e) => { const l = String(e || '').split('@')[0]; return n && n !== l ? n : (l ? l.slice(0, l.length > 3 ? 3 : 1) + '•••' : ''); };
+    let nome = user ? (meio((cache && cache.nome) || (user.user_metadata && user.user_metadata.name), user.email) || 'Minha conta') : null;
     let pro = !!(user && cache && cache.pro);
     let foto = user && cache && /^https:\/\//.test(cache.foto || '') ? cache.foto : '';
     // No analisador e na página do Pro o AuthSystem sabe mais (e na hora).
     try {
       if (typeof AuthSystem !== 'undefined' && AuthSystem.currentSession) {
         const s = AuthSystem.currentSession();
-        if (s) { nome = s.name || (s.email || '').split('@')[0] || nome || 'Minha conta'; pro = !!s.premium; if (s.foto) foto = s.foto; }
+        if (s) { nome = meio(s.name, s.email) || nome || 'Minha conta'; pro = !!s.premium; if (s.foto) foto = s.foto; }
       }
     } catch (e) { /* segue com o que tem */ }
     return { logado: !!nome, nome, pro, foto };

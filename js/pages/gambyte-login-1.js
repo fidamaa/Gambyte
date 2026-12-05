@@ -133,6 +133,7 @@ function renderSession(sess) {
     av.textContent = initials;
     if (sess.foto) { const img = new Image(); img.alt = ''; img.referrerPolicy = 'no-referrer'; img.onload = () => { av.textContent = ''; av.appendChild(img); av.classList.add('com-foto'); }; img.src = sess.foto; }
     document.getElementById('li-name').textContent   = sess.name || 'Usuário';
+    document.getElementById('li-email').textContent  = AuthSystem.mascararEmail(sess.email);
     document.title = 'Minha conta — Gambyte';
     renderPlano(sess);
   } else {

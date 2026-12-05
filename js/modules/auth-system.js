@@ -35,6 +35,20 @@ const AuthSystem = (() => {
     for (const cb of _listeners) { try { cb(_session); } catch (e) { console.error(e); } }
   }
 
+  // E-mail pela metade na tela: só as 3 primeiras letras antes do @ (quem
+  // está no aparelho não descobre o e-mail inteiro da conta).
+  function mascararEmail(email) {
+    const [loc, dom] = String(email || '').split('@');
+    if (!loc) return '';
+    return loc.slice(0, loc.length > 3 ? 3 : 1) + '•••' + (dom ? '@' + dom : '');
+  }
+  // Nome para mostrar: o nome da conta ou, sem nome, o começo do e-mail.
+  function nomeVisivel(nome, email) {
+    const loc = String(email || '').split('@')[0];
+    if (nome && nome !== loc) return nome;
+    return mascararEmail(loc) || 'Minha conta';
+  }
+
   // Guarda nome e Pro da sessão para o cabeçalho das outras páginas
   // (menu.js mostra o perfil sem precisar carregar o login inteiro).
   function _lembrarPerfil() {
@@ -43,7 +57,7 @@ const AuthSystem = (() => {
     if (_session && !_session.planoConhecido) return;
     try {
       if (_session) localStorage.setItem('gambyte_perfil', JSON.stringify({
-        nome: _session.name || (_session.email || '').split('@')[0],
+        nome: nomeVisivel(_session.name, _session.email),
         pro: isPremium(),
         foto: _session.foto || '',
         linked: _session.linked || {},
@@ -64,7 +78,7 @@ const AuthSystem = (() => {
     try {
       const email = s.email.trim().toLowerCase();
       const resto = contasSalvas().filter(c => c.email !== email);
-      resto.unshift({ email, nome: s.name || email.split('@')[0], foto: s.foto || '', em: Date.now() });
+      resto.unshift({ email, nome: nomeVisivel(s.name, email), foto: s.foto || '', em: Date.now() });
       localStorage.setItem(KEY_CONTAS, JSON.stringify(resto.slice(0, 4)));
     } catch (e) { /* sem armazenamento */ }
   }
@@ -185,7 +199,7 @@ const AuthSystem = (() => {
       _session = {
         uid:     user.id,
         email:   user.email,
-        name:    (user.user_metadata && user.user_metadata.name) || (user.email ? user.email.split('@')[0] : ''),
+        name:    nomeVisivel(user.user_metadata && user.user_metadata.name, user.email),
         premium: false, // vem do último plano lido e é conferido no servidor
         // Usuários de xadrez vinculados pelo próprio usuário (só leitura de
         // partidas públicas). Ficam nos metadados da conta no Supabase Auth.
@@ -354,6 +368,6 @@ const AuthSystem = (() => {
   return {
     register, login, logout, currentSession, isPremium, setLinkedAccounts,
     contasSalvas, esquecerConta, linkDeAcesso, esqueciSenha, confirmarCodigo, reenviarCadastro, novaSenha,
-    onChange, isReady, escapeHTML, abrirStripe, sincronizarStripe, apagarConta,
+    onChange, isReady, escapeHTML, abrirStripe, sincronizarStripe, apagarConta, mascararEmail, nomeVisivel,
   };
 })();
