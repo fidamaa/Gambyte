@@ -330,13 +330,7 @@
     if (falta > 0) await new Promise(ok => setTimeout(ok, falta));
     if (minha !== vez || !jogo || jogo.fim) return;
     pensando = false;
-    // Perdido de vez (avaliação do próprio bot em lances seguidos): desiste,
-    // como gente, em vez de levar o mate. A chave é o lance da partida, então
-    // "Voltar lance" não deixa avaliação velha valendo.
-    jogo.avBot = jogo.avBot || {};
-    jogo.avBot[jogo.lances.length] = r ? r.melhor : null;
-    const seq = Object.keys(jogo.avBot).map(Number).filter(k => k <= jogo.lances.length).sort((a, b) => a - b).map(k => jogo.avBot[k]);
-    if (BotEngine.deveDesistir(seq, jogo.lances.length)) { terminar(jogo.cor, 'O bot desistiu'); return; }
+    // O bot não desiste (pedido do dono, 2026-12-05): joga até o fim.
     const legais = R.lancesLegais(fenAtual());
     const uci = r && legais.includes(r.uci) ? r.uci : legais[Math.floor(Math.random() * legais.length)];
     if (!uci) { atualizar(); return; }
