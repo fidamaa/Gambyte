@@ -93,7 +93,7 @@
     const email = emailAtual();
     if (!email) return;
     const r = await comBotao(e.currentTarget, 'Enviando…', () => AuthSystem.linkDeAcesso(email));
-    if (r.ok) showSuc('login-success', `Pronto! Mandamos um link de acesso para ${email}. Abra o e-mail neste aparelho e toque no link para entrar.`);
+    if (r.ok) showSuc('login-success', `Pronto! Mandamos um link de acesso para ${email}. Abra o e-mail neste aparelho e toque no link para entrar. Se não aparecer na caixa de entrada, olhe também no spam.`);
     else showErr('login-error', r.msg);
   });
 
@@ -102,14 +102,14 @@
     const email = emailAtual();
     if (!email) return;
     const r = await comBotao(e.currentTarget, 'Enviando…', () => AuthSystem.esqueciSenha(email));
-    if (r.ok) showSuc('login-success', `Mandamos um link para ${email}. Ele abre esta página para você criar uma senha nova.`);
+    if (r.ok) showSuc('login-success', `Mandamos um link para ${email}. Ele abre esta página para você criar uma senha nova. Se não aparecer na caixa de entrada, olhe também no spam.`);
     else showErr('login-error', r.msg);
   });
 
   // Voltou pelo link de "Esqueci minha senha": formulário da senha nova.
-  let recuperando = false;
+  // window.recuperandoSenha também segura o painel "Minha conta" (gambyte-login-1.js).
   function mostrarNovaSenha() {
-    recuperando = true;
+    window.recuperandoSenha = true;
     setTimeout(() => {
       document.querySelectorAll('.form-panel').forEach(p => p.classList.remove('active'));
       $('form-nova-senha').classList.add('active');
@@ -126,7 +126,7 @@
   if (/type=recovery/.test(location.hash + location.search)) mostrarNovaSenha();
   // Enquanto cria a senha nova, o painel "Minha conta" não toma a frente.
   AuthSystem.onChange(() => {
-    if (!recuperando) return;
+    if (!window.recuperandoSenha) return;
     $('auth-tabs').style.display = 'none';
     $('auth-forms').style.display = '';
     $('logged-in-panel').classList.remove('visible');
@@ -138,10 +138,13 @@
     if (senha.length < 12) { showErr('nova-error', 'Use uma senha de pelo menos 12 caracteres.'); return; }
     const r = await comBotao($('btn-nova'), 'Salvando…', () => AuthSystem.novaSenha(senha));
     if (!r.ok) { showErr('nova-error', r.msg); return; }
-    recuperando = false;
+    window.recuperandoSenha = false;
     showToast('Senha nova salva. Você já está na sua conta.', 'success');
     setTimeout(() => { location.href = '/'; }, 900);
   });
+
+  // Link do e-mail vencido ou já usado.
+  if (/error_code=otp_expired/.test(location.hash + location.search)) showErr('login-error', 'Esse link venceu ou já foi usado. Peça outro.');
 
   desenharContas();
 })();

@@ -13,4 +13,10 @@
 const SUPABASE_URL      = "https://agxispsevxwkprcfptbx.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFneGlzcHNldnh3a3ByY2ZwdGJ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkyNTg0NTEsImV4cCI6MjEwNDgzNDQ1MX0.Vv6X8KDEln9HbB93XaUsZVwOBz1OMUDSFiqHAp4lkpI";                  // ← VOCÊ PREENCHE
 
+// Link de "Esqueci minha senha" que caiu em outra página: leva para o login,
+// onde fica o formulário da senha nova.
+if (/[#&]type=recovery/.test(location.hash) && !/gambyte-login/.test(location.pathname)) {
+  location.replace('/gambyte-login' + location.hash);
+}
+
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);

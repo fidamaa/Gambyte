@@ -90,7 +90,7 @@ async function doRegister() {
   btn.disabled = false; btn.textContent = 'Criar conta grátis';
   if (res.ok) {
     if (res.needsConfirmation) {
-      showSuc('register-success', 'Confira seu e-mail para confirmar o cadastro antes de entrar. Se já tiver uma conta, use a opção de login.');
+      showSuc('register-success', 'Confira seu e-mail para confirmar o cadastro antes de entrar. Se já tiver uma conta, use a opção de login. Se não aparecer na caixa de entrada, olhe também no spam.');
     } else {
       showToast('Conta criada com sucesso!', 'success');
       setTimeout(() => window.location.href = 'index.html', 900);
@@ -116,6 +116,8 @@ document.getElementById('form-login-f')?.addEventListener('submit', e => { e.pre
 
 /* ── Init ── */
 function renderSession(sess) {
+  // Voltou pelo link de senha nova: o formulário fica na tela (login-rapido.js).
+  if (window.recuperandoSenha) return;
   if (sess) {
     // Show logged-in panel
     document.getElementById('auth-tabs').style.display  = 'none';
