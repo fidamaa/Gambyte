@@ -91,9 +91,12 @@
 
   /* ── Computador: menu "Mais" ── */
   function montarMais(links) {
-    const vaoProMais = [...links.querySelectorAll(':scope > a')].filter(a => {
-      const p = PAGINAS.find(x => x.id === idDe(new URL(a.href, location.href).pathname));
-      return p && p.mais;
+    const existentes = [...links.querySelectorAll(':scope > a')];
+    // Na ordem da lista PAGINAS; página do "Mais" que o HTML não traz entra aqui.
+    const vaoProMais = PAGINAS.filter(p => p.mais).map(p => {
+      let a = existentes.find(x => idDe(new URL(x.href, location.href).pathname) === p.id);
+      if (!a) { a = document.createElement('a'); a.href = p.href; a.textContent = p.nome; if (p.id === atual) a.setAttribute('aria-current', 'page'); links.append(a); }
+      return a;
     });
     if (!vaoProMais.length) return;
     const caixa = document.createElement('div');
