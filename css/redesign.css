@@ -34,6 +34,9 @@ body[data-site="gambyte"]>.info-nav{background:linear-gradient(135deg,rgba(14,20
    lugar do tabuleiro da página, nas cores escolhidas pela pessoa.
    ══════════════════════════════════════════════════════════════ */
 .abertura{display:none}
+/* F5 sem vinheta: a página aparece de uma vez, já montada (js/abertura.js) */
+html.montando body{opacity:0}
+html.sem-abertura body{transition:opacity .16s ease-out}
 html.abertura-rodando .abertura{display:block; position:fixed; inset:0; z-index:10000; cursor:pointer}
 html.abertura-rodando body{overflow:hidden}
 .ab-fundo{position:absolute; inset:0; background:radial-gradient(ellipse 70% 60% at 50% 45%, #13201b 0%, #0b0f11 72%)}

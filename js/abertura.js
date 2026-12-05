@@ -28,8 +28,36 @@
   // segura a entrada do conteúdo até a hora certa.
   raiz.classList.add(rodar ? 'abertura-rodando' : 'sem-abertura');
   if (rodar) raiz.classList.add('abertura-segura');
-  if (!rodar) return;
+  if (!rodar) { montarDeUmaVez(); return; }
   try { sessionStorage.setItem('gambyte_abertura', '1'); } catch (e) { /* ok */ }
+
+  /* Sem a vinheta (F5, segunda visita da sessão), a página fica escondida
+     enquanto se monta e aparece de uma vez, já pronta: menu, barra, texto
+     da busca, tabuleiro com as peças. Espera os scripts (DOMContentLoaded),
+     as fontes e as imagens das peças, com limite para nunca prender o site. */
+  function montarDeUmaVez() {
+    if (!document.addEventListener || !window.Promise) return;
+    raiz.classList.add('montando');
+    var mostrou = false;
+    function mostrar() {
+      if (mostrou) return;
+      mostrou = true;
+      requestAnimationFrame(function () { requestAnimationFrame(function () {
+        raiz.classList.remove('montando');
+      }); });
+    }
+    setTimeout(mostrar, 3000);   // garantia
+    var pecas = ['king', 'queen', 'rook', 'bishop', 'knight', 'pawn'].reduce(function (l, n) {
+      return l.concat(['w', 'b'].map(function (c) {
+        return new Promise(function (ok) { var i = new Image(); i.onload = i.onerror = ok; i.src = '/pieces/' + n + '-' + c + '.svg'; });
+      }));
+    }, []);
+    var fontes = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    document.addEventListener('DOMContentLoaded', function () {
+      setTimeout(mostrar, 1200);   // depois dos scripts, no máximo mais 1,2 s
+      Promise.all(pecas.concat([fontes])).then(mostrar, mostrar);
+    });
+  }
 
   var acabou = false, el = null;
   function liberarSite() { raiz.classList.remove('abertura-segura'); }
