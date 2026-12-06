@@ -8,9 +8,11 @@ Licença conferida na página de cada som em 2026-12-06.
 https://creativecommons.org/publicdomain/zero/1.0/
 
 Modificação feita pelo Gambyte (no navegador, OfflineAudioContext, 22050 Hz
-mono 16 bits): cada toque é a gravação 560698 a 1,0x somada a ela mesma a
-1,75x e à 546119 a 0,8x, cortada em ~45 ms, para ficar com o timbre curto e
-seco de um toque de peça (pico perto de 450 Hz). Captura = 546119 a 0,78x mais
-um toque leve; xeque = toque mais um toque agudo (2,2x) 12 ms depois; roque =
-dois toques a 90 ms; promoção = toque mais um toque a 1,6x 60 ms depois.
+mono 16 bits): cada toque é a gravação 560698 a 0,9x somada a ela mesma a
+1,57x e à 546119 a 0,72x, com um estalo curto (~30 ms) e um eco baixo de sala
+(ruído abafado que cai em ~50 ms, cerca de 45 a 60 dB abaixo do pico) por
+~150 ms, como no som de lance do chess.com. Captura = o mesmo toque a 1,25x,
+mais fino, com a 546119 a 0,85x por cima e eco um pouco mais alto; xeque =
+toque mais um toque a 1,9x 12 ms depois; roque = dois toques a 90 ms;
+promoção = toque mais um toque a 1,4x 60 ms depois.
 As notas do xeque-mate são feitas no navegador por js/modules/sons.js.

@@ -18,7 +18,7 @@ window.Sons = (function () {
   const ARQS = ['lance', 'captura', 'xeque', 'roque', 'promocao'];
   const bytes = {}, buffers = {};
   for (const n of ARQS)
-    bytes[n] = fetch('/sons/' + n + '.wav?v=1').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
+    bytes[n] = fetch('/sons/' + n + '.wav?v=2').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
   const decodificar = n => buffers[n] || (buffers[n] = bytes[n].then(ab => ab && new Promise(ok => ctx.decodeAudioData(ab.slice(0), ok, () => ok(null)))));
 
   function audio() {
