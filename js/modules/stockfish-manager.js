@@ -50,6 +50,7 @@ const StockfishManager = (() => {
   let pendingFull = [];        // workers completos prontos, esperando a vez
   let fullLoading = false;
   let fullFailed = false;
+  let poupado = null;   // 'dados' ou 'memoria': o aparelho fica só com o Lite
   let lenta = false;           // internet lenta demais para o completo
   // Se o resto do download do completo for levar mais que isto, desiste e
   // fica só com o Lite. Diagnóstico: ?limiteCompleto=segundos.
@@ -206,7 +207,10 @@ const StockfishManager = (() => {
   async function _carregarCompleto() {
     if (fullLoading || slots.every(s => s.kind === 'full') && slots.length >= ALVO) return;
     // Quem pediu para economizar dados fica só com o Lite.
-    if (navigator.connection && navigator.connection.saveData) { fullFailed = true; _avisar(); return; }
+    if (navigator.connection && navigator.connection.saveData) { fullFailed = true; poupado = 'dados'; _avisar(); return; }
+    // Aparelho com 2 GB de memória ou menos: os 108 MB do completo, mais a
+    // memória dele, podem fechar a aba. Diagnóstico: ?motor=completo força.
+    if (navigator.deviceMemory && navigator.deviceMemory <= 2 && param('motor') !== 'completo') { fullFailed = true; poupado = 'memoria'; _avisar(); return; }
     fullLoading = true; _avisar();
     try {
       const wasm = await _urlWasmCompleto();
@@ -729,7 +733,7 @@ const StockfishManager = (() => {
     return {
       usingMulti, threadCount, kind: engineKind(), motores: slots.length, alvo: ALVO,
       tipos: slots.map(s => s.kind),
-      carregandoCompleto: fullLoading, esperando: pendingFull.length > 0, falhou: fullFailed, lenta,
+      carregandoCompleto: fullLoading, esperando: pendingFull.length > 0, falhou: fullFailed, poupado, lenta,
       progresso, doAparelho, nps: { ...nps },
       recuperando: slots.some(s => s.morto), quedas, semMotor: desistiu
     };

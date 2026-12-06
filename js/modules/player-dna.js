@@ -491,6 +491,14 @@ const PlayerDNA = (() => {
       { k: 'consistencia', nome: 'Regularidade', o: 'Se o seu nível se repete de uma partida para outra.', como: 'Parte de 100 e desconta a variação da precisão entre partidas e o excesso de gafes.', v: cons, info: cons == null ? `Precisa de pelo menos ${MIN_PARTIDAS} partidas.` : `A precisão varia ${num(res.desvioPrec)} pontos de uma partida para outra (quanto menos, mais regular).` },
       { k: 'seguranca', nome: 'Cuidado', o: 'O quanto você evita entregar a partida.', como: 'Parte de 100 e desconta gafes, erros, chances perdidas e imprecisões a cada 40 lances.', v: segur, info: `Por partida, em média: ${num(res.erros.blunder)} gafes, ${num(res.erros.mistake)} erros e ${num(res.erros.inaccuracy)} imprecisões.` },
     ];
+    // Base de cada nota (partidas, ou momentos táticos) e se ela já é firme:
+    // uma nota de 2 ou 3 partidas não vira "ponto forte" nem "o que treinar".
+    const baseN = { abertura: res.fasesN.opening, meio: res.fasesN.midgame, final: res.fasesN.endgame, tatica: res.tatica.chances, consistencia: n, seguranca: n };
+    res.radar.forEach(e => {
+      e.base = baseN[e.k] || 0;
+      e.baseUn = e.k === 'tatica' ? 'momento tático' : 'partida';
+      e.firme = e.base >= (e.k === 'tatica' ? 8 : 5);
+    });
 
     // Evolução: média móvel de 5 partidas da precisão e do nível de cada partida
     res.evolucao = ps.map((p, i) => {

@@ -239,7 +239,8 @@ body.jg-jogando .jg-intro{display:none}
 @media(max-width:760px){
   .jg-jogador{margin-left:14px;padding:5px 10px 5px 6px;min-height:46px}
   .jg-jogador .jg-av{width:34px;height:34px}
-  .jg-fala{left:48px;font-size:13.5px}
+  /* no celular o balão fica dentro do cartão do bot, sem cobrir a primeira fileira */
+  .jg-fala{top:50%;margin-top:-17px;left:auto;right:8px;max-width:58%;padding:7px 11px;border-radius:14px 4px 14px 14px;font-size:13px;box-shadow:0 6px 18px #0006}
   .jg-niveis{grid-template-columns:repeat(4,1fr)}
   .jg-res-txt strong{font-size:27px}
 }

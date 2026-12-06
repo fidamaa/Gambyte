@@ -39,19 +39,20 @@
 <tr><td>Menos de 2 pontos</td><td><strong>Excelente</strong></td></tr>
 <tr><td>De 2 a 5 pontos</td><td><strong>Boa</strong></td></tr>
 <tr><td>De 5 a 10 pontos</td><td><strong>Imprecisão</strong></td></tr>
-<tr><td>De 10 a 20 pontos</td><td><strong>Erro</strong></td></tr>
-<tr><td>20 pontos ou mais</td><td><strong>Erro</strong> ou <strong>Gafe</strong>, conforme o critério abaixo</td></tr>
+<tr><td>De 10 a 20 pontos</td><td><strong>Erro</strong> ou <strong>Gafe</strong>, conforme o critério abaixo</td></tr>
+<tr><td>20 pontos ou mais</td><td><strong>Gafe</strong></td></tr>
 </tbody></table></div>
 
 <h2 id="gafe">O que separa um erro de uma gafe</h2>
-<p>No Gambyte, uma queda grande de avaliação não basta para um lance ser chamado de gafe. É preciso que aconteça uma de duas coisas concretas:</p>
-[[tab lances="1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4 4. Nxe5 Qg5" marca="g5 g2 e5" leg="4.Cxe5? parece ganhar um peão de graça, mas 4...Dg5 ataca o cavalo e o peão de g2 ao mesmo tempo. O lance que abre a porta para perder material é o que o Gambyte separa como gafe."]]
+<p>Toda queda de 20 pontos ou mais é gafe. Entre 10 e 20 pontos, o tamanho da queda sozinho não basta: o lance vira gafe se acontecer uma de duas coisas concretas.</p>
+[[tab lances="1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4 4. Nxe5 Qg5" marca="g5 g2 e5" leg="4.Cxe5? parece ganhar um peão de graça, mas 4...Dg5 ataca o cavalo e o peão de g2 ao mesmo tempo. A queda fica entre 10 e 20 pontos, mas na linha do motor as brancas perdem uma peça, então o Gambyte marca 4.Cxe5 como gafe."]]
 <ul>
-<li><strong>Perda material real.</strong> Na resposta que o motor considera melhor, o adversário captura algo que vale pelo menos uma peça menor (três pontos).</li>
-<li><strong>Mate forçado.</strong> Depois do lance, o adversário passa a ter uma sequência de mate.</li>
+<li><strong>Perda material real.</strong> Seguindo a linha que o motor considera melhor, quem jogou perde, em até três lances de cada lado, o equivalente a pelo menos uma peça menor (três pontos), já contadas as recapturas. É assim que um garfo ou uma cravada conta como peça entregue, mesmo que a peça só caia um lance depois.</li>
+<li><strong>Mate forçado.</strong> Depois do lance, o adversário passa a ter uma sequência de mate que antes não tinha.</li>
 </ul>
-<p>Se a queda é de 20 pontos ou mais e nenhuma das duas condições ocorre, o lance fica como erro. A intenção é reservar a palavra “gafe” para o que um jogador reconhece como tal: uma peça entregue ou um mate permitido. Um erro posicional grave, que estraga a posição sem perder material na hora, recebe a etiqueta de erro.</p>
-<p>Essa é uma das principais diferenças em relação a outras ferramentas, que costumam usar só o tamanho da queda. O efeito prático é que o Gambyte tende a marcar menos gafes e mais erros.</p>
+<p>Sem nenhuma das duas, o lance fica como erro. A ideia é que uma peça entregue ou um mate permitido sejam chamados de gafe mesmo quando a avaliação cai “só” um pouco, e que um erro posicional médio, sem perda de material, continue como erro.</p>
+<p>Permitir um mate tem uma regra própria, a mesma do Lichess. Quando a partida já estava muito perdida, a chance de vitória quase não muda, e só a queda chamaria o lance de imprecisão. Por isso: permitir mate é gafe; se o melhor lance já deixava o jogador mais de sete peões atrás, é erro; mais de dez peões atrás, no mínimo imprecisão.</p>
+<p>Na prática, as contagens de gafes ficam perto das do Lichess, calculadas sobre as mesmas avaliações.</p>
 
 <h2 id="especiais">As classificações especiais</h2>
 <p>Antes de aplicar a escada, o classificador verifica uma série de casos, nesta ordem de prioridade.</p>

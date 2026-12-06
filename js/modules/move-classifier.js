@@ -29,7 +29,6 @@ const MoveClassifier = (() => {
   // calculado pelo AnalysisEngine a partir da resposta de verdade do
   // motor) ou mate forçado contra o jogador — nunca só por EP_loss alto.
   const BLUNDER_SWING_THRESHOLD = 300;  // ~valor de uma peça menor
-  const BLUNDER_WINNING_TO_LOST = 100;
 
   // Profundidade mínima pra confiar numa detecção de sacrifício (Brilhante).
   // Na Fase 1 (depth 7) a leitura tática ainda é rasa demais — só
@@ -87,21 +86,6 @@ const MoveClassifier = (() => {
     // afogamento/repetição. Isso é um resultado ÓTIMO, não neutro.
     if (evalBefore < -DRAW_EQUAL_MARGIN) return 'great';
     return null;
-  }
-
-  /**
-   * Erro vs Gafe: Gafe exige PERDA MATERIAL REAL (immediateCaptureValue,
-   * calculado pelo AnalysisEngine a partir da resposta de verdade do motor
-   * à posição resultante) ou mate forçado contra o jogador. Um EP_loss alto
-   * sozinho, sem uma dessas duas coisas, fica classificado como Erro.
-   */
-  function classifyBlunderOrMistake(evalBefore, immediateCaptureValue, opponentGetsMate) {
-    if (opponentGetsMate) return 'blunder';
-
-    const perdeuPecaDeVerdade = (immediateCaptureValue ?? 0) >= BLUNDER_SWING_THRESHOLD;
-    if (!perdeuPecaDeVerdade) return 'mistake';
-
-    return 'blunder';
   }
 
   /**
@@ -220,6 +204,7 @@ const MoveClassifier = (() => {
       isStalemate,
       isCheckmate,
       immediateCaptureValue,
+      perdaNaLinha,
       sacrificeValue,
       pieceIsHanging,
       sacrificeIsRecapturable,
@@ -258,6 +243,18 @@ const MoveClassifier = (() => {
       return 'great';
     }
 
+    // ── MATE PERMITIDO ─────────────────────────────────────────
+    // Depois do lance o adversário tem mate, e antes não tinha. A chance de
+    // vitória quase não muda quando já se estava perdido, então a escada
+    // sozinha chamava isso de imprecisão. Mesma régua do Lichess: permitir
+    // mate é gafe; com a partida já muito perdida, erro (até −10) ou
+    // imprecisão (além disso).
+    const ref = bestEval != null ? bestEval : evalBefore;
+    if (opponentGetsMate && !playedIsBest && ref > -29000) {
+      if (ref > -700) return 'blunder';
+      if (ref > -1000) return 'mistake';
+    }
+
     // ── CHANCE PERDIDA (Miss) ──────────────────────────────────
     if (isMissedWin({ epBefore, epAfter, epLoss, mateForMover })) {
       return 'miss';
@@ -274,12 +271,19 @@ const MoveClassifier = (() => {
     // de outra busca) chamava de "Excelente" lances que perdiam bem mais
     // que isso, e a etiqueta contradizia a nota.
     const epLossLadder = bestEval != null ? Math.max(0, epFromCp(bestEval) - epAfter) : epLoss;
+    // Mate permitido numa partida já muito perdida: no mínimo imprecisão.
+    const mateNovo = opponentGetsMate && ref > -29000;
+    if (epLossLadder < EP_THRESHOLDS.good && mateNovo) return 'inaccuracy';
     if (epLossLadder < EP_THRESHOLDS.excellent)  return 'excellent';
     if (epLossLadder < EP_THRESHOLDS.good)       return 'good';
     if (epLossLadder < EP_THRESHOLDS.inaccuracy) return 'inaccuracy';
-    if (epLossLadder < EP_THRESHOLDS.mistake)    return 'mistake';
-
-    return classifyBlunderOrMistake(evalBefore, immediateCaptureValue, opponentGetsMate);
+    // Erro vs Gafe: queda de 20 pontos ou mais é gafe (régua do Chess.com).
+    // Na faixa de erro, vira gafe se o lance entrega material de verdade:
+    // perda líquida de 3+ pontos na linha do motor (garfo, cravada, peça solta).
+    if (epLossLadder < EP_THRESHOLDS.mistake) {
+      return (perdaNaLinha ?? 0) >= BLUNDER_SWING_THRESHOLD ? 'blunder' : 'mistake';
+    }
+    return 'blunder';
   }
 
   // ── Precisão no estilo dos grandes sites ─────────────────────

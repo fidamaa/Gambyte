@@ -52,6 +52,17 @@ const AnalysisEngine = (() => {
 
   // Primeiro lance de cada linha MultiPV, com a avaliação dela (para as
   // setas de alternativas). Não participa da classificação.
+  // Lance jogado era a 1ª linha, mas a busca depois dele prova mate contra
+  // quem jogou: a busca de antes errou o melhor lance (Ópera, 15...Nxd7
+  // 16.Qb8+). O melhor de verdade é a próxima linha.
+  function melhorSemOLance(res, uci, mateContra) {
+    // Só quando a busca de antes não via mate contra quem joga (senão os
+    // lances de rei forçados de quem já está levando mate perdiam o "melhor").
+    if (!mateContra || linhaDoLance(res, uci) !== 0 || !(res.evals[0] > -29000)) return null;
+    const alt = primeirosLances(res)[1];
+    return alt && alt.ev != null && alt.ev > -29000 ? alt : null;
+  }
+
   function primeirosLances(res) {
     if (!res || !res.pvLines) return [];
     const out = [];
@@ -100,6 +111,38 @@ const AnalysisEngine = (() => {
     if (!opponentBestMoveUCI || !/^[a-h][1-8][a-h][1-8]/.test(opponentBestMoveUCI)) return 0;
     const toSquare = opponentBestMoveUCI.slice(2, 4);
     return pieceValueAtSquare(fenAfterOurMove, toSquare);
+  }
+
+  // Material que quem jogou perde seguindo a linha principal do motor depois
+  // do lance (até 6 meios-lances, medido depois de cada resposta dele, para
+  // contar as recapturas). Pega o que a captura imediata não vê: o garfo, a
+  // cravada e o ataque duplo que só levam a peça um lance depois.
+  function materialPerdidoNaLinha(fenAfterOurMove, pv, maxPlies = 6) {
+    if (!pv) return 0;
+    let st = PGNParser.fenToBoard(fenAfterOurMove);
+    if (!st) return 0;
+    const meu = st.turn === 'w' ? 'b' : 'w';   // quem acabou de jogar
+    const saldo = s => {
+      let v = 0;
+      for (const fila of s.board) for (const p of fila) {
+        if (!p) continue;
+        const val = PIECE_VALUES[p.toLowerCase()] || 0;
+        v += (p === p.toUpperCase()) === (meu === 'w') ? val : -val;
+      }
+      return v;
+    };
+    const inicio = saldo(st);
+    const lances = pv.split(' ').slice(0, maxPlies);
+    let pior = 0;
+    for (let k = 0; k < lances.length; k++) {
+      if (!/^[a-h][1-8][a-h][1-8]/.test(lances[k])) break;
+      const novo = PGNParser.applyMoveUCI(st, lances[k]);
+      if (!novo) break;
+      st = novo;
+      // depois da resposta de quem jogou (k ímpar) ou no fim de uma linha curta
+      if (k % 2 === 1 || (k === lances.length - 1 && lances.length === 1)) pior = Math.max(pior, inicio - saldo(st));
+    }
+    return pior;
   }
 
   // Alguma das linhas MultiPV do adversário (não só a #1) captura de
@@ -326,14 +369,15 @@ const AnalysisEngine = (() => {
       // evalBefore e bestEval: perspectiva do lado a mover (positivo = bom para quem joga)
       // evalAfter: Stockfish retorna da perspectiva do OPONENTE após o lance
       //   → negamos para converter à perspectiva do jogador atual
-      const evalBefore = beforeResult.evals[0] ?? 0;
+      let evalBefore = beforeResult.evals[0] ?? 0;
 
       // FIX 5: Se é xeque-mate, não usar a eval "after" (seria 0 ou errada)
       // Tratar como vitória máxima: evalAfter = +29999 (melhor resultado possível)
       const rawEvalAfter = isCheckmateMove ? 29999 : -(afterResult.evals[0] ?? 0);
       let evalAfter      = rawEvalAfter;
 
-      const bestEval   = beforeResult.evals[0] ?? 0;
+      let bestEval     = beforeResult.evals[0] ?? 0;
+      let bestMoveUCI  = beforeResult.bestMove;
       const multiPV    = beforeResult.evals;
 
       // FIX 3: Detectar o lance jogado em UCI para comparar com bestMoveUCI
@@ -347,10 +391,13 @@ const AnalysisEngine = (() => {
       // busca com várias linhas às vezes não o vê: Ópera, 15...Nxd7 16.Qb8+).
       const mateContraJogado = !!(afterResult.mateNs && afterResult.mateNs[0] > 0);
       if (kJogado >= 0 && !mateContraJogado) evalAfter = beforeResult.evals[kJogado];
+      const corrigido = melhorSemOLance(beforeResult, playedMoveUCI, mateContraJogado && !isCheckmateMove);
+      if (corrigido) { evalBefore = bestEval = corrigido.ev; bestMoveUCI = corrigido.uci; }
 
       // Material real que o adversário captura na resposta do motor à
       // posição pós-lance, e se essa resposta é um mate forçado contra nós.
       const immediateCaptureValue = computeImmediateCaptureValue(fenAfter, afterResult.bestMove);
+      const perdaNaLinha = materialPerdidoNaLinha(fenAfter, afterResult.pvLines && afterResult.pvLines[0]);
       const opponentMateN         = afterResult.mateNs ? afterResult.mateNs[0] : null;
       const opponentGetsMate      = opponentMateN != null && opponentMateN > 0;
       const mateForMover          = beforeResult.mateNs ? beforeResult.mateNs[0] : null;
@@ -374,13 +421,14 @@ const AnalysisEngine = (() => {
       movesData[i].evalBefore    = evalBefore;
       movesData[i].evalAfter     = evalAfter;  // já na perspectiva do jogador
       movesData[i].bestEval      = bestEval;
-      movesData[i].bestMoveUCI   = beforeResult.bestMove;
+      movesData[i].bestMoveUCI   = bestMoveUCI;
       movesData[i].playedMoveUCI = playedMoveUCI;
       movesData[i].multiPVEvals  = multiPV;
       // Só para mostrar setas das alternativas no tabuleiro (não entra em conta nenhuma).
       movesData[i].altUCI        = primeirosLances(beforeResult);
       movesData[i].mateNs        = beforeResult.mateNs || null;
       movesData[i].immediateCaptureValue = immediateCaptureValue;
+      movesData[i].perdaNaLinha = perdaNaLinha;
 
       console.log(
         `[Phase1 lance ${i} ${movesData[i].color} "${moves[i]}"]`,
@@ -406,7 +454,7 @@ const AnalysisEngine = (() => {
           evalBefore,
           evalAfter,
           bestEval,
-          bestMoveUCI:   beforeResult.bestMove,
+          bestMoveUCI:   bestMoveUCI,
           playedMoveUCI: playedMoveUCI,
           multiPVEvals:  multiPV,
           isBook:        false,
@@ -416,6 +464,7 @@ const AnalysisEngine = (() => {
           isStalemate:   likelyStalemateOrDraw,
           isCheckmate:   isCheckmateMove,
           immediateCaptureValue,
+          perdaNaLinha,
           sacrificeValue,
           pieceIsHanging,
           sacrificeIsRecapturable,
@@ -527,6 +576,8 @@ const AnalysisEngine = (() => {
         const kJog2 = m.isCheckmate ? -1 : linhaDoLance(bRes, m.playedMoveUCI);
         if (kJog2 >= 0 && !(aRes.mateNs && aRes.mateNs[0] > 0)) m.evalAfter = bRes.evals[kJog2];
         m.bestMoveUCI  = bRes.bestMove ?? m.bestMoveUCI;
+        const corr2 = melhorSemOLance(bRes, m.playedMoveUCI, !m.isCheckmate && !!(aRes.mateNs && aRes.mateNs[0] > 0));
+        if (corr2) { m.bestEval = corr2.ev; m.bestMoveUCI = corr2.uci; }
         if (!deep) {
           const alt = primeirosLances(bRes);
           if (alt.length > 1) m.altUCI = alt;
@@ -539,6 +590,7 @@ const AnalysisEngine = (() => {
 
         // Material real capturável e mate, recalculados nesta profundidade
         m.immediateCaptureValue = computeImmediateCaptureValue(fenAfter, aRes.bestMove);
+        m.perdaNaLinha = materialPerdidoNaLinha(fenAfter, (aRes.pvLines && aRes.pvLines[0]) || (aResLines.pvLines && aResLines.pvLines[0]));
         const opponentMateN2    = aRes.mateNs ? aRes.mateNs[0] : null;
         const opponentGetsMate2 = opponentMateN2 != null && opponentMateN2 > 0;
         const mateForMover2     = bRes.mateNs ? bRes.mateNs[0] : null;
@@ -571,6 +623,7 @@ const AnalysisEngine = (() => {
           isStalemate:   likelyStalemateOrDraw2,
           isCheckmate:   m.isCheckmate,
           immediateCaptureValue: m.immediateCaptureValue,
+          perdaNaLinha: m.perdaNaLinha,
           sacrificeValue: sacrificeValue2,
           pieceIsHanging: pieceIsHanging2,
           sacrificeIsRecapturable: sacrificeIsRecapturable2,
@@ -633,7 +686,7 @@ const AnalysisEngine = (() => {
   }
 
   return {
-    analyze, setCallbacks, abort, pieceValueAtSquare, computeImmediateCaptureValue, linhaDoLance,
+    analyze, setCallbacks, abort, pieceValueAtSquare, computeImmediateCaptureValue, materialPerdidoNaLinha, linhaDoLance, melhorSemOLance,
     isSquareHanging, isRecapturable
   };
 })();

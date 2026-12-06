@@ -457,29 +457,11 @@
     return true;
   }
 
-  // Lance digitado (teclado e leitor de tela): SAN em inglês ou português,
-  // ou casas (e2e4). Devolve o UCI legal ou null.
-  function lanceDoTexto(txt, fen) {
-    const limpo = s => String(s).replace(/[\s+#!?x=:\-]/g, '').replace(/e\.?p\.?$/i, '').replace(/0/g, 'O');
-    const alvo = limpo(txt);
-    if (!alvo) return null;
-    const st = PGNParser.fenToBoard(fen);
-    const legais = R.lancesLegais(fen).map(u => [u, limpo(PGNParser.uciToSan(st, u) || u)]);
-    const cands = [alvo, /^[nrqk]/.test(alvo) ? alvo[0].toUpperCase() + alvo.slice(1) : null,
-      alvo.replace(/[CTDR]/g, c => ({ C: 'N', T: 'R', D: 'Q', R: 'K' })[c])].filter(Boolean);
-    for (const a of cands) {
-      const achou = legais.find(([u, san]) => u === a.toLowerCase() || san === a);
-      if (achou) return achou[0];
-    }
-    // Promoção sem a peça (e8): vira dama.
-    const dama = legais.find(([u, san]) => san === alvo + 'Q');
-    return dama ? dama[0] : null;
-  }
   function jogarDigitado(e) {
     e.preventDefault();
     const campo = $('jg-lance');
     if (modo() !== 'lance') { aviso(jogo && !jogo.fim ? 'Espere a sua vez.' : 'Comece uma partida para jogar.'); return; }
-    const uci = lanceDoTexto(campo.value, fenAtual());
+    const uci = PGNParser.lanceDoTexto(campo.value, fenAtual(), R.lancesLegais(fenAtual()));
     if (!uci) { aviso(`"${campo.value.trim()}" não é um lance possível nesta posição.`); campo.select(); return; }
     campo.value = '';
     selecionada = null; alvos = [];

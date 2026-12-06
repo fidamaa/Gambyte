@@ -698,3 +698,11 @@ html.pz-montou body{transition:opacity .16s ease-out}
 
 /* Trilha do topo do artigo: área de toque de 24 px ou mais */
 .info-kicker a{display:inline-block;padding:4px 0;min-height:24px}
+
+/* Puzzles: lance digitado */
+.pz-digitar{display:grid;grid-template-columns:1fr auto;gap:6px 8px;margin-top:12px}
+.pz-digitar-rot{grid-column:1/-1;font-size:13px;color:var(--info-muted)}
+.pz-digitar input{min-height:44px;padding:0 12px;border:1px solid var(--info-line);border-radius:12px;background:#0f1518;color:#e9efed;font:inherit;font-size:15px}
+.pz-digitar input:focus-visible{outline:2px solid #8ff0c4;outline-offset:1px}
+.pzp .pz-lado .pz-digitar{order:7}
+@media (max-width:760px){.pzp .pz-lado .pz-digitar{order:4}}

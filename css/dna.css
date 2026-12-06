@@ -461,3 +461,5 @@ body[data-site] .rs-card:last-child{border-bottom:0; padding-bottom:0}
   .dna-notas small{display:none}
 }
 #h-rating path[fill^="url"]{fill:rgba(63,214,154,.05)}
+
+.rs-card small.rs-base{display:block;margin-top:6px;font-size:12px;color:var(--text2);opacity:.9}

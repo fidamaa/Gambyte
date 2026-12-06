@@ -1633,3 +1633,4 @@ body.pos-ed-aberto{overflow:hidden}
 .trazer-bot-txt strong{display:block;font-size:14.5px;font-weight:600;color:var(--text)}
 .trazer-bot-ir{flex:none;padding:8px 14px;border-radius:9px;background:linear-gradient(135deg,var(--gold-1,#6ee7b4),var(--gold-2,#14a372));color:#0a1410;font-weight:700;font-size:13.5px}
 @media(max-width:420px){.trazer-bot-ir{display:none}}
+.foto-zona-topo span.foto-gratis{display:block;margin-top:4px;color:var(--accent)}

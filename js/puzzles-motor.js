@@ -405,6 +405,14 @@
     tab.addEventListener('pointercancel', e => fimArrasto(e, false));
     tab.addEventListener('dragstart', e => e.preventDefault());
     this.parar = limpar;
+    // Lance digitado (teclado e leitor de tela); false se não é legal aqui.
+    this.digitar = txt => {
+      if (travado || fim) return false;
+      const uci = PGNParser.lanceDoTexto(txt, fen, legais(fen).map(x => x.uci));
+      if (!uci) return false;
+      tentar(uci.slice(0, 2), uci.slice(2, 4), false);
+      return true;
+    };
     this.lado = meu;
     comecar();
   }

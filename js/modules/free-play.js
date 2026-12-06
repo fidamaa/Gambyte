@@ -496,14 +496,20 @@ const FreePlay = (() => {
 
       if (!stillCurrent()) return;
 
-      const evalBefore = beforeRes.evals[0] ?? 0;
+      let evalBefore = beforeRes.evals[0] ?? 0;
       // Lance jogado entre as linhas do motor: nota da mesma busca do
       // melhor lance (ver AnalysisEngine.linhaDoLance).
       const kJog = isCheckmateMove ? -1 : AnalysisEngine.linhaDoLance(beforeRes, playedMoveUCI);
-      const evalAfter  = isCheckmateMove ? 29999 : kJog >= 0 ? beforeRes.evals[kJog] : -(afterRes.evals[0] ?? 0);
+      // Mate forçado achado depois do lance vale mais que a linha MultiPV (que às vezes não o vê).
+      const mateContra = !!(afterRes.mateNs && afterRes.mateNs[0] > 0);
+      const evalAfter  = isCheckmateMove ? 29999 : (kJog >= 0 && !mateContra) ? beforeRes.evals[kJog] : -(afterRes.evals[0] ?? 0);
+      let bestMoveUCI = beforeRes.bestMove;
+      const corrigido = AnalysisEngine.melhorSemOLance(beforeRes, playedMoveUCI, mateContra && !isCheckmateMove);
+      if (corrigido) { evalBefore = corrigido.ev; bestMoveUCI = corrigido.uci; }
       const bestEval    = evalBefore;
 
       const immediateCaptureValue = AnalysisEngine.computeImmediateCaptureValue(fenAfter, afterRes.bestMove);
+      const perdaNaLinha = AnalysisEngine.materialPerdidoNaLinha(fenAfter, afterRes.pvLines && afterRes.pvLines[0]);
       const opponentMateN    = afterRes.mateNs ? afterRes.mateNs[0] : null;
       const opponentGetsMate = opponentMateN != null && opponentMateN > 0;
       const mateForMover     = beforeRes.mateNs ? beforeRes.mateNs[0] : null;
@@ -523,7 +529,7 @@ const FreePlay = (() => {
 
       let cls = MoveClassifier.classify({
         san, evalBefore, evalAfter, bestEval,
-        bestMoveUCI:   beforeRes.bestMove,
+        bestMoveUCI,
         playedMoveUCI: playedMoveUCI,
         multiPVEvals:  beforeRes.evals,
         isBook: false, isWhite,
@@ -531,7 +537,7 @@ const FreePlay = (() => {
         moveIndex: i,
         isStalemate: isRealDraw,
         isCheckmate: isCheckmateMove,
-        immediateCaptureValue, sacrificeValue,
+        immediateCaptureValue, perdaNaLinha, sacrificeValue,
         pieceIsHanging, sacrificeIsRecapturable,
         mateForMover, opponentGetsMate,
         depth: ref ? Math.max(depth, ref.depth) : depth
@@ -542,7 +548,7 @@ const FreePlay = (() => {
       entry.evalBefore  = evalBefore;
       entry.evalAfter   = evalAfter;
       entry.bestEval    = bestEval;
-      entry.bestMoveUCI = beforeRes.bestMove;
+      entry.bestMoveUCI = bestMoveUCI;
       entry.multiPVEvals = beforeRes.evals;
       entry.mateNs      = beforeRes.mateNs;
       entry.immediateCaptureValue = immediateCaptureValue;
@@ -809,7 +815,13 @@ const FreePlay = (() => {
     start, stop, pause, resume, hasTree, isActive,
     isMovable, select, deselect, getSelection, pieceAt, tryMove, resolveTarget, lineLength: () => sans.length,
     handleClick, undoMove, exportPGN, copyPGN, pgnTexto: () => _buildPGN(),
-    currentFEN: () => currentFEN, _redrawPublic, reavaliar: () => _requestEval(),
+    currentFEN: () => currentFEN, _redrawPublic,
+    // Lance digitado na posição atual da linha livre (true se jogou).
+    jogarTexto: txt => {
+      if (!active || _gameStatus || !currentFEN) return false;
+      const uci = PGNParser.lanceDoTexto(txt, currentFEN, _lancesLegais(PGNParser.fenToBoard(currentFEN)));
+      return !!uci && tryMove(uci.slice(0, 2), uci.slice(2, 4), true);
+    }, reavaliar: () => _requestEval(),
     getBranchView, gotoIndex, goBack, goForward, canGoBack, canGoForward
   };
 })();

@@ -214,4 +214,17 @@
   const guardado = lerAtual();
   if (guardado && !guardado.fim) mostrar(guardado.p, guardado.contado);
   else proximo();
+
+  // Lance digitado (teclado e leitor de tela)
+  const fz = document.querySelector('.pz-digitar'), iz = document.getElementById('pz-lance');
+  if (fz && iz) {
+    iz.addEventListener('input', () => iz.setCustomValidity(''));
+    fz.addEventListener('submit', e => {
+      e.preventDefault();
+      if (!iz.value.trim() || !jogo || !jogo.digitar) return;
+      if (jogo.digitar(iz.value)) { iz.value = ''; return; }
+      iz.setCustomValidity(`"${iz.value.trim()}" não é um lance possível nesta posição.`);
+      iz.reportValidity();
+    });
+  }
 })();

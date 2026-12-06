@@ -295,6 +295,20 @@
   });
   window.addEventListener('gambyte:analise-concluida', () => setTimeout(renderVeredito, 60));
   window.addEventListener('gambyte:partida', () => { const v = $('veredito'); if (v) { v.hidden = true; v.innerHTML = ''; } });
+  // Digitar um lance testa uma variante na posição mostrada (teclado e leitor de tela).
+  const fLance = $('lance-digitado'), iLance = $('lance-texto');
+  if (fLance && iLance) {
+    iLance.addEventListener('input', () => iLance.setCustomValidity(''));
+    fLance.addEventListener('submit', e => {
+      e.preventDefault();
+      if (!iLance.value.trim()) return;
+      let ok = false;
+      try { ok = UIController.jogarTexto(iLance.value); } catch (err) { ok = false; }
+      if (ok) { iLance.value = ''; return; }
+      iLance.setCustomValidity(`"${iLance.value.trim()}" não é um lance possível nesta posição.`);
+      iLance.reportValidity();
+    });
+  }
   // A partida abriu: a dica "é só clicar em Analisar" já não vale.
   window.addEventListener('gambyte:partida', () => { if (dica) dica.textContent = ''; });
 

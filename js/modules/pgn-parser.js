@@ -648,7 +648,26 @@ const PGNParser = (() => {
     return s;
   }
 
+  // Lance digitado ("e4", "Nf3", "Cf3" em português, "O-O", "e2e4") → o UCI
+  // da lista de lances legais `legais` (UCI) da posição `fen`, ou null.
+  function lanceDoTexto(txt, fen, legais) {
+    const limpo = s => String(s).replace(/[\s+#!?x=:\-]/g, '').replace(/e\.?p\.?$/i, '').replace(/0/g, 'O');
+    const alvo = limpo(txt);
+    if (!alvo || !legais || !legais.length) return null;
+    const st = fenToBoard(fen);
+    const sans = legais.map(u => [u, limpo(uciToSan(st, u) || u)]);
+    const cands = [alvo, /^[nrqk]/.test(alvo) ? alvo[0].toUpperCase() + alvo.slice(1) : null,
+      alvo.replace(/[CTDR]/g, c => ({ C: 'N', T: 'R', D: 'Q', R: 'K' })[c])].filter(Boolean);
+    for (const a of cands) {
+      const achou = sans.find(([u, san]) => u === a.toLowerCase() || san === a);
+      if (achou) return achou[0];
+    }
+    const dama = sans.find(([, san]) => san === alvo + 'Q');   // promoção sem a peça: dama
+    return dama ? dama[0] : null;
+  }
+
   return {
+    lanceDoTexto,
     parsePGN, INITIAL_FEN, fenToBoard, boardToFen, applyMove, applyMoveUCI, uciToSan,
     findKing, isSquareAttacked, isInCheck
   };

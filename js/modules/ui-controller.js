@@ -1119,6 +1119,8 @@ const UIController = (() => {
     updatePlayerStats, updateChart, showEmptyBoard, showPosition, resizeBoard, orientar,
     // Fim da análise da partida: a barra ao vivo volta a analisar a posição mostrada.
     refreshLive: () => { if (!FreePlay.isActive()) _barraRevisao(_fenRevisao()); },
+    // Campo "Digite um lance": abre a linha livre na posição mostrada e joga.
+    jogarTexto: txt => { if (!FreePlay.isActive()) _enterFreePlay(); return FreePlay.jogarTexto(txt); },
     // Link compartilhado (?p=...&l=...): abrir a partida num lance.
     partida: () => parsedGameRef,
     alternativasDoLance: () => { if (currentMoveIdx >= 0) _alternativasExtras(currentMoveIdx); },

@@ -683,3 +683,13 @@ body.em-analise .lances-vazio{display:none}
   .game-strip .etapa:not(.agora){padding:3px}
 }
 .board-panel-inner .eval-bar-track{max-height:none; min-height:0}
+.veredito[hidden]+.rating-nota{display:none}
+.rating-nota{margin:-6px 2px 16px;font-size:13px;line-height:1.5;color:var(--text2)}
+.rating-nota a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+
+/* Lance digitado na análise */
+.lance-digitado{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}
+.lance-digitado input{min-height:44px;padding:0 12px;border:1px solid var(--linha,rgba(255,255,255,.1));border-radius:10px;background:rgba(255,255,255,.03);color:var(--text);font:inherit;font-size:15px}
+.lance-digitado input::placeholder{color:var(--text2)}
+.lance-digitado input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.lance-digitado .nav-btn{min-height:44px;padding:0 18px}

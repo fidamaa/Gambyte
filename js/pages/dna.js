@@ -109,6 +109,8 @@
     seguranca: 'Peças e partidas ainda escapam por descuido.'
   };
   const sem = s => String(s || '').toLowerCase();
+  // "Com base em 12 partidas" / amostra pequena, para a nota não virar regra cedo demais
+  const baseTxt = e => e.base == null ? '' : `Com base em ${e.base} ${e.base === 1 ? e.baseUn : e.baseUn.replace(/o tático$/, 'os táticos').replace(/a$/, 'as')}${e.firme === false ? ' (amostra pequena)' : ''}.`;
   function tendencia(d) {
     const ev = d.evolucao.filter(p => p.acc != null);
     if (ev.length < 8) return null;
@@ -123,7 +125,8 @@
     if (!box) return;
     const r = d.rating, pl = (n, um, v) => `${n} ${n === 1 ? um : v}`;
     const nivel = `${r.preliminar ? 'por enquanto, ' : ''}nível perto de <b>${milhar(r.valor)}</b>`;
-    const ax = d.radar.filter(e => e.v != null).sort((a, b) => b.v - a.v);
+    // Ponto forte e o que treinar só saem de notas com base firme (firme: 5+ partidas; tática: 8+ momentos)
+    const ax = d.radar.filter(e => e.v != null && e.firme !== false).sort((a, b) => b.v - a.v);
     const E = d.estilo;
     const temPerfil = d.n >= MIN_ESTILO && ax.length >= 2;
     const estilo = temPerfil && E ? sem(E.estilo.nome) : '';
@@ -148,13 +151,15 @@
           : `<b>Subir o desafio</b><small>Nenhum ponto fraco claro. Jogue contra adversários mais fortes.</small>`;
       const tend = tendencia(d);
       cards = `<div class="rs-cards">
-        <div class="rs-card rs-bom"><span>Ponto forte</span><b>${esc(NOME_LONGO[forte.k] || forte.nome)}</b><small>${esc(rotuloEixo(forte.v)[0])}: é o que você faz melhor.</small></div>
-        <div class="rs-card rs-treinar"><span>Treinar primeiro</span>${treinar}</div>
+        <div class="rs-card rs-bom"><span>Ponto forte</span><b>${esc(NOME_LONGO[forte.k] || forte.nome)}</b><small>${esc(rotuloEixo(forte.v)[0])}: é o que você faz melhor.</small><small class="rs-base">${baseTxt(forte)}</small></div>
+        <div class="rs-card rs-treinar"><span>Treinar primeiro</span>${treinar}${p1 ? '' : `<small class="rs-base">${baseTxt(fraco)}</small>`}</div>
         ${tend ? `<div class="rs-card rs-${tend[2]}"><span>Como está indo</span><b>${tend[0]}</b><small>${esc(tend[1])}</small></div>` : ''}
       </div>`;
     } else {
       const f = MIN_ESTILO - d.n;
-      cards = `<p class="di-falta">Ponto forte e o que treinar aparecem a partir de ${MIN_ESTILO} partidas. ${f === 1 ? 'Falta 1' : 'Faltam ' + f}.</p>`;
+      cards = f > 0
+        ? `<p class="di-falta">Ponto forte e o que treinar aparecem a partir de ${MIN_ESTILO} partidas. ${f === 1 ? 'Falta 1' : 'Faltam ' + f}.</p>`
+        : `<p class="di-falta">Ainda há poucas partidas em cada fase do jogo para apontar um ponto forte e o que treinar com segurança. Analise mais algumas.</p>`;
     }
     // Faixa de números no topo: nível, resultados, precisão e partidas
     const tile = (rot, val, sub) => `<div><span>${rot}</span><b>${val}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
@@ -195,7 +200,7 @@
     const area = el('polygon', { class: 'rd-area', points: eixos.map((_, i) => `${cx},${cy}`).join(' ') }, svg);
     requestAnimationFrame(() => requestAnimationFrame(() => area.setAttribute('points', eixos.map((e, i) => P(i, e.v == null ? 0 : e.v).join(',')).join(' '))));
     // o mais forte e o mais fraco ganham cor; a teia abre no mais fraco (o que treinar)
-    const comNota = eixos.filter(e => e.v != null).sort((a, b) => b.v - a.v);
+    const comNota = eixos.filter(e => e.v != null && e.firme !== false).sort((a, b) => b.v - a.v);
     const forte = comNota.length > 1 ? comNota[0].k : null, fraco = comNota.length > 1 ? comNota[comNota.length - 1].k : null;
     if (!eixoAtivo && fraco) eixoAtivo = fraco;
     const notas = [];
@@ -237,7 +242,8 @@
     ul.innerHTML = '';
     notas.filter(x => x.e.v != null).sort((a, b) => b.e.v - a.e.v).forEach(({ e, mostrar }) => {
       const li = document.createElement('li');
-      li.innerHTML = `<button type="button" data-k="${esc(e.k)}" class="${e.k === forte ? 'forte' : e.k === fraco ? 'fraco' : ''}"><span>${esc(e.nome)}</span><i><i style="width:${e.v}%"></i></i><b>${e.v}</b><small>${esc(rotuloEixo(e.v)[0])}</small></button>`;
+      li.innerHTML = `<button type="button" data-k="${esc(e.k)}" class="${e.k === forte ? 'forte' : e.k === fraco ? 'fraco' : ''}"><span>${esc(e.nome)}</span><i><i style="width:${e.v}%"></i></i><b>${e.v}</b><small>${e.firme === false ? 'Poucos dados' : esc(rotuloEixo(e.v)[0])}</small></button>`;
+      if (e.base != null) li.firstChild.title = baseTxt(e);
       li.firstChild.addEventListener('click', mostrar);
       ul.appendChild(li);
     });

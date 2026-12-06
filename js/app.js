@@ -31,6 +31,9 @@ const App = (() => {
         : 'Motor completo carregando (108 MB, só na primeira visita). Você já pode analisar enquanto isso');
     }
     else if (info && info.lenta) por(full, 'off', 'Internet lenta agora: seguindo só com o motor rápido, sem gastar seus dados');
+    else if (info && info.poupado) por(full, 'off', info.poupado === 'memoria'
+      ? 'Motor rápido em uso para poupar a memória deste aparelho. A análise funciona normalmente'
+      : 'Modo de economia de dados: seguindo só com o motor rápido');
     else if (info && info.falhou) por(full, 'off', 'Motor completo não carregou. A análise segue com o rápido');
     else por(full, 'off', 'Motor completo: aguardando');
     // Barrinha de progresso do download do motor completo.
