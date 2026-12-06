@@ -453,7 +453,7 @@
   function carregarSons() {
     if (window.Sons || document.querySelector('script[src^="/js/modules/sons.js"]')) return;
     if (!document.querySelector('script[src*="board-ui.js"],script[src*="puzzles-motor.js"]')) return;
-    for (const src of ['/js/modules/sons.js?v=3', '/js/modules/promocao.js?v=2']) { const sc = document.createElement('script'); sc.src = src; document.head.appendChild(sc); }
+    for (const src of ['/js/modules/sons.js?v=4', '/js/modules/promocao.js?v=2']) { const sc = document.createElement('script'); sc.src = src; document.head.appendChild(sc); }
   }
 
   function carregarFeedback() {

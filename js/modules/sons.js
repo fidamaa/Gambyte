@@ -8,6 +8,7 @@
 window.Sons = (function () {
   const KEY = 'gambyte_som_v1';
   const VOLUME = 0.35;   // geral, baixo
+  const GRAVE = 0.6;     // velocidade das gravações: abaixo de 1 deixa o som mais grave (o dono pediu bem grave)
   let ctx = null, saida = null;
 
   function ligado() { try { return localStorage.getItem(KEY) !== '0'; } catch (e) { return true; } }
@@ -24,7 +25,9 @@ window.Sons = (function () {
       const C = window.AudioContext || window.webkitAudioContext;
       if (!C) return null;
       ctx = new C();
-      saida = ctx.createGain(); saida.gain.value = VOLUME; saida.connect(ctx.destination);
+      saida = ctx.createGain(); saida.gain.value = VOLUME;
+      const abafa = ctx.createBiquadFilter(); abafa.type = 'lowpass'; abafa.frequency.value = 2200;   // tira o estalo agudo
+      saida.connect(abafa); abafa.connect(ctx.destination);
       decodificar('lance'); decodificar('captura');
     }
     if (ctx.state === 'suspended') ctx.resume().catch(() => {});
@@ -36,7 +39,7 @@ window.Sons = (function () {
     decodificar(nome).then(buf => {
       if (!buf) return;
       const s = c.createBufferSource(), g = c.createGain();
-      s.buffer = buf; g.gain.value = vol;
+      s.buffer = buf; s.playbackRate.value = GRAVE; g.gain.value = vol;
       s.connect(g); g.connect(saida);
       s.start(Math.max(c.currentTime, c.currentTime + atraso));
     });
@@ -54,10 +57,10 @@ window.Sons = (function () {
   const SONS = {
     lance: (c, t) => arquivo(c, t, 'lance', L),
     captura: (c, t) => arquivo(c, t, 'captura', CP),
-    roque: (c, t) => { arquivo(c, t, 'lance', L); arquivo(c, t + 0.11, 'lance', L * 0.7); },
-    promocao: (c, t) => { arquivo(c, t, 'lance', L); nota(c, t + 0.06, 784, 0.08, 0.3); nota(c, t + 0.06, 1175, 0.04, 0.3); },
-    xeque: (c, t) => { arquivo(c, t, 'lance', L); nota(c, t + 0.05, 880, 0.08, 0.25); },
-    mate: (c, t) => { arquivo(c, t, 'captura', CP); nota(c, t + 0.08, 523, 0.08, 0.5); nota(c, t + 0.08, 392, 0.06, 0.6); },
+    roque: (c, t) => { arquivo(c, t, 'lance', L); arquivo(c, t + 0.18, 'lance', L * 0.7); },
+    promocao: (c, t) => { arquivo(c, t, 'lance', L); nota(c, t + 0.1, 392, 0.1, 0.35); nota(c, t + 0.1, 587, 0.05, 0.35); },
+    xeque: (c, t) => { arquivo(c, t, 'lance', L); nota(c, t + 0.08, 440, 0.1, 0.3); },
+    mate: (c, t) => { arquivo(c, t, 'captura', CP); nota(c, t + 0.12, 262, 0.1, 0.6); nota(c, t + 0.12, 196, 0.08, 0.7); },
   };
 
   let ultimo = 0;
