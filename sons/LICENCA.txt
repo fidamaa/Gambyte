@@ -1,0 +1,12 @@
+Sons dos lances do Gambyte
+
+lance.mp3   = "Piece Placement.mp3", de el_boss (Freesound)
+              https://freesound.org/people/el_boss/sounds/546119/
+captura.mp3 = "Piece Capture.mp3", de el_boss (Freesound)
+              https://freesound.org/people/el_boss/sounds/546120/
+
+Licença: Creative Commons 0 (CC0 1.0, dedicação ao domínio público)
+https://creativecommons.org/publicdomain/zero/1.0/
+Licença conferida na página de cada som em 2026-12-06. Arquivos usados como
+publicados (prévia em MP3 do Freesound), sem modificação.
+As notas de xeque, mate e promoção são feitas no navegador por js/modules/sons.js.
