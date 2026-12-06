@@ -146,9 +146,35 @@ function renderSession(sess) {
   } else {
     document.getElementById('auth-tabs').style.display  = '';
     document.getElementById('auth-forms').style.display = '';
+    // Abriu como "logada" (conta-cedo.js) mas o Supabase ainda não respondeu:
+    // mostra o que ficou guardado do perfil até a sessão chegar.
+    if (document.documentElement.classList.contains('conta-logada') && !AuthSystem.isReady()) { perfilGuardado(); return; }
+    document.documentElement.classList.remove('conta-logada');
     document.getElementById('logged-in-panel').classList.remove('visible');
     document.body.classList.remove('logado');
   }
+}
+function perfilGuardado() {
+  let c = null, email = '';
+  try {
+    c = JSON.parse(localStorage.getItem('gambyte_perfil') || 'null');
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (/^sb-.*-auth-token$/.test(k)) { const s = JSON.parse(localStorage.getItem(k)); email = ((s.user || (s.currentSession && s.currentSession.user)) || {}).email || ''; break; }
+    }
+  } catch (e) { /* sem armazenamento */ }
+  if (!c) return;
+  document.body.classList.add('logado');
+  const av = document.getElementById('li-avatar');
+  if (!av.querySelector('img')) {
+    av.textContent = (c.nome || '?').charAt(0).toUpperCase();
+    if (/^(https:\/\/|data:image\/)/.test(c.foto || '')) { const img = new Image(); img.alt = ''; img.referrerPolicy = 'no-referrer'; img.src = c.foto; av.textContent = ''; av.appendChild(img); av.classList.add('com-foto'); }
+  }
+  document.getElementById('av-remover').hidden = !c.foto;
+  const selo = document.getElementById('li-selo'); selo.hidden = !c.pro; selo.className = 'plano-selo' + (c.pro ? ' pro' : '');
+  document.getElementById('li-name').textContent = c.nome || 'Minha conta';
+  if (email) document.getElementById('li-email').textContent = AuthSystem.mascararEmail(email);
+  document.title = 'Minha conta — Gambyte';
 }
 
 /* ── Perfil: foto e nome ── */

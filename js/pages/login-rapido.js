@@ -173,6 +173,7 @@
   function mostrarNovaSenha() {
     if (cod) return;   // com código, a senha nova já está no mesmo formulário
     window.recuperandoSenha = true;
+    document.documentElement.classList.remove('conta-logada');
     setTimeout(() => {
       document.querySelectorAll('.form-panel').forEach(p => p.classList.remove('active'));
       $('form-nova-senha').classList.add('active');
