@@ -291,7 +291,9 @@ html.nav-recolhida .dna-hub{top:10px}
   .st-grade{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:640px){
-  .dna-hub{top:72px}
+  .dna-hub{top:72px; overflow-x:auto; scrollbar-width:none}
+  .dna-hub::-webkit-scrollbar{display:none}
+  .dna-hub button{flex:0 0 auto; white-space:nowrap; padding:11px 12px}
   .pv-hero{flex-direction:column; align-items:stretch; padding:18px}
   .pv-tab{flex:none; width:min(220px,70%)}
   .pv-acoes .dna-btn{width:100%; justify-content:center}

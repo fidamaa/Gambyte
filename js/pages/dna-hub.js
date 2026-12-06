@@ -1,8 +1,8 @@
-/* Página /dna: as três abas e, em Estatísticas, o histórico e as aberturas.
+/* Página /dna: as abas e, nelas, o histórico e as aberturas.
    Tudo sai dos mesmos resumos do DNA geral (PlayerDNA, só neste aparelho):
    o histórico alimenta o DNA e nada é guardado duas vezes.
    Depende de: player-dna.js, pgn-parser.js; eco-data.js e
-   opening-detector.js são carregados só quando a aba Histórico e aberturas abre. */
+   opening-detector.js são carregados só quando a aba Aberturas abre. */
 (function () {
   const $ = id => document.getElementById(id);
   const NS = 'http://www.w3.org/2000/svg';
@@ -12,15 +12,15 @@
   function el(tag, attrs, pai) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (pai) pai.appendChild(e); return e; }
   const partidas = () => PlayerDNA.partidasDe(PlayerDNA.meusNomes());
 
-  /* ── Abas da página: Visão geral, Plano de treino, Estatísticas ──
-     Cada aba tem endereço (/dna, #plano, #estatisticas) e o voltar do
+  /* ── Abas: Visão geral, Plano de treino, Estatísticas, Histórico, Aberturas ──
+     Cada aba tem endereço (/dna, #plano, #historico...) e o voltar do
      navegador troca de aba. Endereços antigos continuam valendo:
-     #historico e #aberturas abrem Estatísticas, #dna-plano e
+     #dna-plano e
      #dna-puzzles abrem o Plano. */
   const abas = Array.from(document.querySelectorAll('[data-hub]'));
-  const ABAS = ['visao', 'plano', 'estatisticas'];
-  const ALIAS = { dna: 'visao', historico: 'estatisticas', aberturas: 'estatisticas', 'dna-plano': 'plano', 'dna-puzzles': 'plano' };
-  const ALVO = { aberturas: 'st-aberturas', 'dna-puzzles': 'dna-puzzles' };
+  const ABAS = ['visao', 'plano', 'estatisticas', 'historico', 'aberturas'];
+  const ALIAS = { dna: 'visao', 'dna-plano': 'plano', 'dna-puzzles': 'plano' };
+  const ALVO = { 'dna-puzzles': 'dna-puzzles' };
   function rolarPara(id) {
     requestAnimationFrame(() => { const e = $(id); if (e) e.scrollIntoView({ behavior: reduzir ? 'auto' : 'smooth', block: 'start' }); });
   }
@@ -30,13 +30,17 @@
     const mudou = document.body.dataset.hub !== qual;
     document.body.dataset.hub = qual;
     abas.forEach(b => { const on = b.dataset.hub === qual; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; });
+    // no celular a barra rola de lado: deixa a aba escolhida à vista
+    const barra = document.querySelector('.dna-hub'), ativa = abas.find(b => b.dataset.hub === qual);
+    if (barra && ativa && barra.scrollWidth > barra.clientWidth) barra.scrollLeft = ativa.offsetLeft - (barra.clientWidth - ativa.offsetWidth) / 2;
     const vazio = !partidas().length;
     document.querySelectorAll('[data-hub-sec]').forEach(s => { s.hidden = vazio || s.dataset.hubSec !== qual; });
     if (empurrar && mudou) { try { history.pushState(null, '', qual === 'visao' ? location.pathname : '#' + qual); } catch (e) { /* ok */ } }
     // os gráficos medem a largura: desenham de novo quando a aba aparece
     if (window.DNAPagina) DNAPagina.render();
     if (vazio) return;
-    if (qual === 'estatisticas') { abrirExplorador(); renderHistorico(); }
+    if (qual === 'historico') renderHistorico();
+    if (qual === 'aberturas') abrirExplorador();
     if (semRolar) return;
     if (ALVO[pedido]) rolarPara(ALVO[pedido]);
     else if (empurrar && mudou) {
@@ -54,8 +58,6 @@
       e.preventDefault(); const p = abas[(i + d + abas.length) % abas.length]; p.focus(); mostrar(p.dataset.hub, true);
     });
   });
-  // Atalhos dentro de Estatísticas
-  document.querySelectorAll('[data-st]').forEach(b => b.addEventListener('click', () => rolarPara(b.dataset.st)));
   window.addEventListener('dna:nomes', () => mostrar(document.body.dataset.hub || 'visao'));
 
   /* ══ HISTÓRICO ═══════════════════════════════════════════════ */
@@ -548,7 +550,7 @@
     document.querySelectorAll('[data-ex-cor]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
     abrirExplorador();
   }));
-  $('st-aberturas').addEventListener('click', e => {
+  $('sec-aberturas').addEventListener('click', e => {
     const ir = e.target.closest('[data-ir]'); if (ir) { exCaminho = exCaminho.slice(0, +ir.dataset.ir); renderPalco(); return; }
     const pr = e.target.closest('[data-prox]'); if (pr) { exCaminho = exCaminho.concat(pr.dataset.prox); renderPalco(); return; }
     const li = e.target.closest('[data-linha]'); if (li) { exCaminho = linhaPrincipal(exSel).slice(0, +li.dataset.linha); renderPalco(); return; }
@@ -559,7 +561,7 @@
   $('ex-inicio').addEventListener('click', () => { exCaminho = []; renderPalco(); });
 
   let t = 0;
-  window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (document.body.dataset.hub === 'estatisticas') renderRating(partidas()); }, 200); });
+  window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (document.body.dataset.hub === 'historico') renderRating(partidas()); }, 200); });
 
   // Estado pelo endereço, também ao trocar só o "#" e no voltar do navegador
   // (um "#" de outra coisa, como #metodo, não troca de aba)
