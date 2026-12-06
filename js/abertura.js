@@ -1,10 +1,10 @@
-/* Abertura da página inicial (vinheta de marca, ~3 s).
-   A logo é um byte: 8 bits em 2 linhas de 4, com o bit do canto aceso.
-   O byte surge bit a bit e pisca o bit aceso; então ele se copia para o
-   lado (2 bytes), para cima (4 bytes) e para cima de novo (8 bytes = 64
-   bits); só com tudo pronto os 64 bits viram as casas do tabuleiro. O tabuleiro pronto voa até o lugar
-   do tabuleiro da página, nas cores que a pessoa escolheu em "Cor do
-   tabuleiro", e o tabuleiro de verdade assume.
+/* Abertura da página inicial (vinheta de marca, ~4 s).
+   A logo é um cubo 2×2×2. Ele cai no canto de um chão escuro de 8×8 casas,
+   visto de lado, e rola em zigue-zague, duas casas por vez: cada lugar em
+   que encosta vira 4 casas do tabuleiro, nas cores que a pessoa escolheu em
+   "Cor do tabuleiro". Com o tabuleiro pintado, o cubo se achata nele, o
+   tabuleiro gira até ficar reto, as peças assentam e ele voa até o lugar do
+   tabuleiro da página, onde o tabuleiro de verdade assume.
 
    Carregado no <head> (síncrono e pequeno) para decidir ANTES da primeira
    pintura se a vinheta roda: só na primeira visita da sessão, nunca para
@@ -108,19 +108,28 @@
   };
   var cores = TEMAS.esmeralda;
   try { cores = TEMAS[localStorage.getItem('gambyte_tabuleiro_v1')] || cores; } catch (e) { /* padrão */ }
-  // Cores da logo (o byte)
-  var BIT = '#3fd69a', BIT2 = '#14a372', ACESO = '#8ff0c4';
+  // Cores da logo (o cubo): topo, lado esquerdo e lado direito
+  var LUZ = [[0x14, 0xa3, 0x72], [0x3f, 0xd6, 0x9a], [0x8f, 0xf0, 0xc4]];
+  var CHAO = '#0f1517';
 
   // Tempos (ms)
-  var T0 = 100, PASSO_BIT = 48;
-  // A logo fica parada ~1 s depois de pronta antes de se duplicar.
-  var T_LADO = 1800, T_CIMA1 = 2080, T_CIMA2 = 2360, ABRE = 320;
-  var T_TAB = 2750;   // os 64 bits prontos viram tabuleiro
-  // Do tabuleiro até o pouso, ~30% mais curto: as peças já vêm junto com as casas.
-  var T_PECAS = 2820;  // as peças assentam nas casas iniciais
-  var T_SETA = 3150;   // seta do melhor lance (1.e4) e as barras do lado
-  var T_VOO = 3520, VOO = 530, SAI = 300;
+  var T_CAI = 120, CAI = 300;           // o cubo cai no canto
+  var T_ROLA = T_CAI + CAI + 40;        // e começa a rolar
+  var ROLAS = [], tRola = T_ROLA;       // 15 rolagens, cada uma um pouco mais rápida
+  for (var k = 0; k < 15; k++) { ROLAS.push([tRola, 170 - 7 * k]); tRola += 170 - 7 * k; }
+  var T_ACHATA = tRola + 60, ACHATA = 160;
+  var T_GIRA = T_ACHATA + ACHATA, GIRA = 500;   // o tabuleiro fica reto
+  var T_PECAS = T_GIRA + 400;  // as peças assentam nas casas iniciais
+  var T_SETA = T_PECAS + 320;  // seta do melhor lance (1.e4) e as barras do lado
+  var T_VOO = T_SETA + 360, VOO = 530, SAI = 300;
   var SUAVE = 'cubic-bezier(.25,.1,.25,1)';
+  // Vista de lado: a mesma do CSS em .ab-cam (escala, rotateX, rotateZ)
+  var ESC = .78, RX = 60 * Math.PI / 180, RZ = 45 * Math.PI / 180;
+  var INCLINADO = 'scale(' + ESC + ') rotateX(60deg) rotateZ(45deg)', RETO = 'scale(1) rotateX(0deg) rotateZ(0deg)';
+
+  // Caminho do cubo: 4×4 lugares de 2×2 casas, em zigue-zague, de baixo para cima
+  var CAMINHO = [];
+  for (var lin = 3; lin >= 0; lin--) for (var j = 0; j < 4; j++) CAMINHO.push([(3 - lin) % 2 ? 3 - j : j, lin]);
 
   function rodarVinheta() {
     var tab = document.getElementById('ab-tab');
@@ -133,49 +142,115 @@
     try { history.scrollRestoration = 'manual'; } catch (e) { /* ok */ }
     window.scrollTo(0, 0);
 
-    // Câmera: começa de perto no byte (canto de baixo à esquerda) e se
-    // afasta junto com cada abertura. p → escala·p + deslocamento.
-    function quadro(cx, cy, s) {   // cx, cy: centro do que aparece, em frações do tabuleiro
-      return { transform: 'translate(' + (-(cx - .5) * s * 100) + '%,' + (-(cy - .5) * s * 100) + '%) scale(' + s + ')' };
-    }
-    var c0 = quadro(.25, .875, 2.1), c1 = quadro(.5, .875, 1.2), c2 = quadro(.5, .75, 1.05), c3 = quadro(.5, .5, 1);
-    anima(cam, [c0, c0], { duration: T_LADO, fill: 'both' });
-    anima(cam, [c0, c1], { duration: ABRE, delay: T_LADO, easing: SUAVE, fill: 'forwards' });
-    anima(cam, [c1, c2], { duration: ABRE, delay: T_CIMA1, easing: SUAVE, fill: 'forwards' });
-    anima(cam, [c2, c3], { duration: ABRE, delay: T_CIMA2, easing: SUAVE, fill: 'forwards' });
+    // O tabuleiro começa visto de lado e fica reto depois de pintado.
+    anima(cam, [{ transform: INCLINADO }, { transform: INCLINADO }], { duration: T_GIRA, fill: 'both' });
+    anima(cam, [{ transform: INCLINADO }, { transform: RETO }], { duration: GIRA, delay: T_GIRA, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' });
 
-    var ordemByte = ['0,6', '1,6', '2,6', '0,7', '1,7', '2,7', '3,7', '3,6'];
+    // O chão: 64 casas escuras; cada uma é pintada quando o cubo encosta nela.
+    var pintaEm = {};
+    CAMINHO.forEach(function (lugar, n) {
+      var t = n === 0 ? T_CAI + CAI : ROLAS[n - 1][0] + ROLAS[n - 1][1];
+      for (var a = 0; a < 2; a++) for (var b2 = 0; b2 < 2; b2++) pintaEm[(lugar[0] * 2 + a) + ',' + (lugar[1] * 2 + b2)] = t;
+    });
     for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) {
       var q = document.createElement('i');
       q.style.left = (c * 12.5) + '%';
       q.style.top = (r * 12.5) + '%';
       tab.appendChild(q);
-      // cada byte é igual à logo: linha de cima verde, de baixo escura, bit do canto aceso
-      var aceso = r % 2 === 0 && c % 4 === 3;
-      var corBit = aceso ? ACESO : (r % 2 === 0 ? BIT : BIT2);
-      var bit = { opacity: 1, transform: 'scale(.83)', background: corBit, borderRadius: '20%' };
-      if (r >= 6 && c < 4) {
-        // o primeiro byte: bit a bit, e o bit aceso pisca
-        var i = ordemByte.indexOf(c + ',' + r);
-        anima(q, [{ opacity: 0, transform: 'scale(.5)', background: corBit, borderRadius: '20%' }, bit],
-          { duration: 240, delay: T0 + i * PASSO_BIT, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' });
-        if (aceso) {
-          anima(q, [{ filter: 'brightness(1)' }, { filter: 'brightness(1.5) drop-shadow(0 0 6px #8ff0c4)' }, { filter: 'brightness(1)' }],
-            { duration: 380, delay: T0 + 8 * PASSO_BIT + 120, easing: 'ease-in-out' });
-        }
-      } else {
-        // as cópias só aparecem, em leque: para o lado e duas vezes para cima
-        var t, ordem;
-        if (r >= 6) { t = T_LADO; ordem = c - 4; }          // coluna a coluna
-        else if (r >= 4) { t = T_CIMA1; ordem = 5 - r; }    // linha a linha
-        else { t = T_CIMA2; ordem = 3 - r; }
-        anima(q, [{ opacity: 0, transform: 'scale(.76)', background: corBit, borderRadius: '20%' }, bit],
-          { duration: ABRE - 80, delay: t + ordem * 35, easing: SUAVE, fill: 'both' });
-      }
-      // com os 8 bytes prontos, tudo vira tabuleiro numa onda em diagonal
       var casa = (r + c) % 2 === 0 ? cores[0] : cores[1];
-      anima(q, [bit, { opacity: 1, transform: 'scale(1)', background: casa, borderRadius: '0%' }],
-        { duration: 250, delay: T_TAB + (c + 7 - r) * 10, easing: SUAVE, fill: 'forwards' });
+      anima(q, [{ opacity: 0, background: CHAO }, { opacity: 1, background: CHAO }], { duration: 200, delay: (r + c) * 6, fill: 'both' });
+      anima(q, [{ background: CHAO, filter: 'brightness(1)' }, { background: casa, filter: 'brightness(1.25)', offset: .6 }, { background: casa, filter: 'brightness(1)' }],
+        { duration: 260, delay: pintaEm[c + ',' + r], easing: 'ease-out', fill: 'forwards' });
+    }
+
+    // O cubo, desenhado num canvas por cima, na mesma vista do tabuleiro inclinado.
+    var tela = document.createElement('canvas');
+    tela.className = 'ab-cubo';
+    voo.appendChild(tela);
+    var ctx = tela.getContext('2d');
+    var lado = cam.offsetWidth || 300, dpr = Math.min(2, window.devicePixelRatio || 1);
+    tela.width = tela.height = Math.round(lado * 2 * dpr);
+    var cosX = Math.cos(RX), sinX = Math.sin(RX), cosZ = Math.cos(RZ), sinZ = Math.sin(RZ);
+    function projeta(u, v, z) {   // casas do tabuleiro (0..8) e altura em casas → pixels do canvas
+      var k2 = lado / 8 * ESC * dpr, x = (u - 4) * k2, y = (v - 4) * k2, zz = z * k2;
+      var x1 = x * cosZ - y * sinZ, y1 = x * sinZ + y * cosZ;
+      return [tela.width / 2 + x1, tela.height / 2 + y1 * cosX - zz * sinX];
+    }
+    function tela3(n) {   // normal no espaço da tela: [x, y, z para quem olha]
+      var x1 = n[0] * cosZ - n[1] * sinZ, y1 = n[0] * sinZ + n[1] * cosZ;
+      return [x1, y1 * cosX - n[2] * sinX, y1 * sinX + n[2] * cosX];
+    }
+    function cor(n) {   // luz de cima à esquerda: topo claro, esquerda verde, direita escura
+      var d = -.4 * n[0] - .8 * n[1] + .45 * n[2], m = d < .275 ? [0, (d + .29) / .565] : [1, (d - .275) / .643];
+      var f = Math.max(0, Math.min(1, m[1])), A = LUZ[m[0]], B = LUZ[m[0] + 1];
+      return 'rgb(' + [0, 1, 2].map(function (i) { return Math.round(A[i] + (B[i] - A[i]) * f); }).join(',') + ')';
+    }
+    // 6 faces do cubo (lado 2), cada uma com 2×2 quadradinhos: os 8 cubinhos da logo
+    var FACES = [
+      [[0, 0, 2], [1, 0, 0], [0, 1, 0], [0, 0, 1]], [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, -1]],
+      [[0, 2, 0], [1, 0, 0], [0, 0, 1], [0, 1, 0]], [[0, 0, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0]],
+      [[2, 0, 0], [0, 1, 0], [0, 0, 1], [1, 0, 0]], [[0, 0, 0], [0, 1, 0], [0, 0, 1], [-1, 0, 0]]];
+    var FOLGA = .07;
+    function cubo(t) {
+      ctx.clearRect(0, 0, tela.width, tela.height);
+      if (t < T_CAI || t >= T_ACHATA + ACHATA) return;
+      var n = 0, ang = 0, eixo = null, alto = 1, sobe = 0, alfa = 1;
+      if (t < T_CAI + CAI) {   // caindo
+        var f = (t - T_CAI) / CAI; sobe = 7 * (1 - f * f); alfa = Math.min(1, f * 3);
+      } else {
+        for (var i = 0; i < ROLAS.length; i++) {
+          if (t >= ROLAS[i][0] + ROLAS[i][1]) { n = i + 1; continue; }
+          if (t >= ROLAS[i][0]) {
+            var g = (t - ROLAS[i][0]) / ROLAS[i][1]; g = g < .5 ? 2 * g * g : 1 - 2 * (1 - g) * (1 - g);
+            ang = g * Math.PI / 2; n = i;
+            var de = CAMINHO[i], para = CAMINHO[i + 1];
+            eixo = para[0] !== de[0] ? [0, para[0] > de[0] ? 1 : -1] : [1, para[1] > de[1] ? 1 : -1];
+          }
+          break;
+        }
+        if (t >= T_ACHATA) alto = 1 - (t - T_ACHATA) / ACHATA;
+      }
+      var u0 = CAMINHO[n][0] * 2, v0 = CAMINHO[n][1] * 2;
+      var ca = Math.cos(ang), sa = Math.sin(ang);
+      function pos(p) {   // ponto do cubo (0..2) → tabuleiro, com a rolagem
+        var q = [p[0] + u0, p[1] + v0, p[2] * alto + sobe];
+        if (eixo) {
+          var ax = eixo[0], sg = eixo[1], piv = (ax ? v0 : u0) + (sg > 0 ? 2 : 0), a = q[ax] - piv, z = q[2];
+          q[ax] = piv + a * ca + sg * z * sa; q[2] = -sg * a * sa + z * ca;
+        }
+        return q;
+      }
+      function gira(nv) {
+        if (!eixo) return nv;
+        var ax = eixo[0], sg = eixo[1], r2 = nv.slice();
+        r2[ax] = nv[ax] * ca + sg * nv[2] * sa; r2[2] = -sg * nv[ax] * sa + nv[2] * ca;
+        return r2;
+      }
+      ctx.globalAlpha = alfa;
+      FACES.forEach(function (fc) {
+        var ns = tela3(gira(fc[3]));
+        if (ns[2] <= 1e-3) return;   // de costas para quem olha
+        ctx.fillStyle = cor(ns);
+        for (var a = 0; a < 2; a++) for (var b = 0; b < 2; b++) {
+          ctx.beginPath();
+          [[a + FOLGA, b + FOLGA], [a + 1 - FOLGA, b + FOLGA], [a + 1 - FOLGA, b + 1 - FOLGA], [a + FOLGA, b + 1 - FOLGA]].forEach(function (s2, k3) {
+            var p = [0, 1, 2].map(function (i) { return fc[0][i] + fc[1][i] * s2[0] + fc[2][i] * s2[1]; });
+            var w = pos(p), xy = projeta(w[0], w[1], w[2]);
+            if (k3) ctx.lineTo(xy[0], xy[1]); else ctx.moveTo(xy[0], xy[1]);
+          });
+          ctx.closePath(); ctx.fill();
+        }
+      });
+      ctx.globalAlpha = 1;
+    }
+    if (!teste) {
+      var t0 = performance.now();
+      (function quadro() {
+        if (acabou) return;
+        var t = performance.now() - t0;
+        cubo(t);
+        if (t < T_ACHATA + ACHATA + 50) requestAnimationFrame(quadro);
+      })();
     }
 
     // As peças assentam nas casas iniciais, em cascata a partir do centro.
@@ -291,8 +366,9 @@
 
     if (teste) {
       todas.forEach(function (a) { a.pause(); a.currentTime = 0; });
-      window.aberturaInfo = { tabuleiroPronto: T_TAB + 14 * 10 + 250, voo: T_VOO, fim: T_VOO + VOO + SAI };
+      window.aberturaInfo = { tabuleiroPronto: T_GIRA + GIRA, voo: T_VOO, fim: T_VOO + VOO + SAI };
       window.abertura = function (t) {
+        cubo(t);
         if (t >= T_SETA) barras();
         todas.forEach(function (a) { a.currentTime = t; });
         barrasAnims.forEach(function (a) { a.currentTime = t - T_SETA; });

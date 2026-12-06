@@ -147,7 +147,7 @@
     gaveta.setAttribute('role', 'dialog');
     gaveta.setAttribute('aria-modal', 'true');
     gaveta.setAttribute('aria-label', 'Menu do Gambyte');
-    gaveta.innerHTML = `<div class="nav-gaveta-topo"><a class="info-brand" href="/"><img src="/logo.png" alt="" width="30" height="30"><span>Gambyte</span></a><button type="button" class="nav-gaveta-fechar" aria-label="Fechar o menu">${svg('fechar')}</button></div><nav class="nav-gaveta-links" aria-label="Páginas"></nav><div class="nav-gaveta-fim"></div>`;
+    gaveta.innerHTML = `<div class="nav-gaveta-topo"><a class="info-brand" href="/"><img src="/logo.png?v=3" alt="" width="30" height="30"><span>Gambyte</span></a><button type="button" class="nav-gaveta-fechar" aria-label="Fechar o menu">${svg('fechar')}</button></div><nav class="nav-gaveta-links" aria-label="Páginas"></nav><div class="nav-gaveta-fim"></div>`;
     document.body.append(fundo, gaveta);
 
     botaoMenu = document.createElement('button');
@@ -262,7 +262,7 @@
     modalApp.className = 'app-modal-fundo';
     modalApp.innerHTML = `<div class="app-modal" role="dialog" aria-modal="true" aria-labelledby="app-modal-t">
       <button type="button" class="app-modal-x" aria-label="Fechar">${svg('fechar')}</button>
-      <img src="/icone-v2-192.png" alt="" width="64" height="64" class="app-modal-icone">
+      <img src="/icone-v3-192.png" alt="" width="64" height="64" class="app-modal-icone">
       <h2 id="app-modal-t">Baixar o app do Gambyte</h2>
       <p class="app-modal-sub">Grátis, sem loja e sem ocupar espaço: o Gambyte ganha um ícone na tela e abre em tela cheia, como qualquer app.</p>
       <ol class="app-passos">${passos().map(p => `<li>${p}</li>`).join('')}</ol>
@@ -315,7 +315,7 @@
     faixa.className = 'app-faixa';
     faixa.setAttribute('role', 'complementary');
     faixa.setAttribute('aria-label', 'Baixar o app do Gambyte');
-    faixa.innerHTML = `<img src="/icone-v2-192.png" alt="" width="44" height="44"><div class="app-faixa-texto"><strong>${titulo}</strong><span>${texto}</span></div><button type="button" class="app-faixa-btn" data-instalar>Instalar</button><button type="button" class="app-faixa-x" aria-label="Agora não">${svg('fechar')}</button>`;
+    faixa.innerHTML = `<img src="/icone-v3-192.png" alt="" width="44" height="44"><div class="app-faixa-texto"><strong>${titulo}</strong><span>${texto}</span></div><button type="button" class="app-faixa-btn" data-instalar>Instalar</button><button type="button" class="app-faixa-x" aria-label="Agora não">${svg('fechar')}</button>`;
     faixa.querySelector('.app-faixa-x').addEventListener('click', () => fecharFaixa(chave));
     faixa.querySelector('.app-faixa-btn').addEventListener('click', () => { lembrar(chave, Date.now()); setTimeout(() => fecharFaixa(), 0); });
     document.body.appendChild(faixa);
@@ -436,7 +436,7 @@
       `<a class="perfil-chip" href="/gambyte-login.html" title="Minha conta">` +
       ini(c) +
       `<span class="perfil-nome">${esc(c.nome)}</span>` +
-      (c.pro ? '<span class="perfil-pro"><img src="/logo-pro.svg?v=2" alt="Gambyte Pro" title="Gambyte Pro" width="20" height="20"></span>' : '') + '</a>';
+      (c.pro ? '<span class="perfil-pro"><img src="/logo-pro.svg?v=3" alt="Gambyte Pro" title="Gambyte Pro" width="20" height="20"></span>' : '') + '</a>';
     semFoto(lado, c);
   }
 

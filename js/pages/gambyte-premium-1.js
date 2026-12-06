@@ -95,7 +95,7 @@ function renderUserBar(sess) {
   if (bar) {
     const nome = sess ? (sess.name || sess.email.split('@')[0]) : '';
     bar.innerHTML = sess
-      ? `<a class="perfil-chip" href="gambyte-login.html" title="Minha conta"><span class="perfil-ini">${AuthSystem.escapeHTML(nome.charAt(0).toUpperCase())}</span><span class="perfil-nome">${AuthSystem.escapeHTML(nome)}</span>${sess.premium ? '<span class="perfil-pro"><img src="/logo-pro.svg?v=2" alt="Gambyte Pro" title="Gambyte Pro" width="20" height="20"></span>' : ''}</a>`
+      ? `<a class="perfil-chip" href="gambyte-login.html" title="Minha conta"><span class="perfil-ini">${AuthSystem.escapeHTML(nome.charAt(0).toUpperCase())}</span><span class="perfil-nome">${AuthSystem.escapeHTML(nome)}</span>${sess.premium ? '<span class="perfil-pro"><img src="/logo-pro.svg?v=3" alt="Gambyte Pro" title="Gambyte Pro" width="20" height="20"></span>' : ''}</a>`
       : '<a class="nav-entrar" href="gambyte-login.html">Entrar</a>';
   }
 

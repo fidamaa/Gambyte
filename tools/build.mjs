@@ -409,7 +409,7 @@ for (const [slug, lista] of Object.entries(reais.artigos)) {
 const puzzlesDe = slug => pzGuia[slug] || [];
 
 /* ── Molde das páginas ─────────────────────────────────────────── */
-const NAV = atual => `<nav class="info-nav" aria-label="Navegação do Gambyte"><a class="info-brand" href="/" aria-label="Gambyte: página inicial"><img src="/logo.png" alt="" width="32" height="32"><span>Gambyte</span></a><div class="info-links">`
+const NAV = atual => `<nav class="info-nav" aria-label="Navegação do Gambyte"><a class="info-brand" href="/" aria-label="Gambyte: página inicial"><img src="/logo.png?v=3" alt="" width="32" height="32"><span>Gambyte</span></a><div class="info-links">`
   + [['/', 'Analisar partida'], ['/aprender/', 'Biblioteca'], ['/como-usar', 'Guia de análise'], ['/sobre', 'Sobre'], ['/contato', 'Contato']]
     .map(([h, t]) => `<a href="${h}"${h === atual ? ' aria-current="page"' : ''}>${t}</a>`).join('')
   + `<a class="nav-loja" href="/gambyte-premium">Gambyte Pro</a>`
@@ -425,17 +425,17 @@ const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=9'], ced
 <meta name="author" content="Rampini">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="${url}">
-<meta property="og:type" content="${tipo}"><meta property="og:image" content="https://gambyte.com.br/og-image.png?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Gambyte: análise de partidas de xadrez grátis, em português"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://gambyte.com.br/og-image.png?v=2">
+<meta property="og:type" content="${tipo}"><meta property="og:image" content="https://gambyte.com.br/og-image.png?v=3"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Gambyte: análise de partidas de xadrez grátis, em português"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://gambyte.com.br/og-image.png?v=3">
 <meta property="og:title" content="${esc(titulo)} | Gambyte">
 <meta property="og:description" content="${esc(descricao)}">
 <meta property="og:url" content="${url}">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="Gambyte">
 <meta name="google-adsense-account" content="ca-pub-7858747311725137"><script src="/js/anuncios.js"></script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7858747311725137" crossorigin="anonymous"></script>
-<link rel="icon" href="/favicon.ico?v=2" sizes="48x48"><link rel="icon" href="/icone-v2-192.png" type="image/png" sizes="192x192">
+<link rel="icon" href="/favicon.ico?v=3" sizes="48x48"><link rel="icon" href="/icone-v3-192.png" type="image/png" sizes="192x192">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/site-info.css?v=31"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#07090b"><link rel="apple-touch-icon" href="/apple-touch-icon-v2.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
+<link rel="stylesheet" href="/site-info.css?v=31"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#07090b"><link rel="apple-touch-icon" href="/apple-touch-icon-v3.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
 <link rel="stylesheet" href="/aprender.css?v=26">${cedo ? `<script src="${cedo}"></script>` : ''}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 <script src="/menu.js" defer></script>

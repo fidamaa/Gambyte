@@ -4,8 +4,8 @@
    guardado; sem internet, o app abre com o que já foi visto e o motor, que
    roda no aparelho, continua analisando.
    Não mexe no cache do motor completo (gambyte-motor-*), que é do site. */
-const CACHE = 'gambyte-site-v2';
-const BASICO = ['/', '/menu.js', '/manifest.webmanifest', '/icone-192.png', '/logo.png'];
+const CACHE = 'gambyte-site-v3';
+const BASICO = ['/', '/menu.js', '/manifest.webmanifest', '/icone-v3-192.png', '/logo.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASICO)).catch(() => {}).then(() => self.skipWaiting()));

@@ -22,7 +22,7 @@ const BotPersonagens = (() => {
   }
   // Avatar: círculo com a inicial na cor do bot (o Máximo usa a logo).
   function avatar(bot, classe = '') {
-    if (!bot || bot.logo) return `<span class="jg-av jg-av-bot ${classe}" aria-hidden="true"><img src="logo.png" alt="" width="26" height="26"></span>`;
+    if (!bot || bot.logo) return `<span class="jg-av jg-av-bot ${classe}" aria-hidden="true"><img src="logo.png?v=3" alt="" width="26" height="26"></span>`;
     const ini = bot.nome.replace(/^(Dona|Seu|Prof\.|Mestre)\s+/, '').charAt(0);
     return `<span class="jg-av jg-av-pers ${classe}" aria-hidden="true" style="--c1:${bot.cor[0]};--c2:${bot.cor[1]}">${ini}</span>`;
   }
