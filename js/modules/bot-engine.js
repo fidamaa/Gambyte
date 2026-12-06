@@ -64,7 +64,7 @@ const BotEngine = (() => {
   //   cuidado: chance de não levar a peça para onde ela é capturada de graça.
   //   recaptura: chance de retomar quando o adversário acabou de capturar.
   const PERFIS = {
-    100:  { depth: 3, temp: 24,  abertura: 1, esperanca: .3,  cuidado: .45, recaptura: .55 },
+    100:  { depth: 2, temp: 45,  abertura: 1, esperanca: .3,  cuidado: .6,  recaptura: .55 },
     400:  { depth: 4, temp: 15,  abertura: 2, esperanca: .12, cuidado: .8,  recaptura: .7 },
     800:  { depth: 5, temp: 10,  abertura: 3, cuidado: .93, recaptura: .82 },
     1200: { depth: 6, temp: 6,   abertura: 4, cuidado: 1,   recaptura: .92 },
