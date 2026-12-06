@@ -453,7 +453,7 @@
   function carregarSons() {
     if (window.Sons || document.querySelector('script[src^="/js/modules/sons.js"]')) return;
     if (!document.querySelector('script[src*="board-ui.js"],script[src*="puzzles-motor.js"]')) return;
-    const sc = document.createElement('script'); sc.src = '/js/modules/sons.js?v=2'; document.head.appendChild(sc);
+    for (const src of ['/js/modules/sons.js?v=2', '/js/modules/promocao.js?v=2']) { const sc = document.createElement('script'); sc.src = src; document.head.appendChild(sc); }
   }
 
   function carregarFeedback() {
@@ -503,6 +503,13 @@
   // sair para o lado antes de ir. Qualquer coisa fora do comum (outra aba,
   // download, outro site, âncora, script da página que já cuidou do clique)
   // segue normal. Se a ida não acontecer, a página volta sozinha.
+  // Lugar de uma página na barra, da esquerda para a direita (Pro e a conta ficam no fim).
+  function posicao(caminho) {
+    if (/gambyte-login/.test(caminho)) return 99;
+    const id = idDe(caminho);
+    return id === 'pro' ? 98 : PAGINAS.findIndex(p => p.id === id);
+  }
+
   function trocaDePagina() {
     const raiz = document.documentElement;
     const tirar = () => raiz.classList.remove('pg-saindo');
@@ -518,6 +525,12 @@
       if (u.pathname === location.pathname && u.search === location.search) return;
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       e.preventDefault();
+      // Sentido pela ordem do menu: item à esquerda → a página sai para a direita
+      // e a próxima entra pela esquerda (a próxima lê isso em sessionStorage).
+      const de = posicao(location.pathname), para = posicao(u.pathname);
+      const volta = de >= 0 && para >= 0 && para < de;
+      raiz.classList.toggle('pg-volta', volta);
+      try { if (volta) sessionStorage.setItem('gambyte_pg_volta', '1'); else sessionStorage.removeItem('gambyte_pg_volta'); } catch (er) { /* ok */ }
       raiz.classList.add('pg-saindo');
       setTimeout(() => { location.href = u.href; }, 140);
       setTimeout(tirar, 2500);
@@ -527,6 +540,8 @@
   function iniciar() { montarPular(); montar(); perfil(); seguirConta(); montarInstalar(); carregarFeedback(); carregarFundo(); trocaDePagina(); carregarSons(); }
   // O menu.js vem logo depois do </nav>: a barra fica pronta antes da primeira pintura.
   if (document.querySelector('body > .info-nav')) { montar(); perfil(); }
+  // Veio de um item à direita no menu: entra pela esquerda (antes da primeira pintura).
+  try { if (sessionStorage.getItem('gambyte_pg_volta')) { sessionStorage.removeItem('gambyte_pg_volta'); document.documentElement.classList.add('pg-volta'); } } catch (e) { /* ok */ }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
   else iniciar();
 })();

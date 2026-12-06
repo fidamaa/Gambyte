@@ -458,8 +458,18 @@
     const st = PGNParser.fenToBoard(fenAtual());
     const peca = st.board[8 - +de[1]][de.charCodeAt(0) - 97];
     const promo = (peca === 'P' && destino[1] === '8') || (peca === 'p' && destino[1] === '1');
-    const uci = de + destino + (promo ? 'q' : '');
     selecionada = null; alvos = [];
+    if (promo && window.Promocao) {
+      // Escolha da peça (js/modules/promocao.js); cancelar desfaz a seleção.
+      const fen = fenAtual();
+      desenhar();
+      Promocao.escolher({ casa: BoardUI.casaRect(destino), tabuleiro: $('board-canvas').getBoundingClientRect(), branca: peca === 'P', src: BoardUI.pieceSrc })
+        .then(p => { if (p && fenAtual() === fen && modo() === 'lance') jogarUci(de + destino + p, de, destino, animar); else desenhar(); });
+      return true;
+    }
+    return jogarUci(de + destino + (promo ? 'q' : ''), de, destino, animar);
+  }
+  function jogarUci(uci, de, destino, animar) {
     if (!aplicar(uci)) { desenhar(); return false; }
     desenhar([de, destino, !animar]);
     atualizar();

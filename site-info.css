@@ -276,8 +276,10 @@ body[data-site="gambyte"]>.app-faixa{position:fixed;z-index:950}
    esquerda (menu.js) e a próxima página entra. A barra de cima fica parada.
    Página que se monta escondida (início, Puzzles, DNA) segura a entrada até
    ficar pronta, e no máximo 3 s mesmo se um script falhar. */
-@keyframes pg-entra{from{opacity:0;transform:translateX(18px)}}
-@keyframes pg-sai{to{opacity:0;transform:translateX(-18px)}}
+/* --pg-dx: de que lado a página entra; indo para um item à esquerda do menu, ao contrário (html.pg-volta, menu.js) */
+@keyframes pg-entra{from{opacity:0;transform:translateX(var(--pg-dx,18px))}}
+@keyframes pg-sai{to{opacity:0;transform:translateX(calc(-1 * var(--pg-dx,18px)))}}
+html.pg-volta{--pg-dx:-18px}
 @keyframes pg-segura{from{opacity:0}to{opacity:1}}
 /* Alvo: os blocos que já vêm no HTML (o #conteudo é posto depois pelo
    menu.js; animar ele fazia a página aparecer, sumir e entrar de novo). */
@@ -453,3 +455,9 @@ body[data-site] :is(.hp-atencao,.hp-info){border-left:1px solid #ffffff0f}
 .som-btn:focus-visible{outline:2px solid #8ff0c4;outline-offset:2px}
 .som-btn[aria-pressed="false"]{color:#6f7f7a}
 .pzp-modos+.som-btn{margin:5px 0 0 8px}
+/* Escolha da peça na promoção (js/modules/promocao.js) */
+.promo-fundo{position:fixed;inset:0;z-index:900;background:#0007}
+.promo{position:absolute;z-index:901;display:flex;flex-direction:column;border-radius:8px;overflow:hidden;background:#eef3f1;box-shadow:0 12px 34px #000b,0 0 0 1px #3fd69a66}
+.promo-op{display:grid;place-items:center;padding:7%;border:0;background:none;cursor:pointer}
+.promo-op img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.promo-op:hover,.promo-op:focus-visible{background:#3fd69a55;outline:none}

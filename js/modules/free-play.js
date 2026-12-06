@@ -208,10 +208,10 @@ const FreePlay = (() => {
   }
   // Tenta o lance from→to. animate=false para peças soltas pelo arraste
   // (a peça já está na casa de destino, não faz sentido animar de novo).
-  function tryMove(fromSq, toSq, animate) {
+  function tryMove(fromSq, toSq, animate, promo) {
     const destino = resolveTarget(fromSq, toSq);
     if (!destino) return false;
-    _makeMove(fromSq, destino, PGNParser.fenToBoard(currentFEN), animate !== false);
+    _makeMove(fromSq, destino, PGNParser.fenToBoard(currentFEN), animate !== false, promo);
     return true;
   }
 
@@ -379,12 +379,17 @@ const FreePlay = (() => {
     });
   }
 
-  function _makeMove(fromSq, toSq, state, animate = true) {
+  function _makeMove(fromSq, toSq, state, animate = true, promo) {
     const uciMove = fromSq + toSq;
-    // Handle promotion (default to queen)
+    // Promoção: pergunta a peça (js/modules/promocao.js); sem o módulo, dama.
     const piece = _pieceAt(state.board, fromSq);
     const isPromo = (piece === 'P' && toSq[1] === '8') || (piece === 'p' && toSq[1] === '1');
-    const uci = isPromo ? uciMove + 'q' : uciMove;
+    if (isPromo && !promo && window.Promocao && PGNParser.applyMoveUCI(state, uciMove + 'q')) {
+      Promocao.escolher({ casa: BoardUI.casaRect(toSq), tabuleiro: document.getElementById('board-canvas').getBoundingClientRect(), branca: piece === 'P', src: BoardUI.pieceSrc })
+        .then(p => { if (p) _makeMove(fromSq, toSq, state, animate, p); else { selectedSq = null; legalTargets = []; _redraw(null, null, false); } });
+      return;
+    }
+    const uci = isPromo ? uciMove + (promo || 'q') : uciMove;
 
     const newState = PGNParser.applyMoveUCI(state, uci);
     if (!newState) { selectedSq = null; legalTargets = []; _redraw(null, null, false); return; }
@@ -820,7 +825,7 @@ const FreePlay = (() => {
     jogarTexto: txt => {
       if (!active || _gameStatus || !currentFEN) return false;
       const uci = PGNParser.lanceDoTexto(txt, currentFEN, _lancesLegais(PGNParser.fenToBoard(currentFEN)));
-      return !!uci && tryMove(uci.slice(0, 2), uci.slice(2, 4), true);
+      return !!uci && tryMove(uci.slice(0, 2), uci.slice(2, 4), true, uci[4]);   // lance digitado já diz a peça
     }, reavaliar: () => _requestEval(),
     getBranchView, gotoIndex, goBack, goForward, canGoBack, canGoForward
   };

@@ -296,13 +296,22 @@
       preparar();
       msg(primeira ? `${nome} jogam. ${d.obj || 'Ache o melhor lance.'}` : 'Continue: qual é o próximo lance?', primeira ? '' : 'info');
     }
-    function tentar(de, para, arrastado) {
+    function tentar(de, para, arrastado, promo) {
       if (travado || fim) return;
       setas.limpar();
       soltar(); marcas('h');
       const p = casas[idx(de)], sol = m[k];
       let uci = de + para;
-      if (/[Pp]/.test(p) && /[18]$/.test(para)) uci += sol.slice(0, 4) === uci && sol[4] ? sol[4] : 'q';
+      if (/[Pp]/.test(p) && /[18]$/.test(para)) {
+        const casa = tab.querySelector(`[data-sq="${para}"]`);
+        if (!promo && window.Promocao && casa && jogar(fen, uci + 'q')) {
+          // Escolha da peça (js/modules/promocao.js): a promoção certa também conta.
+          Promocao.escolher({ casa: casa.getBoundingClientRect(), tabuleiro: tab.getBoundingClientRect(), branca: p === 'P', src: pecaSrc })
+            .then(l => { if (l) tentar(de, para, arrastado, l); else mostrar(fen); });
+          return;
+        }
+        uci += promo || (sol.slice(0, 4) === uci && sol[4] ? sol[4] : 'q');
+      }
       const depois = jogar(fen, uci);
       const outro = uci !== sol && !!depois && !ehMate(depois) && !!op.aceitar && op.aceitar(uci, k);
       const certo = uci === sol || (depois && ehMate(depois)) || outro;

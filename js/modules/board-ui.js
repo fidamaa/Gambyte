@@ -140,6 +140,14 @@ const BoardUI = (() => {
     return String.fromCharCode(97 + col) + (8 - row);
   }
 
+  // Retângulo de uma casa na tela (para abrir a escolha da promoção em cima dela)
+  function casaRect(sq) {
+    const c = sq.charCodeAt(0) - 97, r = 8 - +sq[1];
+    const col = flipped ? 7 - c : c, lin = flipped ? 7 - r : r;
+    const b = canvas.getBoundingClientRect(), k = b.width / (sqSize * 8);
+    return { left: b.left + col * sqSize * k, top: b.top + lin * sqSize * k, width: sqSize * k, height: sqSize * k };
+  }
+
   // Public aliases used by ArrowSystem
   function xyToSq(x, y)  { return canvasToSq(x, y); }
   function sqToXY(sq)     { return sqToCanvas(sq); }
@@ -512,6 +520,6 @@ const BoardUI = (() => {
   function setCores(claro, escuro) { THEME.light = claro; THEME.dark = escuro; _forceRedraw(); }
 
   return { init, render, renderWithAnim, setCores, sqToXY, xyToSq, sqSize: () => sqSize,
-           setFlipped, isFlipped, canvasToSq, _forceRedraw, setDrag, setHover, setPremove, pieceSrc, setPecas,
+           setFlipped, isFlipped, canvasToSq, casaRect, _forceRedraw, setDrag, setHover, setPremove, pieceSrc, setPecas,
            estiloPecas: () => _estilo, ESTILOS_PECAS };
 })();
