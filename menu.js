@@ -484,7 +484,32 @@
     document.body.prepend(a);
   }
 
-  function iniciar() { montarPular(); montar(); perfil(); seguirConta(); montarInstalar(); carregarFeedback(); carregarFundo(); }
+  // Troca de página (site-info.css): link do próprio site faz o conteúdo
+  // sair para o lado antes de ir. Qualquer coisa fora do comum (outra aba,
+  // download, outro site, âncora, script da página que já cuidou do clique)
+  // segue normal. Se a ida não acontecer, a página volta sozinha.
+  function trocaDePagina() {
+    const raiz = document.documentElement;
+    const tirar = () => raiz.classList.remove('pg-saindo');
+    addEventListener('pageshow', tirar);
+    // Na janela: roda depois dos cliques da própria página (que podem cancelar).
+    addEventListener('click', e => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target.closest && e.target.closest('a[href]');
+      if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download') || a.hasAttribute('data-feedback')) return;
+      let u;
+      try { u = new URL(a.href, location.href); } catch (er) { return; }
+      if (u.origin !== location.origin || /\.(pgn|pdf|png|jpe?g|webp|svg|zip|json|txt|webmanifest)$/i.test(u.pathname)) return;
+      if (u.pathname === location.pathname && u.search === location.search) return;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      e.preventDefault();
+      raiz.classList.add('pg-saindo');
+      setTimeout(() => { location.href = u.href; }, 140);
+      setTimeout(tirar, 2500);
+    });
+  }
+
+  function iniciar() { montarPular(); montar(); perfil(); seguirConta(); montarInstalar(); carregarFeedback(); carregarFundo(); trocaDePagina(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
   else iniciar();
 })();

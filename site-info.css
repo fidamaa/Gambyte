@@ -270,21 +270,21 @@ body[data-site="gambyte"]>.app-faixa{position:fixed;z-index:950}
 @media(max-width:520px){.app-faixa{gap:10px;padding:10px 6px 10px 10px}.app-faixa img{width:38px;height:38px;border-radius:10px}.app-faixa-btn{padding:8px 12px}}
 @media(min-width:901px) and (max-width:1100px){.info-nav-side .so-pc{display:none}}
 
-/* Transição suave entre páginas do site (navegadores que suportam); a barra
-   de cima fica parada enquanto o conteúdo troca. */
-@view-transition{navigation:auto}
-body[data-site="gambyte"]>.info-nav{view-transition-name:barra}
-::view-transition-old(root){animation:vt-sai .18s ease-in both}
-::view-transition-new(root){animation:vt-entra .32s cubic-bezier(.2,.75,.2,1) both}
-@keyframes vt-sai{to{opacity:0}}
-@keyframes vt-entra{from{opacity:0; transform:translateY(10px)}}
-@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
-/* Página que se monta escondida (início, Puzzles, DNA): a anterior fica na
-   tela, parada, até a nova estar pronta; aí as duas trocam do mesmo jeito que
-   em qualquer outra página (sem tela preta no meio). Cada uma tem limite de 3 s. */
-html.montando::view-transition-group(*),html.montando::view-transition-old(*),html.montando::view-transition-new(*),
-html.pz-montando::view-transition-group(*),html.pz-montando::view-transition-old(*),html.pz-montando::view-transition-new(*),
-html:not(.vt-livre):has(body.dna-carregando)::view-transition-group(*),html:not(.vt-livre):has(body.dna-carregando)::view-transition-old(*),html:not(.vt-livre):has(body.dna-carregando)::view-transition-new(*){animation-play-state:paused}
+/* Troca de página: UMA animação para o site todo, só CSS (sem depender de
+   script nem do navegador ter transição entre páginas). O conteúdo entra
+   vindo um pouco da direita; ao clicar num link do site, sai para a
+   esquerda (menu.js) e a próxima página entra. A barra de cima fica parada.
+   Página que se monta escondida (início, Puzzles, DNA) segura a entrada até
+   ficar pronta, e no máximo 3 s mesmo se um script falhar. */
+@keyframes pg-entra{from{opacity:0;transform:translateX(18px)}}
+@keyframes pg-sai{to{opacity:0;transform:translateX(-18px)}}
+@keyframes pg-segura{from{opacity:0}to{opacity:1}}
+#conteudo,.auth-container,body>.info-footer{animation:pg-entra .28s cubic-bezier(.2,.7,.2,1)}
+html.montando :is(#conteudo,body>.info-footer),
+html.pz-montando :is(#conteudo,body>.info-footer),
+body.dna-carregando :is(#conteudo,body>.info-footer){animation:pg-segura 3s step-end both}
+html.pg-saindo :is(#conteudo,.auth-container,body>.info-footer){animation:pg-sai .15s ease-in forwards}
+@media (prefers-reduced-motion:reduce){#conteudo,.auth-container,body>.info-footer,html.pg-saindo :is(#conteudo,.auth-container,body>.info-footer){animation:none}}
 
 /* ── Carregador: o cavalo dá a volta num quadrado 3×3 sem o centro ──
    As 8 casas formam um ciclo de saltos em L: (1,1)→(2,3)→(3,1)→(1,2)→

@@ -598,8 +598,6 @@ html.ap-folha-aberta .ap-folha{opacity:1;visibility:visible;transform:none;trans
 
 /* Puzzles com o tabuleiro do tamanho do Jogar (2026-12-05): título e rating
    no painel da direita; a página só aparece com o puzzle montado (pz-cedo.js). */
-html.pz-montando body{opacity:0}
-html.pz-montou body{transition:opacity .16s ease-out}
 .pzp{width:min(1180px,calc(100% - 40px));margin-top:14px}
 .pzp .pz{grid-template-columns:minmax(0,1fr) minmax(300px,380px);gap:28px;justify-content:stretch}
 .pzp .pz-tab{width:min(800px,calc(100svh - 188px),100%);justify-self:center;max-width:none}

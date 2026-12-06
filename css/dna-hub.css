@@ -9,7 +9,6 @@
 .dna-hub button[aria-selected="true"]::after{content:""; position:absolute; left:30%; right:30%; bottom:4px; height:2px; border-radius:2px; background:var(--accent)}
 .dna-hub button:focus-visible{outline:2px solid var(--accent); outline-offset:1px}
 .hub-sec[hidden]{display:none}
-.hub-sec:not([hidden]),.dna-corpo:not([hidden]){animation:hub-entra .35s cubic-bezier(.2,.75,.2,1)}
 @keyframes hub-entra{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
 
 /* ── Histórico ─────────────────────────────────────────────────── */
