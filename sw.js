@@ -23,9 +23,12 @@ self.addEventListener('activate', e => {
 function comPrazo(req, ms) {
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), ms);
-  const pedido = req.mode === 'navigate' ? req.url : req;
-  return fetch(pedido, { signal: ctl.signal })
-    .finally(() => clearTimeout(t));
+  // Mantém o pedido original (o modo de redirecionamento da navegação): trocar
+  // pela URL fazia o redirecionamento de "x.html" para "x" dar ERR_FAILED.
+  let pedido;
+  try { pedido = new Request(req, { signal: ctl.signal }); }
+  catch (e) { clearTimeout(t); return fetch(req); }   // navegador antigo: sem prazo
+  return fetch(pedido).finally(() => clearTimeout(t));
 }
 
 self.addEventListener('fetch', e => {
