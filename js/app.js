@@ -27,12 +27,16 @@ const App = (() => {
     else if (info && info.carregandoCompleto) {
       const p = info.progresso;
       por(full, 'carregando', info.doAparelho ? 'Motor completo: abrindo o que já está salvo no aparelho…'
-        : p != null && p < 100 ? `Motor completo baixando: ${p}% de 108 MB. Entra sozinho quando terminar`
-        : 'Motor completo carregando (108 MB). Entra sozinho quando terminar');
+        : p != null && p < 100 ? `Motor completo baixando: ${p}% de 108 MB, só na primeira visita. Você já pode analisar enquanto isso`
+        : 'Motor completo carregando (108 MB, só na primeira visita). Você já pode analisar enquanto isso');
     }
     else if (info && info.lenta) por(full, 'off', 'Internet lenta agora: seguindo só com o motor rápido, sem gastar seus dados');
     else if (info && info.falhou) por(full, 'off', 'Motor completo não carregou. A análise segue com o rápido');
     else por(full, 'off', 'Motor completo: aguardando');
+    // Barrinha de progresso do download do motor completo.
+    const baixando = info && info.carregandoCompleto && !info.doAparelho && info.progresso != null && info.progresso < 100;
+    full.style.setProperty('--motor-p', baixando ? info.progresso + '%' : '');
+    full.classList.toggle('com-barra', !!baixando);
   }
   window.addEventListener('stockfish-motor', e => mostrarMotores(e.detail));
 

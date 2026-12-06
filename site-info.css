@@ -413,3 +413,13 @@ body[data-site] :is(.hp-atencao,.hp-info){border-left:1px solid #ffffff0f}
 .pular-conteudo{position:fixed!important;left:12px;top:-60px;z-index:300!important;padding:10px 16px;border-radius:10px;background:#3fd69a;color:#06110d!important;font:600 14px 'Outfit',system-ui,sans-serif;text-decoration:none;transition:top .15s}
 .pular-conteudo:focus{top:12px;outline:3px solid #e9efed;outline-offset:2px}
 .info-footer nav a{display:inline-block;min-height:24px;padding:3px 0}
+
+/* Página inicial: apresentação do DNA */
+.home-dna{border:1px solid #17463a;border-radius:16px;padding:28px 30px!important;background:linear-gradient(135deg,#0d1715,#0b1012)}
+.home-dna-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin-top:6px}
+.home-dna-btn{display:inline-block;padding:11px 20px;border-radius:10px;background:#3fd69a;color:#06110d!important;font-weight:600;text-decoration:none!important}
+.home-dna-btn:hover{background:#5fe2ad}
+.home-dna-link{font-weight:600}
+.gd-geral{margin:14px 0 4px;font-size:13px;color:var(--text2,#97a6a2)}
+.gd-geral a{color:#3fd69a}
+@media(max-width:760px){.home-dna{padding:22px 18px!important}}

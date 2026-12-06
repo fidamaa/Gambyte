@@ -8,6 +8,10 @@
   const NOME = { chesscom: 'Chess.com', lichess: 'Lichess' };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   let sincronizou = false, t = 0, vinculado = false, exemplo = false;
+  // Sem conta vinculada, o DNA de exemplo aparece direto (sem clique), até a pessoa sair dele.
+  const K_SAIU = 'gambyte_dna_saiu_exemplo';
+  let saiuDoExemplo = false;
+  try { saiuDoExemplo = sessionStorage.getItem(K_SAIU) === '1'; } catch (e) { /* ok */ }
 
   function redesenhar() {
     clearTimeout(t);
@@ -38,6 +42,7 @@
     const cs = DNASync.contas(), tem = Object.keys(cs).length > 0;
     vinculado = tem;
     if (tem) exemplo = false;
+    else if (!saiuDoExemplo && window.DNA_EXEMPLO) exemplo = true;
     PlayerDNA.usarExemplo(exemplo ? window.DNA_EXEMPLO : null, 'Bot 1200');
     document.body.classList.remove('dna-carregando');
     document.body.classList.toggle('dna-vinculado', tem);
@@ -57,6 +62,7 @@
         ? 'O DNA é feito com as partidas do usuário que você cadastrar na sua conta. Vincule o seu Chess.com ou o seu Lichess: as partidas mais recentes entram agora e cada partida nova entra sozinha.'
         : 'Entre na sua conta do Gambyte (é grátis) e vincule o seu usuário do Chess.com ou do Lichess. O DNA é feito só com as suas partidas de lá, e cada partida nova entra sozinha.';
       $('dsc-btn').textContent = logado ? 'Vincular meu usuário' : 'Entrar ou criar conta';
+      $('dex-btn').textContent = logado ? 'Vincular meu usuário' : 'Criar minha conta grátis';
     }
     redesenhar();
   }
@@ -64,7 +70,11 @@
   // DNA de exemplo: carregado só quando pedido (js/data/dna-exemplo.js)
   $('dsc-exemplo').addEventListener('click', e => {
     const b = e.currentTarget;
-    const abrir = () => { exemplo = true; aplicar(); scrollTo({ top: 0, behavior: 'smooth' }); };
+    const abrir = () => {
+      saiuDoExemplo = false;
+      try { sessionStorage.removeItem(K_SAIU); } catch (e) { /* ok */ }
+      exemplo = true; aplicar(); scrollTo({ top: 0, behavior: 'smooth' });
+    };
     if (window.DNA_EXEMPLO) return abrir();
     b.disabled = true; b.textContent = 'Carregando…';
     const sc = document.createElement('script');
@@ -73,7 +83,11 @@
     sc.onerror = () => { b.disabled = false; b.textContent = 'Não carregou. Tentar de novo'; };
     document.head.appendChild(sc);
   });
-  $('dex-sair').addEventListener('click', () => { exemplo = false; aplicar(); });
+  $('dex-sair').addEventListener('click', () => {
+    saiuDoExemplo = true;
+    try { sessionStorage.setItem(K_SAIU, '1'); } catch (e) { /* ok */ }
+    exemplo = false; aplicar();
+  });
 
   $('dc-fontes').addEventListener('click', e => {
     const b = e.target.closest('[data-fonte]');
