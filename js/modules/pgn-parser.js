@@ -692,6 +692,6 @@ const PGNParser = (() => {
   return {
     lanceDoTexto,
     parsePGN, INITIAL_FEN, fenToBoard, boardToFen, applyMove, applyMoveUCI, uciToSan,
-    findKing, isSquareAttacked, isInCheck
+    findKing, isSquareAttacked, isInCheck, temLanceLegal: _temLanceLegal
   };
 })();

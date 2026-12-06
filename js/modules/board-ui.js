@@ -458,6 +458,8 @@ const BoardUI = (() => {
     _lastBoard = board; _lastFrom = hlFrom; _lastTo = hlTo;
     selectedSq = selSq || null;
     legalDots  = dots  || [];
+    // Som do lance (js/modules/sons.js): só indo para a frente.
+    if (board && fromSq && toSq && !opts.reverso && window.Sons) Sons.doLance(board, prev, toSq);
     if (board && _animatePiece(board, fromSq, toSq, { ...opts, prev, hlFrom, hlTo })) return;
     const highlights = [];
     if (hlFrom)     highlights.push({ sq: hlFrom,     color: THEME.hlFrom });

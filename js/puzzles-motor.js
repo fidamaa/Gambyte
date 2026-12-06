@@ -257,6 +257,13 @@
     }
     function mostrar(novoFen, animado) {
       const antes = casas;
+      // Som do lance (js/modules/sons.js), quando a posição anda um lance.
+      if (animado !== false && window.Sons && fen && novoFen !== fen) {
+        try {
+          const qtd = f => f.split(' ')[0].replace(/[^a-z]/gi, '').length;
+          Sons.tocar(ehMate(novoFen) ? 'mate' : emXeque(novoFen) ? 'xeque' : qtd(novoFen) < qtd(fen) ? 'captura' : 'lance');
+        } catch (e) { /* sem som */ }
+      }
       fen = novoFen; casas = casasDe(novoFen);
       const imgs = pintar(cel, casas);
       if (animado !== false) animar(cel, antes, casas, imgs);

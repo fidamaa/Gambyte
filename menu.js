@@ -441,6 +441,13 @@
   }
 
   // Feedback do site (botão no canto), em todas as páginas.
+  // Sons dos lances (só nas páginas com tabuleiro).
+  function carregarSons() {
+    if (window.Sons || document.querySelector('script[src^="/js/modules/sons.js"]')) return;
+    if (!document.querySelector('script[src*="board-ui.js"],script[src*="puzzles-motor.js"]')) return;
+    const sc = document.createElement('script'); sc.src = '/js/modules/sons.js?v=1'; document.head.appendChild(sc);
+  }
+
   function carregarFeedback() {
     if (document.querySelector('script[src^="/feedback.js"]')) return;
     const sc = document.createElement('script'); sc.src = '/feedback.js?v=2'; sc.defer = true; document.head.appendChild(sc);
@@ -509,7 +516,7 @@
     });
   }
 
-  function iniciar() { montarPular(); montar(); perfil(); seguirConta(); montarInstalar(); carregarFeedback(); carregarFundo(); trocaDePagina(); }
+  function iniciar() { montarPular(); montar(); perfil(); seguirConta(); montarInstalar(); carregarFeedback(); carregarFundo(); trocaDePagina(); carregarSons(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
   else iniciar();
 })();
