@@ -1,4 +1,4 @@
-/* Página /dna, abas "Histórico" e "Aberturas".
+/* Página /dna: as três abas e, em Estatísticas, o histórico e as aberturas.
    Tudo sai dos mesmos resumos do DNA geral (PlayerDNA, só neste aparelho):
    o histórico alimenta o DNA e nada é guardado duas vezes.
    Depende de: player-dna.js, pgn-parser.js; eco-data.js e
@@ -12,23 +12,40 @@
   function el(tag, attrs, pai) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (pai) pai.appendChild(e); return e; }
   const partidas = () => PlayerDNA.partidasDe(PlayerDNA.meusNomes());
 
-  /* ── Abas da página ─────────────────────────────────────────── */
+  /* ── Abas da página: Visão geral, Plano de treino, Estatísticas ──
+     Cada aba tem endereço (/dna, #plano, #estatisticas) e o voltar do
+     navegador troca de aba. Endereços antigos continuam valendo:
+     #historico e #aberturas abrem Estatísticas, #dna-plano e
+     #dna-puzzles abrem o Plano. */
   const abas = Array.from(document.querySelectorAll('[data-hub]'));
-  function mostrar(qual, empurrar) {
-    // Histórico e aberturas viraram uma aba só (#aberturas antigo abre ela).
-    const irAberturas = qual === 'aberturas';
-    if (irAberturas) qual = 'historico';
-    if (!['dna', 'historico'].includes(qual)) qual = 'dna';
+  const ABAS = ['visao', 'plano', 'estatisticas'];
+  const ALIAS = { dna: 'visao', historico: 'estatisticas', aberturas: 'estatisticas', 'dna-plano': 'plano', 'dna-puzzles': 'plano' };
+  const ALVO = { aberturas: 'st-aberturas', 'dna-puzzles': 'dna-puzzles' };
+  function rolarPara(id) {
+    requestAnimationFrame(() => { const e = $(id); if (e) e.scrollIntoView({ behavior: reduzir ? 'auto' : 'smooth', block: 'start' }); });
+  }
+  function mostrar(pedido, empurrar, semRolar) {
+    let qual = ALIAS[pedido] || pedido;
+    if (!ABAS.includes(qual)) qual = 'visao';
+    const mudou = document.body.dataset.hub !== qual;
     document.body.dataset.hub = qual;
-    abas.forEach(b => b.setAttribute('aria-selected', b.dataset.hub === qual ? 'true' : 'false'));
+    abas.forEach(b => { const on = b.dataset.hub === qual; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; });
     const vazio = !partidas().length;
     document.querySelectorAll('[data-hub-sec]').forEach(s => { s.hidden = vazio || s.dataset.hubSec !== qual; });
+    if (empurrar && mudou) { try { history.pushState(null, '', qual === 'visao' ? location.pathname : '#' + qual); } catch (e) { /* ok */ } }
+    // os gráficos medem a largura: desenham de novo quando a aba aparece
     if (window.DNAPagina) DNAPagina.render();
-    if (empurrar) { try { history.replaceState(null, '', qual === 'dna' ? location.pathname : '#' + qual); } catch (e) { /* ok */ } }
     if (vazio) return;
-    if (qual === 'historico') { abrirExplorador(); renderHistorico(); }
-    if (irAberturas) requestAnimationFrame(() => $('sec-aberturas')?.scrollIntoView({ behavior: reduzir ? 'auto' : 'smooth', block: 'start' }));
+    if (qual === 'estatisticas') { abrirExplorador(); renderHistorico(); }
+    if (semRolar) return;
+    if (ALVO[pedido]) rolarPara(ALVO[pedido]);
+    else if (empurrar && mudou) {
+      // trocou de aba lá embaixo: volta para o começo da aba
+      const hub = document.querySelector('.dna-hub');
+      if (hub && hub.getBoundingClientRect().top < 0) rolarPara('dna-corpo');
+    }
   }
+  window.DNAHub = { mostrar };
   abas.forEach((b, i) => {
     b.addEventListener('click', () => mostrar(b.dataset.hub, true));
     b.addEventListener('keydown', e => {
@@ -37,7 +54,9 @@
       e.preventDefault(); const p = abas[(i + d + abas.length) % abas.length]; p.focus(); mostrar(p.dataset.hub, true);
     });
   });
-  window.addEventListener('dna:nomes', () => mostrar(document.body.dataset.hub || 'dna'));
+  // Atalhos dentro de Estatísticas
+  document.querySelectorAll('[data-st]').forEach(b => b.addEventListener('click', () => rolarPara(b.dataset.st)));
+  window.addEventListener('dna:nomes', () => mostrar(document.body.dataset.hub || 'visao'));
 
   /* ══ HISTÓRICO ═══════════════════════════════════════════════ */
   let tamComp = 10, compEscolhido = false, filtro = 'todas', aberta = null;
@@ -529,7 +548,7 @@
     document.querySelectorAll('[data-ex-cor]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
     abrirExplorador();
   }));
-  $('sec-aberturas').addEventListener('click', e => {
+  $('st-aberturas').addEventListener('click', e => {
     const ir = e.target.closest('[data-ir]'); if (ir) { exCaminho = exCaminho.slice(0, +ir.dataset.ir); renderPalco(); return; }
     const pr = e.target.closest('[data-prox]'); if (pr) { exCaminho = exCaminho.concat(pr.dataset.prox); renderPalco(); return; }
     const li = e.target.closest('[data-linha]'); if (li) { exCaminho = linhaPrincipal(exSel).slice(0, +li.dataset.linha); renderPalco(); return; }
@@ -540,10 +559,15 @@
   $('ex-inicio').addEventListener('click', () => { exCaminho = []; renderPalco(); });
 
   let t = 0;
-  window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (document.body.dataset.hub === 'historico') renderRating(partidas()); }, 200); });
+  window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (document.body.dataset.hub === 'estatisticas') renderRating(partidas()); }, 200); });
 
-  // Estado pelo endereço (#historico, #aberturas), também ao trocar só o "#"
-  const peloEndereco = () => { const h = location.hash.replace('#', ''); mostrar(['historico', 'aberturas'].includes(h) ? h : 'dna', false); };
+  // Estado pelo endereço, também ao trocar só o "#" e no voltar do navegador
+  // (um "#" de outra coisa, como #metodo, não troca de aba)
+  const peloEndereco = () => {
+    const h = location.hash.replace('#', '');
+    if (h && !ABAS.includes(h) && !ALIAS[h]) { if (!document.body.dataset.hub) mostrar('visao', false); return; }
+    mostrar(h, false);
+  };
   window.addEventListener('hashchange', peloEndereco);
   peloEndereco();
 })();

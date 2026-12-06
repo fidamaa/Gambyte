@@ -120,6 +120,14 @@
       : dif <= -2 ? ['Em queda', `Precisão ${Math.round(-dif)} pontos menor nas 5 partidas mais recentes.`, 'fraco']
       : ['Estável', 'Seu nível se manteve nas partidas mais recentes.', 'medio'];
   }
+  // Linha pequena da precisão das últimas partidas (o gráfico completo fica em Estatísticas)
+  function miniEvo(d) {
+    const ev = (d.evolucao || []).filter(p => p.acc != null).slice(-15);
+    if (ev.length < 3) return '';
+    const vs = ev.map(p => p.acc), lo = Math.min(...vs) - 2, hi = Math.max(...vs) + 2;
+    const pts = vs.map((v, i) => `${Math.round(i / (vs.length - 1) * 200)},${Math.round(34 - (v - lo) / (hi - lo) * 30)}`).join(' ');
+    return `<svg class="rs-mini" viewBox="0 0 200 36" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}"/></svg>`;
+  }
   function renderIdentidade(d) {
     const box = $('dna-identidade');
     if (!box) return;
@@ -148,8 +156,8 @@
       const tend = tendencia(d);
       cards = `<div class="rs-cards">
         <div class="rs-card rs-bom"><span>Ponto forte</span><b>${esc(NOME_LONGO[forte.k] || forte.nome)}</b><small>${esc(rotuloEixo(forte.v)[0])}: é o que você faz melhor.</small><small class="rs-base">${baseTxt(forte)}</small></div>
-        <div class="rs-card rs-treinar"><span>Treinar primeiro</span>${treinar}${v1 ? '' : `<small class="rs-base">${baseTxt(fraco)}</small>`}</div>
-        ${tend ? `<div class="rs-card rs-${tend[2]}"><span>Como está indo</span><b>${tend[0]}</b><small>${esc(tend[1])}</small></div>` : ''}
+        ${v1 ? '' : `<div class="rs-card rs-treinar"><span>Treinar primeiro</span>${treinar}<small class="rs-base">${baseTxt(fraco)}</small></div>`}
+        ${tend ? `<div class="rs-card rs-${tend[2]}"><span>Como está indo</span><b>${tend[0]}</b><small>${esc(tend[1])}</small>${miniEvo(d)}<a href="#estatisticas">Ver a evolução</a></div>` : ''}
       </div>`;
     } else {
       const f = MIN_ESTILO - d.n;
@@ -338,7 +346,7 @@
     const todas = PlayerDNA.calcular(nomes);
     const vazio = !todas.n;
     $('dna-vazio').hidden = !vazio;
-    $('dna-corpo').hidden = vazio || (document.body.dataset.hub || 'dna') !== 'dna';
+    $('dna-corpo').hidden = vazio;
     if (vazio) {
       if (PlayerDNA.ler().length) {
         $('dna-vazio').querySelector('h2').textContent = 'Escolha acima quais nomes são seus';
@@ -378,20 +386,6 @@
     render();
     window.dispatchEvent(new Event('dna:nomes'));
   });
-  // Detalhes recolhidos; a escolha fica guardada no aparelho
-  const KEY_DET = 'gambyte_dna_detalhes';
-  const btnDet = $('dna-detalhes-btn'), det = $('dna-detalhes');
-  function abrirDetalhes(abrir) {
-    det.hidden = !abrir;
-    btnDet.setAttribute('aria-expanded', String(abrir));
-    btnDet.textContent = abrir ? 'Esconder os detalhes' : 'Ver todos os detalhes';
-    try { localStorage.setItem(KEY_DET, abrir ? '1' : '0'); } catch (e) { /* sem armazenamento */ }
-    if (abrir) render();
-  }
-  let detAberto = false;
-  try { detAberto = localStorage.getItem(KEY_DET) === '1'; } catch (e) { /* ok */ }
-  det.hidden = !detAberto; btnDet.setAttribute('aria-expanded', String(detAberto)); btnDet.textContent = detAberto ? 'Esconder os detalhes' : 'Ver todos os detalhes';
-  btnDet.addEventListener('click', () => abrirDetalhes(det.hidden));
   if (typeof AuthSystem !== 'undefined' && AuthSystem.onChange) AuthSystem.onChange(() => { try { render(); } catch (e) { /* ainda carregando */ } });
   window.addEventListener('dna:nomes', () => { try { renderIdentidade(PlayerDNA.calcular(PlayerDNA.meusNomes())); } catch (e) { /* sem partidas */ } });
   let t = 0;

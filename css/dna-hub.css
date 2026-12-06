@@ -210,3 +210,92 @@ body.dna-modo-exemplo .dna-quem{display:none}
 .h-evo-per{margin-top:10px}
 .h-topo .h-rating-bloco .dna-evo{height:240px}
 @media (max-width:600px){.h-evo-resumo{display:grid; grid-template-columns:1fr 1fr; gap:8px}.h-evo-resumo .h-evo-seta{display:none}.h-evo-resumo>div:last-child{grid-column:1 / -1}.h-evo-resumo>div{min-width:0}.dna-seg{max-width:100%; overflow-x:auto; scrollbar-width:none}.dna-seg button{flex:none}}
+
+/* ── Três abas (2026-12-06): Visão geral, Plano de treino, Estatísticas ── */
+.dna-hub{position:sticky; top:86px; z-index:40; margin:0 0 18px; background:#0b1013; box-shadow:0 6px 18px rgba(0,0,0,.35); transition:top .25s}
+html.nav-recolhida .dna-hub{top:10px}
+.dna-corpo .hub-sec{scroll-margin-top:150px}
+.dna-corpo .dna-pz{margin:18px 0 0}
+
+/* Visão geral: a prévia do plano conduz o olhar para o que treinar */
+.dna-sintese .rs-cards{margin-bottom:0}
+.rs-mini{display:block; width:100%; height:34px; margin:6px 0 2px; overflow:visible}
+.rs-mini polyline{fill:none; stroke:var(--accent); stroke-width:2; vector-effect:non-scaling-stroke; stroke-linejoin:round; stroke-linecap:round; opacity:.85}
+.dna-previa{margin:16px 0 0; display:grid; grid-template-columns:minmax(0,1.9fr) minmax(220px,1fr); gap:16px; align-items:stretch}
+.dna-previa[hidden]{display:none}
+.pv-hero{display:flex; gap:22px; align-items:center; padding:22px 24px; border-radius:20px; border:1px solid rgba(63,214,154,.4); background:radial-gradient(ellipse 70% 120% at 100% 0%, rgba(63,214,154,.10), transparent 70%), rgba(12,16,19,.5)}
+.pv-tab{flex:0 0 168px}
+.pv-tab .tab{display:grid; grid-template-columns:repeat(8,1fr); aspect-ratio:1; border-radius:8px; overflow:hidden}
+.pv-tab .tab .c{cursor:default}
+.pv-tab .tab .c[data-r]::before,.pv-tab .tab .c[data-f]::after{display:none}
+.pv-txt{min-width:0; display:flex; flex-direction:column; gap:8px}
+.pv-rot{font:600 11.5px/1.2 'Outfit',sans-serif; letter-spacing:.1em; text-transform:uppercase; color:#8ff0c4}
+.pv-txt h2{margin:0; font:400 clamp(24px,2.6vw,30px)/1.15 'DM Serif Display',Georgia,serif; color:#f3f7f5}
+.pv-num{margin:0; font-size:14px; color:var(--text2)}
+.pv-num b{color:#f3f7f5; font-weight:600}
+.pv-ex{margin:2px 0 0; padding-left:12px; border-left:2px solid var(--border2); font-size:14.5px; line-height:1.5; color:#e3ebe7}
+.pv-ex small{display:block; margin-top:3px; font-size:12.5px; color:var(--text3)}
+.pv-acoes{display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; margin-top:6px}
+.pv-acoes .dna-btn{border:0; cursor:pointer; font:600 15px 'Outfit',sans-serif}
+.pv-link{border:0; background:none; padding:6px 0; color:#8ff0c4; font:500 14px 'Outfit',sans-serif; cursor:pointer}
+.pv-link:hover{text-decoration:underline}
+.pv-outros{padding:18px 20px; border-radius:20px; border:1px solid var(--linha); background:rgba(12,16,19,.4)}
+.pv-outros h3{margin:0 0 8px; font:600 11.5px/1.2 'Outfit',sans-serif; letter-spacing:.1em; text-transform:uppercase; color:var(--text3)}
+.pv-outros ol{list-style:none; margin:0; padding:0}
+.pv-outros button{width:100%; display:grid; grid-template-columns:22px minmax(0,1fr) auto; gap:10px; align-items:center; padding:11px 2px; border:0; border-bottom:1px solid var(--linha); background:none; color:#e3ebe7; font:500 15px 'Outfit',sans-serif; text-align:left; cursor:pointer}
+.pv-outros li:last-child button{border-bottom:0}
+.pv-outros button:hover span:not(.dp-n){color:#8ff0c4}
+.pv-outros em{font:600 13px 'JetBrains Mono',monospace; font-style:normal; color:var(--text3)}
+
+/* Plano: lista de pontos e o detalhe do escolhido */
+.dp-md{display:grid; grid-template-columns:minmax(250px,.85fr) minmax(0,2fr); gap:22px; align-items:start; margin-top:18px}
+.dp-md .dp-vaz{margin:0; position:sticky; top:150px}
+.dp-md .dp-v-cab{grid-template-columns:24px minmax(0,1fr); gap:10px; padding:12px 10px; border-radius:10px}
+.dp-md .dp-v-parte{grid-column:2}
+.dp-md .dp-v-nome b{font-size:15.5px}
+.dp-md .dp-v-nome small{font-size:12.5px}
+.dp-md .dp-v.aberta .dp-v-cab{background:rgba(63,214,154,.08); box-shadow:inset 3px 0 0 var(--accent)}
+.dp-md .dp-v.aberta .dp-v-nome b{color:#8ff0c4}
+.dp-painel{min-width:0; padding:20px 22px; border:1px solid var(--linha); border-radius:16px; background:rgba(255,255,255,.015); scroll-margin-top:150px}
+.dp-pcab{display:flex; gap:12px; align-items:flex-start; margin-bottom:14px}
+.dp-pcab .dp-n{padding-top:6px; color:var(--accent)}
+.dp-pcab h3{margin:0; font:400 26px/1.15 'DM Serif Display',Georgia,serif; color:#f3f7f5}
+.dp-pcab p{margin:4px 0 0; font-size:13.5px; color:var(--text3)}
+.dp-painel h4{margin:18px 0 8px; font:600 11.5px/1.2 'Outfit',sans-serif; letter-spacing:.1em; text-transform:uppercase; color:var(--text3)}
+.dp-painel h4:first-of-type{margin-top:4px}
+.dp-painel .dp-habito{margin-top:0}
+.dp-progp{margin-top:20px; padding-top:14px; border-top:1px solid var(--linha)}
+.dp-progp h4{margin-top:0!important}
+.dp-progp p{margin:0; font-size:14px; line-height:1.55; color:var(--text2)}
+.dp-progp b{color:#f3f7f5; font-weight:600}
+
+/* Estatísticas: grupos com atalhos */
+.st-atalhos{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 6px}
+.st-atalhos button{padding:8px 14px; border-radius:99px; border:1px solid var(--border2); background:none; color:var(--text2); font:500 13.5px 'Outfit',sans-serif; cursor:pointer}
+.st-atalhos button:hover{color:#f3f7f5; border-color:rgba(63,214,154,.5)}
+.st-grupo{margin-top:26px; scroll-margin-top:150px}
+.st-tit{margin:0 0 12px; font:400 clamp(24px,2.4vw,30px)/1.2 'DM Serif Display',Georgia,serif; color:#f3f7f5}
+.st-grade{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:start}
+.st-grade+.st-grade{margin-top:16px}
+.st-grupo .dna-bloco{margin-top:0; padding:20px 22px}
+.st-grupo .dna-bloco h2{font-size:20px}
+.st-grupo .dna-evo{height:220px}
+.st-grupo .ex{margin-top:16px}
+.st-grupo .h-padroes{max-height:460px; overflow:auto; scrollbar-width:thin}
+.st-grupo .dna-radar{max-width:340px}
+@media (max-width:1000px){
+  .dna-previa{grid-template-columns:minmax(0,1fr)}
+  .dp-md{grid-template-columns:minmax(0,1fr)}
+  .dp-md .dp-vaz{position:static}
+  .st-grade{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .dna-hub{top:72px}
+  .pv-hero{flex-direction:column; align-items:stretch; padding:18px}
+  .pv-tab{flex:none; width:min(220px,70%)}
+  .pv-acoes .dna-btn{width:100%; justify-content:center}
+  .dp-painel{padding:16px 14px}
+  .dp-pcab h3{font-size:22px}
+  .st-grupo .dna-bloco{padding:18px 16px}
+}
+.dna-corpo .dp-treino,.dna-corpo .dna-pz{scroll-margin-top:150px}
