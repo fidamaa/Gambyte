@@ -1,23 +1,24 @@
 /* Sons dos lances, baixinhos: lance, captura, roque, promoção, xeque e mate.
-   Lance e captura são gravações de peça em tabuleiro de madeira (Freesound,
-   el_boss, CC0: sons/LICENCA.txt); xeque, mate e promoção somam uma nota suave
-   feita com Web Audio. Carregado pelo menu.js nas páginas com tabuleiro; os
-   tabuleiros chamam Sons.doLance(...).
+   Arquivos em sons/*.wav: toques curtos de peça de madeira, no estilo do
+   chess.com, montados a partir de gravações CC0 do Freesound (el_boss; receita
+   e licença em sons/LICENCA.txt). O mate soma duas notas graves suaves.
+   Carregado pelo menu.js nas páginas com tabuleiro; os tabuleiros chamam
+   Sons.doLance(...).
    Desligar: botão de som junto do tabuleiro (botao() abaixo); guarda em
    localStorage gambyte_som_v1 = '0'. */
 window.Sons = (function () {
   const KEY = 'gambyte_som_v1';
   const VOLUME = 0.35;   // geral, baixo
-  const GRAVE = 0.6;     // velocidade das gravações: abaixo de 1 deixa o som mais grave (o dono pediu bem grave)
   let ctx = null, saida = null;
 
   function ligado() { try { return localStorage.getItem(KEY) !== '0'; } catch (e) { return true; } }
   function ligar(sim) { try { localStorage.setItem(KEY, sim ? '1' : '0'); } catch (e) { /* ok */ } }
 
-  // Os arquivos (4 e 7 KB) baixam já; decodificam quando o áudio é criado, no primeiro som.
+  // Os arquivos (3 a 7 KB cada) baixam já; decodificam quando o áudio é criado, no primeiro som.
+  const ARQS = ['lance', 'captura', 'xeque', 'roque', 'promocao'];
   const bytes = {}, buffers = {};
-  for (const n of ['lance', 'captura'])
-    bytes[n] = fetch('/sons/' + n + '.mp3?v=1').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
+  for (const n of ARQS)
+    bytes[n] = fetch('/sons/' + n + '.wav?v=1').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
   const decodificar = n => buffers[n] || (buffers[n] = bytes[n].then(ab => ab && new Promise(ok => ctx.decodeAudioData(ab.slice(0), ok, () => ok(null)))));
 
   function audio() {
@@ -25,26 +26,21 @@ window.Sons = (function () {
       const C = window.AudioContext || window.webkitAudioContext;
       if (!C) return null;
       ctx = new C();
-      saida = ctx.createGain(); saida.gain.value = VOLUME;
-      const abafa = ctx.createBiquadFilter(); abafa.type = 'lowpass'; abafa.frequency.value = 2200;   // tira o estalo agudo
-      saida.connect(abafa); abafa.connect(ctx.destination);
-      decodificar('lance'); decodificar('captura');
+      saida = ctx.createGain(); saida.gain.value = VOLUME; saida.connect(ctx.destination);
+      ARQS.forEach(decodificar);
     }
     if (ctx.state === 'suspended') ctx.resume().catch(() => {});
     return ctx;
   }
 
-  function arquivo(c, t, nome, vol) {
-    const atraso = t - c.currentTime;
+  function arquivo(c, nome) {
     decodificar(nome).then(buf => {
       if (!buf) return;
-      const s = c.createBufferSource(), g = c.createGain();
-      s.buffer = buf; s.playbackRate.value = GRAVE; g.gain.value = vol;
-      s.connect(g); g.connect(saida);
-      s.start(Math.max(c.currentTime, c.currentTime + atraso));
+      const s = c.createBufferSource();
+      s.buffer = buf; s.connect(saida); s.start();
     });
   }
-  // Nota suave (xeque, mate e promoção).
+  // Nota suave (mate).
   function nota(c, t, freq, vol, dur) {
     const o = c.createOscillator(), g = c.createGain();
     o.type = 'sine'; o.frequency.value = freq;
@@ -52,15 +48,13 @@ window.Sons = (function () {
     o.connect(g); g.connect(saida); o.start(t); o.stop(t + dur + 0.02);
   }
 
-  // Ganhos igualam os arquivos (pico do lance 0,25; da captura 0,76).
-  const L = 1.4, CP = 0.55;
   const SONS = {
-    lance: (c, t) => arquivo(c, t, 'lance', L),
-    captura: (c, t) => arquivo(c, t, 'captura', CP),
-    roque: (c, t) => { arquivo(c, t, 'lance', L); arquivo(c, t + 0.18, 'lance', L * 0.7); },
-    promocao: (c, t) => { arquivo(c, t, 'lance', L); nota(c, t + 0.1, 392, 0.1, 0.35); nota(c, t + 0.1, 587, 0.05, 0.35); },
-    xeque: (c, t) => { arquivo(c, t, 'lance', L); nota(c, t + 0.08, 440, 0.1, 0.3); },
-    mate: (c, t) => { arquivo(c, t, 'captura', CP); nota(c, t + 0.12, 262, 0.1, 0.6); nota(c, t + 0.12, 196, 0.08, 0.7); },
+    lance: c => arquivo(c, 'lance'),
+    captura: c => arquivo(c, 'captura'),
+    roque: c => arquivo(c, 'roque'),
+    promocao: c => arquivo(c, 'promocao'),
+    xeque: c => arquivo(c, 'xeque'),
+    mate: (c, t) => { arquivo(c, 'captura'); nota(c, t + 0.12, 262, 0.12, 0.6); nota(c, t + 0.12, 196, 0.1, 0.7); },
   };
 
   let ultimo = 0;

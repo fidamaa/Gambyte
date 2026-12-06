@@ -1,12 +1,16 @@
-Sons dos lances do Gambyte
+Sons dos lances do Gambyte (lance, captura, xeque, roque, promocao .wav)
 
-lance.mp3   = "Piece Placement.mp3", de el_boss (Freesound)
-              https://freesound.org/people/el_boss/sounds/546119/
-captura.mp3 = "Piece Capture.mp3", de el_boss (Freesound)
-              https://freesound.org/people/el_boss/sounds/546120/
-
-Licença: Creative Commons 0 (CC0 1.0, dedicação ao domínio público)
+Montados a partir de duas gravações de peça em tabuleiro de madeira de
+el_boss no Freesound, ambas em Creative Commons 0 (CC0 1.0, domínio público):
+  "Puzzle piece placed on board"  https://freesound.org/people/el_boss/sounds/560698/
+  "Piece Placement.mp3"           https://freesound.org/people/el_boss/sounds/546119/
+Licença conferida na página de cada som em 2026-12-06.
 https://creativecommons.org/publicdomain/zero/1.0/
-Licença conferida na página de cada som em 2026-12-06. Arquivos usados como
-publicados (prévia em MP3 do Freesound), sem modificação.
-As notas de xeque, mate e promoção são feitas no navegador por js/modules/sons.js.
+
+Modificação feita pelo Gambyte (no navegador, OfflineAudioContext, 22050 Hz
+mono 16 bits): cada toque é a gravação 560698 a 1,0x somada a ela mesma a
+1,75x e à 546119 a 0,8x, cortada em ~45 ms, para ficar com o timbre curto e
+seco de um toque de peça (pico perto de 450 Hz). Captura = 546119 a 0,78x mais
+um toque leve; xeque = toque mais um toque agudo (2,2x) 12 ms depois; roque =
+dois toques a 90 ms; promoção = toque mais um toque a 1,6x 60 ms depois.
+As notas do xeque-mate são feitas no navegador por js/modules/sons.js.
