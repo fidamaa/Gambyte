@@ -6,6 +6,7 @@
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   Cross-Origin-Opener-Policy: same-origin-allow-popups
   X-Permitted-Cross-Domain-Policies: none
+  Speculation-Rules: "/especulacao.json"
   Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://www.gstatic.com https://*.adtrafficquality.google https://fundingchoicesmessages.google.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' blob: https://api.chess.com https://lichess.org https://agxispsevxwkprcfptbx.supabase.co wss://agxispsevxwkprcfptbx.supabase.co https://motor.gambyte.com.br https://pub-94a7965d8e8b4ad78fa49c8be7a840b7.r2.dev https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google https://fundingchoicesmessages.google.com https://cloudflareinsights.com; worker-src 'self' blob:; frame-src https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
 
 # Motor rápido: o arquivo muda de nome se um dia for atualizado.
@@ -18,3 +19,8 @@
 /manifest.webmanifest
   Content-Type: application/manifest+json
   Cache-Control: no-cache
+
+# Busca antes a página do menu em que a pessoa vai clicar (mouse em cima ou toque), para a troca ser rápida.
+/especulacao.json
+  Content-Type: application/speculationrules+json
+  Cache-Control: public, max-age=3600

@@ -357,7 +357,7 @@ html{scrollbar-gutter:stable}
 ::view-transition-new(root),::view-transition-new(menu),::view-transition-new(menu-pilula){animation:none}
 ::view-transition-group(menu-pilula){animation-duration:.3s;animation-timing-function:cubic-bezier(.3,.8,.25,1)}
 ::view-transition-new(menu-pilula){height:100%}
-html.fita-vt::view-transition-old(root),html.fita-vt::view-transition-new(root){display:block;mix-blend-mode:normal;animation-duration:.42s;animation-fill-mode:both;animation-timing-function:cubic-bezier(.2,.55,.3,1)}
+html.fita-vt::view-transition-old(root),html.fita-vt::view-transition-new(root){display:block;mix-blend-mode:normal;animation-duration:.42s;animation-fill-mode:both;animation-timing-function:cubic-bezier(.4,0,.2,1)}
 html.fita-vt::view-transition-old(root){animation-name:fita-sai}
 html.fita-vt::view-transition-new(root){animation-name:fita-entra}
 html.fita-vt.fita-volta::view-transition-old(root){animation-name:fita-sai-volta}

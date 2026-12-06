@@ -540,23 +540,28 @@
 
   // Fita: entre as 5 páginas principais a tela rola reto de lado, de uma página
   // direto para a outra, como uma câmera indo de um monitor ao do lado.
-  // No clique a página atual já começa a sair e o navegador busca a próxima;
-  // quando ela está pronta, a View Transition (site-info.css) leva o resto da
-  // atual para fora e traz a nova. Internet lenta: a atual sai, fica o fundo, e
-  // a nova entra quando carregar.
-  const FITA_MS = 420;
+  // A página atual fica parada até a próxima estar pronta e então as duas
+  // deslizam juntas (View Transition, site-info.css), num movimento só: se a
+  // atual começasse a sair no clique, ela congelaria no meio quando o navegador
+  // troca de documento (era a travada). Só a pílula do menu anda já no clique.
+  // Internet lenta (a próxima demora): a atual sai, fica o fundo, e a nova
+  // entra quando carregar.
+  const FITA_MS = 420, FITA_ESPERA = 350;
   const fitaPode = () => 'onpagereveal' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   function fita(de, para, u) {
     if (!fitaPode() || de < 0 || de > 4 || para < 0 || para > 4 || de === para) return false;
     if (u.pathname !== PAGINAS[para].href) return false;   // só a página principal (não os artigos)
     const dir = para > de ? 1 : -1;
     try { sessionStorage.setItem('gambyte_fita', JSON.stringify({ id: PAGINAS[para].id, t: Date.now(), volta: dir < 0 })); } catch (er) { /* ok */ }
-    const ate = [{ transform: 'translateX(0)' }, { transform: `translateX(${-dir * (document.documentElement.clientWidth + 12)}px)` }];
-    const anims = [...document.querySelectorAll('body>:is(main,.container,.auth-container,.info-footer,#abertura)')]
-      .map(el => el.animate(ate, { duration: FITA_MS, easing: 'cubic-bezier(.45,0,.85,.55)', fill: 'forwards' }));
     fitaPilula(para);
-    addEventListener('pageshow', () => anims.forEach(a => a.cancel()), { once: true });   // voltou pelo navegador
-    location.href = u.href;
+    let anims = [];
+    const lenta = setTimeout(() => {   // a próxima ainda não chegou: a atual sai para mostrar que está indo
+      const ate = [{ transform: 'translateX(0)' }, { transform: `translateX(${-dir * (document.documentElement.clientWidth + 12)}px)` }];
+      anims = [...document.querySelectorAll('body>:is(main,.container,.auth-container,.info-footer,#abertura)')]
+        .map(el => el.animate(ate, { duration: FITA_MS, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'forwards' }));
+    }, FITA_ESPERA);
+    addEventListener('pageshow', () => { clearTimeout(lenta); anims.forEach(a => a.cancel()); }, { once: true });   // voltou pelo navegador
+    requestAnimationFrame(() => { location.href = u.href; });   // a pílula começa a andar antes do navegador ficar ocupado com a troca
     return true;
   }
   function fitaPilula(para) {   // a pílula do menu vai junto com a página
@@ -578,12 +583,22 @@
     const h = document.documentElement.classList, b = document.body.classList;
     h.add('fita-vt');
     if (v.volta) h.add('fita-volta');
-    // Página que monta escondida (tabuleiro, DNA): segue com a entrada de sempre quando ficar pronta.
-    const segura = h.contains('montando') || h.contains('pz-montando') || b.contains('dna-carregando') || (b.contains('jogar-page') && !b.contains('jg-pronto'));
-    if (!segura) h.add('fita-chegou');
+    h.add('fita-chegou');   // sem a entrada própria da página: quem traz a página é a fita
+    // Página que monta escondida (tabuleiro, DNA): a fita espera ela ficar pronta
+    // (até 1,2 s) para não entrar vazia e o conteúdo surgir depois.
+    const segura = () => h.contains('montando') || h.contains('pz-montando') || b.contains('dna-carregando') || (b.contains('jogar-page') && !b.contains('jg-pronto'));
     addEventListener('pagereveal', e => {
-      if (e.viewTransition) e.viewTransition.finished.finally(() => h.remove('fita-vt', 'fita-volta'));
-      else h.remove('fita-vt', 'fita-volta');
+      const vt = e.viewTransition;
+      if (!vt) { h.remove('fita-vt', 'fita-volta'); return; }
+      vt.finished.finally(() => h.remove('fita-vt', 'fita-volta'));
+      vt.ready.then(() => {
+        if (!segura()) return;
+        const raiz = document.getAnimations().filter(a => /\(root\)/.test(a.effect && a.effect.pseudoElement || ''));
+        raiz.forEach(a => a.pause());
+        const t0 = performance.now();
+        const olhar = () => { if (!segura() || performance.now() - t0 > 1200) raiz.forEach(a => a.play()); else requestAnimationFrame(olhar); };
+        requestAnimationFrame(olhar);
+      }).catch(() => {});
     }, { once: true });
   }
 
