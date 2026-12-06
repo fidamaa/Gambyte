@@ -407,3 +407,9 @@ body[data-site] .dna-vazio-radar{animation:none}
 body[data-site] :is(.info-kicker,.dna-rot,.dna-kicker,.di-rot,.di-passo-rot,.tr-rot,.tr-prios p i,.tr-plano>summary,.rs-card>span,.ri-l i,.da-cab,.hc-cab,.h-evo-resumo span,.gd-selo,.gd-padroes h3,.rs-como h4,.rs-q h4,.tc-tit){text-transform:none;letter-spacing:0}
 body[data-site] #dna-exemplo,body[data-site] .rs-card:is(.rs-bom,.rs-treinar,.rs-fraco),body[data-site] #dna-treinador,body[data-site] .h-evo-dif.desce{border-color:#ffffff14;background:#ffffff05}
 body[data-site] :is(.hp-atencao,.hp-info){border-left:1px solid #ffffff0f}
+
+/* Acessibilidade: link "Pular para o conteúdo" (menu.js), visível só no foco do teclado,
+   e links do rodapé com área de toque de pelo menos 24px. */
+.pular-conteudo{position:fixed!important;left:12px;top:-60px;z-index:300!important;padding:10px 16px;border-radius:10px;background:#3fd69a;color:#06110d!important;font:600 14px 'Outfit',system-ui,sans-serif;text-decoration:none;transition:top .15s}
+.pular-conteudo:focus{top:12px;outline:3px solid #e9efed;outline-offset:2px}
+.info-footer nav a{display:inline-block;min-height:24px;padding:3px 0}

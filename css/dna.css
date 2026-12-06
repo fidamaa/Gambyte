@@ -68,7 +68,7 @@
 .rd-rot{fill:#b7c5c0; font:500 13px 'Outfit',sans-serif}
 .rd-val{fill:#8ff0c4; font:600 12px 'JetBrains Mono',monospace}
 .rd-eixo-g.on .rd-rot,.rd-eixo-g:hover .rd-rot{fill:#fff}
-.rd-sem{fill:#5d6c68}
+.rd-sem{fill:#7f8e8a}
 .rd-alvo{fill:transparent}
 
 /* números de apoio */
@@ -89,7 +89,7 @@
 .dna-evo-wrap{position:relative}
 .dna-evo{width:100%; height:240px; display:block; overflow:visible}
 .ev-grade{stroke:rgba(255,255,255,.05)}
-.ev-rot{fill:#5d6c68; font:11px 'JetBrains Mono',monospace}
+.ev-rot{fill:#7f8e8a; font:11px 'JetBrains Mono',monospace}
 .ev-area{fill:url(#ev-grad)}
 .ev-linha{fill:none; stroke:#3fd69a; stroke-width:2.2; stroke-linejoin:round; stroke-linecap:round; filter:drop-shadow(0 0 8px rgba(63,214,154,.4))}
 .ev-pt{fill:rgba(233,239,237,.55); transition:r .15s}

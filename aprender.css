@@ -314,7 +314,7 @@ html.ap-folha-aberta .ap-folha{opacity:1;visibility:visible;transform:none;trans
 .d-chip{padding:1.2cqw 2cqw; border-radius:1.4cqw; background:#ffffff0d; font-size:2.5cqw; color:#b7c5c0; white-space:nowrap; flex:none}
 .d-chip.sel{background:#3fd69a1f; color:#8ff0c4; box-shadow:inset 0 0 0 1px #3fd69a66}
 .d-campo{flex:1; min-width:0; padding:1.2cqw 2cqw; border-radius:1.4cqw; background:#070a0c; font-size:2.6cqw; color:#e9efed; white-space:nowrap; overflow:hidden}
-.d-vazio{color:#5d6c68}
+.d-vazio{color:#7f8e8a}
 .d-digita{display:inline-block; overflow:hidden; white-space:nowrap; vertical-align:bottom; width:0; border-right:.3cqw solid #8ff0c4}
 .demo.rodando .demo-cena.clicou .d-digita{animation:d-digita 1.1s steps(11) forwards}
 @keyframes d-digita{to{width:11ch}}
@@ -336,7 +336,7 @@ html.ap-folha-aberta .ap-folha{opacity:1;visibility:visible;transform:none;trans
 .d-acao svg{width:2.8cqw; height:2.8cqw; flex:none}
 .d-janela{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:70%; padding:2.6cqw; border-radius:2cqw; background:#121a1e; border:1px solid #ffffff1f; box-shadow:0 2cqw 6cqw #000c; display:flex; flex-direction:column; gap:1.6cqw}
 .d-janela-tit{display:flex; justify-content:space-between; align-items:center; font-size:2.6cqw; font-weight:600}
-.d-janela-tit span:last-child{color:#5d6c68; font-weight:400}
+.d-janela-tit span:last-child{color:#7f8e8a; font-weight:400}
 .d-abas{display:flex; gap:.8cqw; border-bottom:1px solid #ffffff14; padding-bottom:1cqw}
 .d-aba{padding:1cqw 2cqw; border-radius:1.2cqw; font-size:2.4cqw; color:#8fa19b}
 .d-aba.sel{background:#3fd69a1f; color:#8ff0c4}

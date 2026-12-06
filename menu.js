@@ -469,7 +469,22 @@
     addEventListener('pageshow', e => { if (e.persisted) atualizarPerfil(); });
   }
 
-  function iniciar() { montar(); perfil(); seguirConta(); montarInstalar(); carregarFeedback(); carregarFundo(); }
+  // Teclado: primeiro Tab mostra "Pular para o conteúdo", que leva direto ao conteúdo da página.
+  function montarPular() {
+    if (document.querySelector('.pular-conteudo')) return;
+    const alvo = document.querySelector('main, #conteudo, .container');
+    if (!alvo) return;
+    if (!alvo.id) alvo.id = 'conteudo';
+    if (!alvo.hasAttribute('tabindex')) alvo.setAttribute('tabindex', '-1');
+    const a = document.createElement('a');
+    a.className = 'pular-conteudo';
+    a.href = '#' + alvo.id;
+    a.textContent = 'Pular para o conteúdo';
+    a.addEventListener('click', e => { e.preventDefault(); alvo.focus({ preventScroll: true }); alvo.scrollIntoView({ block: 'start' }); });
+    document.body.prepend(a);
+  }
+
+  function iniciar() { montarPular(); montar(); perfil(); seguirConta(); montarInstalar(); carregarFeedback(); carregarFundo(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
   else iniciar();
 })();
