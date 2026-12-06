@@ -1,7 +1,7 @@
 /* Página de teste (teste-transicao.html): transição em fita de filme. */
 (function () {
   const PAGS = ['/', '/puzzles', '/jogar', '/dna', '/aprender/'];
-  const VAO = 28;                       // espaço escuro entre uma página e outra
+  const VAO = 12;                       // emenda fina entre uma página e outra, como dois monitores lado a lado
   const janela = document.querySelector('.fita-janela');
   const zoom = janela.firstElementChild, fita = zoom.firstElementChild;
   let atual = 0, animando = null;
@@ -47,15 +47,11 @@
   function ir(i) {
     if (i === atual || i < 0) return;
     const de = -atual * passo(), para = -i * passo(), saltos = Math.abs(i - atual);
-    const dur = 520 + 170 * saltos;     // mais páginas no caminho, um pouco mais de tempo
+    const dur = 420 + 130 * saltos;     // mais páginas no caminho, um pouco mais de tempo
     const ease = 'cubic-bezier(.65,0,.35,1)';
     if (animando) animando.forEach(a => a.cancel());
-    const z = zoom.animate([
-      { transform: 'scale(1)' }, { transform: 'scale(.8)', offset: .28 }, { transform: 'scale(.8)', offset: .72 }, { transform: 'scale(1)' }
-    ], { duration: dur, easing: 'ease-in-out' });
-    const r = fita.animate([{ '--raio': '0px' }, { '--raio': '18px', offset: .28 }, { '--raio': '18px', offset: .72 }, { '--raio': '0px' }], { duration: dur });
     const t = fita.animate([{ transform: `translateX(${de}px)` }, { transform: `translateX(${para}px)` }], { duration: dur, easing: ease, fill: 'forwards' });
-    animando = [z, r, t];
+    animando = [t];
     atual = i;
     fita.style.transform = `translateX(${para}px)`;
     t.finished.then(() => { t.cancel(); animando = null; }).catch(() => {});
