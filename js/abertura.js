@@ -116,9 +116,10 @@
   // A logo fica parada ~1 s depois de pronta antes de se duplicar.
   var T_LADO = 1800, T_CIMA1 = 2080, T_CIMA2 = 2360, ABRE = 320;
   var T_TAB = 2750;   // os 64 bits prontos viram tabuleiro
-  var T_PECAS = 3050;  // as peças assentam nas casas iniciais
-  var T_SETA = 3480;   // seta do melhor lance (1.e4) e as barras do lado
-  var T_VOO = 4000, VOO = 760;
+  // Do tabuleiro até o pouso, ~30% mais curto: as peças já vêm junto com as casas.
+  var T_PECAS = 2820;  // as peças assentam nas casas iniciais
+  var T_SETA = 3150;   // seta do melhor lance (1.e4) e as barras do lado
+  var T_VOO = 3520, VOO = 530, SAI = 300;
   var SUAVE = 'cubic-bezier(.25,.1,.25,1)';
 
   function rodarVinheta() {
@@ -174,7 +175,7 @@
       // com os 8 bytes prontos, tudo vira tabuleiro numa onda em diagonal
       var casa = (r + c) % 2 === 0 ? cores[0] : cores[1];
       anima(q, [bit, { opacity: 1, transform: 'scale(1)', background: casa, borderRadius: '0%' }],
-        { duration: 360, delay: T_TAB + (c + 7 - r) * 14, easing: SUAVE, fill: 'forwards' });
+        { duration: 250, delay: T_TAB + (c + 7 - r) * 10, easing: SUAVE, fill: 'forwards' });
     }
 
     // As peças assentam nas casas iniciais, em cascata a partir do centro.
@@ -189,9 +190,15 @@
         img.src = dirPecas + (lin[2] ? lin[2][cc] : 'pawn') + '-' + lin[1] + '.svg';
         p.appendChild(img);
         tab.appendChild(p);
-        var atraso = T_PECAS + Math.abs(cc - 3.5) * 30 + (lin[0] === 0 || lin[0] === 7 ? 0 : 50);
-        anima(p, [{ opacity: 0, transform: 'translateY(' + (lin[1] === 'w' ? '' : '-') + '18%) scale(1.08)' }, { opacity: 1, transform: 'none' }],
-          { duration: 260, delay: atraso, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' });
+        var atraso = T_PECAS + Math.abs(cc - 3.5) * 20 + (lin[0] === 0 || lin[0] === 7 ? 0 : 35);
+        // cai de cima, acelerando, e assenta com um leve achatamento (sem quicar)
+        anima(p, [
+          { opacity: 0, transform: 'translateY(-160%) scale(1.15)', easing: 'cubic-bezier(.5,0,.9,.5)' },
+          { opacity: 1, offset: .3 },
+          { opacity: 1, transform: 'translateY(0) scale(1)', offset: .78, easing: 'ease-out' },
+          { opacity: 1, transform: 'translateY(4%) scale(1.06,.9)', offset: .88, easing: 'ease-out' },
+          { opacity: 1, transform: 'none' }],
+          { duration: 320, delay: atraso, fill: 'both' });
       }
     });
 
@@ -205,8 +212,8 @@
     svg.appendChild(seta);
     tab.appendChild(svg);
     anima(seta, [{ opacity: 0, transform: 'scaleY(.2)' }, { opacity: .9, transform: 'scaleY(1)' }],
-      { duration: 300, delay: T_SETA, easing: SUAVE, fill: 'both' });
-    anima(seta, [{ opacity: .9 }, { opacity: 0 }], { duration: 300, delay: T_VOO + 200, fill: 'forwards', composite: 'replace' });
+      { duration: 220, delay: T_SETA, easing: SUAVE, fill: 'both' });
+    anima(seta, [{ opacity: .9 }, { opacity: 0 }], { duration: 220, delay: T_VOO + 120, fill: 'forwards', composite: 'replace' });
 
     // Barra de avaliação à esquerda e a coluna de ferramentas à direita,
     // no mesmo lugar que na página (medidas no tabuleiro real, em %).
@@ -244,10 +251,10 @@
       botoes.forEach(function (b) { if (visiveis.length && visiveis.indexOf(b) < 0) b[0].remove(); });
       (visiveis.length ? visiveis : botoes).forEach(function (b, i) { posicionar(b[0], b[1], [1.019, .445 + i * .0865, .072, .072]); });
       var a1 = barra.animate([{ opacity: 0, transform: 'scaleY(0)' }, { opacity: 1, transform: 'scaleY(1)' }],
-        { duration: 340, easing: SUAVE, fill: 'both' });
-      var a2 = branco.animate([{ height: '0%' }, { height: '50%' }], { duration: 420, delay: 180, easing: SUAVE, fill: 'both' });
+        { duration: 240, easing: SUAVE, fill: 'both' });
+      var a2 = branco.animate([{ height: '0%' }, { height: '50%' }], { duration: 300, delay: 120, easing: SUAVE, fill: 'both' });
       var a3 = ferr.animate([{ opacity: 0, transform: 'translateX(-30%)' }, { opacity: 1, transform: 'none' }],
-        { duration: 340, delay: 80, easing: SUAVE, fill: 'both' });
+        { duration: 240, delay: 60, easing: SUAVE, fill: 'both' });
       barrasAnims = [a1, a2, a3];
       if (teste) barrasAnims.forEach(function (x) { x.pause(); });
     }
@@ -258,6 +265,9 @@
     function saida() {
       if (vooFeito) return vooAnims;
       vooFeito = true;
+      // o site já fica clicável durante o voo
+      liberarSite();
+      el.style.pointerEvents = 'none';
       var lista = [];
       function an(alvo, qd, op) { var a = alvo.animate(qd, op); lista.push(a); return a; }
       var alvo = document.getElementById('board-canvas');
@@ -273,15 +283,15 @@
       var dy = (rA.top + rA.height / 2) - (rT.top + rT.height / 2);
       an(voo, [{ transform: 'translate(0,0) scale(1)' }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + esc + ')' }],
         { duration: VOO, easing: 'cubic-bezier(.65,0,.2,1)', fill: 'forwards' });
-      an(fundo, [{ opacity: 1 }, { opacity: 0 }], { duration: 420, delay: VOO - 260, easing: 'ease-out', fill: 'forwards' });
-      an(voo, [{ opacity: 1 }, { opacity: 0 }], { duration: 320, delay: VOO + 60, easing: 'ease-out', fill: 'forwards' });
+      an(fundo, [{ opacity: 1 }, { opacity: 0 }], { duration: SAI, delay: VOO - 200, easing: 'ease-out', fill: 'forwards' });
+      an(voo, [{ opacity: 1 }, { opacity: 0 }], { duration: 220, delay: VOO + 20, easing: 'ease-out', fill: 'forwards' });
       vooAnims = lista;
       return lista;
     }
 
     if (teste) {
       todas.forEach(function (a) { a.pause(); a.currentTime = 0; });
-      window.aberturaInfo = { tabuleiroPronto: T_TAB + 14 * 14 + 360, voo: T_VOO, fim: T_VOO + VOO + 420 };
+      window.aberturaInfo = { tabuleiroPronto: T_TAB + 14 * 10 + 250, voo: T_VOO, fim: T_VOO + VOO + SAI };
       window.abertura = function (t) {
         if (t >= T_SETA) barras();
         todas.forEach(function (a) { a.currentTime = t; });
@@ -293,8 +303,7 @@
     }
     setTimeout(barras, T_SETA);
     setTimeout(saida, T_VOO);
-    setTimeout(liberarSite, T_VOO + 200);
-    setTimeout(fim, T_VOO + VOO + 420);
+    setTimeout(fim, T_VOO + VOO + SAI);
   }
 
   document.addEventListener('DOMContentLoaded', function () {
