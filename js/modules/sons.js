@@ -1,7 +1,8 @@
 /* Sons dos lances, baixinhos: lance, captura, xeque e xeque-mate.
    Feitos na hora com Web Audio (sem arquivos de áudio). Carregado pelo
    menu.js em todas as páginas; os tabuleiros chamam Sons.doLance(...).
-   Desligar: localStorage gambyte_som_v1 = '0' (Sons.ligar(false)). */
+   Desligar: botão de som junto do tabuleiro (botao() abaixo); guarda em
+   localStorage gambyte_som_v1 = '0'. */
 window.Sons = (function () {
   const KEY = 'gambyte_som_v1';
   const VOLUME = 0.35;   // geral, baixo
@@ -78,6 +79,29 @@ window.Sons = (function () {
     return prev && conta(prev) > conta(board) ? 'captura' : 'lance';
   }
   function doLance(board, prev, para) { tocar(tipoDoLance(board, prev, para)); }
+
+  // Botão de ligar/desligar junto do tabuleiro (análise, Jogar, Puzzles). Vale para o site todo.
+  const icone = on => '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/>'
+    + (on ? '<path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>' : '<path d="m22 9-6 6"/><path d="m16 9 6 6"/>') + '</svg>';
+  function pintar(b) {
+    const on = ligado();
+    b.innerHTML = icone(on);
+    b.setAttribute('aria-pressed', String(on));
+    b.title = on ? 'Som ligado (clique para desligar)' : 'Som desligado (clique para ligar)';
+  }
+  function botao() {
+    const lugares = [['#btn-flip', 'tab-cores-btn', 'after'], ['#jg-baixo', 'som-btn', 'append'], ['.pzp-modos', 'som-btn', 'after']];
+    for (const [sel, cls, onde] of lugares) {
+      const el = document.querySelector(sel);
+      if (!el || document.querySelector('.som-toggle')) continue;
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = cls + ' som-toggle'; b.setAttribute('aria-label', 'Som dos lances');
+      pintar(b);
+      b.addEventListener('click', () => { ligar(!ligado()); pintar(b); tocar('lance'); });
+      el[onde](b);
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', botao); else botao();
 
   return { tocar, doLance, tipoDoLance, ligado, ligar };
 })();

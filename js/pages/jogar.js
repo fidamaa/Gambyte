@@ -77,6 +77,16 @@
     ArrowSystem.init($('arrow-canvas'), cv, BoardUI.sqSize);
     ArrowSystem.setShowEngine(false);
     desenhar();
+    revelar();
+  }
+  // A página entra já com o tabuleiro e as peças (site-info.css segura até jg-pronto, no máximo 3 s)
+  function revelar() {
+    if (document.body.classList.contains('jg-pronto')) return;
+    const pecas = 'KQRBNPkqrbnp'.split('').map(p => { const i = new Image(); i.src = BoardUI.pieceSrc(p); return i.decode ? i.decode().catch(() => {}) : null; });
+    Promise.race([Promise.all(pecas), new Promise(ok => setTimeout(ok, 1200))]).then(() => {
+      desenhar();
+      requestAnimationFrame(() => document.body.classList.add('jg-pronto'));
+    });
   }
   const fenAtual = () => (jogo ? jogo.fens[jogo.fens.length - 1] : INICIAL);
   const fenVista = () => (jogo && ver != null ? jogo.fens[ver] : fenAtual());

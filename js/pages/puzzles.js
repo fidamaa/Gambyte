@@ -49,7 +49,7 @@
     if (revelado) return;
     revelado = true;
     const imgs = [...raiz.querySelectorAll('.pz-tab img')];
-    const prontas = imgs.map(i => i.complete ? Promise.resolve() : new Promise(ok => { i.onload = i.onerror = ok; }));
+    const prontas = imgs.map(i => i.decode ? i.decode().catch(() => {}) : Promise.resolve());   // decodificada = pinta junto
     const fontes = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
     Promise.race([Promise.all(prontas.concat(fontes)), new Promise(ok => setTimeout(ok, 1200))]).then(() => {
       requestAnimationFrame(() => {

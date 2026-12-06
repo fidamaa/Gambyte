@@ -445,7 +445,7 @@
   function carregarSons() {
     if (window.Sons || document.querySelector('script[src^="/js/modules/sons.js"]')) return;
     if (!document.querySelector('script[src*="board-ui.js"],script[src*="puzzles-motor.js"]')) return;
-    const sc = document.createElement('script'); sc.src = '/js/modules/sons.js?v=1'; document.head.appendChild(sc);
+    const sc = document.createElement('script'); sc.src = '/js/modules/sons.js?v=2'; document.head.appendChild(sc);
   }
 
   function carregarFeedback() {

@@ -71,7 +71,7 @@
     for (let i = 0; i < 64; i++) {
       const k = virado ? 63 - i : i, sq = CASAS[k], p = casas[k];
       const coord = ((i & 7) === 0 ? ` data-r="${sq[1]}"` : '') + ((i >> 3) === 7 ? ` data-f="${sq[0]}"` : '');
-      const img = p ? `<img src="${pecaSrc(p)}" alt="" width="60" height="60" draggable="false">` : '';
+      const img = p ? `<img src="${pecaSrc(p)}" alt="" width="60" height="60" draggable="false" decoding="sync">` : '';
       cel += `<span class="c ${((k >> 3) + (k & 7)) % 2 ? 'cd' : 'cl'}" data-sq="${sq}"${coord}>${img}</span>`;
     }
     return `<div class="tab" role="group" aria-label="Tabuleiro do puzzle">${cel}</div>`;
@@ -83,7 +83,7 @@
       let img = c.querySelector('img:not(.fantasma)');
       if (p) {
         const src = pecaSrc(p);
-        if (!img) { img = document.createElement('img'); img.alt = ''; img.width = 60; img.height = 60; img.draggable = false; c.appendChild(img); }
+        if (!img) { img = document.createElement('img'); img.alt = ''; img.width = 60; img.height = 60; img.draggable = false; img.decoding = 'sync'; c.appendChild(img); }
         if (img.getAttribute('src') !== src) img.setAttribute('src', src);
       } else if (img) img.remove();
     });

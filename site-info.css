@@ -279,12 +279,15 @@ body[data-site="gambyte"]>.app-faixa{position:fixed;z-index:950}
 @keyframes pg-entra{from{opacity:0;transform:translateX(18px)}}
 @keyframes pg-sai{to{opacity:0;transform:translateX(-18px)}}
 @keyframes pg-segura{from{opacity:0}to{opacity:1}}
-#conteudo,.auth-container,body>.info-footer{animation:pg-entra .28s cubic-bezier(.2,.7,.2,1)}
-html.montando :is(#conteudo,body>.info-footer),
-html.pz-montando :is(#conteudo,body>.info-footer),
-body.dna-carregando :is(#conteudo,body>.info-footer){animation:pg-segura 3s step-end both}
-html.pg-saindo :is(#conteudo,.auth-container,body>.info-footer){animation:pg-sai .15s ease-in forwards}
-@media (prefers-reduced-motion:reduce){#conteudo,.auth-container,body>.info-footer,html.pg-saindo :is(#conteudo,.auth-container,body>.info-footer){animation:none}}
+/* Alvo: os blocos que já vêm no HTML (o #conteudo é posto depois pelo
+   menu.js; animar ele fazia a página aparecer, sumir e entrar de novo). */
+body>:is(main,.container,.auth-container,.info-footer){animation:pg-entra .28s cubic-bezier(.2,.7,.2,1)}
+html.montando body>:is(main,.container,.info-footer),
+html.pz-montando body>:is(main,.container,.info-footer),
+body.dna-carregando>:is(main,.container,.info-footer),
+body.jogar-page:not(.jg-pronto)>:is(main,.info-footer){animation:pg-segura 3s step-end both}
+html.pg-saindo body>:is(main,.container,.auth-container,.info-footer){animation:pg-sai .15s ease-in forwards}
+@media (prefers-reduced-motion:reduce){body>:is(main,.container,.auth-container,.info-footer),html.pg-saindo body>:is(main,.container,.auth-container,.info-footer){animation:none}}
 
 /* ── Carregador: o cavalo dá a volta num quadrado 3×3 sem o centro ──
    As 8 casas formam um ciclo de saltos em L: (1,1)→(2,3)→(3,1)→(1,2)→
@@ -429,3 +432,9 @@ body[data-site] :is(.hp-atencao,.hp-info){border-left:1px solid #ffffff0f}
 .gd-geral{margin:14px 0 4px;font-size:13px;color:var(--text2,#97a6a2)}
 .gd-geral a{color:#3fd69a}
 @media(max-width:760px){.home-dna{padding:22px 18px!important}}
+/* Botão de som junto do tabuleiro (js/modules/sons.js) */
+.som-btn{display:inline-grid;place-items:center;width:38px;height:38px;margin-left:auto;padding:0;border-radius:10px;border:1px solid var(--info-line,#ffffff1a);background:rgba(255,255,255,.02);color:#a9b8b3;cursor:pointer;vertical-align:top;transition:color .15s,border-color .15s}
+.som-btn:hover{color:#e9efed;border-color:#3fd69a66}
+.som-btn:focus-visible{outline:2px solid #8ff0c4;outline-offset:2px}
+.som-btn[aria-pressed="false"]{color:#6f7f7a}
+.pzp-modos+.som-btn{margin:5px 0 0 8px}
