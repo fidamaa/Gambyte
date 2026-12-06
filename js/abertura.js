@@ -19,6 +19,8 @@
   var rodar = true;
   try {
     if (sessionStorage.getItem('gambyte_abertura')) rodar = false;
+    // Veio de outra página do site (menu, link): troca de página normal, sem vinheta.
+    if (document.referrer && new URL(document.referrer).origin === location.origin) rodar = false;
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) rodar = false;
     if (/[?&](analisar|exemplo|fen|importar|abrir|p)=/.test(location.search)) rodar = false;
     if (!Element.prototype.animate) rodar = false;

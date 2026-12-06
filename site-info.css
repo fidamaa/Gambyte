@@ -279,6 +279,12 @@ body[data-site="gambyte"]>.info-nav{view-transition-name:barra}
 @keyframes vt-sai{to{opacity:0}}
 @keyframes vt-entra{from{opacity:0; transform:translateY(10px)}}
 @media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
+/* Página que se monta escondida (início, Puzzles, DNA): a anterior fica na
+   tela, parada, até a nova estar pronta; aí as duas trocam do mesmo jeito que
+   em qualquer outra página (sem tela preta no meio). Cada uma tem limite de 3 s. */
+html.montando::view-transition-group(*),html.montando::view-transition-old(*),html.montando::view-transition-new(*),
+html.pz-montando::view-transition-group(*),html.pz-montando::view-transition-old(*),html.pz-montando::view-transition-new(*),
+html:not(.vt-livre):has(body.dna-carregando)::view-transition-group(*),html:not(.vt-livre):has(body.dna-carregando)::view-transition-old(*),html:not(.vt-livre):has(body.dna-carregando)::view-transition-new(*){animation-play-state:paused}
 
 /* ── Carregador: o cavalo dá a volta num quadrado 3×3 sem o centro ──
    As 8 casas formam um ciclo de saltos em L: (1,1)→(2,3)→(3,1)→(1,2)→

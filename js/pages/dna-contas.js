@@ -36,6 +36,8 @@
       sites.map(k => op(k, `${NOME[k]} <small>${esc(cs[k])}</small>`)).join('');
   }
 
+  // A troca de página espera o DNA montar, no máximo 3 s (site-info.css).
+  setTimeout(() => document.documentElement.classList.add('vt-livre'), 3000);
   PlayerDNA.exigirConta(true);
   function aplicar() {
     if (!AuthSystem.isReady() && !Object.keys(DNASync.contas()).length) return;

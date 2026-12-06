@@ -24,7 +24,7 @@ body::before{
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
 /* ── Barra de cima: vidro escuro, sem tom azulado ─────────────── */
-body[data-site="gambyte"]>.info-nav{background:linear-gradient(135deg,rgba(14,20,23,.78),rgba(8,11,13,.78));border-color:rgba(255,255,255,.07);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+/* A barra de cima é a mesma de todas as páginas (site-info.css). */
 .info-links>a[aria-current="page"]::after,.nav-mais.tem-atual .nav-mais-btn::after{background:linear-gradient(90deg,#6ee7b4,#14a372)}
 
 /* ══════════════════════════════════════════════════════════════
