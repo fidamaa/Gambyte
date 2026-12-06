@@ -289,6 +289,11 @@ html.pz-montando body>:is(main,.container,.info-footer),
 body.dna-carregando>:is(main,.container,.info-footer),
 body.jogar-page:not(.jg-pronto)>:is(main,.info-footer){animation:pg-segura 3s step-end both}
 html.pg-saindo body>:is(main,.container,.auth-container,.info-footer){animation:pg-sai .15s ease-in forwards}
+/* Fita (menu.js): entre as 5 páginas principais a tela rola reto de lado. As páginas do meio passam
+   como fotos (.fita-camada) e a última troca é a View Transition: a página velha sai e a nova entra. */
+.fita-camada{position:fixed!important;inset:0;z-index:49!important;pointer-events:none}
+.fita-quadro{position:absolute;top:0;width:100%;height:100%;background:#07090b 50% 0/auto no-repeat}
+:where(html.fita-chegou) body>:is(main,.container,.auth-container,.info-footer){animation:none}
 @media (prefers-reduced-motion:reduce){body>:is(main,.container,.auth-container,.info-footer),html.pg-saindo body>:is(main,.container,.auth-container,.info-footer){animation:none}}
 
 /* ── Carregador: o cavalo dá a volta num quadrado 3×3 sem o centro ──
@@ -355,6 +360,21 @@ html{scrollbar-gutter:stable}
 ::view-transition-new(root),::view-transition-new(menu),::view-transition-new(menu-pilula){animation:none}
 ::view-transition-group(menu-pilula){animation-duration:.3s;animation-timing-function:cubic-bezier(.3,.8,.25,1)}
 ::view-transition-new(menu-pilula){height:100%}
+html.fita-vt::view-transition-old(root),html.fita-vt::view-transition-new(root){display:block;mix-blend-mode:normal;animation-duration:.42s;animation-fill-mode:both;animation-timing-function:cubic-bezier(.65,0,.35,1)}
+html.fita-vt.fita-meio::view-transition-old(root),html.fita-vt.fita-meio::view-transition-new(root){animation-timing-function:cubic-bezier(.2,.2,.3,1)}
+html.fita-vt::view-transition-old(root){animation-name:fita-sai}
+html.fita-vt::view-transition-new(root){animation-name:fita-entra}
+html.fita-vt.fita-volta::view-transition-old(root){animation-name:fita-sai-volta}
+html.fita-vt.fita-volta::view-transition-new(root){animation-name:fita-entra-volta}
+html.fita-vt::view-transition-group(menu-pilula){animation-duration:.42s;animation-timing-function:cubic-bezier(.65,0,.35,1)}
+@keyframes fita-sai{to{transform:translateX(calc(-100% - 12px))}}
+@keyframes fita-entra{from{transform:translateX(calc(100% + 12px))}}
+@keyframes fita-sai-volta{to{transform:translateX(calc(100% + 12px))}}
+@keyframes fita-entra-volta{from{transform:translateX(calc(-100% - 12px))}}
+.nav-abas{view-transition-name:menu-abas}
+::view-transition-group(menu-abas){animation:none}
+::view-transition-old(menu-abas){display:none}
+::view-transition-new(menu-abas){animation:none}
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 body[data-site="gambyte"] .info-links>a[aria-current="page"]::after,body[data-site="gambyte"] .nav-mais.tem-atual .nav-mais-btn::after{display:none}
 .info-links>a[aria-current="page"]:hover{background:#3fd69a1f}
