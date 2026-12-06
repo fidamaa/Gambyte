@@ -110,7 +110,7 @@ const GameImport = (() => {
 
   /* ── Lichess ───────────────────────────────────────────────── */
   async function buscarLichess(nome, max = 24, ritmos = 'ultraBullet,bullet,blitz,rapid,classical,correspondence') {
-    const r = await getResp(`https://lichess.org/api/games/user/${encodeURIComponent(nome)}?max=${max}&perfType=${ritmos}&pgnInJson=true&clocks=false&evals=false&opening=false`,
+    const r = await getResp(`https://lichess.org/api/games/user/${encodeURIComponent(nome)}?max=${max}&perfType=${ritmos}&pgnInJson=true&clocks=true&evals=false&opening=false`,
       { headers: { Accept: 'application/x-ndjson' } });
     const texto = await r.text();
     return texto.split('\n').filter(Boolean).map(l => JSON.parse(l))
@@ -126,7 +126,7 @@ const GameImport = (() => {
       }));
   }
   async function partidaLichess(id) {
-    const r = await getResp(`https://lichess.org/game/export/${id}?clocks=false&evals=false`, { headers: { Accept: 'application/x-chess-pgn' } });
+    const r = await getResp(`https://lichess.org/game/export/${id}?clocks=true&evals=false`, { headers: { Accept: 'application/x-chess-pgn' } });
     return r.text();
   }
 

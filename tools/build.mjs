@@ -513,7 +513,7 @@ for (const art of artigos) {
     + (pzs.length ? `<a class="ap-chip ap-chip-link" href="#pratique">${ic('alvo')}${pzs.length} ${pzs.length > 1 ? 'exercícios' : 'exercício'}</a>` : '')
     + (art.diagramas ? `<span class="ap-chip">${ic('tabuleiro')}${art.diagramas} ${art.diagramas > 1 ? 'diagramas' : 'diagrama'}</span>` : '')
     + `</div>`;
-  const html = `${head({ titulo: meta.titulo, descricao: meta.descricao, url, tipo: 'article', ld, js: pzs.length ? ['/js/modules/pgn-parser.js?v=2', '/js/puzzles-motor.js?v=9', '/aprender.js?v=9'] : undefined })}
+  const html = `${head({ titulo: meta.titulo, descricao: meta.descricao, url, tipo: 'article', ld, js: pzs.length ? ['/js/modules/pgn-parser.js?v=3', '/js/puzzles-motor.js?v=9', '/aprender.js?v=9'] : undefined })}
 <body class="info-page ap-page ap-art" data-site="gambyte" data-slug="${meta.slug}">
 ${NAV('/aprender/')}
 <main class="info-content ap-content">
@@ -617,7 +617,7 @@ ${dadosJS({ guias: guiasJSON })}
       { '@type': 'ListItem', position: 2, name: 'Puzzles', item: url }] }];
   const faixas = Object.keys(faixasPz).map(Number).sort((a, b) => a - b);
   const temas = Object.keys(TEMAS_TREINO).filter(t => Object.values(faixasPz).some(l => l.some(p => p[4].split(' ').includes(t))));
-  fs.writeFileSync(path.join(ROOT, 'puzzles.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, js: ['/js/modules/pgn-parser.js?v=2', '/js/puzzles-motor.js?v=9', '/js/pages/puzzles.js?v=6'], cedo: '/js/pz-cedo.js' })}
+  fs.writeFileSync(path.join(ROOT, 'puzzles.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, js: ['/js/modules/pgn-parser.js?v=3', '/js/puzzles-motor.js?v=9', '/js/pages/puzzles.js?v=7'], cedo: '/js/pz-cedo.js' })}
 <body class="info-page ap-page pzp-page" data-site="gambyte">
 ${NAV('')}
 <main class="info-content ap-content pzp">
@@ -645,7 +645,7 @@ ${NAV('')}
 <section class="ap-sobre"><h2>Como funciona</h2>
 <p>Cada puzzle vem de uma partida real. O adversário faz um lance que abre uma chance, e você acha a sequência que aproveita. Toque na peça e depois na casa, ou arraste a peça. Pular mostra a sequência inteira no tabuleiro, e os quadradinhos dos últimos puzzles abrem cada um de novo para você rever.</p>
 <p>Você começa com 800 de rating. Acertou, o rating sobe e os próximos ficam mais difíceis. Errou um lance ou pulou, ele desce e os próximos ficam mais fáceis. Só a primeira tentativa conta: errou uma vez e depois acertou, conta como erro. A dica marca a peça que se mexe e vale meio acerto. No começo o rating anda mais rápido, até chegar ao seu nível.</p>
-<p>São ${totalTreino} posições, de 400 a 3000 de dificuldade. Os puzzles que você já fez não voltam enquanto houver outros no seu nível. O rating e o histórico ficam guardados neste aparelho e aparecem no <a href="/dna">seu DNA</a>.</p>
+<p>São ${totalTreino} posições, de 400 a 3000 de dificuldade. Os puzzles que você já fez não voltam enquanto houver outros no seu nível. O rating e o histórico ficam guardados neste aparelho e aparecem no <a href="/dna">seu DNA</a>. Lá, no plano de treino, as posições em que você errou nas suas próprias partidas também viram exercícios como estes.</p>
 <p>As posições vêm da base aberta de puzzles do Lichess (domínio público) e cada lance foi conferido pelo motor de regras do Gambyte.</p></section>
 <aside class="ap-cta"><div><strong>Quer entender o tema primeiro?</strong><p>Os guias de tática explicam garfo, cravada, ataque descoberto e os padrões de mate, com diagramas.</p></div><a class="btn-ap btn-ap-solid" href="/aprender/#trilha">Ver os guias</a></aside>
 </main>

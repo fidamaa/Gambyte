@@ -53,12 +53,13 @@ const DNANuvem = (() => {
   // Tabela que não existe (migração não aplicada): para de tentar nesta visita.
   const semTabela = err => err && (err.code === '42P01' || err.code === 'PGRST205' || /does not exist|schema cache/i.test(err.message || ''));
 
-  async function enviar(itens) {
+  // sobrescrever: a partida foi analisada de novo (diagnóstico do treino)
+  async function enviar(itens, sobrescrever) {
     if (desligado || !uid || !itens.length) return;
     for (let i = 0; i < itens.length; i += LOTE) {
       const parte = itens.slice(i, i + LOTE).filter(x => x && x.chave);
       const { error } = await supabaseClient.from(TABELA)
-        .upsert(parte.map(x => ({ user_id: uid, chave: x.chave, resumo: x })), { onConflict: 'user_id,chave', ignoreDuplicates: true });
+        .upsert(parte.map(x => ({ user_id: uid, chave: x.chave, resumo: x })), { onConflict: 'user_id,chave', ignoreDuplicates: !sobrescrever });
       if (error) { if (semTabela(error)) desligado = true; console.warn('[DNA na conta] não enviou:', error.message); return; }
       marcarEnviadas(parte.map(x => x.chave));
     }
@@ -102,7 +103,7 @@ const DNANuvem = (() => {
   });
 
   // Partida analisada agora: vai para a conta.
-  PlayerDNA.aoRegistrar(item => { if (uid && !desligado) enviar([item]); });
+  PlayerDNA.aoRegistrar(item => { if (uid && !desligado) enviar([item], true); });
 
   // Apagar o DNA também na conta.
   async function apagarTudo() {

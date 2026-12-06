@@ -82,7 +82,8 @@ const DNASync = (() => {
     const cs = contas();
     if (!Object.keys(cs).length) return 0;
     avisar({ fase: 'buscando', erro: null });
-    const guardadas = PlayerDNA.idsGuardados();
+    // as recentes guardadas sem o diagnóstico do treino entram de novo na fila
+    const guardadas = PlayerDNA.idsGuardados(true);
     const descartes = new Set(lerJSON(KEY_DESCARTE, []));
     const atual = fila();
     const naFila = new Set(atual.map(x => x.id));

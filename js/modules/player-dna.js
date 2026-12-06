@@ -181,6 +181,16 @@ const PlayerDNA = (() => {
       w: _lado(movesData, 'white', wS, nW, n('WhiteElo'), h.White),
       b: _lado(movesData, 'black', bS, nB, n('BlackElo'), h.Black),
     };
+    // Diagnóstico de cada erro (causa, contexto, custo) para o treino personalizado
+    if (typeof DNATreino !== 'undefined') {
+      const tr = DNATreino.resumir(parsedGame, movesData);
+      if (tr) {
+        item.nv = 3;
+        // a posição sai do PGN guardado; só fica no momento quando não há PGN
+        if (pgnCurto) [tr.w, tr.b].forEach(l => l.det.forEach(d => { delete d.f; }));
+        item.w.tr = tr.w; item.b.tr = tr.b;
+      }
+    }
     if (!item.fonte) item.fonte = fonteDe(item);
     const lista = lerTudo().filter(x => x.chave !== item.chave && !(item.gameId && x.gameId === item.gameId));
     lista.unshift(item);
@@ -201,7 +211,12 @@ const PlayerDNA = (() => {
     let n = 0;
     for (const x of novos) {
       if (!x || typeof x !== 'object' || !x.chave || !x.w || !x.b) continue;
-      if (chaves.has(x.chave) || (x.gameId && ids.has(x.gameId))) continue;
+      if (chaves.has(x.chave) || (x.gameId && ids.has(x.gameId))) {
+        // a versão da conta tem o diagnóstico do treino e a daqui não: troca
+        const i = lista.findIndex(y => y.chave === x.chave || (x.gameId && y.gameId === x.gameId));
+        if (i >= 0 && (x.nv || 0) >= 3 && (lista[i].nv || 0) < 3) { lista[i] = x; n++; }
+        continue;
+      }
       lista.push(x); chaves.add(x.chave); if (x.gameId) ids.add(x.gameId); n++;
     }
     if (n) gravar(ordenar(lista));
@@ -251,6 +266,8 @@ const PlayerDNA = (() => {
   // Precisão de uma fase → nota 0–100 (40% vira 0, 100% vira 100).
   const notaPrec = acc => acc == null ? null : clamp(Math.round((acc - 40) / 0.6), 0, 100);
 
+  // id estável da partida (o id do resumo muda quando ela é analisada de novo)
+  function hashChave(s) { let h = 5381; for (const ch of String(s || '')) h = ((h << 5) + h + ch.charCodeAt(0)) | 0; return 'h' + (h >>> 0).toString(36); }
   // Minhas partidas: cada uma vira { eu, adv, cor, pontos, ... }
   function partidasDe(nomes, lista) {
     const quero = new Set((nomes || []).map(norm));
@@ -277,7 +294,7 @@ const PlayerDNA = (() => {
       const defesa = /Defen[cs]e|Declined|Counter|Gambit Accepted/i.test(livro);
       const deles = !defesa ? '' : cor === 'w' ? livro : brancas;
       const est = (eu && eu.est && eu.est.forc != null) ? eu.est : Object.assign({}, tracosSan(sansDoPgn(x.pgn), cor) || {}, { accPior: eu && eu.est ? eu.est.accPior : null });
-      out.push({ id: x.id, quando, cor, eu, adv, pontos, est, abertura: livro, minha, deles, variante: x.abVar || '', eco: x.eco || '',
+      out.push({ id: x.id, gid: x.gameId || hashChave(x.chave), quando, cor, eu, adv, pontos, est, abertura: livro, minha, deles, variante: x.abVar || '', eco: x.eco || '',
         ritmo: x.ritmo, plies: x.plies, inicio: x.inicio || null, saida: x.saida || null, temPgn: !!x.pgn, res: x.res });
     });
     return out.sort((a, b) => a.quando - b.quando);
@@ -548,7 +565,8 @@ const PlayerDNA = (() => {
 
   function pgnDe(id) { const x = lerTudo().find(e => String(e.id) === String(id)); return x ? x.pgn || '' : ''; }
   // Ids das partidas das contas já guardadas (a sincronização não repete)
-  function idsGuardados() { return new Set(lerTudo().map(x => x.gameId).filter(Boolean)); }
+  // comDiagnostico: só as que já têm o diagnóstico do treino (as outras voltam para a fila)
+  function idsGuardados(comDiagnostico) { return new Set(lerTudo().filter(x => !comDiagnostico || (x.nv || 0) >= 3).map(x => x.gameId).filter(Boolean)); }
 
   // Rating estimado depois de cada partida (para a curva de evolução)
   function evolucaoRating(partidas) {

@@ -210,10 +210,18 @@
   // outra aba resolveu puzzles: o rating mostrado acompanha
   addEventListener('storage', e => { if (e.key === G.chave('gambyte_puzzles')) { s = G.lerRating(); placar(); } });
   placar();
-  // F5: volta no puzzle da vez (se ele não terminou); senão, um novo.
-  const guardado = lerAtual();
-  if (guardado && !guardado.fim) mostrar(guardado.p, guardado.contado);
-  else proximo();
+  // ?tema=garfo (vindo do plano de treino do DNA): já começa no tema
+  const temaPedido = new URLSearchParams(location.search).get('tema');
+  if (temaPedido && TEMAS[temaPedido]) {
+    el.tema.value = temaPedido;
+    try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* ok */ }
+    proximo();
+  } else {
+    // F5: volta no puzzle da vez (se ele não terminou); senão, um novo.
+    const guardado = lerAtual();
+    if (guardado && !guardado.fim) mostrar(guardado.p, guardado.contado);
+    else proximo();
+  }
 
   // Lance digitado (teclado e leitor de tela)
   const fz = document.querySelector('.pz-digitar'), iz = document.getElementById('pz-lance');

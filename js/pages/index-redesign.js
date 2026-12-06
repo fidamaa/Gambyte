@@ -400,6 +400,19 @@
     if (mostrarAlts && alts.length && fenAntes && cls !== 'book') {
       html += `<span class="li-alt">Também: ${alts.map(a => `<b>${esc(san(fenAntes, a.uci))}</b>`).join(', ')}</span>`;
     }
+    // Por que foi erro, numa frase com os lances (as mesmas regras do plano de treino do DNA)
+    if (['blunder', 'mistake', 'miss', 'inaccuracy'].includes(cls) && fenAntes && typeof DNATreino !== 'undefined' && md.pvDepois) {
+      try {
+        const L = DNATreino.custoDe(md);
+        if (L >= 0.05) {
+          const t = DNATreino.causaDe(md, fenAntes);
+          const frase = DNATreino.explicar({ f: fenAntes, s: md.san || parsed.moves[idx], j: md.playedMoveUCI, m: md.bestMoveUCI, pv: md.pvMelhor || [], r: md.pvDepois || [],
+            e: Math.max(-3000, Math.min(3000, md.bestEval ?? md.evalBefore ?? 0)), a: Math.max(-3000, Math.min(3000, md.evalAfter ?? 0)), t });
+          // o "Melhor: X" já aparece ao lado
+          if (frase) html += `<span class="li-porque">${esc(frase.replace(/ O melhor era [^.]+\.$/, ''))}</span>`;
+        }
+      } catch (e) { /* sem a frase */ }
+    }
     box.innerHTML = html;
   }
   let ultimoParsed = null, ultimoIdx = -1;

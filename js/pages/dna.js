@@ -136,23 +136,19 @@
     let cards = '';
     if (temPerfil) {
       const forte = ax[0], fraco = ax[ax.length - 1];
-      // Quem é Pro: o "treinar primeiro" é o primeiro item do Treinador (um só conselho na página)
-      let tr = null;
-      try {
-        const s = AuthSystem.currentSession && AuthSystem.currentSession();
-        if (s && AuthSystem.isPremium() && typeof TreinadorDNA !== 'undefined') tr = TreinadorDNA.gerar(d);
-      } catch (e) { tr = null; }
-      const p1 = tr && tr.prioridades[0];
+      // "Treinar primeiro" = o vazamento nº 1 do plano de treino (o que mais custa)
+      let v1 = null;
+      try { if (typeof DNATreino !== 'undefined') { const pf = DNATreino.perfil(d.partidas || PlayerDNA.partidasDe(PlayerDNA.meusNomes())); if (pf.n >= 5) v1 = pf.vazamentos[0]; } } catch (e) { v1 = null; }
       const passo = PASSO[fraco.k];
-      const treinar = p1
-        ? `<b>${esc(p1.titulo)}</b><small>${esc(p1.porque)}</small>${p1.guia ? `<a href="/aprender/${esc(p1.guia)}">Abrir o guia</a>` : ''}`
+      const treinar = v1
+        ? `<b>${esc(v1.nome)}</b><small>${Math.round(v1.parte * 100)}% do que você deixa escapar nas partidas vem daqui.</small><a href="#dna-plano">Ver os exemplos e o treino</a>`
         : fraco.v < 75 && passo
           ? `<b>${esc(NOME_LONGO[fraco.k] || fraco.nome)}</b><small>${esc(PORQUE[fraco.k] || '')} ${esc(passo[0])}</small><a href="${passo[1]}">Guia: ${esc(passo[2])}</a>`
           : `<b>Subir o desafio</b><small>Nenhum ponto fraco claro. Jogue contra adversários mais fortes.</small>`;
       const tend = tendencia(d);
       cards = `<div class="rs-cards">
         <div class="rs-card rs-bom"><span>Ponto forte</span><b>${esc(NOME_LONGO[forte.k] || forte.nome)}</b><small>${esc(rotuloEixo(forte.v)[0])}: é o que você faz melhor.</small><small class="rs-base">${baseTxt(forte)}</small></div>
-        <div class="rs-card rs-treinar"><span>Treinar primeiro</span>${treinar}${p1 ? '' : `<small class="rs-base">${baseTxt(fraco)}</small>`}</div>
+        <div class="rs-card rs-treinar"><span>Treinar primeiro</span>${treinar}${v1 ? '' : `<small class="rs-base">${baseTxt(fraco)}</small>`}</div>
         ${tend ? `<div class="rs-card rs-${tend[2]}"><span>Como está indo</span><b>${tend[0]}</b><small>${esc(tend[1])}</small></div>` : ''}
       </div>`;
     } else {

@@ -372,6 +372,8 @@ const PGNParser = (() => {
       .filter(line => !line.trimStart().startsWith('['))
       .join('\n');
 
+    const clocks = relogios(movesText);
+
     // Step 2: remove inline comments, variations, NAGs, move numbers, results
     movesText = movesText.replace(/\{[^}]*\}/g, '');      // {comments}
     movesText = movesText.replace(/\([^)]*\)/g, '');      // (variations)
@@ -417,8 +419,29 @@ const PGNParser = (() => {
       moves: sanList.slice(0, fensBefore.length),
       fensBefore,
       fensAfter: positions.slice(1, fensBefore.length + 1),
-      moveSquares
+      moveSquares,
+      // segundos no relógio de quem jogou, depois de cada lance ({[%clk 0:02:59.9]}); null sem relógio
+      clocks: clocks.length ? sanList.slice(0, fensBefore.length).map((_, i) => clocks[i] ?? null) : null
     };
+  }
+
+  // Relógio de cada lance, pelos comentários [%clk h:mm:ss] do Chess.com e do Lichess.
+  const SAN_OK = /^([NBRQK][a-h]?[1-8]?x?[a-h][1-8]|[a-h][1-8]?x?[a-h][1-8]|[a-h][1-8]|O-O-O|O-O|0-0-0|0-0)[+#=a-hNBRQ1-8?!]*$/;
+  function relogios(texto) {
+    const out = [];
+    let n = 0, prof = 0;
+    for (const tk of String(texto).match(/\{[^}]*\}|[()]|[^\s{}()]+/g) || []) {
+      if (tk === '(') { prof++; continue; }
+      if (tk === ')') { prof = Math.max(0, prof - 1); continue; }
+      if (prof) continue;
+      if (tk[0] === '{') {
+        const m = tk.match(/%clk\s+(\d+):(\d{1,2}):(\d{1,2}(?:\.\d+)?)/);
+        if (m && n) out[n - 1] = +m[1] * 3600 + +m[2] * 60 + +m[3];
+        continue;
+      }
+      if (SAN_OK.test(tk.replace(/^\d+\.+/, ''))) n++;
+    }
+    return out;
   }
 
   // Detect squares that changed between two FENs (for move highlighting)

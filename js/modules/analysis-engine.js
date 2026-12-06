@@ -63,6 +63,12 @@ const AnalysisEngine = (() => {
     return alt && alt.ev != null && alt.ev > -29000 ? alt : null;
   }
 
+  // Os primeiros lances da linha principal (no máximo 6), em UCI.
+  function linhaCurta(res, k) {
+    const pv = res && res.pvLines && res.pvLines[k || 0];
+    return pv ? pv.split(' ').filter(Boolean).slice(0, 8) : null;
+  }
+
   function primeirosLances(res) {
     if (!res || !res.pvLines) return [];
     const out = [];
@@ -429,6 +435,9 @@ const AnalysisEngine = (() => {
       movesData[i].mateNs        = beforeResult.mateNs || null;
       movesData[i].immediateCaptureValue = immediateCaptureValue;
       movesData[i].perdaNaLinha = perdaNaLinha;
+      // Linhas curtas do motor (o DNA usa para dizer o tipo de cada erro)
+      movesData[i].pvMelhor = linhaCurta(beforeResult, corrigido ? 1 : 0);
+      movesData[i].pvDepois = linhaCurta(afterResult);
 
       console.log(
         `[Phase1 lance ${i} ${movesData[i].color} "${moves[i]}"]`,
@@ -590,6 +599,8 @@ const AnalysisEngine = (() => {
 
         // Material real capturável e mate, recalculados nesta profundidade
         m.immediateCaptureValue = computeImmediateCaptureValue(fenAfter, aRes.bestMove);
+        { const pm = linhaCurta(bRes, corr2 ? 1 : 0), pd = linhaCurta(aRes) || linhaCurta(aResLines);
+          if (pm) m.pvMelhor = pm; if (pd) m.pvDepois = pd; }
         m.perdaNaLinha = materialPerdidoNaLinha(fenAfter, (aRes.pvLines && aRes.pvLines[0]) || (aResLines.pvLines && aResLines.pvLines[0]));
         const opponentMateN2    = aRes.mateNs ? aRes.mateNs[0] : null;
         const opponentGetsMate2 = opponentMateN2 != null && opponentMateN2 > 0;
