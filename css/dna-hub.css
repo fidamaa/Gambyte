@@ -222,7 +222,7 @@ html.nav-recolhida .dna-hub{top:10px}
 .rs-mini polyline{fill:none; stroke:var(--accent); stroke-width:2; vector-effect:non-scaling-stroke; stroke-linejoin:round; stroke-linecap:round; opacity:.85}
 .dna-previa{margin:16px 0 0; display:grid; grid-template-columns:minmax(0,1.9fr) minmax(220px,1fr); gap:16px; align-items:stretch}
 .dna-previa[hidden]{display:none}
-.pv-hero{display:flex; gap:22px; align-items:center; padding:22px 24px; border-radius:20px; border:1px solid rgba(63,214,154,.4); background:radial-gradient(ellipse 70% 120% at 100% 0%, rgba(63,214,154,.10), transparent 70%), rgba(12,16,19,.5)}
+.pv-hero{display:flex; gap:22px; align-items:center; padding:22px 24px; border-radius:20px; border:1px solid rgba(63,214,154,.4); background:rgba(12,16,19,.5)}
 .pv-tab{flex:0 0 168px}
 .pv-tab .tab{display:grid; grid-template-columns:repeat(8,1fr); aspect-ratio:1; border-radius:8px; overflow:hidden}
 .pv-tab .tab .c{cursor:default}

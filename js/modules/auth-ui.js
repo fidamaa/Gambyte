@@ -14,8 +14,9 @@ const AuthUI = (() => {
   }
 
   function renderHeader() {
-    const area = document.getElementById('header-auth-area');
-    if (!area) return;
+    // O canto da conta na barra é do menu.js (igual em todas as páginas); aqui
+    // só o resto (Análise Profunda, áreas Pro, anúncios).
+    const area = document.createElement('div');
     const sess = AuthSystem.currentSession();
     if (sess) {
       const initials = (sess.name || sess.email).charAt(0).toUpperCase();

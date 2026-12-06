@@ -21,6 +21,7 @@
     somar: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8"/><path d="M8 12h8"/>',
     pontos: '<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',
   };
+  const LOGO = '<svg class="info-logo" viewBox="0 0 64 64" aria-hidden="true"><polygon points="32.00,30.84 42.55,24.75 32.00,18.66 21.45,24.75" fill="#8ff0c4"/><polygon points="19.44,23.59 29.99,17.50 19.44,11.41 8.90,17.50" fill="#8ff0c4"/><polygon points="44.56,23.59 55.10,17.50 44.56,11.41 34.01,17.50" fill="#8ff0c4"/><polygon points="32.00,16.34 42.55,10.25 32.00,4.16 21.45,10.25" fill="#8ff0c4"/><polygon points="31.00,32.58 20.45,26.49 20.45,38.67 31.00,44.76" fill="#3fd69a"/><polygon points="31.00,47.08 20.45,40.99 20.45,53.17 31.00,59.26" fill="#3fd69a"/><polygon points="18.44,25.33 7.89,19.24 7.89,31.42 18.44,37.51" fill="#3fd69a"/><polygon points="18.44,39.83 7.89,33.74 7.89,45.92 18.44,52.01" fill="#3fd69a"/><polygon points="33.00,32.58 43.55,26.49 43.55,38.67 33.00,44.76" fill="#14a372"/><polygon points="33.00,47.08 43.55,40.99 43.55,53.17 33.00,59.26" fill="#14a372"/><polygon points="45.56,25.33 56.11,19.24 56.11,31.42 45.56,37.51" fill="#14a372"/><polygon points="45.56,39.83 56.11,33.74 56.11,45.92 45.56,52.01" fill="#14a372"/></svg>';
   const svg = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
   const PAGINAS = [
     { id: 'analisar', href: '/', nome: 'Analisar partida', aba: 'Analisar' },
@@ -147,7 +148,7 @@
     gaveta.setAttribute('role', 'dialog');
     gaveta.setAttribute('aria-modal', 'true');
     gaveta.setAttribute('aria-label', 'Menu do Gambyte');
-    gaveta.innerHTML = `<div class="nav-gaveta-topo"><a class="info-brand" href="/"><img src="/logo.png?v=3" alt="" width="30" height="30"><span>Gambyte</span></a><button type="button" class="nav-gaveta-fechar" aria-label="Fechar o menu">${svg('fechar')}</button></div><nav class="nav-gaveta-links" aria-label="Páginas"></nav><div class="nav-gaveta-fim"></div>`;
+    gaveta.innerHTML = `<div class="nav-gaveta-topo"><a class="info-brand" href="/">${LOGO}<span>Gambyte</span></a><button type="button" class="nav-gaveta-fechar" aria-label="Fechar o menu">${svg('fechar')}</button></div><nav class="nav-gaveta-links" aria-label="Páginas"></nav><div class="nav-gaveta-fim"></div>`;
     document.body.append(fundo, gaveta);
 
     botaoMenu = document.createElement('button');
@@ -371,6 +372,9 @@
     const links = nav && nav.querySelector('.info-links');
     if (!nav || !links || nav.dataset.montada) return;
     nav.dataset.montada = '1';
+    // Cubo desenhado na hora (sem esperar a imagem carregar depois do texto)
+    const marca = nav.querySelector('.info-brand img[src*="logo.png"]');
+    if (marca) marca.outerHTML = LOGO;
     // Páginas de artigo: "Aprender" fica marcado como atual.
     if (!links.querySelector('[aria-current]') && atual) {
       for (const a of links.querySelectorAll(':scope > a')) if (idDe(new URL(a.href, location.href).pathname) === atual) { a.setAttribute('aria-current', 'page'); break; }
@@ -414,6 +418,10 @@
     }
     links.addEventListener('click', noTopoSeForAqui);
     montarMais(links);
+    // Destaque do item atual: uma pílula própria, que desliza de uma página
+    // para a outra na troca (view-transition-name em site-info.css).
+    const ativo = links.querySelector(':scope > a[aria-current="page"]') || links.querySelector('.nav-mais.tem-atual .nav-mais-btn');
+    if (ativo && !ativo.querySelector('.nav-pilula')) ativo.insertAdjacentHTML('afterbegin', '<span class="nav-pilula" aria-hidden="true"></span>');
     montarGaveta(nav);
     montarAbas();
     rolagem(nav);
@@ -425,7 +433,7 @@
   // não usam isto.
   function perfil() {
     const lado = document.querySelector('body > .info-nav > .info-nav-side');
-    if (!lado || lado.id) return;
+    if (!lado || (lado.id && lado.id !== 'header-auth-area')) return;
     const c = lerConta();
     const pro = `<a class="nav-pro so-logo" href="/gambyte-premium" aria-label="Gambyte Pro" title="Gambyte Pro"></a>`;
     if (!c.logado) {
@@ -456,7 +464,7 @@
   // Fundo vivo: luz atrás das caixas e lanterna do mouse na grade (fundo-vivo.js)
   function carregarFundo() {
     if (document.querySelector('script[src^="/fundo-vivo.js"]')) return;
-    const sc = document.createElement('script'); sc.src = '/fundo-vivo.js?v=2'; sc.defer = true; document.head.appendChild(sc);
+    const sc = document.createElement('script'); sc.src = '/fundo-vivo.js?v=3'; sc.defer = true; document.head.appendChild(sc);
   }
 
   // O canto da conta acompanha a sessão: entrar pelo link do e-mail, sair,
@@ -517,6 +525,8 @@
   }
 
   function iniciar() { montarPular(); montar(); perfil(); seguirConta(); montarInstalar(); carregarFeedback(); carregarFundo(); trocaDePagina(); carregarSons(); }
+  // O menu.js vem logo depois do </nav>: a barra fica pronta antes da primeira pintura.
+  if (document.querySelector('body > .info-nav')) { montar(); perfil(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
   else iniciar();
 })();
