@@ -528,7 +528,6 @@
       // Sentido pela ordem do menu: item à esquerda → a página sai para a direita
       // e a próxima entra pela esquerda (a próxima lê isso em sessionStorage).
       const de = posicao(location.pathname), para = posicao(u.pathname);
-      if (fita(de, para, u)) return;
       const volta = de >= 0 && para >= 0 && para < de;
       raiz.classList.toggle('pg-volta', volta);
       try { if (volta) sessionStorage.setItem('gambyte_pg_volta', '1'); else sessionStorage.removeItem('gambyte_pg_volta'); } catch (er) { /* ok */ }
@@ -538,96 +537,11 @@
     });
   }
 
-  // Fita: entre as 5 páginas principais a tela rola reto de lado, passando
-  // pelas páginas do meio, como uma câmera indo de um monitor ao do lado.
-  // As páginas do meio e a de chegada são fotos (img/fita); na chegada a
-  // foto fica por cima até a página real estar pronta e sai sem animação.
-  // shortcut: as fotos são do site sem login; tirar de novo se o visual das páginas mudar.
-  const FITA = ['analisar', 'puzzles', 'jogar', 'dna', 'biblioteca'];
-  const FITA_VAO = 12;
-  const fitaTipo = () => (innerWidth <= 900 ? 'cel' : 'pc');
-  const fitaFoto = i => `/img/fita/${FITA[i]}-${fitaTipo()}.jpg`;
-  const fitaImgs = {};
-  function fitaCarregar() {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches || posicao(location.pathname) < 0 || posicao(location.pathname) > 4) return;
-    FITA.forEach((_, i) => { const im = new Image(); im.src = fitaFoto(i); im.decode().catch(() => {}); fitaImgs[im.src] = im; });
-  }
-  function fitaQuadro(i) {
-    const q = document.createElement('div');
-    q.className = 'fita-quadro';
-    q.style.backgroundImage = `url(${fitaFoto(i)})`;
-    if (fitaTipo() === 'cel') q.style.backgroundSize = '100% auto';
-    return q;
-  }
-  function fita(de, para, u) {
-    if (de < 0 || de > 4 || para < 0 || para > 4 || de === para) return false;
-    if (u.pathname !== PAGINAS[para].href) return false;   // só a página principal tem foto (não os artigos)
-    const n = Math.abs(para - de), dir = para > de ? 1 : -1;
-    for (let k = 1; k <= n; k++) {
-      const im = fitaImgs[new URL(fitaFoto(de + dir * k), location.href).href];
-      if (!im || !im.complete || !im.naturalWidth) return false;   // foto ainda não chegou: troca de sempre
-    }
-    const passo = document.documentElement.clientWidth + FITA_VAO;
-    const camada = document.createElement('div');
-    camada.className = 'fita-camada';
-    const tira = document.createElement('div');
-    tira.className = 'fita-tira';
-    for (let k = 1; k <= n; k++) { const q = fitaQuadro(de + dir * k); q.style.left = dir * k * passo + 'px'; tira.append(q); }
-    camada.append(tira);
-    document.body.append(camada);
-    const dur = 420 + 130 * n, opc = { duration: dur, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' };
-    const ate = [{ transform: 'translateX(0)' }, { transform: `translateX(${-dir * n * passo}px)` }];
-    const anims = [tira.animate(ate, opc)];
-    for (const el of document.querySelectorAll('body>:is(main,.container,.auth-container,.info-footer,#abertura)')) anims.push(el.animate(ate, opc));
-    fitaPilula(para);
-    try { sessionStorage.setItem('gambyte_fita', JSON.stringify({ id: PAGINAS[para].id, t: Date.now() })); } catch (er) { /* ok */ }
-    anims[0].finished.then(() => { location.href = u.href; }).catch(() => {});
-    // Voltou pelo botão do navegador (página guardada): desfaz a fita.
-    addEventListener('pageshow', () => { anims.forEach(a => a.cancel()); camada.remove(); }, { once: true });
-    return true;
-  }
-  // A pílula do menu anda junto com a fita.
-  function fitaPilula(para) {
-    const links = document.querySelector('.info-links');
-    const pil = links && links.querySelector('.nav-pilula');
-    const alvo = links && [...links.querySelectorAll(':scope > a')].find(a => { try { return idDe(new URL(a.href, location.href).pathname) === PAGINAS[para].id; } catch (e) { return false; } });
-    if (!pil || !alvo) return;
-    const velha = pil.getBoundingClientRect();
-    alvo.prepend(pil);
-    const nova = pil.getBoundingClientRect();
-    pil.animate([{ left: (velha.left - nova.left) + 'px', right: (nova.right - velha.right) + 'px' }, { left: '0px', right: '0px' }],
-      { duration: 420, easing: 'cubic-bezier(.65,0,.35,1)' });
-  }
-  // Chegou pela fita: a foto desta página cobre a tela até ela estar pronta.
-  function fitaChegada() {
-    let v = null;
-    try { v = JSON.parse(sessionStorage.getItem('gambyte_fita') || 'null'); sessionStorage.removeItem('gambyte_fita'); } catch (e) { /* ok */ }
-    const i = PAGINAS.findIndex(p => p.id === atual);
-    if (!v || v.id !== atual || Date.now() - v.t > 8000 || i < 0 || i > 4) return;
-    document.documentElement.classList.add('fita-chegou');
-    const camada = document.createElement('div');
-    camada.className = 'fita-camada';
-    camada.append(fitaQuadro(i));
-    document.body.append(camada);
-    const pronta = () => {
-      const h = document.documentElement.classList, b = document.body.classList;
-      return document.readyState !== 'loading' && !h.contains('montando') && !h.contains('pz-montando') && !b.contains('dna-carregando') && !(b.contains('jogar-page') && !b.contains('jg-pronto'));
-    };
-    const t0 = performance.now();
-    const olhar = () => {
-      if ((pronta() && performance.now() - t0 > 120) || performance.now() - t0 > 3000) camada.remove();   // fita-chegou fica: tirar faria a entrada da página tocar de novo
-      else requestAnimationFrame(olhar);
-    };
-    requestAnimationFrame(olhar);
-  }
-
-  function iniciar() { montarPular(); montar(); perfil(); seguirConta(); montarInstalar(); carregarFeedback(); carregarFundo(); trocaDePagina(); carregarSons();
-    if (document.readyState === 'complete') setTimeout(fitaCarregar, 600); else addEventListener('load', () => setTimeout(fitaCarregar, 600), { once: true }); }
+  function iniciar() { montarPular(); montar(); perfil(); seguirConta(); montarInstalar(); carregarFeedback(); carregarFundo(); trocaDePagina(); carregarSons(); }
   // O menu.js vem logo depois do </nav>: a barra fica pronta antes da primeira pintura.
   if (document.querySelector('body > .info-nav')) { montar(); perfil(); }
   // Veio de um item à direita no menu: entra pela esquerda (antes da primeira pintura).
   try { if (sessionStorage.getItem('gambyte_pg_volta')) { sessionStorage.removeItem('gambyte_pg_volta'); document.documentElement.classList.add('pg-volta'); } } catch (e) { /* ok */ }
-  if (document.body && !matchMedia('(prefers-reduced-motion: reduce)').matches) fitaChegada();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
   else iniciar();
 })();
