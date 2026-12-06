@@ -249,7 +249,8 @@ html.nav-recolhida .dna-hub{top:10px}
 
 /* Plano: lista de pontos e o detalhe do escolhido */
 .dp-md{display:grid; grid-template-columns:minmax(250px,.85fr) minmax(0,2fr); gap:22px; align-items:start; margin-top:18px}
-.dp-md .dp-vaz{margin:0; position:sticky; top:150px}
+/* lista parada; só rola por dentro quando há muitos pontos */
+.dp-md .dp-vaz{margin:0; max-height:560px; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.18) transparent}
 .dp-md .dp-v-cab{grid-template-columns:24px minmax(0,1fr); gap:10px; padding:12px 10px; border-radius:10px}
 .dp-md .dp-v-parte{grid-column:2}
 .dp-md .dp-v-nome b{font-size:15.5px}
@@ -286,7 +287,7 @@ html.nav-recolhida .dna-hub{top:10px}
 @media (max-width:1000px){
   .dna-previa{grid-template-columns:minmax(0,1fr)}
   .dp-md{grid-template-columns:minmax(0,1fr)}
-  .dp-md .dp-vaz{position:static}
+  .dp-md .dp-vaz{max-height:360px}
   .st-grade{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:640px){
