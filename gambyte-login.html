@@ -431,6 +431,8 @@ body.logado .auth-logo{display:none}
 .av-cam{position:absolute;right:0;bottom:2px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#0c1013;border:1px solid rgba(63,214,154,.5);color:#3fd69a;pointer-events:none}
 .conta-id{min-width:0}
 .nome-linha{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:3px}
+.li-pro{display:block;width:30px;height:30px}
+.li-pro[hidden]{display:none}
 .logged-in-name{font-size:24px;font-weight:600;margin:0;overflow-wrap:anywhere}
 .logged-in-email{margin:0 0 10px;font-size:14px}
 .conta-links{display:flex;flex-wrap:wrap;gap:4px 16px}
@@ -631,7 +633,7 @@ body.logado .auth-logo{display:none}
           <input type="file" id="av-arquivo" accept="image/*" hidden>
         </div>
         <div class="conta-id">
-          <div class="nome-linha"><span class="logged-in-name" id="li-name">—</span><span class="plano-selo" id="li-selo" hidden>Pro</span></div>
+          <div class="nome-linha"><span class="logged-in-name" id="li-name">—</span><img class="li-pro" id="li-selo" src="/logo-pro.svg?v=3" alt="Gambyte Pro" title="Gambyte Pro" width="30" height="30" hidden></div>
           <div class="logged-in-email" id="li-email" title="Só o começo do e-mail aparece aqui">—</div>
           <div class="conta-links">
             <button type="button" class="link-mini" id="av-trocar">Trocar foto</button>
@@ -718,7 +720,7 @@ body.logado .auth-logo{display:none}
 <script src="js/vendor/supabase-2.118.0.js"></script>
 <script src="js/modules/supabase-config.js"></script>
 <script src="js/modules/auth-system.js?v=11"></script>
-<script src="js/pages/gambyte-login-1.js?v=14"></script>
+<script src="js/pages/gambyte-login-1.js?v=15"></script>
 <script src="js/pages/gambyte-login-events.js?v=3"></script>
 <script src="js/pages/gambyte-login-linked.js"></script>
 <script src="js/pages/login-rapido.js?v=8"></script>

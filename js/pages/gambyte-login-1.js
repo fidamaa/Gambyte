@@ -138,7 +138,6 @@ function renderSession(sess) {
     }
     document.getElementById('av-remover').hidden = !sess.foto;
     document.getElementById('li-selo').hidden = !AuthSystem.isPremium();
-    document.getElementById('li-selo').className = 'plano-selo' + (AuthSystem.isPremium() ? ' pro' : '');
     document.getElementById('li-name').textContent   = sess.name || 'Usuário';
     document.getElementById('li-email').textContent  = AuthSystem.mascararEmail(sess.email);
     document.title = 'Minha conta — Gambyte';
@@ -171,7 +170,7 @@ function perfilGuardado() {
     if (/^(https:\/\/|data:image\/)/.test(c.foto || '')) { const img = new Image(); img.alt = ''; img.referrerPolicy = 'no-referrer'; img.src = c.foto; av.textContent = ''; av.appendChild(img); av.classList.add('com-foto'); }
   }
   document.getElementById('av-remover').hidden = !c.foto;
-  const selo = document.getElementById('li-selo'); selo.hidden = !c.pro; selo.className = 'plano-selo' + (c.pro ? ' pro' : '');
+  const selo = document.getElementById('li-selo'); selo.hidden = !c.pro;
   document.getElementById('li-name').textContent = c.nome || 'Minha conta';
   if (email) document.getElementById('li-email').textContent = AuthSystem.mascararEmail(email);
   document.title = 'Minha conta — Gambyte';
