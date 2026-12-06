@@ -695,3 +695,6 @@ html.pz-montou body{transition:opacity .16s ease-out}
 .bib-ic svg{width:21px;height:21px}
 .bib-item strong{display:block;font-size:16px;font-weight:600;margin-bottom:3px}
 .bib-item small{display:block;font-size:14px;line-height:1.45;color:var(--info-muted)}
+
+/* Trilha do topo do artigo: área de toque de 24 px ou mais */
+.info-kicker a{display:inline-block;padding:4px 0;min-height:24px}

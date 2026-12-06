@@ -295,6 +295,8 @@
   });
   window.addEventListener('gambyte:analise-concluida', () => setTimeout(renderVeredito, 60));
   window.addEventListener('gambyte:partida', () => { const v = $('veredito'); if (v) { v.hidden = true; v.innerHTML = ''; } });
+  // A partida abriu: a dica "é só clicar em Analisar" já não vale.
+  window.addEventListener('gambyte:partida', () => { if (dica) dica.textContent = ''; });
 
   /* ── Etapas da análise: rápida → 12 → 16 (→ 22 no Pro) ─────────── */
   function etapasDe() {

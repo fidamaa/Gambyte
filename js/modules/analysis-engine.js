@@ -343,7 +343,10 @@ const AnalysisEngine = (() => {
         ? (moveSquare.from + moveSquare.to)
         : null;
       const kJogado = isCheckmateMove ? -1 : linhaDoLance(beforeResult, playedMoveUCI);
-      if (kJogado >= 0) evalAfter = beforeResult.evals[kJogado];
+      // Exceção: mate forçado achado na busca depois do lance é prova (a
+      // busca com várias linhas às vezes não o vê: Ópera, 15...Nxd7 16.Qb8+).
+      const mateContraJogado = !!(afterResult.mateNs && afterResult.mateNs[0] > 0);
+      if (kJogado >= 0 && !mateContraJogado) evalAfter = beforeResult.evals[kJogado];
 
       // Material real que o adversário captura na resposta do motor à
       // posição pós-lance, e se essa resposta é um mate forçado contra nós.
@@ -522,7 +525,7 @@ const AnalysisEngine = (() => {
         m.bestEval     = newBestEval;
         m.evalAfter    = m.isCheckmate ? 29999 : -(newEvalAfter);  // ← perspectiva do jogador
         const kJog2 = m.isCheckmate ? -1 : linhaDoLance(bRes, m.playedMoveUCI);
-        if (kJog2 >= 0) m.evalAfter = bRes.evals[kJog2];
+        if (kJog2 >= 0 && !(aRes.mateNs && aRes.mateNs[0] > 0)) m.evalAfter = bRes.evals[kJog2];
         m.bestMoveUCI  = bRes.bestMove ?? m.bestMoveUCI;
         if (!deep) {
           const alt = primeirosLances(bRes);

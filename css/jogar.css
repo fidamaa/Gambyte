@@ -7,7 +7,7 @@
 body.jg-jogando .jg-intro{display:none}
 
 .jg-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);gap:28px;align-items:start;padding-top:10px}
-.jg-mesa{display:flex;flex-direction:column;gap:10px;min-width:0}
+.jg-mesa{scroll-margin-top:84px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .jg-tab{display:flex;justify-content:center;padding-left:18px}
 .jg-tab .board-wrapper{box-shadow:0 18px 50px #0007;border-radius:4px}
 
@@ -253,3 +253,12 @@ body.jg-jogando .jg-intro{display:none}
 /* o logo já tem a própria moldura: o avatar do bot é o logo inteiro, sem borda em volta */
 .jg-av.jg-av-bot{border:0;background:none}
 .jg-av.jg-av-bot img{width:100%;height:100%;border-radius:0}
+
+/* Lance digitado */
+.jg-digitar{display:grid;grid-template-columns:1fr auto;gap:6px 8px;align-items:center}
+.jg-digitar[hidden]{display:none}
+.jg-digitar label{grid-column:1/-1;font-size:13px;color:var(--text2,#b9c4bf)}
+.jg-digitar input{min-height:44px;padding:0 12px;border:1px solid var(--border2);border-radius:10px;background:var(--bg3);color:inherit;font:inherit;font-size:15px}
+.jg-digitar input:focus-visible,.jg-digitar button:focus-visible{outline:2px solid #8ff0c4;outline-offset:2px}
+.jg-digitar .btn-board{min-height:44px;padding:0 18px;justify-content:center;border-color:var(--border2);background:var(--bg3)}
+.jg-digitar small{grid-column:1/-1;font-size:12.5px;color:var(--text2,#b9c4bf);line-height:1.4}
