@@ -1,7 +1,8 @@
 /* Página /dna: o plano de treino personalizado (js/modules/dna-treino.js).
    Os vazamentos da pessoa em ordem de custo, cada um com exemplos das
-   próprias partidas, o hábito que resolve e o treino; e o treino com as
-   posições em que ela errou, com repetição espaçada.
+   próprias partidas e o hábito que resolve. O treino com as posições em
+   que ela errou (repetição espaçada) fica nos Puzzles, em "Suas posições"
+   (js/pages/puzzles-posicoes.js): daqui saem os atalhos para lá.
    Grátis: o vazamento nº 1 inteiro e 3 posições por dia. Pro (e o DNA de
    exemplo): tudo. A aba Plano de treino tem a lista de pontos com o
    detalhe ao lado; a Visão geral recebe a prévia (#dna-previa). */
@@ -14,10 +15,11 @@ const DNAPlano = (() => {
   const pctTxt = v => Math.round(v * 100) + '%';
   const dec = v => (Math.round(v * 10) / 10).toString().replace('.', ',');
   const dataCurta = ts => new Date(ts).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
-  let pf = null, aberto = null, puzzle = null, atual = null;
-  // No DNA de exemplo o treino não grava nada (nem gasta as posições do dia)
+  let pf = null, aberto = null;
   const exemplo = () => !!(PlayerDNA.emExemplo && PlayerDNA.emExemplo());
-  const feitosEx = new Set(), foraEx = new Set();
+  const foraEx = new Set();
+  // Treino com as suas posições, nos Puzzles (com o foco no ponto, se houver)
+  const linkTreino = k => `/puzzles?posicoes=1${k ? '&ponto=' + encodeURIComponent(k) : ''}${exemplo() ? '&exemplo=1' : ''}`;
 
   function liberado() {
     if (PlayerDNA.emExemplo && PlayerDNA.emExemplo()) return true;
@@ -80,9 +82,9 @@ const DNAPlano = (() => {
     const cx = (DNATreino.lerT().cx) || {};
     const vistas = ids.filter(id => cx[id]).length, fixadas = ids.filter(id => cx[id] && cx[id][0] >= 3).length;
     const treino = ids.length ? ` No treino: ${ids.length === 1 ? '1 posição sua' : ids.length + ' posições suas'}, ${vistas} já ${vistas === 1 ? 'vista' : 'vistas'}, ${fixadas} ${fixadas === 1 ? 'fixada' : 'fixadas'} (acertada de novo depois de 3 dias ou mais).` : '';
-    // o progresso desde que começou a treinar este ponto fica no treino, logo abaixo
-    const f = foco && foco.k === v.k && foco.desde;
-    return `<div class="dp-progp"><h4>Seu progresso neste ponto</h4><p>${tend}${treino}${f ? ' Você está treinando este ponto: o antes e depois está no treino, abaixo.' : ''}</p></div>`;
+    // desde que começou a treinar este ponto: o antes e depois, com as amostras
+    const prog = foco && foco.k === v.k && foco.desde ? DNATreino.progresso(pf, foco) : null;
+    return `<div class="dp-progp"><h4>Seu progresso neste ponto</h4><p>${tend}${treino}</p>${prog ? progHTML(prog, v, foco) : ''}</div>`;
   }
   function detalheHTML(v, i, livre, foco, idsPorK) {
     const bloqueado = !livre && i > 0;
@@ -102,7 +104,7 @@ const DNAPlano = (() => {
       <h4>Como melhorar</h4>
       <p class="dp-habito"><b>O hábito que resolve</b>${esc(v.habito)}</p>
       <div class="dp-acoes">
-        ${ids.length ? `<button type="button" class="dna-btn" data-treinar="${v.k}">Treinar com as suas posições (${ids.length})</button>` : ''}
+        ${ids.length ? `<a class="dna-btn" href="${linkTreino(v.k)}">Treinar nos Puzzles com as suas posições (${ids.length})</a>` : ''}
         ${v.tema ? `<a class="dna-btn dna-btn-sec" href="/puzzles?tema=${v.tema}">Puzzles do tema</a>` : ''}
         ${v.guia ? `<a class="dp-guia" href="/aprender/${v.guia}">Ler o guia</a>` : ''}
       </div>
@@ -155,26 +157,28 @@ const DNAPlano = (() => {
     ctx = { livre, foco, idsPorK };
     const quando = pf.quando.slice(0, 2).map(q => `<li>Você erra <b>${dec(q.vezes)} vezes mais</b> por lance ${esc(q.texto)}${q.k === 'pouco' ? '. Veja o guia de <a href="/aprender/gestao-do-tempo">gestão do tempo</a>' : ''}.</li>`).join('');
     const fortes = pf.fortes.map(f => `<li>${esc(f.texto)}</li>`).join('');
-    const prog = DNATreino.progresso(pf, foco);
-    const vf = foco && pf.vazamentos.find(v => v.k === foco.k);
-    const progTxt = prog && vf ? progHTML(prog, vf, foco) : '';
     const est = DNATreino.estado(pf);
     const estTxt = [est.seq >= 2 ? `<b>${est.seq} dias seguidos</b> treinando` : '', est.rev ? `nas posições que voltaram, ${est.revOk} de ${est.rev} certas de primeira` : ''].filter(Boolean).join(' · ');
     box.innerHTML = `${topo}
       <p class="dp-base">Base: ${pf.n} partidas, de ${dataCurta(pf.desde)} até hoje. A barra mostra quanto de cada erro pesa no total do que você deixou escapar.</p>
+      ${irTreinoHTML(foco, estTxt)}
       <div class="dp-md" id="dp-md"><ol class="dp-vaz" aria-label="Seus pontos, do que mais custa para o que menos custa"></ol><div class="dp-painel" id="dp-painel" aria-live="polite"></div></div>
       ${quando || fortes ? `<div class="dp-extra">${quando ? `<div><h3>Quando acontece</h3><ul>${quando}</ul></div>` : ''}${fortes ? `<div><h3>O que já funciona</h3><ul>${fortes}</ul></div>` : ''}</div>` : ''}
-      <section class="dp-treino" id="dp-treino" aria-label="Treino com as suas posições">
-        <div class="dp-treino-cab"><div><h3>Treino com as suas posições</h3>
-          <p>As posições em que você errou voltam como exercício. Quando havia um lance claro, você procura esse lance; quando o erro deixou algo para o adversário, você joga por ele, para treinar o olhar antes de soltar a peça. Acertou, a posição volta em 1, 3, 7 e depois 21 dias; errou, volta amanhã.</p></div>
-          <span class="dp-cont" id="dp-cont"></span></div>
-        ${progTxt}
-        ${estTxt ? `<p class="dp-estado">${estTxt}</p>` : ''}
-        <div id="dp-pz"></div>
-      </section>`;
+`;
     renderPontos();
-    proxima();
     renderPrevia();
+    // os Puzzles usam as mesmas partidas (as das contas vinculadas)
+    if (!exemplo()) { try { localStorage.setItem('gambyte_treino_ctx_v1', JSON.stringify({ sites: PlayerDNA.sitesAtivos() || [], nomes: PlayerDNA.meusNomes() })); } catch (e) { /* ok */ } }
+  }
+  // Atalho para o treino nos Puzzles, com quantas posições há hoje
+  function irTreinoHTML(foco, estTxt) {
+    const h = hojeLista();
+    if (!h.total) return '';
+    const vf = foco && pf.vazamentos.find(v => v.k === foco.k);
+    const qtd = h.lista.length ? `${h.lista.length === 1 ? '1 posição' : h.lista.length + ' posições'} para hoje` : (h.feitos ? 'treino de hoje feito' : 'nada para hoje');
+    return `<a class="dp-irpz" href="${linkTreino(foco && foco.k)}">
+      <span class="dp-irpz-txt"><b>Treine com as suas posições</b><small>Os lances em que você errou viram exercício, nos Puzzles · ${qtd}${vf ? ' · foco: ' + esc(vf.nome.toLowerCase()) : ''}${estTxt ? ' · ' + estTxt : ''}</small></span>
+      <span class="dp-irpz-bt">Abrir nos Puzzles <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></a>`;
   }
 
   // Próxima posição do treino de hoje
@@ -182,71 +186,12 @@ const DNAPlano = (() => {
     const foco = DNATreino.foco(pf);
     const f = DNATreino.fila(pf, foco && foco.k);
     const ex = exemplo();
-    const feitos = ex ? feitosEx.size : DNATreino.feitosHoje();
+    const feitos = ex ? 0 : DNATreino.feitosHoje();
     const limite = liberado() ? NOVAS_PRO : NOVAS_GRATIS;
     const resta = Math.max(0, limite - feitos);
-    const lista = (ex ? f.todas.filter(d => !feitosEx.has(d.id)) : f.vencidas.concat(f.novas)).slice(0, resta);
+    const lista = (ex ? f.todas : f.vencidas.concat(f.novas)).slice(0, resta);
     return { lista, feitos, limite, total: f.todas.length };
   }
-  function proxima() {
-    const alvo = $('dp-pz');
-    if (!alvo) return;
-    if (puzzle && puzzle.parar) puzzle.parar();
-    const h = hojeLista();
-    const cont = $('dp-cont');
-    if (cont) cont.textContent = `${h.feitos} de ${Math.min(h.limite, h.feitos + h.lista.length)} hoje`;
-    if (!h.total) { alvo.innerHTML = '<p class="dp-vazio">Ainda não há posições para treinar: elas surgem dos erros em que havia um lance claramente melhor.</p>'; return; }
-    if (!h.lista.length) {
-      const e = exemplo() ? null : DNATreino.estado(pf);
-      const novasAmanha = e ? Math.min(e.novas, liberado() ? NOVAS_PRO : NOVAS_GRATIS) : 0;
-      const amanha = e && (e.voltam || novasAmanha)
-        ? ` Amanhã: ${[e.voltam ? (e.voltam === 1 ? '1 posição volta para revisão' : e.voltam + ' posições voltam para revisão') : '', novasAmanha ? (novasAmanha === 1 ? '1 nova' : novasAmanha + ' novas') : ''].filter(Boolean).join(' e ')}.` : '';
-      alvo.innerHTML = `<p class="dp-vazio">${h.feitos ? 'Treino de hoje feito.' : 'Nada para hoje.'}${amanha} As posições voltam no dia certo para fixar, e cada partida nova analisada traz posições novas.${liberado() ? '' : ` Sem o Pro são ${NOVAS_GRATIS} por dia; com o <a href="/gambyte-premium">Pro</a>, ${NOVAS_PRO}.`} Enquanto isso, os <a href="/puzzles">puzzles</a> treinam os mesmos temas.</p>`;
-      return;
-    }
-    atual = h.lista[0];
-    const d = atual.pz, vez = d.f.split(' ')[1];
-    // o tabuleiro fica sempre do seu lado, como na partida; no "adv" você move as peças do adversário
-    const cor = c => c === 'w' ? 'brancas' : 'pretas';
-    const lado = d.tipo === 'adv'
-      ? `<span class="tab-vez ${vez === 'w' ? 'vp' : 'vb'}">Você joga pelo adversário (${cor(vez === 'w' ? 'b' : 'w')})</span>`
-      : `<span class="tab-vez ${vez === 'w' ? 'vb' : 'vp'}">Você joga de ${cor(vez)}</span>`;
-    const nome = (DNATreino.CAT[DNATreino.chaveVaz(atual.t[0], atual.t[1])] || {}).nome || '';
-    alvo.innerHTML = `<div class="pz dp-pz-box"><div class="pz-tab">${GambytePuzzle.tabuleiroHTML(d.f, vez === 'b')}</div><div class="pz-lado">
-      <p class="pz-kicker">${atual.adv ? 'Da sua partida contra ' + esc(atual.adv) : 'De uma partida sua'} · ${esc(nome)}</p>
-      <p class="pz-obj">${lado}</p>
-      <p class="pz-msg" role="status" aria-live="polite"></p>
-      <p class="pz-dica" hidden><strong>Dica:</strong> a peça marcada é a que se mexe.</p>
-      <div class="pz-expl" hidden><strong>Solução:</strong> <span class="lances pz-linha"></span><p class="dp-expl"></p></div>
-      <div class="pz-bts"></div>
-      <button type="button" class="dna-btn dp-prox" hidden>Próxima posição</button></div></div>`;
-    const raiz = alvo.firstElementChild;
-    const id = atual.id;
-    let primeira = true;
-    puzzle = new GambytePuzzle.Puzzle(raiz, d, {
-      dica: true,
-      inicio: d.inicio,
-      // "o que ele ganha?": qualquer captura da mesma peça vale
-      aceitar: d.alvo ? (uci, k) => k === 1 && uci.slice(2, 4) === d.alvo : null,
-      erro: d.tipo === 'adv' ? 'Não foi esse. Olhe o que o seu lance deixou atacado ou sem defesa.' : 'Não foi esse. Pense no que mudou depois do lance do adversário.',
-      aoErrar() { if (primeira) { primeira = false; contar(id, false); } },
-      aoTerminar(r) {
-        if (primeira) { primeira = false; contar(id, r.acertou && r.limpo); }
-        const ex = raiz.querySelector('.dp-expl');
-        ex.textContent = 'Na partida: ' + DNATreino.explicar(atual) + ' ';
-        const nao = document.createElement('button');
-        nao.type = 'button'; nao.className = 'dp-nao'; nao.dataset.nao = id; nao.textContent = 'Não foi isso';
-        nao.title = 'Tira este lance dos exemplos, do treino e da conta';
-        ex.appendChild(nao);
-        const b = raiz.querySelector('.dp-prox');
-        b.hidden = false;
-        b.onclick = proxima;
-        const c = $('dp-cont');
-        if (c) { const hh = hojeLista(); c.textContent = `${hh.feitos} de ${Math.min(hh.limite, hh.feitos + hh.lista.length)} hoje`; }
-      },
-    });
-  }
-
   /* Prévia na Visão geral: o ponto nº 1 em destaque, com um exemplo real e
      o caminho para o treino, e os próximos pontos em lista curta. */
   function renderPrevia() {
@@ -257,7 +202,7 @@ const DNAPlano = (() => {
     const v = vs[0];
     const ex = DNATreino.exemplos(pf, v.k, 1)[0];
     const h = hojeLista();
-    const cta = h.lista.length ? `Treinar agora (${h.lista.length === 1 ? '1 posição' : h.lista.length + ' posições'} hoje)` : 'Ver o treino';
+    const cta = h.lista.length ? `Treinar agora (${h.lista.length === 1 ? '1 posição' : h.lista.length + ' posições'} hoje)` : 'Treinar nos Puzzles';
     const outros = vs.slice(1, 4);
     box.hidden = false;
     box.innerHTML = `<div class="pv-hero">
@@ -267,19 +212,17 @@ const DNAPlano = (() => {
           <h2>${esc(v.nome)}</h2>
           <p class="pv-num"><b>${pctTxt(v.parte)}</b> do que você deixa escapar vem daqui · ${dec(v.porPartida)} por partida · em ${v.jogos} de ${pf.n} partidas</p>
           ${ex ? `<p class="pv-ex">${esc(ex.texto)}<small>${ex.adv ? 'contra ' + esc(ex.adv) : 'numa partida sua'}, lance ${Math.floor(ex.p / 2) + 1}</small></p>` : ''}
-          <div class="pv-acoes"><button type="button" class="dna-btn" data-ir-treino="${v.k}">${cta}</button><button type="button" class="pv-link" data-ir-plano="${v.k}">Ver o plano completo</button></div>
+          <div class="pv-acoes"><a class="dna-btn" href="${linkTreino(v.k)}">${cta}</a><button type="button" class="pv-link" data-ir-plano="${v.k}">Ver o plano completo</button></div>
         </div>
       </div>
       ${outros.length ? `<div class="pv-outros"><h3>Depois, no seu plano</h3><ol>${outros.map((o, j) => `<li><button type="button" data-ir-plano="${o.k}"><span class="dp-n">${j + 2}</span><span>${esc(o.nome)}</span><em>${pctTxt(o.parte)}</em></button></li>`).join('')}</ol></div>` : ''}`;
   }
-  function irParaPlano(k, treino) {
+  function irParaPlano(k) {
     aberto = k;
     if (window.DNAHub) DNAHub.mostrar('plano', true, true); else location.hash = 'plano';
     renderPontos();
-    requestAnimationFrame(() => { const alvo = $(treino ? 'dp-treino' : 'dna-plano'); if (alvo) alvo.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    requestAnimationFrame(() => { const alvo = $('dna-plano'); if (alvo) alvo.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   }
-
-  function contar(id, acertou) { if (exemplo()) feitosEx.add(id); else DNATreino.responder(id, acertou); }
   function init() {
     const box = $('dna-plano');
     if (!box) return;
@@ -299,20 +242,11 @@ const DNAPlano = (() => {
         if (pn && matchMedia('(max-width: 900px)').matches) pn.scrollIntoView({ behavior: 'smooth', block: 'start' });
         return;
       }
-      const t = e.target.closest('[data-treinar]');
-      if (t) {
-        DNATreino.definirFoco(t.dataset.treinar);
-        render();
-        const tr = $('dp-treino');
-        if (tr) tr.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
     });
     const pv = $('dna-previa');
     if (pv) pv.addEventListener('click', e => {
-      const t = e.target.closest('[data-ir-treino]');
-      if (t) { DNATreino.definirFoco(t.dataset.irTreino); render(); irParaPlano(t.dataset.irTreino, true); return; }
       const p = e.target.closest('[data-ir-plano]');
-      if (p) irParaPlano(p.dataset.irPlano, false);
+      if (p) irParaPlano(p.dataset.irPlano);
     });
     const atualizar = () => { try { render(); } catch (e) { console.warn('[Plano]', e); } };
     if (typeof AuthSystem !== 'undefined' && AuthSystem.onChange) AuthSystem.onChange(atualizar);

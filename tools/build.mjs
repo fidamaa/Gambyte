@@ -436,7 +436,7 @@ const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=9'], ced
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site-info.css?v=31"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#07090b"><link rel="apple-touch-icon" href="/apple-touch-icon-v3.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
-<link rel="stylesheet" href="/aprender.css?v=26">${cedo ? `<script src="${cedo}"></script>` : ''}
+<link rel="stylesheet" href="/aprender.css?v=27">${cedo ? `<script src="${cedo}"></script>` : ''}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 <script src="/menu.js" defer></script>
 ${js.map(j => `<script src="${j}" defer></script>`).join('')}
@@ -617,10 +617,11 @@ ${dadosJS({ guias: guiasJSON })}
       { '@type': 'ListItem', position: 2, name: 'Puzzles', item: url }] }];
   const faixas = Object.keys(faixasPz).map(Number).sort((a, b) => a - b);
   const temas = Object.keys(TEMAS_TREINO).filter(t => Object.values(faixasPz).some(l => l.some(p => p[4].split(' ').includes(t))));
-  fs.writeFileSync(path.join(ROOT, 'puzzles.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, js: ['/js/modules/pgn-parser.js?v=3', '/js/puzzles-motor.js?v=9', '/js/pages/puzzles.js?v=7'], cedo: '/js/pz-cedo.js' })}
+  fs.writeFileSync(path.join(ROOT, 'puzzles.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, js: ['/js/modules/pgn-parser.js?v=3', '/js/puzzles-motor.js?v=10', '/js/pages/puzzles.js?v=7', '/js/modules/player-dna.js?v=10', '/js/modules/dna-treino.js?v=2', '/js/pages/puzzles-posicoes.js?v=1'], cedo: '/js/pz-cedo.js' })}
 <body class="info-page ap-page pzp-page" data-site="gambyte">
 ${NAV('')}
 <main class="info-content ap-content pzp">
+<nav class="pzp-modos" aria-label="O que treinar"><button type="button" data-modo="puzzles" aria-pressed="true">Puzzles</button><button type="button" data-modo="posicoes" aria-pressed="false">Suas posições</button></nav>
 <section class="pzp-palco" aria-label="Puzzle">
 <div class="pz pzp-pz"><div class="pz-tab">${tabPuzzle(PGNParser.INITIAL_FEN, false)}</div><div class="pz-lado">
 <div class="pzp-topo">
@@ -642,10 +643,11 @@ ${NAV('')}
 <p class="pzp-hist-tit">Últimos puzzles <small>· toque para rever</small></p><ol class="pzp-hist" aria-label="Últimos puzzles"></ol>
 </div></div>
 </section>
+<section class="pzp-pos" id="pzp-pos" aria-label="Suas posições" hidden></section>
 <section class="ap-sobre"><h2>Como funciona</h2>
 <p>Cada puzzle vem de uma partida real. O adversário faz um lance que abre uma chance, e você acha a sequência que aproveita. Toque na peça e depois na casa, ou arraste a peça. Pular mostra a sequência inteira no tabuleiro, e os quadradinhos dos últimos puzzles abrem cada um de novo para você rever.</p>
 <p>Você começa com 800 de rating. Acertou, o rating sobe e os próximos ficam mais difíceis. Errou um lance ou pulou, ele desce e os próximos ficam mais fáceis. Só a primeira tentativa conta: errou uma vez e depois acertou, conta como erro. A dica marca a peça que se mexe e vale meio acerto. No começo o rating anda mais rápido, até chegar ao seu nível.</p>
-<p>São ${totalTreino} posições, de 400 a 3000 de dificuldade. Os puzzles que você já fez não voltam enquanto houver outros no seu nível. O rating e o histórico ficam guardados neste aparelho e aparecem no <a href="/dna">seu DNA</a>. Lá, no plano de treino, as posições em que você errou nas suas próprias partidas também viram exercícios como estes.</p>
+<p>São ${totalTreino} posições, de 400 a 3000 de dificuldade. Os puzzles que você já fez não voltam enquanto houver outros no seu nível. O rating e o histórico ficam guardados neste aparelho e aparecem no <a href="/dna">seu DNA</a>. Em <b>Suas posições</b>, no alto da página, os lances em que você errou nas suas próprias partidas viram exercícios como estes, saídos do plano de treino do DNA: acertou de primeira, a posição volta em 1, 3, 7 e 21 dias; errou, volta amanhã.</p>
 <p>As posições vêm da base aberta de puzzles do Lichess (domínio público) e cada lance foi conferido pelo motor de regras do Gambyte.</p></section>
 <aside class="ap-cta"><div><strong>Quer entender o tema primeiro?</strong><p>Os guias de tática explicam garfo, cravada, ataque descoberto e os padrões de mate, com diagramas.</p></div><a class="btn-ap btn-ap-solid" href="/aprender/#trilha">Ver os guias</a></aside>
 </main>
