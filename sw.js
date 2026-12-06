@@ -19,6 +19,15 @@ self.addEventListener('activate', e => {
   );
 });
 
+// fetch com prazo até chegar a resposta (o corpo, como o do motor, baixa sem prazo).
+function comPrazo(req, ms) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), ms);
+  const pedido = req.mode === 'navigate' ? req.url : req;
+  return fetch(pedido, { signal: ctl.signal })
+    .finally(() => clearTimeout(t));
+}
+
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || req.headers.has('range')) return;
@@ -28,9 +37,11 @@ self.addEventListener('fetch', e => {
     try {
       // Uma falha passageira (F5 seguido, rede piscando) não pode virar uma
       // página velha do cache: tenta de novo antes de usar a cópia guardada.
+      // Pedido que fica pendurado (muitos F5 seguidos) travava a página para
+      // sempre: com limite de tempo, cai na segunda tentativa e depois no cache.
       let resp;
-      try { resp = await fetch(req); }
-      catch (e1) { await new Promise(ok => setTimeout(ok, 350)); resp = await fetch(req); }
+      try { resp = await comPrazo(req, 8000); }
+      catch (e1) { await new Promise(ok => setTimeout(ok, 350)); resp = await comPrazo(req, 10000); }
       if (resp.ok && resp.type === 'basic') {
         const copia = resp.clone();
         // Páginas ficam guardadas sem o "?..." do endereço (uma cópia por página).

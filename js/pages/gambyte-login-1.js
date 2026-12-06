@@ -251,7 +251,7 @@ function init() {
   AuthSystem.onChange(renderSession);
 }
 
-document.addEventListener('DOMContentLoaded', init);
+
 
 /* ── Seu plano: status, próxima cobrança, trocar cartão e cancelar ── */
 const ATIVA = ['active', 'trialing', 'past_due'];
@@ -382,3 +382,6 @@ if (location.hash === '#plano') {
     setTimeout(() => document.getElementById('plano')?.scrollIntoView({ block: 'start' }), 80);
   });
 }
+
+// Roda já (o script fica no fim da página): não espera outros arquivos, como o menu.
+init();
