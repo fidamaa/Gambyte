@@ -16,7 +16,7 @@
 
   function iniciais(nome) { return (nome || '?').trim().charAt(0).toUpperCase(); }
   function avatar(c) {
-    return c.foto && /^https:\/\//.test(c.foto)
+    return c.foto && /^(https:\/\/|data:image\/)/.test(c.foto)
       ? `<img src="${esc(c.foto)}" alt="" referrerpolicy="no-referrer">`
       : esc(iniciais(c.nome || c.email));
   }

@@ -207,7 +207,7 @@ const AuthSystem = (() => {
       };
       if (lembrado) Object.assign(_session, lembrado);
       _notify();
-      _fotoDe(user).then(f => { if (f && _session && _session.uid === user.id && _session.foto !== f) { _session.foto = f; _notify(); } });
+      _fotoDe(user).then(f => { if (_session && _session.uid === user.id && (_session.foto || '') !== f) { _session.foto = f; _notify(); } });
       await _loadProfile(user.id);
       _watchPremium(user.id);
     } else {
@@ -219,8 +219,13 @@ const AuthSystem = (() => {
   // Foto do perfil: a do provedor de login, se houver; senão, a do Gravatar
   // ligada ao e-mail (o Gravatar recebe só o hash SHA-256 do e-mail). Sem
   // foto cadastrada, fica a inicial do nome.
+  // Foto escolhida na página da conta (pequena, guardada nos metadados) vem
+  // antes de tudo; '-' quer dizer "sem foto" (nem a do provedor, nem Gravatar).
+  const FOTO_DADOS = /^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/;
   async function _fotoDe(user) {
     const md = user.user_metadata || {};
+    if (md.foto === '-') return '';
+    if (typeof md.foto === 'string' && FOTO_DADOS.test(md.foto)) return md.foto;
     const direta = md.avatar_url || md.picture;
     if (typeof direta === 'string' && /^https:\/\//.test(direta)) return direta;
     if (!user.email || !(window.crypto && crypto.subtle)) return '';
@@ -314,6 +319,32 @@ const AuthSystem = (() => {
     }
   }
 
+  /** Troca a foto da conta: uma imagem pequena em data URL, ou '' para tirar. */
+  async function setFoto(dataUrl) {
+    if (!_session) return { ok: false, msg: 'Entre na sua conta primeiro.' };
+    if (dataUrl && (!FOTO_DADOS.test(dataUrl) || dataUrl.length > 12000)) return { ok: false, msg: 'Essa imagem não deu certo. Tente outra.' };
+    try {
+      const { data: res, error } = await supabaseClient.auth.updateUser({ data: { foto: dataUrl || '-' } });
+      if (error) return { ok: false, msg: _friendlyError(error) };
+      if (_session) { _session.foto = res && res.user ? await _fotoDe(res.user) : (dataUrl || ''); _notify(); }
+      return { ok: true };
+    } catch (err) { return { ok: false, msg: _friendlyError(err) }; }
+  }
+
+  /** Troca o nome mostrado na conta (perfil e metadados). */
+  async function setNome(nome) {
+    if (!_session) return { ok: false, msg: 'Entre na sua conta primeiro.' };
+    nome = String(nome || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+    if (nome.length < 2) return { ok: false, msg: 'Escreva um nome com pelo menos 2 letras.' };
+    try {
+      const { error } = await supabaseClient.from('profiles').update({ name: nome }).eq('id', _session.uid);
+      if (error) return { ok: false, msg: _friendlyError(error) };
+      await supabaseClient.auth.updateUser({ data: { name: nome } });
+      if (_session) { _session.name = nome; _notify(); }
+      return { ok: true };
+    } catch (err) { return { ok: false, msg: _friendlyError(err) }; }
+  }
+
   function currentSession() { return _session; }
   function isPremium() { return !!(_session && activePremium({ premium: _session.premium, proximo_vencimento: _session.expiresAt })); }
 
@@ -366,7 +397,7 @@ const AuthSystem = (() => {
   }
 
   return {
-    register, login, logout, currentSession, isPremium, setLinkedAccounts,
+    register, login, logout, currentSession, isPremium, setLinkedAccounts, setFoto, setNome,
     contasSalvas, esquecerConta, linkDeAcesso, esqueciSenha, confirmarCodigo, reenviarCadastro, novaSenha,
     onChange, isReady, escapeHTML, abrirStripe, sincronizarStripe, apagarConta, mascararEmail, nomeVisivel,
   };

@@ -128,10 +128,17 @@ function renderSession(sess) {
     document.getElementById('auth-forms').style.display = 'none';
     const panel = document.getElementById('logged-in-panel');
     panel.classList.add('visible');
+    document.body.classList.add('logado');
     const initials = (sess.name||sess.email).charAt(0).toUpperCase();
     const av = document.getElementById('li-avatar');
-    av.textContent = initials;
-    if (sess.foto) { const img = new Image(); img.alt = ''; img.referrerPolicy = 'no-referrer'; img.onload = () => { av.textContent = ''; av.appendChild(img); av.classList.add('com-foto'); }; img.src = sess.foto; }
+    const atual = av.querySelector('img');
+    if (!sess.foto || !atual || atual.src !== sess.foto) {
+      av.textContent = initials; av.classList.remove('com-foto');
+      if (sess.foto) { const img = new Image(); img.alt = ''; img.referrerPolicy = 'no-referrer'; img.onload = () => { av.textContent = ''; av.appendChild(img); av.classList.add('com-foto'); }; img.src = sess.foto; }
+    }
+    document.getElementById('av-remover').hidden = !sess.foto;
+    document.getElementById('li-selo').hidden = !AuthSystem.isPremium();
+    document.getElementById('li-selo').className = 'plano-selo' + (AuthSystem.isPremium() ? ' pro' : '');
     document.getElementById('li-name').textContent   = sess.name || 'Usuário';
     document.getElementById('li-email').textContent  = AuthSystem.mascararEmail(sess.email);
     document.title = 'Minha conta — Gambyte';
@@ -140,8 +147,75 @@ function renderSession(sess) {
     document.getElementById('auth-tabs').style.display  = '';
     document.getElementById('auth-forms').style.display = '';
     document.getElementById('logged-in-panel').classList.remove('visible');
+    document.body.classList.remove('logado');
   }
 }
+
+/* ── Perfil: foto e nome ── */
+function notaPerfil(msg, erro) {
+  const n = document.getElementById('perfil-nota');
+  n.hidden = !msg; n.textContent = msg || ''; n.className = 'plano-nota' + (erro ? ' erro' : '');
+}
+// Recorta o meio da imagem num quadrado de 128px e comprime em JPEG: a foto
+// fica nos metadados da conta, então precisa ser pequena (poucos KB).
+function fotoPequena(arquivo) {
+  return new Promise((ok, falha) => {
+    const url = URL.createObjectURL(arquivo), img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const L = 128, c = document.createElement('canvas'); c.width = c.height = L;
+      const lado = Math.min(img.naturalWidth, img.naturalHeight);
+      const g = c.getContext('2d');
+      g.fillStyle = '#0c1013'; g.fillRect(0, 0, L, L);
+      g.drawImage(img, (img.naturalWidth - lado) / 2, (img.naturalHeight - lado) / 2, lado, lado, 0, 0, L, L);
+      let q = .82, dados = c.toDataURL('image/jpeg', q);
+      while (dados.length > 11000 && q > .35) { q -= .1; dados = c.toDataURL('image/jpeg', q); }
+      ok(dados);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); falha(); };
+    img.src = url;
+  });
+}
+(function perfil() {
+  const $ = id => document.getElementById(id);
+  const arq = $('av-arquivo'), av = $('li-avatar');
+  const escolher = () => arq.click();
+  av.addEventListener('click', escolher);
+  $('av-trocar').addEventListener('click', escolher);
+  arq.addEventListener('change', async () => {
+    const f = arq.files && arq.files[0];
+    arq.value = '';
+    if (!f) return;
+    if (!/^image\//.test(f.type)) { notaPerfil('Escolha um arquivo de imagem (JPG, PNG ou WebP).', true); return; }
+    av.classList.add('enviando'); notaPerfil('Salvando a foto…');
+    let dados;
+    try { dados = await fotoPequena(f); } catch (e) { av.classList.remove('enviando'); notaPerfil('Não consegui abrir essa imagem. Tente outra.', true); return; }
+    const r = await AuthSystem.setFoto(dados);
+    av.classList.remove('enviando');
+    notaPerfil(r.ok ? '' : r.msg, !r.ok);
+    if (r.ok) showToast('Foto atualizada.', 'success');
+  });
+  $('av-remover').addEventListener('click', async () => {
+    notaPerfil('Tirando a foto…');
+    const r = await AuthSystem.setFoto('');
+    notaPerfil(r.ok ? '' : r.msg, !r.ok);
+    if (r.ok) showToast('Foto removida.', 'success');
+  });
+  const form = $('nome-form'), campo = $('nome-campo');
+  $('nome-editar').addEventListener('click', () => {
+    const s = AuthSystem.currentSession();
+    form.hidden = false; campo.value = (s && s.name && !/•/.test(s.name)) ? s.name : ''; campo.focus();
+  });
+  $('nome-cancelar').addEventListener('click', () => { form.hidden = true; notaPerfil(''); });
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const b = form.querySelector('[type=submit]'); b.disabled = true;
+    const r = await AuthSystem.setNome(campo.value);
+    b.disabled = false;
+    if (r.ok) { form.hidden = true; notaPerfil(''); showToast('Nome atualizado.', 'success'); }
+    else notaPerfil(r.msg, true);
+  });
+})();
 
 function init() {
   // onChange já dispara uma vez com o estado atual (mesmo antes do

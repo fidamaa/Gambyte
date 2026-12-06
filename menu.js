@@ -63,7 +63,7 @@
     const meio = (n, e) => { const l = String(e || '').split('@')[0]; return n && n !== l ? n : (l ? l.slice(0, l.length > 3 ? 3 : 1) + '•••' : ''); };
     let nome = user ? (meio((cache && cache.nome) || (user.user_metadata && user.user_metadata.name), user.email) || 'Minha conta') : null;
     let pro = !!(user && cache && cache.pro);
-    let foto = user && cache && /^https:\/\//.test(cache.foto || '') ? cache.foto : '';
+    let foto = user && cache && /^(https:\/\/|data:image\/)/.test(cache.foto || '') ? cache.foto : '';
     // No analisador e na página do Pro o AuthSystem sabe mais (e na hora).
     try {
       if (typeof AuthSystem !== 'undefined' && AuthSystem.currentSession) {
@@ -443,7 +443,7 @@
   // Feedback do site (botão no canto), em todas as páginas.
   function carregarFeedback() {
     if (document.querySelector('script[src^="/feedback.js"]')) return;
-    const sc = document.createElement('script'); sc.src = '/feedback.js?v=1'; sc.defer = true; document.head.appendChild(sc);
+    const sc = document.createElement('script'); sc.src = '/feedback.js?v=2'; sc.defer = true; document.head.appendChild(sc);
   }
 
   // Fundo vivo: luz atrás das caixas e lanterna do mouse na grade (fundo-vivo.js)

@@ -869,7 +869,7 @@
     try { perfil = JSON.parse(localStorage.getItem('gambyte_perfil') || 'null'); } catch (e) { /* ok */ }
     if (!perfil) return;
     if (perfil.nome) $('jg-nome-voce').textContent = perfil.nome.split(' ')[0];
-    if (perfil.foto && /^https:\/\//.test(perfil.foto)) {
+    if (perfil.foto && /^(https:\/\/|data:image\/)/.test(perfil.foto)) {
       const av = $('jg-av-voce'), img = new Image();
       img.alt = ''; img.referrerPolicy = 'no-referrer';
       img.onload = () => { av.textContent = ''; av.appendChild(img); av.classList.add('com-foto'); };

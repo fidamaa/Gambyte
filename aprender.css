@@ -711,6 +711,7 @@ html.pz-montou body{transition:opacity .16s ease-out}
 .pzp-modos{display:inline-flex;gap:2px;margin:0 0 14px;padding:4px;border-radius:12px;border:1px solid var(--info-line);background:rgba(255,255,255,.02)}
 .pzp-modos button{border:0;background:none;color:#a9b8b3;font:500 14.5px/1 'Outfit',sans-serif;padding:10px 16px;border-radius:9px;cursor:pointer}
 .pzp-modos button:hover{color:var(--info-text)}
+.pzp-modos~.pzp-palco,.pzp-modos~.pzp-pos{margin-top:4px}
 .pzp-modos button[aria-pressed="true"]{color:#f3f7f5;background:rgba(63,214,154,.12);box-shadow:inset 0 -2px 0 #3fd69a}
 .pzp-modos button:focus-visible{outline:2px solid #8ff0c4;outline-offset:1px}
 .pzp-palco[hidden],.pzp-pos[hidden]{display:none}
