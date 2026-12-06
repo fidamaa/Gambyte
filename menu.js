@@ -538,55 +538,28 @@
     });
   }
 
-  // Fita: entre as 5 páginas principais a tela rola reto de lado, como uma
-  // câmera indo de um monitor ao do lado. A página que sai e a que chega são
-  // as de verdade (View Transition do navegador, regras em site-info.css);
-  // as páginas do meio, se houver, passam como fotos (img/fita) antes da troca.
-  // shortcut: as fotos são do site sem login; tirar de novo se o visual dessas páginas mudar.
-  const FITA = ['analisar', 'puzzles', 'jogar', 'dna', 'biblioteca'];
-  const FITA_VAO = 12, FITA_PASSO = 420;   // ms por página no caminho
-  const fitaTipo = () => (innerWidth <= 900 ? 'cel' : 'pc');
-  const fitaFoto = i => `/img/fita/${FITA[i]}-${fitaTipo()}.jpg`;
+  // Fita: entre as 5 páginas principais a tela rola reto de lado, de uma página
+  // direto para a outra, como uma câmera indo de um monitor ao do lado.
+  // No clique a página atual já começa a sair e o navegador busca a próxima;
+  // quando ela está pronta, a View Transition (site-info.css) leva o resto da
+  // atual para fora e traz a nova. Internet lenta: a atual sai, fica o fundo, e
+  // a nova entra quando carregar.
+  const FITA_MS = 420;
   const fitaPode = () => 'onpagereveal' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const fitaImgs = {};
-  function fitaCarregar() {   // só as do meio (Puzzles, Jogar, DNA)
-    if (!fitaPode() || posicao(location.pathname) < 0 || posicao(location.pathname) > 4) return;
-    for (const i of [1, 2, 3]) { const im = new Image(); im.src = fitaFoto(i); im.decode().catch(() => {}); fitaImgs[im.src] = im; }
-  }
   function fita(de, para, u) {
     if (!fitaPode() || de < 0 || de > 4 || para < 0 || para > 4 || de === para) return false;
     if (u.pathname !== PAGINAS[para].href) return false;   // só a página principal (não os artigos)
-    const n = Math.abs(para - de), dir = para > de ? 1 : -1;
-    let meio = n > 1;
-    for (let k = 1; meio && k < n; k++) {
-      const im = fitaImgs[new URL(fitaFoto(de + dir * k), location.href).href];
-      if (!im || !im.complete || !im.naturalWidth) meio = false;   // foto não chegou: vai direto à página
-    }
-    fitaPilula(para, meio ? FITA_PASSO * (n - 1) : 0);
-    try { sessionStorage.setItem('gambyte_fita', JSON.stringify({ id: PAGINAS[para].id, t: Date.now(), volta: dir < 0, meio })); } catch (er) { /* ok */ }
-    if (!meio) { location.href = u.href; return true; }
-    // Páginas do meio: a de verdade sai e as fotos passam, acelerando; a última
-    // foto fica no lugar e a View Transition leva dela para a página nova.
-    const passo = document.documentElement.clientWidth + FITA_VAO;
-    const camada = document.createElement('div');
-    camada.className = 'fita-camada';
-    for (let k = 1; k < n; k++) {
-      const q = document.createElement('div');
-      q.className = 'fita-quadro';
-      q.style.cssText = `left:${dir * k * passo}px;background-image:url(${fitaFoto(de + dir * k)})` + (fitaTipo() === 'cel' ? ';background-size:100% auto' : '');
-      camada.append(q);
-    }
-    document.body.append(camada);
-    const opc = { duration: FITA_PASSO * (n - 1), easing: 'cubic-bezier(.5,0,.8,.8)', fill: 'forwards' };
-    const ate = [{ transform: 'translateX(0)' }, { transform: `translateX(${-dir * (n - 1) * passo}px)` }];
-    const anims = [camada.animate(ate, opc)];
-    for (const el of document.querySelectorAll('body>:is(main,.container,.auth-container,.info-footer,#abertura)')) anims.push(el.animate(ate, opc));
-    anims[0].finished.then(() => { location.href = u.href; }).catch(() => {});
-    addEventListener('pageshow', () => { anims.forEach(a => a.cancel()); camada.remove(); }, { once: true });   // voltou pelo navegador
+    const dir = para > de ? 1 : -1;
+    try { sessionStorage.setItem('gambyte_fita', JSON.stringify({ id: PAGINAS[para].id, t: Date.now(), volta: dir < 0 })); } catch (er) { /* ok */ }
+    const ate = [{ transform: 'translateX(0)' }, { transform: `translateX(${-dir * (document.documentElement.clientWidth + 12)}px)` }];
+    const anims = [...document.querySelectorAll('body>:is(main,.container,.auth-container,.info-footer,#abertura)')]
+      .map(el => el.animate(ate, { duration: FITA_MS, easing: 'cubic-bezier(.45,0,.85,.55)', fill: 'forwards' }));
+    fitaPilula(para);
+    addEventListener('pageshow', () => anims.forEach(a => a.cancel()), { once: true });   // voltou pelo navegador
+    location.href = u.href;
     return true;
   }
-  function fitaPilula(para, dur) {   // a pílula do menu anda junto com as fotos (no fim, a View Transition)
-    if (!dur) return;
+  function fitaPilula(para) {   // a pílula do menu vai junto com a página
     const links = document.querySelector('.info-links');
     const pil = links && links.querySelector('.nav-pilula');
     const alvo = links && [...links.querySelectorAll(':scope > a')].find(a => { try { return idDe(new URL(a.href, location.href).pathname) === PAGINAS[para].id; } catch (e) { return false; } });
@@ -595,7 +568,7 @@
     alvo.prepend(pil);
     const nova = pil.getBoundingClientRect();
     pil.animate([{ left: (velha.left - nova.left) + 'px', right: (nova.right - velha.right) + 'px' }, { left: '0px', right: '0px' }],
-      { duration: dur, easing: 'cubic-bezier(.65,0,.35,1)' });
+      { duration: FITA_MS, easing: 'cubic-bezier(.65,0,.35,1)' });
   }
   // Chegou pela fita: marca o html antes da primeira pintura (a View Transition lê isso).
   function fitaChegada() {
@@ -603,19 +576,18 @@
     try { v = JSON.parse(sessionStorage.getItem('gambyte_fita') || 'null'); sessionStorage.removeItem('gambyte_fita'); } catch (e) { /* ok */ }
     if (!v || v.id !== atual || Date.now() - v.t > 8000 || !fitaPode()) return;
     const h = document.documentElement.classList, b = document.body.classList;
-    h.add('fita-vt', v.meio ? 'fita-meio' : 'fita-direto');
+    h.add('fita-vt');
     if (v.volta) h.add('fita-volta');
     // Página que monta escondida (tabuleiro, DNA): segue com a entrada de sempre quando ficar pronta.
     const segura = h.contains('montando') || h.contains('pz-montando') || b.contains('dna-carregando') || (b.contains('jogar-page') && !b.contains('jg-pronto'));
     if (!segura) h.add('fita-chegou');
     addEventListener('pagereveal', e => {
-      if (e.viewTransition) e.viewTransition.finished.finally(() => h.remove('fita-vt', 'fita-meio', 'fita-direto', 'fita-volta'));
-      else h.remove('fita-vt', 'fita-meio', 'fita-direto', 'fita-volta');
+      if (e.viewTransition) e.viewTransition.finished.finally(() => h.remove('fita-vt', 'fita-volta'));
+      else h.remove('fita-vt', 'fita-volta');
     }, { once: true });
   }
 
-  function iniciar() { montarPular(); montar(); perfil(); seguirConta(); montarInstalar(); carregarFeedback(); carregarFundo(); trocaDePagina(); carregarSons();
-    if (document.readyState === 'complete') setTimeout(fitaCarregar, 600); else addEventListener('load', () => setTimeout(fitaCarregar, 600), { once: true }); }
+  function iniciar() { montarPular(); montar(); perfil(); seguirConta(); montarInstalar(); carregarFeedback(); carregarFundo(); trocaDePagina(); carregarSons(); }
   // O menu.js vem logo depois do </nav>: a barra fica pronta antes da primeira pintura.
   if (document.querySelector('body > .info-nav')) { montar(); perfil(); }
   // Veio de um item à direita no menu: entra pela esquerda (antes da primeira pintura).
