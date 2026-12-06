@@ -227,7 +227,9 @@
   /* ── Puzzle ─────────────────────────────────────────────────────────
      d = { f: FEN inicial, m: [lances UCI], o: true se o 1º lance é do
      adversário (puzzles de partidas reais: o lance dele cria a chance) }
-     op = { dica: mostra o botão Dica, aoErrar(), aoTerminar({acertou, limpo}) } */
+     op = { dica: mostra o botão Dica, aoErrar(), aoTerminar({acertou, limpo}),
+            inicio: texto enquanto o 1º lance (d.o) é jogado,
+            aceitar(uci, k): outro lance que também vale (encerra o puzzle) } */
   function Puzzle(raiz, d, op) {
     op = op || {};
     const tab = raiz.querySelector('.tab');
@@ -295,13 +297,14 @@
       let uci = de + para;
       if (/[Pp]/.test(p) && /[18]$/.test(para)) uci += sol.slice(0, 4) === uci && sol[4] ? sol[4] : 'q';
       const depois = jogar(fen, uci);
-      const certo = uci === sol || (depois && ehMate(depois));
+      const outro = uci !== sol && !!depois && !ehMate(depois) && !!op.aceitar && op.aceitar(uci, k);
+      const certo = uci === sol || (depois && ehMate(depois)) || outro;
       if (certo) {
         mostrar(depois, !arrastado);
         ultimo(uci);
         marcas('certo', [para]);
         k++;
-        if (k >= m.length || ehMate(depois)) { terminar(true); return; }
+        if (k >= m.length || ehMate(depois) || outro) { terminar(true); return; }
         travado = true;
         msg('Isso!', 'ok');
         espera(550, () => { marcas('certo'); adversario(() => suaVez(false)); });
@@ -352,7 +355,7 @@
       if (explEl) explEl.hidden = true;
       bts.querySelectorAll('[data-acao="dica"],[data-acao="resposta"]').forEach(b => { b.hidden = false; });
       bts.querySelector('[data-acao="recomecar"]').hidden = true;
-      if (o) { msg('O adversário joga…'); espera(600, () => adversario(() => suaVez(true))); }
+      if (o) { msg(op.inicio || 'O adversário joga…'); espera(600, () => adversario(() => suaVez(true))); }
       else suaVez(true);
     }
     bts.addEventListener('click', e => {

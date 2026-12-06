@@ -44,4 +44,23 @@ caso('custo pela curva de Expected Points', () => {
   assert.ok(Math.abs(T.custoDe({ bestEval: 0, evalAfter: -300 }) - 0.25) < 0.01);
   assert.strictEqual(T.custoDe({ isBook: true, bestEval: 0, evalAfter: -300 }), 0);
 });
+caso('tendência só com diferença maior que o acaso', () => {
+  assert.strictEqual(T.comparaTaxa(3, 300, 1, 300).sinal, 0);      // poucos erros: não afirma
+  assert.strictEqual(T.comparaTaxa(30, 600, 28, 600).sinal, 0);    // diferença pequena
+  assert.strictEqual(T.comparaTaxa(40, 600, 12, 600).sinal, -1);   // caiu de verdade
+  assert.strictEqual(T.comparaTaxa(10, 600, 35, 600).sinal, 1);
+});
+caso('explicação diz quem ataca e que não há defesa', () => {
+  const fen = 'rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 2';
+  const txt = T.explicar({ f: fen, j: 'f3d4', s: 'Nd4', m: 'b1c3', r: ['e5d4'], t: ['pecas', 'moveu'], e: 30, a: -300 });
+  assert.ok(/onde o peão de e5 ataca/.test(txt) && /nenhuma peça sua defende/.test(txt), txt);
+});
+caso('peça deixada sem defesa vira exercício pelo lado do adversário', () => {
+  global.window = { GambytePuzzle: { jogar: (f, u) => { try { return depois(f, u); } catch (e) { return null; } }, ehMate: () => false } };
+  const fen = 'rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 2';
+  const pz = T.exercicio({ f: fen, j: 'f3d4', s: 'Nd4', m: 'b1c3', r: ['e5d4'], t: ['pecas', 'moveu'], l: 0.2, u: 0 });
+  assert.deepStrictEqual([pz.tipo, pz.o, pz.m, pz.alvo], ['adv', true, ['f3d4', 'e5d4'], 'd4']);
+  // posicional sem padrão concreto não vira exercício
+  assert.strictEqual(T.exercicio({ f: fen, j: 'a2a3', m: 'b1c3', t: ['plano', ''], l: 0.2, u: 1 }), null);
+});
 console.log(n + ' casos ok');

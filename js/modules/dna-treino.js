@@ -230,14 +230,18 @@ const DNATreino = (() => {
     return alvos.length >= 2 ? alvos.map(([r, c]) => nomeCasa(r, c)) : [];
   }
   // A resposta do adversário é um garfo, uma cravada/espeto ou um ataque descoberto?
-  function golpeDaResposta(st1, u, meuBranco) {
+  const golpeDaResposta = (st1, u, meuBranco) => { const g = golpeInfo(st1, u, meuBranco); return g ? g.tipo : null; };
+  // O mesmo, com as casas envolvidas (para a explicação):
+  // garfo {alvos}, cravada/espeto {frente, atras}, descoberto {de, alvo}
+  function golpeInfo(st1, u, meuBranco) {
     if (!u) return null;
     const st2 = aplicar(st1, u);
     if (!st2) return null;
     const b1 = st1.board, b2 = st2.board;
     const [tr, tc] = rc(u.slice(2, 4)), atac = b2[tr][tc];
     if (!atac) return null;
-    if (alvosGarfo(st1, u).length) return 'garfo';
+    const alvos = alvosGarfo(st1, u);
+    if (alvos.length) return { tipo: 'garfo', alvos };
     // Cravada / espeto: numa linha da peça que chegou, uma peça minha e,
     // atrás dela, outra minha mais valiosa (cravada) ou menos (espeto).
     const t = atac.toLowerCase();
@@ -248,10 +252,11 @@ const DNATreino = (() => {
           const p = b2[r][c];
           if (p) {
             if (ehBranca(p) !== meuBranco) break;
-            if (!a) a = p;
+            if (!a) a = [r, c, p];
             else {
-              if (val(p) > val(a) && val(a) >= 300) return 'cravada';
-              if (val(a) > val(p) && val(a) >= 500 && val(p) >= 300) return 'espeto';
+              const info = { frente: nomeCasa(a[0], a[1]), atras: nomeCasa(r, c) };
+              if (val(p) > val(a[2]) && val(a[2]) >= 300) return Object.assign({ tipo: 'cravada' }, info);
+              if (val(a[2]) > val(p) && val(a[2]) >= 500 && val(p) >= 300) return Object.assign({ tipo: 'espeto' }, info);
               break;
             }
           }
@@ -269,9 +274,9 @@ const DNATreino = (() => {
       for (const [r, c] of ataques(b2, i, j)) {
         const alvo = b2[r][c];
         if (!alvo || ehBranca(alvo) !== meuBranco || antes.has(r + ',' + c)) continue;
-        if (alvo.toLowerCase() === 'k' || val(alvo) >= 500) {
+        if (alvo.toLowerCase() === 'k' || (val(alvo) >= 500 && (val(alvo) > val(p) || !atacantes(b2, r, c, meuBranco).length))) {
           // a linha passava pela casa que ficou vazia
-          if (entre(i, j, r, c, fr, fc)) return 'descoberto';
+          if (entre(i, j, r, c, fr, fc)) return { tipo: 'descoberto', de: nomeCasa(i, j), alvo: nomeCasa(r, c) };
         }
       }
     }
@@ -433,13 +438,13 @@ const DNATreino = (() => {
     const [causa, sub] = d.t || [];
     const peca = sq => { const b = st1 && st1.board; if (!b || !sq) return ''; const [r, c] = rc(sq); const p = b[r][c]; return p ? NOME_PECA[p.toLowerCase()] + ' de ' + sq : ''; };
     // primeira peça minha capturada na linha do adversário (o peão, se o caso é de peão)
-    let capt = '', captLance = '';
+    let capt = '', captLance = '', captSq = '';
     if (st1 && d.r) {
       let st = st1;
       for (const u of d.r.slice(0, 5)) {
         const [r, c] = rc(u.slice(2, 4)), alvo = st.board[r][c];
         if (alvo && ehBranca(alvo) === meuBranco && (st.turn === 'w') !== meuBranco && (sub !== 'peao' || alvo.toLowerCase() === 'p')) {
-          capt = NOME_PECA[alvo.toLowerCase()] + ' de ' + u.slice(2, 4);
+          capt = NOME_PECA[alvo.toLowerCase()] + ' de ' + u.slice(2, 4); captSq = u.slice(2, 4);
           try { captLance = sanPt(PGNParser.uciToSan(st, u)); } catch (e) { captLance = ''; }
           break;
         }
@@ -447,23 +452,64 @@ const DNATreino = (() => {
       }
     }
     const fimMelhor = ` O melhor era ${melhor}.`;
+    // O porquê: quem defendia, quem atacava, o que estava na linha
+    const nomeEm = (b, sq) => { if (!b || !sq) return ''; const [r, c] = rc(sq); const p = b[r][c]; return p ? NOME_PECA[p.toLowerCase()] + ' de ' + sq : ''; };
+    const menorAtac = (b, sq, brancas) => { const [r, c] = rc(sq); const at = atacantes(b, r, c, brancas).sort((x, y) => val(x.p) - val(y.p)); return at[0] ? nomeCasa(at[0].r, at[0].c) : ''; };
+    const ataca = (b, de, sq) => { const [r, c] = rc(orig), [x, y] = rc(sq); return ataques(b, r, c).some(([i, j]) => i === x && j === y); };
+    const b0 = st0 && st0.board, b1 = st1 && st1.board;
+    const doNome = n => String(n || '').replace(/^o /, 'do ').replace(/^a /, 'da ');
+    const ga = (b, sq) => { if (!b || !sq) return 'o'; const [r, c] = rc(sq); return /[qr]/i.test(b[r][c] || '') ? 'a' : 'o'; };
+    const orig = d.j && d.j.slice(0, 2), para = d.j && d.j.slice(2, 4);
+    // a peça que eu mexi defendia a que caiu?
+    const saiuDaDefesa = () => captSq && b0 && b1 && b0[rc(orig)[0]][rc(orig)[1]] && ataca(b0, orig, captSq) && !ataca(b1, para, captSq)
+      ? `${cap(nomeEm(b0, orig))} defendia ${capt}; com ${jog} ${b0[rc(orig)[0]][rc(orig)[1]].toLowerCase() === 'q' || b0[rc(orig)[0]][rc(orig)[1]].toLowerCase() === 'r' ? 'ela' : 'ele'} saiu da defesa e o adversário captura com ${captLance || resp}.` : '';
     if (causa === 'pecas') {
-      if (sub === 'moveu') return `Você jogou ${jog} e a peça ficou sem defesa: o adversário captura com ${resp}.${fimMelhor}`;
+      if (sub === 'moveu' && b1 && para) {
+        const [r, c] = rc(para);
+        const quem = nomeEm(b1, para), at = menorAtac(b1, para, !meuBranco);
+        const defendida = atacantes(b1, r, c, meuBranco).length > 0;
+        if (at && !defendida) return `Você levou ${quem.replace(/ de \w\d$/, '')} para ${para}, onde ${nomeEm(b1, at)} ataca e nenhuma peça sua defende: o adversário captura com ${resp}.${fimMelhor}`;
+        if (at) return `Em ${para}, ${quem.replace(/ de \w\d$/, '')} fica sob ataque ${doNome(nomeEm(b1, at))}, que vale menos: mesmo com defesa, a troca perde material (${resp}).${fimMelhor}`;
+        return `Você jogou ${jog} e a peça ficou sem defesa: o adversário captura com ${resp}.${fimMelhor}`;
+      }
+      if (sub === 'ameaca' && captSq && b0) {
+        const at = menorAtac(b0, captSq, !meuBranco);
+        if (at) return `${cap(capt)} já estava sob ataque ${doNome(nomeEm(b0, at))}, e ${jog} não resolveu: o adversário captura com ${captLance || resp}.${fimMelhor}`;
+      }
+      const porque = saiuDaDefesa();
+      if (porque) return porque + fimMelhor;
       if (sub === 'peao') return `Depois de ${jog}, ${capt || 'um peão seu'} ficou sem defesa${captLance ? ' (' + captLance + ')' : ''}.${fimMelhor}`;
       if (sub === 'ameaca') return `${cap(capt) || 'Uma peça sua'} já estava sob ataque e ${jog} não resolveu: o adversário captura com ${resp}.${fimMelhor}`;
       return `${jog} deixou ${capt || 'uma peça'} sem defesa: o adversário responde ${resp}.${fimMelhor}`;
     }
     if (causa === 'troca' && sub === 'peca-errada') return `Você capturou com ${jog}, mas a captura certa era ${melhor}: a outra peça fica melhor depois da troca (${linhaTxt(fen, d.pv, 3)}).`;
-    if (causa === 'troca') return `A troca com ${jog} saiu cara: ${linhaTxt(fen1, d.r, 3)} e você fica com menos material.${fimMelhor}`;
-    if (causa === 'golpe') {
-      if (sub === 'garfo' && st1 && d.r && d.r[0]) {
-        const st2 = aplicar(st1, d.r[0]);
-        const nomes = alvosGarfo(st1, d.r[0]).map(sq => { const [r, c] = rc(sq); return NOME_PECA_S[st2.board[r][c].toLowerCase()]; });
-        if (nomes.length >= 2) return `Depois de ${jog}, o adversário tinha ${resp}, um garfo: ataca ${nomes.slice(0, -1).join(', ')} e ${nomes[nomes.length - 1]} ao mesmo tempo.${fimMelhor}`;
+    if (causa === 'troca') {
+      if (b0 && b1 && para) {
+        const [r, c] = rc(para), minha = b0[rc(orig)[0]][rc(orig)[1]], tomada = b0[r][c];
+        const defensores = atacantes(b1, r, c, !meuBranco).length;
+        if (minha && tomada && defensores && val(minha) > val(tomada)) return `Você capturou ${NOME_PECA[tomada.toLowerCase()]} (vale ${val(tomada) / 100}) com ${NOME_PECA[minha.toLowerCase()]} (vale ${val(minha) / 100}), e ${para} estava defendida: na recaptura você entrega mais do que ganhou (${linhaTxt(fen1, d.r, 3)}).${fimMelhor}`;
+        const meus = atacantes(b0, r, c, meuBranco).length, deles = atacantes(b0, r, c, !meuBranco).length;
+        if (deles >= meus && deles) return `Em ${para} eram ${meus} ${meus === 1 ? 'peça sua' : 'peças suas'} contra ${deles} ${deles === 1 ? 'defensor' : 'defensores'}: quem tem a última captura ganha a troca (${linhaTxt(fen1, d.r, 3)}).${fimMelhor}`;
       }
+      return `A troca com ${jog} saiu cara: ${linhaTxt(fen1, d.r, 3)} e você fica com menos material.${fimMelhor}`;
+    }
+    if (causa === 'golpe') {
+      const gi = st1 && d.r && d.r[0] ? golpeInfo(st1, d.r[0], meuBranco) : null;
+      const st2 = gi && aplicar(st1, d.r[0]), b2 = st2 && st2.board;
+      if (gi && gi.tipo === 'garfo' && b2) {
+        const nomes = gi.alvos.map(sq => { const [r, c] = rc(sq); return NOME_PECA_S[b2[r][c].toLowerCase()]; });
+        const comRei = nomes.indexOf('rei') >= 0;
+        return `Depois de ${jog}, o adversário tinha ${resp}, um garfo: ataca ${nomes.slice(0, -1).join(', ')} e ${nomes[nomes.length - 1]} ao mesmo tempo${comRei ? '; o rei tem que sair do xeque e a outra peça cai' : ', e só dá para salvar uma'}.${fimMelhor}`;
+      }
+      if (gi && gi.tipo === 'cravada' && b2) return `Depois de ${jog}, o adversário tinha ${resp}, uma cravada: ${nomeEm(b2, gi.frente)} fica cravad${ga(b2, gi.frente)} na frente ${doNome(nomeEm(b2, gi.atras))}${capt ? ', e cai ' + capt : ''}.${fimMelhor}`;
+      if (gi && gi.tipo === 'espeto' && b2) return `Depois de ${jog}, o adversário tinha ${resp}, um espeto: ataca ${nomeEm(b2, gi.frente)} e, quando ${ga(b2, gi.frente) === 'a' ? 'ela' : 'ele'} sair, cai ${nomeEm(b2, gi.atras)}, que está atrás na mesma linha.${fimMelhor}`;
+      if (gi && gi.tipo === 'descoberto' && b2) return `Depois de ${jog}, o adversário tinha ${resp}: a peça sai da frente e ${nomeEm(b2, gi.de)} passa a atacar ${nomeEm(b2, gi.alvo)}, um ataque descoberto${capt ? '; cai ' + capt : ''}.${fimMelhor}`;
       const g = { garfo: 'um garfo', cravada: 'uma cravada', espeto: 'um espeto', descoberto: 'um ataque descoberto' }[sub];
       if (g) return `Depois de ${jog}, o adversário tinha ${resp}, ${g}${capt ? ', e cai ' + capt : ''}.${fimMelhor}`;
-      return `${jog} permitiu uma combinação: ${linhaTxt(fen1, d.r, 4)}${capt ? ', e cai ' + capt : ''}.${fimMelhor}`;
+      // numa combinação a 1ª peça que cai pode ser só uma troca: diz o saldo no fim
+      const perda = fen1 ? saldoNaLinha(fen1, d.r, meuBranco, 8).perda : 0;
+      const q = perda >= 800 ? 'a dama' : perda >= 450 ? 'uma torre' : perda >= 250 ? 'uma peça' : perda >= 200 ? 'dois peões' : perda >= 100 ? 'um peão' : '';
+      return `${jog} permitiu uma combinação: ${linhaTxt(fen1, d.r, 4)}${q ? ', e no fim você fica com ' + q + ' a menos' : ''}.${fimMelhor}`;
     }
     if (causa === 'rei') {
       if (sub === 'mate') return `${jog} permitiu mate. A linha do adversário: ${linhaTxt(fen1, d.r, 5)}.${fimMelhor}`;
@@ -471,6 +517,24 @@ const DNATreino = (() => {
     }
     if (causa === 'perdido') {
       if (sub === 'mate' && (!d.pv || d.pv.length <= 1 || /#/.test(melhor))) return `Você tinha ${melhor}, mate em um lance, e jogou ${jog}.`;
+      if (sub === 'solta' && b0 && d.m) {
+        const alvo = nomeEm(b0, d.m.slice(2, 4));
+        const def = atacantes(b0, rc(d.m.slice(2, 4))[0], rc(d.m.slice(2, 4))[1], !meuBranco).length;
+        if (alvo) return `Você tinha ${melhor}: ${alvo} do adversário ${def ? 'só tinha defesa contra uma peça que vale mais que a sua' : 'estava sem defesa'}. Você jogou ${jog}.`;
+      }
+      if (sub === 'garfo' && st0 && d.pv) {
+        let st = st0;
+        for (let i = 0; i < Math.min(d.pv.length, 5) && st; i++) {
+          const al = i % 2 === 0 ? alvosGarfo(st, d.pv[i]) : [];
+          if (al.length) {
+            const st2 = aplicar(st, d.pv[i]);
+            const nomes = al.map(sq => { const [r, c] = rc(sq); return NOME_PECA_S[st2.board[r][c].toLowerCase()]; });
+            const lanceG = sanDe(PGNParser.boardToFen(st), d.pv[i]);
+            return `Você tinha ${i ? linhaTxt(fen, d.pv, i + 1) : melhor}: ${lanceG} ataca ${nomes.slice(0, -1).join(', ')} e ${nomes[nomes.length - 1]} ao mesmo tempo, um garfo. Você jogou ${jog}.`;
+          }
+          st = aplicar(st, d.pv[i]);
+        }
+      }
       const g = { mate: 'que leva a mate', garfo: 'um garfo', solta: 'que ganha uma peça solta', promocao: 'que promove o peão', ganho: 'que ganha material' }[sub] || 'que ganha material';
       return `Você tinha ${melhor}, ${g} (${linhaTxt(fen, d.pv, 4)}), e jogou ${jog}.`;
     }
@@ -528,8 +592,22 @@ const DNATreino = (() => {
 
   // partidas: as de PlayerDNA.partidasDe (com eu.tr), qualquer ordem.
   const JANELA = 40;
+  /* Comparar dois períodos sem se enganar: taxa por lance (partidas longas
+     têm mais chances de errar) e um teste de Poisson; só dizemos que mudou
+     quando a diferença passa do que o acaso explicaria (z >= 1,64, ~90%). */
+  function comparaTaxa(q1, l1, q2, l2) {
+    if (!l1 || !l2) return null;
+    const r1 = q1 / l1, r2 = q2 / l2;
+    const ep2 = Math.max(q1, 1) / (l1 * l1) + Math.max(q2, 1) / (l2 * l2);
+    const z = (r2 - r1) / Math.sqrt(ep2);
+    return { r1, r2, z, sinal: q1 + q2 < 5 ? 0 : z <= -1.64 ? -1 : z >= 1.64 ? 1 : 0 };
+  }
+  // Ids dos momentos que a pessoa disse que não foram isso
+  const descartados = () => new Set(Object.keys(lerT().nao || {}));
+  const idMomento = (p, d) => (p.gid || p.id) + ':' + d.p;
   function perfil(partidas, opts) {
     opts = opts || {};
+    const fora = opts.descartados || descartados();
     const todas = (partidas || []).filter(p => p && p.eu && p.eu.tr).sort((a, b) => a.quando - b.quando);
     const lista = todas.slice(-JANELA);
     const n = lista.length;
@@ -539,8 +617,19 @@ const DNATreino = (() => {
     lista.forEach(p => {
       const t = p.eu.tr;
       custoTotal += t.total; lancesTot += t.lances;
-      const linha = {};
-      Object.entries(t.cst || {}).forEach(([k, [q, c, sb]]) => {
+      const linha = { _l: t.lances || 1 };
+      // tira do total os momentos que a pessoa contestou
+      const cstP = {};
+      Object.entries(t.cst || {}).forEach(([k, [q, c, sb]]) => { cstP[k] = [q, c, Object.assign({}, sb)]; });
+      (t.det || []).forEach(d => {
+        if (!fora.has(idMomento(p, d))) return;
+        const k = chaveVaz(d.t[0], d.t[1]), v = cstP[k];
+        if (!v) return;
+        v[0] = Math.max(0, v[0] - 1); v[1] = Math.max(0, v[1] - d.l);
+        if (d.t[1] && v[2][d.t[1]]) v[2][d.t[1]]--;
+      });
+      Object.entries(cstP).forEach(([k, [q, c, sb]]) => {
+        if (!q) return;
         const v = tot[k] || { q: 0, c: 0, jogos: 0, sub: {} };
         v.q += q; v.c += c; v.jogos++; tot[k] = v; linha[k] = q;
         Object.entries(sb || {}).forEach(([x, y]) => { v.sub[x] = (v.sub[x] || 0) + y; });
@@ -551,12 +640,20 @@ const DNATreino = (() => {
     });
     const somaErros = Object.values(tot).reduce((s, v) => s + v.c, 0) || 1;
     const meio = Math.floor(n / 2);
-    const media = (arr, k) => arr.length ? arr.reduce((s, l) => s + (l[k] || 0), 0) / arr.length : 0;
+    const mediaLances = lancesTot / n;
+    const soma = (arr, k) => arr.reduce((s, l) => s + (l[k] || 0), 0);
+    // primeira metade x segunda metade, por lance, levado à partida média
+    const tendDe = k => {
+      if (n < 16) return null;
+      const a = porJogo.slice(0, meio), b = porJogo.slice(meio);
+      const t = comparaTaxa(soma(a, k), soma(a, '_l'), soma(b, k), soma(b, '_l'));
+      return t && { antes: t.r1 * mediaLances, depois: t.r2 * mediaLances, nA: a.length, nD: b.length, sinal: t.sinal };
+    };
     const vaz = Object.entries(tot).map(([k, v]) => {
       const cat = CAT[k] || CAT.plano;
       const subs = Object.entries(v.sub).sort((a, b) => b[1] - a[1]);
       const sub1 = (subs.find(([x]) => GUIA_SUB[x]) || [])[0];
-      const tend = n >= 10 ? { antes: media(porJogo.slice(0, meio), k), depois: media(porJogo.slice(meio), k) } : null;
+      const tend = tendDe(k);
       return {
         k, nome: cat.nome, parte: v.c / somaErros, porPartida: v.q / n, qtd: v.q, jogos: v.jogos,
         sub: subs.map(([s, q]) => [s, q, cat.sub[s] || s]),
@@ -564,7 +661,8 @@ const DNATreino = (() => {
         tema: (sub1 && TEMA_SUB[sub1] && (k === 'golpe' || k === 'perdido')) ? TEMA_SUB[sub1] : cat.tema,
         habito: cat.habito, tend,
       };
-    }).filter(v => v.qtd >= 2).sort((a, b) => b.parte - a.parte);
+    // só é vazamento o que se repete em partidas diferentes (um erro isolado não é padrão)
+    }).filter(v => v.qtd >= 2 && v.jogos >= (n >= 10 ? 3 : 2)).sort((a, b) => b.parte - a.parte);
     // Quando: contextos em que a pessoa erra bem mais por lance que no resto
     const taxa = k => (ctx[k] && ctx[k][1] >= 12) ? ctx[k][0] / ctx[k][1] : null;
     const geral = lancesTot ? custoTotal / lancesTot : 0;
@@ -587,7 +685,7 @@ const DNATreino = (() => {
     if (tp != null && ti != null && tp < ti * 0.7) fortes.push({ k: 'resiste', texto: 'Você resiste bem quando a posição fica ruim: erra menos por lance do que nas posições equilibradas.' });
     // Chances perdidas por tipo (o que buscar nos puzzles)
     const chances = Object.entries(op).map(([k, [a, b]]) => ({ k, vistas: a, achadas: b, nome: CAT.perdido.sub[k] || k })).sort((a, b) => b.vistas - a.vistas);
-    return { n, total: todas.length, custo: custoTotal / n, vazamentos: vaz, quando, fortes, chances, lista, desde: lista[0].quando };
+    return { n, total: todas.length, custo: custoTotal / n, vazamentos: vaz, quando, fortes, chances, lista, desde: lista[0].quando, mediaLances, fora };
   }
 
   // Momentos de uma partida com a posição (FEN); recompõe pelo PGN guardado
@@ -599,18 +697,20 @@ const DNATreino = (() => {
     _fens.set(id, f);
     return f;
   }
-  function momentosDe(lista) {
+  function momentosDe(lista, fora) {
     const out = [];
+    fora = fora || descartados();
     (lista || []).forEach(p => (p.eu.tr.det || []).forEach(d => {
+      if (fora.has(idMomento(p, d))) return;
       const f = d.f || (fensDe(p.id) || [])[d.p];
       if (!f) return;
-      out.push(Object.assign({}, d, { f, id: (p.gid || p.id) + ':' + d.p, jogo: p.id, quando: p.quando, cor: p.cor, adv: (p.adv && p.adv.nome) || '' }));
+      out.push(Object.assign({}, d, { f, id: idMomento(p, d), jogo: p.id, quando: p.quando, cor: p.cor, adv: (p.adv && p.adv.nome) || '' }));
     }));
     return out;
   }
   // Exemplos de um vazamento: os mais caros e recentes, um por partida
   function exemplos(pf, k, max) {
-    const ms = momentosDe(pf.lista).filter(d => chaveVaz(d.t[0], d.t[1]) === k);
+    const ms = momentosDe(pf.lista, pf.fora).filter(d => chaveVaz(d.t[0], d.t[1]) === k);
     const agora = Date.now();
     ms.sort((a, b) => (b.l + (b.quando > agora - 30 * 864e5 ? 0.1 : 0)) - (a.l + (a.quando > agora - 30 * 864e5 ? 0.1 : 0)));
     const vistos = new Set(), out = [];
@@ -627,24 +727,68 @@ const DNATreino = (() => {
   function lerT() {
     let s = null;
     try { s = JSON.parse(localStorage.getItem(chaveT()) || 'null'); } catch (e) { s = null; }
-    return Object.assign({ v: 1, foco: null, cx: {}, dia: '', feitosHoje: 0, hist: [] }, s && typeof s === 'object' ? s : {});
+    return Object.assign({ v: 1, foco: null, cx: {}, dia: '', feitosHoje: 0, hist: [], nao: {} }, s && typeof s === 'object' ? s : {});
   }
   function gravarT(s) { try { localStorage.setItem(chaveT(), JSON.stringify(s)); } catch (e) { /* sem armazenamento */ } }
   const hoje = () => new Date().toISOString().slice(0, 10);
-  // Posições que viram exercício: erro caro e um lance claramente melhor
-  function posicoes(pf) {
-    return momentosDe(pf.lista).filter(d => d.u && d.l >= 0.1 && d.m && window.GambytePuzzle && GambytePuzzle.jogar(d.f, d.m)).map(d => {
-      let m = [d.m];
-      // mate: a linha inteira, se termina em mate dentro de 5 lances
-      if (d.e >= 2900 && d.pv && d.pv[0] === d.m) {
-        for (let k = 3; k <= Math.min(d.pv.length, 5); k += 2) {
-          let f = d.f; const lin = d.pv.slice(0, k);
-          for (const u of lin) { f = f && GambytePuzzle.jogar(f, u); }
-          if (f && GambytePuzzle.ehMate(f)) { m = lin; break; }
-        }
+  /* Posições que viram exercício, no formato que ensina o padrão do erro:
+     - "adv": o seu lance é jogado no tabuleiro e você joga pelo adversário
+       o que ele tinha (a peça que ficou sem defesa, o garfo, a cravada, o
+       mate). Treina olhar as respostas dele antes de soltar a peça.
+     - "lance": a posição antes do erro, ache o lance (o golpe que você não
+       viu, o lance forçante, salvar a peça atacada). Só quando havia um
+       lance claramente melhor que os outros (d.u). */
+  const POS_SUB = { forcante: 1, conversao: 1, 'rei-ativo': 1, 'peao-passado': 1, roque: 1, desenvolver: 1 };
+  function linhaDeMate(f, lin, max) {
+    for (let k = 1; k <= Math.min(lin.length, max); k += 2) {
+      let x = f;
+      for (const u of lin.slice(0, k)) x = x && GambytePuzzle.jogar(x, u);
+      if (x && GambytePuzzle.ehMate(x)) return lin.slice(0, k);
+    }
+    return null;
+  }
+  function exercicio(d) {
+    const G = window.GambytePuzzle;
+    if (!G || d.l < 0.1 || !d.j) return null;
+    const [causa, sub] = d.t || [];
+    const jog = sanPt(d.s) || sanDe(d.f, d.j);
+    const f1 = G.jogar(d.f, d.j);
+    const r0 = d.r && d.r[0];
+    const adv = () => {
+      if (!f1 || !r0 || !G.jogar(f1, r0)) return null;
+      const b1 = (ler(f1) || {}).board;
+      const alvo = b1 && b1[rc(r0.slice(2, 4))[0]][rc(r0.slice(2, 4))[1]];
+      const base = { f: d.f, o: true, tipo: 'adv', inicio: `Na partida você jogou ${jog}…` };
+      if (causa === 'rei' && sub === 'mate') {
+        const lin = linhaDeMate(f1, d.r, 5);
+        return lin && Object.assign(base, { m: [d.j].concat(lin), obj: `Agora pelo adversário: depois de ${jog}, ache o mate que ele tinha.` });
       }
-      return Object.assign(d, { pz: { f: d.f, m, o: false, obj: d.e >= 2900 ? 'Há um mate aqui.' : 'Ache o lance que você não viu na partida.' } });
-    });
+      if ((causa === 'pecas' || (causa === 'troca' && sub === 'troca')) && alvo) {
+        // qualquer captura da mesma peça vale
+        return Object.assign(base, { m: [d.j, r0], alvo: r0.slice(2, 4), obj: `Agora pelo adversário: depois de ${jog}, o que ele ganha?` });
+      }
+      if (causa === 'golpe' && sub !== 'combinacao' && golpeDaResposta(ler(f1), r0, ler(d.f).turn === 'w')) {
+        return Object.assign(base, { m: [d.j, r0], obj: `Agora pelo adversário: depois de ${jog}, ache o golpe que ele tinha.` });
+      }
+      return null;
+    };
+    const lance = () => {
+      if (!d.u || !d.m || !G.jogar(d.f, d.m)) return null;
+      if (!(causa === 'perdido' || causa === 'pecas' || causa === 'golpe' || causa === 'troca' || causa === 'rei' || POS_SUB[sub])) return null;
+      let m = [d.m];
+      if (d.e >= 2900 && d.pv && d.pv[0] === d.m) m = linhaDeMate(d.f, d.pv, 5) || m;
+      const obj = d.e >= 2900 ? 'Há um mate aqui.'
+        : causa === 'perdido' ? 'Você tinha um golpe aqui e não viu. Ache.'
+        : (causa === 'pecas' || causa === 'golpe' || causa === 'troca' || causa === 'rei') ? 'Há um perigo nesta posição. Ache o lance certo.'
+        : 'Ache o lance que você não viu na partida.';
+      return { f: d.f, m, o: false, tipo: 'lance', obj };
+    };
+    // peça que já estava atacada: o que ensina é salvá-la (lance); o resto, ver a resposta dele
+    return sub === 'ameaca' ? (lance() || adv()) : (adv() || lance());
+  }
+  function posicoes(pf) {
+    if (!window.GambytePuzzle) return [];
+    return momentosDe(pf.lista, pf.fora).map(d => { const pz = exercicio(d); return pz ? Object.assign(d, { pz }) : null; }).filter(Boolean);
   }
   // A fila de hoje: vencidas primeiro, depois novas do foco, depois as outras
   function fila(pf, foco) {
@@ -682,13 +826,41 @@ const DNATreino = (() => {
     gravarT(s);
     return s.foco;
   }
-  // Progresso do foco: erros desse tipo por partida antes e depois de começar
+  // Progresso do foco: erros desse tipo antes e depois de começar, por lance
+  // (levado à partida média) e com o teste de comparaTaxa.
   function progresso(pf, f) {
     if (!f || !f.desde) return null;
-    const v = l => l.length ? l.reduce((a, p) => a + (((p.eu.tr.cst || {})[f.k] || [0])[0]), 0) / l.length : null;
+    const q = l => l.reduce((a, p) => a + (((p.eu.tr.cst || {})[f.k] || [0])[0]), 0);
+    const ls = l => l.reduce((a, p) => a + (p.eu.tr.lances || 0), 0);
     const antes = pf.lista.filter(p => p.quando < f.desde), depois = pf.lista.filter(p => p.quando >= f.desde);
-    return { antes: v(antes), depois: v(depois), nAntes: antes.length, nDepois: depois.length };
+    const t = comparaTaxa(q(antes), ls(antes), q(depois), ls(depois));
+    const ml = pf.mediaLances || 30;
+    return { antes: t ? t.r1 * ml : null, depois: t ? t.r2 * ml : null, nAntes: antes.length, nDepois: depois.length, sinal: t ? t.sinal : 0 };
+  }
+  // "Não foi isso": o momento sai dos exemplos, do treino e da conta
+  function descartar(id) {
+    const s = lerT();
+    s.nao = s.nao || {};
+    s.nao[id] = Date.now();
+    gravarT(s);
+  }
+  // Para voltar amanhã: sequência de dias, o que volta amanhã, revisões
+  function estado(pf) {
+    const s = lerT(), dia = ts => { const x = new Date(ts); return x.getFullYear() + '-' + x.getMonth() + '-' + x.getDate(); };
+    const dias = new Set(s.hist.map(h => dia(h[0])));
+    let seq = 0, t = Date.now();
+    if (!dias.has(dia(t))) t -= 864e5; // a sequência só quebra se ontem também ficou vazio
+    while (dias.has(dia(t))) { seq++; t -= 864e5; }
+    const amanha = new Date(); amanha.setHours(23, 59, 59, 999); amanha.setDate(amanha.getDate() + 1);
+    const ps = pf ? posicoes(pf) : [];
+    const voltam = ps.filter(d => s.cx[d.id] && s.cx[d.id][1] > Date.now() && s.cx[d.id][1] <= amanha.getTime()).length;
+    const novas = ps.filter(d => !s.cx[d.id]).length;
+    // revisões: respostas a posições que já tinham aparecido antes
+    const vistos = new Set();
+    let rev = 0, revOk = 0;
+    s.hist.forEach(([, id, ok]) => { if (vistos.has(id)) { rev++; revOk += ok; } vistos.add(id); });
+    return { seq, voltam, novas, rev, revOk };
   }
 
-  return { resumir, perfil, chaveVaz, exemplos, explicar, posicoes, fila, responder, feitosHoje, foco, definirFoco, progresso, lerT, momentosDe, linhaTxt, sanDe, sanPt, fmtEv, CAT, custoDe, causaDe, golpeDaResposta, golpeMeu, faseDoLance, pendurada, ataques, atacantes, saldoNaLinha, ler, aplicar, ehBranca, val, rc, nomeCasa, baseRelogio };
+  return { resumir, perfil, chaveVaz, exemplos, explicar, posicoes, exercicio, fila, responder, feitosHoje, foco, definirFoco, progresso, descartar, estado, comparaTaxa, lerT, momentosDe, linhaTxt, sanDe, sanPt, fmtEv, CAT, custoDe, causaDe, golpeDaResposta, golpeMeu, faseDoLance, pendurada, ataques, atacantes, saldoNaLinha, ler, aplicar, ehBranca, val, rc, nomeCasa, baseRelogio };
 })();
