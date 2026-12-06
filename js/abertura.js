@@ -71,8 +71,6 @@
       }); });
     }
     setTimeout(mostrar, 3000);   // garantia
-    var dirPecas = '/pieces/';
-    try { var est = localStorage.getItem('gambyte_pecas_v1'); if (/^(merida|olinda|madeira-merida|brasilia|facetada)$/.test(est || '')) dirPecas += est + '/'; } catch (e) { /* ok */ }
     var pecas = ['king', 'queen', 'rook', 'bishop', 'knight', 'pawn'].reduce(function (l, n) {
       return l.concat(['w', 'b'].map(function (c) {
         return new Promise(function (ok) { var i = new Image(); i.onload = i.onerror = ok; i.src = dirPecas + n + '-' + c + '.svg'; });
@@ -84,6 +82,9 @@
       Promise.all(pecas.concat([fontes])).then(mostrar, mostrar);
     });
   }
+
+  var dirPecas = '/pieces/';
+  try { var est = localStorage.getItem('gambyte_pecas_v1'); if (/^(merida|olinda|madeira-merida|brasilia|facetada)$/.test(est || '')) dirPecas += est + '/'; } catch (e) { /* ok */ }
 
   var acabou = false, el = null;
   function liberarSite() { raiz.classList.remove('abertura-segura'); }
@@ -115,7 +116,9 @@
   // A logo fica parada ~1 s depois de pronta antes de se duplicar.
   var T_LADO = 1800, T_CIMA1 = 2080, T_CIMA2 = 2360, ABRE = 320;
   var T_TAB = 2750;   // os 64 bits prontos viram tabuleiro
-  var T_VOO = 3350, VOO = 760;
+  var T_PECAS = 3050;  // as peças assentam nas casas iniciais
+  var T_SETA = 3480;   // seta do melhor lance (1.e4) e as barras do lado
+  var T_VOO = 4000, VOO = 760;
   var SUAVE = 'cubic-bezier(.25,.1,.25,1)';
 
   function rodarVinheta() {
@@ -174,6 +177,81 @@
         { duration: 360, delay: T_TAB + (c + 7 - r) * 14, easing: SUAVE, fill: 'forwards' });
     }
 
+    // As peças assentam nas casas iniciais, em cascata a partir do centro.
+    var NOMES = ['rook', 'knight', 'bishop', 'queen', 'king', 'bishop', 'knight', 'rook'];
+    [[7, 'w', NOMES], [6, 'w'], [1, 'b'], [0, 'b', NOMES]].forEach(function (lin) {
+      for (var cc = 0; cc < 8; cc++) {
+        var p = document.createElement('b');
+        p.style.left = (cc * 12.5) + '%';
+        p.style.top = (lin[0] * 12.5) + '%';
+        var img = document.createElement('img');
+        img.alt = '';
+        img.src = dirPecas + (lin[2] ? lin[2][cc] : 'pawn') + '-' + lin[1] + '.svg';
+        p.appendChild(img);
+        tab.appendChild(p);
+        var atraso = T_PECAS + Math.abs(cc - 3.5) * 30 + (lin[0] === 0 || lin[0] === 7 ? 0 : 50);
+        anima(p, [{ opacity: 0, transform: 'translateY(' + (lin[1] === 'w' ? '' : '-') + '18%) scale(1.08)' }, { opacity: 1, transform: 'none' }],
+          { duration: 260, delay: atraso, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' });
+      }
+    });
+
+    // Seta do melhor lance (e2-e4), como a da análise; some durante o voo.
+    var NS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 100 100');
+    svg.setAttribute('class', 'ab-seta');
+    var seta = document.createElementNS(NS, 'polygon');
+    seta.setAttribute('points', '54.9,79 57.6,79 57.6,57.5 60.7,57.5 56.25,51 51.8,57.5 54.9,57.5');
+    svg.appendChild(seta);
+    tab.appendChild(svg);
+    anima(seta, [{ opacity: 0, transform: 'scaleY(.2)' }, { opacity: .9, transform: 'scaleY(1)' }],
+      { duration: 300, delay: T_SETA, easing: SUAVE, fill: 'both' });
+    anima(seta, [{ opacity: .9 }, { opacity: 0 }], { duration: 300, delay: T_VOO + 200, fill: 'forwards', composite: 'replace' });
+
+    // Barra de avaliação à esquerda e a coluna de ferramentas à direita,
+    // no mesmo lugar que na página (medidas no tabuleiro real, em %).
+    var barra = document.createElement('div'), branco = document.createElement('div');
+    barra.className = 'ab-barra'; branco.className = 'ab-barra-branco';
+    barra.appendChild(branco);
+    var ferr = document.createElement('div');
+    ferr.className = 'ab-ferr';
+    var realFerr = document.getElementById('tab-ferr');
+    var icones = realFerr ? realFerr.querySelectorAll('svg') : [];
+    var botoes = [];
+    for (var k = 0; k < icones.length; k++) {
+      var bt = document.createElement('span');
+      bt.appendChild(icones[k].cloneNode(true));
+      ferr.appendChild(bt);
+      botoes.push([bt, icones[k].closest('button') || icones[k].parentNode]);
+    }
+    tab.appendChild(barra); tab.appendChild(ferr);
+    function posicionar(no, real, padrao) {
+      var a = document.getElementById('board-canvas'), rA = a && a.getBoundingClientRect(), rR = real && real.getBoundingClientRect();
+      var f = padrao;
+      if (rA && rA.width > 50 && rR && rR.height > 0) {
+        f = [(rR.left - rA.left) / rA.width, (rR.top - rA.top) / rA.width, rR.width / rA.width, rR.height / rA.width];
+      }
+      no.style.left = f[0] * 100 + '%'; no.style.top = f[1] * 100 + '%';
+      no.style.width = f[2] * 100 + '%'; no.style.height = f[3] * 100 + '%';
+      return f;
+    }
+    var mostrouBarras = false, barrasAnims = [];
+    function barras() {
+      if (mostrouBarras) return;
+      mostrouBarras = true;
+      posicionar(barra, document.getElementById('eval-bar-track'), [-.091, .048, .043, .942]);
+      var visiveis = botoes.filter(function (b) { return b[1].getBoundingClientRect().height > 0; });
+      botoes.forEach(function (b) { if (visiveis.length && visiveis.indexOf(b) < 0) b[0].remove(); });
+      (visiveis.length ? visiveis : botoes).forEach(function (b, i) { posicionar(b[0], b[1], [1.019, .445 + i * .0865, .072, .072]); });
+      var a1 = barra.animate([{ opacity: 0, transform: 'scaleY(0)' }, { opacity: 1, transform: 'scaleY(1)' }],
+        { duration: 340, easing: SUAVE, fill: 'both' });
+      var a2 = branco.animate([{ height: '0%' }, { height: '50%' }], { duration: 420, delay: 180, easing: SUAVE, fill: 'both' });
+      var a3 = ferr.animate([{ opacity: 0, transform: 'translateX(-30%)' }, { opacity: 1, transform: 'none' }],
+        { duration: 340, delay: 80, easing: SUAVE, fill: 'both' });
+      barrasAnims = [a1, a2, a3];
+      if (teste) barrasAnims.forEach(function (x) { x.pause(); });
+    }
+
     // O tabuleiro voa até o lugar do tabuleiro da página e o de verdade assume.
     // A posição do tabuleiro só é medida agora: antes ele ainda não estava montado.
     var vooFeito = false, vooAnims = [];
@@ -205,12 +283,15 @@
       todas.forEach(function (a) { a.pause(); a.currentTime = 0; });
       window.aberturaInfo = { tabuleiroPronto: T_TAB + 14 * 14 + 360, voo: T_VOO, fim: T_VOO + VOO + 420 };
       window.abertura = function (t) {
+        if (t >= T_SETA) barras();
         todas.forEach(function (a) { a.currentTime = t; });
+        barrasAnims.forEach(function (a) { a.currentTime = t - T_SETA; });
         if (t >= T_VOO) saida().forEach(function (a) { a.pause(); a.currentTime = t - T_VOO; });
         return todas.length;
       };
       return;
     }
+    setTimeout(barras, T_SETA);
     setTimeout(saida, T_VOO);
     setTimeout(liberarSite, T_VOO + 200);
     setTimeout(fim, T_VOO + VOO + 420);
