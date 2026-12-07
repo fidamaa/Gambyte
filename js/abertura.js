@@ -2,7 +2,7 @@
    A logo é um cubo 2×2×2. Ele cai no canto de um chão escuro de 8×8 casas,
    visto de lado, e rola em zigue-zague, duas casas por vez: cada lugar em
    que encosta vira 4 casas do tabuleiro, nas cores que a pessoa escolheu em
-   "Cor do tabuleiro". Com o tabuleiro pintado, o cubo se achata nele, o
+   "Cor do tabuleiro". Com o tabuleiro pintado, o cubo cai pela borda, o
    tabuleiro gira até ficar reto, as peças assentam e ele voa até o lugar do
    tabuleiro da página, onde o tabuleiro de verdade assume.
 
@@ -118,9 +118,10 @@
   var T_CAI = 120, CAI = 300;           // o cubo cai no canto
   var T_ROLA = T_CAI + CAI + 40;        // e começa a rolar
   var ROLAS = [], tRola = T_ROLA;       // 15 rolagens, cada uma um pouco mais rápida
-  for (var k = 0; k < 15; k++) { ROLAS.push([tRola, 170 - 7 * k]); tRola += 170 - 7 * k; }
-  var T_ACHATA = tRola + 60, ACHATA = 160;
-  var T_GIRA = T_ACHATA + ACHATA, GIRA = 500;   // o tabuleiro fica reto
+  for (var k = 0; k < 15; k++) { ROLAS.push([tRola, 105 - 4 * k]); tRola += 105 - 4 * k; }
+  // No fim o cubo tomba pela borda e cai para fora do tabuleiro, girando.
+  var T_FORA = tRola, TOMBA = 160, QUEDA = 400;
+  var T_GIRA = T_FORA + TOMBA + 240, GIRA = 500;   // o tabuleiro fica reto
   var T_PECAS = T_GIRA + 400;  // as peças assentam nas casas iniciais
   var T_SETA = T_PECAS + 320;  // seta do melhor lance (1.e4) e as barras do lado
   var T_VOO = T_SETA + 360, VOO = 530, SAI = 300;
@@ -129,9 +130,11 @@
   var ESC = .78, RX = 60 * Math.PI / 180, RZ = 45 * Math.PI / 180;
   var INCLINADO = 'scale(' + ESC + ') rotateX(60deg) rotateZ(45deg)', RETO = 'scale(1) rotateX(0deg) rotateZ(0deg)';
 
-  // Caminho do cubo: 4×4 lugares de 2×2 casas, em zigue-zague, de baixo para cima
+  // Caminho do cubo: 4×4 lugares de 2×2 casas, em zigue-zague, de cima para baixo;
+  // termina no canto da esquerda, para cair pela borda da frente
   var CAMINHO = [];
   for (var lin = 3; lin >= 0; lin--) for (var j = 0; j < 4; j++) CAMINHO.push([(3 - lin) % 2 ? 3 - j : j, lin]);
+  CAMINHO.reverse();
 
   function rodarVinheta() {
     var tab = document.getElementById('ab-tab');
@@ -195,8 +198,8 @@
     var FOLGA = .07;
     function cubo(t) {
       ctx.clearRect(0, 0, tela.width, tela.height);
-      if (t < T_CAI || t >= T_ACHATA + ACHATA) return;
-      var n = 0, ang = 0, eixo = null, alto = 1, sobe = 0, alfa = 1;
+      if (t < T_CAI || t >= T_FORA + TOMBA + QUEDA) return;
+      var n = 0, ang = 0, eixo = null, sobe = 0, alfa = 1, solto = null;
       if (t < T_CAI + CAI) {   // caindo
         var f = (t - T_CAI) / CAI; sobe = 7 * (1 - f * f); alfa = Math.min(1, f * 3);
       } else {
@@ -210,13 +213,26 @@
           }
           break;
         }
-        if (t >= T_ACHATA) alto = 1 - (t - T_ACHATA) / ACHATA;
+        if (t >= T_FORA) {   // tomba pela borda v = 8 e cai em queda livre
+          n = CAMINHO.length - 1; eixo = [1, 1];
+          var w0 = Math.PI / 2 / TOMBA;   // velocidade de giro ao soltar (rad/ms)
+          if (t < T_FORA + TOMBA) { var s = (t - T_FORA) / TOMBA; ang = Math.PI / 4 * s * s; }
+          else {
+            var dt = t - T_FORA - TOMBA;
+            ang = Math.PI / 4 + w0 * dt;
+            solto = [8 + Math.SQRT2 * w0 * dt, Math.SQRT2 - 1.3e-4 * dt * dt / 2];   // centro: v e altura
+            alfa = Math.max(0, Math.min(1, (QUEDA - dt) / 140));
+          }
+        }
       }
       var u0 = CAMINHO[n][0] * 2, v0 = CAMINHO[n][1] * 2;
       var ca = Math.cos(ang), sa = Math.sin(ang);
       function pos(p) {   // ponto do cubo (0..2) → tabuleiro, com a rolagem
-        var q = [p[0] + u0, p[1] + v0, p[2] * alto + sobe];
-        if (eixo) {
+        var q = [p[0] + u0, p[1] + v0, p[2] + sobe];
+        if (solto) {   // gira em volta do próprio centro, que cai
+          var a0 = p[1] - 1, z0 = p[2] - 1;
+          q[1] = solto[0] + a0 * ca + z0 * sa; q[2] = solto[1] - a0 * sa + z0 * ca;
+        } else if (eixo) {
           var ax = eixo[0], sg = eixo[1], piv = (ax ? v0 : u0) + (sg > 0 ? 2 : 0), a = q[ax] - piv, z = q[2];
           q[ax] = piv + a * ca + sg * z * sa; q[2] = -sg * a * sa + z * ca;
         }
@@ -251,7 +267,7 @@
         if (acabou) return;
         var t = performance.now() - t0;
         cubo(t);
-        if (t < T_ACHATA + ACHATA + 50) requestAnimationFrame(quadro);
+        if (t < T_FORA + TOMBA + QUEDA + 50) requestAnimationFrame(quadro);
       })();
     }
 
