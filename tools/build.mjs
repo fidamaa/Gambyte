@@ -436,7 +436,7 @@ const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=9'], ced
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site-info.css?v=43"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#07090b"><link rel="apple-touch-icon" href="/apple-touch-icon-v3.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
-<link rel="stylesheet" href="/aprender.css?v=32">${cedo ? `<script src="${cedo}"></script>` : ''}
+<link rel="stylesheet" href="/aprender.css?v=34">${cedo ? `<script src="${cedo}"></script>` : ''}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 
 ${js.map(j => `<script src="${j}" defer></script>`).join('')}
@@ -617,7 +617,7 @@ ${dadosJS({ guias: guiasJSON })}
       { '@type': 'ListItem', position: 2, name: 'Puzzles', item: url }] }];
   const faixas = Object.keys(faixasPz).map(Number).sort((a, b) => a - b);
   const temas = Object.keys(TEMAS_TREINO).filter(t => Object.values(faixasPz).some(l => l.some(p => p[4].split(' ').includes(t))));
-  fs.writeFileSync(path.join(ROOT, 'puzzles.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=15', '/js/pages/puzzles.js?v=11', '/js/modules/player-dna.js?v=10', '/js/modules/dna-treino.js?v=2', '/js/pages/puzzles-posicoes.js?v=1'], cedo: '/js/pz-cedo.js' })}
+  fs.writeFileSync(path.join(ROOT, 'puzzles.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=15', '/js/pages/puzzles.js?v=13', '/js/modules/player-dna.js?v=10', '/js/modules/dna-treino.js?v=2', '/js/pages/puzzles-posicoes.js?v=1'], cedo: '/js/pz-cedo.js' })}
 <body class="info-page ap-page pzp-page" data-site="gambyte">
 ${NAV('')}
 <main class="info-content ap-content pzp">

@@ -97,7 +97,7 @@
     const faltam = temas.filter(([, v]) => v[1] < MIN_TEMA).sort((a, b) => b[1][1] - a[1][1])
       .map(([t, v]) => `${MIN_TEMA - v[1]} de ${nome(t)}`);
     const txtFaltam = faltam.length ? `<p class="pzp-rd-falta">Para entrar no radar ${faltam.length > 1 ? 'faltam' : 'falta'} ${faltam.slice(0, 4).join(', ').replace(/, ([^,]*)$/, ' e $1')}${faltam.length > 4 ? ' e outros' : ''}.</p>` : '';
-    let frase, svg = '';
+    let frase, svg = '', lista = '';
     if (prontos.length < 3) {
       frase = s.n ? `O radar aparece com ${MIN_TEMA} puzzles em pelo menos 3 temas.` : `Resolva puzzles e veja aqui em que temas você vai melhor. Cada tema entra com ${MIN_TEMA} puzzles.`;
     } else {
@@ -109,7 +109,7 @@
         : `Você vai melhor em <b>${nome(bom[0])}</b> (${bom[1]}) e pior em <b class="fraco">${nome(fraco[0])}</b> (${fraco[1]}).`;
       // escala: do centro (lo) à borda (hi), em centenas
       const lo = Math.max(0, Math.floor((fraco[1] - 200) / 100) * 100), hi = Math.ceil((bom[1] + 100) / 100) * 100;
-      const W = 460, H = 350, cx = W / 2, cy = H / 2 + 2, R = 116, n = prontos.length;
+      const W = 460, H = 380, cx = W / 2, cy = H / 2 + 4, R = 128, n = prontos.length;
       const ponto = (i, f) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + Math.cos(a) * R * f, cy + Math.sin(a) * R * f]; };
       const xy = p => p.map(c => c.toFixed(1)).join(',');
       const aneis = [0.25, 0.5, 0.75, 1].map(f => `<polygon points="${prontos.map((_, i) => xy(ponto(i, f))).join(' ')}" class="rd-anel"/>`).join('');
@@ -124,9 +124,12 @@
         return `<text x="${x.toFixed(1)}" y="${(y + dy).toFixed(1)}" text-anchor="${anc}" class="rd-rot"><tspan>${nome(t)}</tspan><tspan x="${x.toFixed(1)}" dy="1.2em" class="rd-num">${v}</tspan><title>${nome(t)}: ${v} em ${q} puzzles</title></text>`;
       }).join('');
       const desc = prontos.map(([t, v, q]) => `${nome(t)}: ${v} (${q} puzzles)`).join('; ');
+      // lista do melhor ao pior, com os acertos, e um atalho para treinar o tema fraco
+      lista = `<ol class="pzp-rd-lista">${porNota.map(([t, v]) => { const x = s.temas[t]; return `<li class="${t === bom[0] ? 'bom' : t === fraco[0] ? 'fraco' : ''}"><span>${nome(t)}</span><b>${v}</b><small>${x[0]} de ${x[1]} certos · ${Math.round(x[0] / x[1] * 100)}%</small></li>`; }).join('')}</ol>`
+        + (bom[1] - fraco[1] >= 50 ? `<button type="button" class="pz-bt pzp-rd-treinar" data-tema="${fraco[0]}">Treinar ${nome(fraco[0])}</button>` : '');
       svg = `<svg viewBox="0 0 ${W} ${H}" class="pzp-rd-svg" role="img" aria-label="Radar dos temas. ${desc}.">${aneis}${raios}${esc}<polygon points="${forma}" class="rd-forma"/>${pts}${rotulos}</svg>`;
     }
-    caixa.innerHTML = `<div class="pzp-rd-txt"><h2>Seus temas</h2><p class="pzp-rd-frase">${frase}</p>${txtFaltam}<p class="pzp-rd-nota">Cada número é o rating que você mostra naquele tema, pela dificuldade dos puzzles e pelos acertos.</p></div>${svg}`;
+    caixa.innerHTML = `<div class="pzp-rd-txt"><h2>Seus temas</h2><p class="pzp-rd-frase">${frase}</p>${lista}${txtFaltam}<p class="pzp-rd-nota">Cada número é o rating que você mostra naquele tema, pela dificuldade dos puzzles e pelos acertos.</p></div>${svg}`;
   }
 
   // alvo um pouco acima do rating, para o jogador subir; faixa vizinha se a dele acabar
@@ -253,6 +256,14 @@
     if (meu === pedido && p) mostrar(p, true, true);
   });
 
+  // "Treinar <tema fraco>": escolhe o tema e sobe para o tabuleiro
+  $('.pzp-radar')?.addEventListener('click', e => {
+    const b = e.target.closest('[data-tema]');
+    if (!b) return;
+    el.tema.value = b.dataset.tema;
+    el.tema.dispatchEvent(new Event('change'));
+    raiz.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
   // Trocar o tema não pula o puzzle da vez: vale a partir do próximo.
   el.tema.addEventListener('change', () => {
     if (!atual || terminado) { proximo(); return; }
