@@ -16,3 +16,14 @@ mais fino, com a 546119 a 0,85x por cima e eco um pouco mais alto; xeque =
 toque mais um toque a 1,9x 12 ms depois; roque = dois toques a 90 ms;
 promoção = toque mais um toque a 1,4x 60 ms depois.
 As notas do xeque-mate são feitas no navegador por js/modules/sons.js.
+
+Conjuntos de som (escolha em "Aparência do tabuleiro" > Som das peças):
+  sons/            Normal (padrão; igual ao de madeira)
+  sons/madeira/    Madeira
+  sons/plastico/   Plástico: gravações de plástico batendo, toque curto e agudo
+  sons/resina/     Resina: peça pesada, toque médio com eco um pouco mais longo
+  sons/vinil/      Vinil: toque grave e abafado, quase sem eco
+Plástico, resina e vinil usam também estas gravações CC0 (licença conferida em 2026-12-06):
+  stevielematt 707823 "PLASTIC_TAPPING_44100"  https://freesound.org/people/stevielematt/sounds/707823/
+  MMMaellon 702329 "smallplastichit4.wav"       https://freesound.org/people/MMMaellon/sounds/702329/
+com a mesma montagem (estalo curto + eco sintetizado), em velocidades e filtros diferentes.

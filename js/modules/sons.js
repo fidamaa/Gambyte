@@ -14,12 +14,34 @@ window.Sons = (function () {
   function ligado() { try { return localStorage.getItem(KEY) !== '0'; } catch (e) { return true; } }
   function ligar(sim) { try { localStorage.setItem(KEY, sim ? '1' : '0'); } catch (e) { /* ok */ } }
 
-  // Os arquivos (3 a 7 KB cada) baixam já; decodificam quando o áudio é criado, no primeiro som.
+  // Conjuntos de som (escolha no quadro "Aparência do tabuleiro", tabuleiro-cores.js):
+  // pasta em /sons/; o Normal é o padrão. Guarda em localStorage gambyte_som_estilo_v1.
+  const KEY_ESTILO = 'gambyte_som_estilo_v1';
+  const CONJUNTOS = [
+    { id: 'normal', nome: 'Normal', dir: '' },
+    { id: 'madeira', nome: 'Madeira', dir: 'madeira/' },
+    { id: 'plastico', nome: 'Plástico', dir: 'plastico/' },
+    { id: 'resina', nome: 'Resina', dir: 'resina/' },
+    { id: 'vinil', nome: 'Vinil', dir: 'vinil/' },
+  ];
+  function estilo() { try { const v = localStorage.getItem(KEY_ESTILO); return CONJUNTOS.some(c => c.id === v) ? v : 'normal'; } catch (e) { return 'normal'; } }
+
+  // Os arquivos (9 a 12 KB cada) baixam já; decodificam quando o áudio é criado, no primeiro som.
   const ARQS = ['lance', 'captura', 'xeque', 'roque', 'promocao'];
-  const bytes = {}, buffers = {};
-  for (const n of ARQS)
-    bytes[n] = fetch('/sons/' + n + '.wav?v=2').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
+  let bytes = {}, buffers = {};
+  function baixar() {
+    const dir = CONJUNTOS.find(c => c.id === estilo()).dir;
+    bytes = {}; buffers = {};
+    for (const n of ARQS)
+      bytes[n] = fetch('/sons/' + dir + n + '.wav?v=2').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
+  }
+  baixar();
   const decodificar = n => buffers[n] || (buffers[n] = bytes[n].then(ab => ab && new Promise(ok => ctx.decodeAudioData(ab.slice(0), ok, () => ok(null)))));
+  function escolher(id) {
+    try { localStorage.setItem(KEY_ESTILO, id); } catch (e) { /* ok */ }
+    baixar();
+    tocar('lance');   // amostra do som escolhido
+  }
 
   function audio() {
     if (!ctx) {
@@ -116,5 +138,5 @@ window.Sons = (function () {
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', botao); else botao();
 
-  return { tocar, doLance, tipoDoLance, ligado, ligar };
+  return { tocar, doLance, tipoDoLance, ligado, ligar, CONJUNTOS, estilo, escolher };
 })();
