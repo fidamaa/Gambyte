@@ -3,7 +3,7 @@
    geradas por tools/build.mjs). Só a primeira tentativa conta: errar um
    lance ou pular desconta na hora; acertar tudo sem erro soma; resolver com
    a dica vale meio acerto. O rating (Elo) e os puzzles já vistos ficam
-   neste aparelho (GambytePuzzle.lerRating) e aparecem em "Seus temas", abaixo do tabuleiro.
+   no aparelho (GambytePuzzle.lerRating) e, logado, também na conta (puzzles-nuvem.js), e aparecem em "Seus temas", abaixo do tabuleiro.
    - O puzzle da vez fica guardado (gambyte_pz_atual): o F5 volta nele, e um
      erro já contado continua contando (não dá para fugir de um puzzle).
    - Pular mostra o resto da sequência no tabuleiro, lance a lance.
@@ -160,6 +160,7 @@
     contado = true;
     if (ultimoP && !terminado) gravarAtual(ultimoP, { contado: true });
     const d = G.registrar(s, atual, acertou);
+    dispatchEvent(new Event('gambyte-puzzles-contou'));   // vai para a conta (puzzles-nuvem.js)
     el.delta.textContent = d > 0 ? `+${d}` : d < 0 ? `−${-d}` : '±0';
     el.delta.className = 'pzp-delta ' + (d > 0 ? 'sobe' : d < 0 ? 'desce' : '');
     placar();
@@ -275,6 +276,8 @@
   });
   // outra aba resolveu puzzles: o rating mostrado acompanha
   addEventListener('storage', e => { if (e.key === G.chave('gambyte_puzzles')) { s = G.lerRating(); placar(); } });
+  // o rating da conta chegou (puzzles-nuvem.js)
+  addEventListener('gambyte-puzzles', () => { s = G.lerRating(); placar(); });
   placar();
   // Pré-lance ligado/desligado (o motor lê gambyte_prelance_v1), ao lado do botão de som
   const modos = $('.pzp-modos');

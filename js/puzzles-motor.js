@@ -487,7 +487,7 @@
   /* ── Rating de puzzles (no aparelho) ─────────────────────────────── */
   // Cada conta tem o seu rating: a chave leva o id do usuário logado (a sessão
   // do Supabase fica em localStorage "sb-...-auth-token" e some ao sair).
-  // shortcut: fica só neste aparelho; outro aparelho começa do zero até existir tabela no servidor.
+  // Logado, o rating também vai para a conta (js/modules/puzzles-nuvem.js, só na página /puzzles).
   function chave(base) {
     try {
       for (let i = 0; i < localStorage.length; i++) {
