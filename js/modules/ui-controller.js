@@ -74,7 +74,11 @@ const UIController = (() => {
     // ao lado (painel largo). No painel estreito ela vai para baixo.
     const ferr = document.getElementById('tab-ferr');
     const lado = ferr && getComputedStyle(ferr).flexDirection === 'column' ? ferr.offsetWidth + 8 : 0;
-    const available = Math.max(160, width - 48 - lado);
+    // Celular (ferramentas embaixo): desconta a largura real da barra de avaliação
+    // + o espaço entre ela e o tabuleiro; senão ela pula para a linha de cima.
+    const barra = document.getElementById('eval-bar-wrapper');
+    const bw = !lado && barra && barra.offsetWidth ? barra.offsetWidth + 8 : 48;
+    const available = Math.max(160, width - bw - lado);
     // No computador, o tabuleiro inteiro (com as letras embaixo) cabe na tela
     // sem rolar: descontamos menu, barra de busca e avisos do motor em cima.
     const alturaUtil = window.innerWidth > 760 ? Math.max(320, window.innerHeight - 205) : 9999;
