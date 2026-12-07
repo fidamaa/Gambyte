@@ -471,7 +471,8 @@
     if (acertou) { s.ok++; s.seq++; s.rec = Math.max(s.rec, s.seq); } else s.seq = 0;
     s.hist.push([Date.now(), s.r, puzzle.i, acertou ? 1 : 0]);
     if (s.hist.length > 400) s.hist = s.hist.slice(-400);
-    for (const t of puzzle.t) { const v = s.temas[t] || [0, 0]; v[1]++; if (acertou) v[0]++; s.temas[t] = v; }
+    // por tema: [acertos, feitos, soma das dificuldades, feitos com dificuldade] (o radar dos Puzzles usa)
+    for (const t of puzzle.t) { const v = s.temas[t] || [0, 0]; v[1]++; if (acertou) v[0]++; v[2] = (v[2] || 0) + puzzle.r; v[3] = (v[3] || 0) + 1; s.temas[t] = v; }
     gravarRating(s);
     return s.r - antes;
   }

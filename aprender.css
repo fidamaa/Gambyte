@@ -728,3 +728,24 @@ html.ap-folha-aberta .ap-folha{opacity:1;visibility:visible;transform:none;trans
 .pzp .pz-lado .pp-nota{order:12}
 .pp-vazio button.btn-ap:not(.btn-ap-solid){background:none;border:1px solid var(--info-line);color:var(--info-text);padding:10px 16px;border-radius:10px}
 .pp-vazio button.btn-ap:not(.btn-ap-solid):hover{border-color:#3fd69a}
+
+/* Puzzles: radar dos temas (js/pages/puzzles.js, radar()) */
+.pzp-radar{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,480px);align-items:center;gap:8px 28px;margin:22px 0 0;padding:20px 24px;border:1px solid var(--info-line);border-radius:18px;background:var(--info-surface)}
+.pzp-radar:not(:has(svg)){grid-template-columns:1fr}
+.pzp-radar h2{margin:0 0 8px!important;font-size:24px!important}
+.pzp-rd-frase{margin:0 0 8px!important;font-size:17px!important;color:#e9efed!important}
+.pzp-rd-frase b{color:#7fe3b2;font-weight:600}
+.pzp-rd-frase b.fraco{color:#f3a6a0}
+.pzp-rd-falta{margin:0 0 8px!important;font-size:14px!important;color:#b3c2bd!important}
+.pzp-rd-nota{margin:0!important;font-size:13px!important;color:#7f8f8a!important}
+.pzp-rd-svg{display:block;width:100%;height:auto;overflow:visible}
+.pzp-rd-svg .rd-anel{fill:none;stroke:#ffffff14;stroke-width:1}
+.pzp-rd-svg .rd-raio{stroke:#ffffff10;stroke-width:1}
+.pzp-rd-svg .rd-esc{fill:#5d6d68;font-size:10.5px;font-variant-numeric:tabular-nums}
+.pzp-rd-svg .rd-forma{fill:#3fd69a2e;stroke:#3fd69a;stroke-width:2;stroke-linejoin:round}
+.pzp-rd-svg .rd-pt{fill:#3fd69a;stroke:#07090b;stroke-width:1.5}
+.pzp-rd-svg .rd-pt.bom{fill:#b5f5d8;r:5.5px}
+.pzp-rd-svg .rd-pt.fraco{fill:#f08a8a;r:5.5px}
+.pzp-rd-svg .rd-rot{fill:#cfdad6;font-size:14px;font-weight:500}
+.pzp-rd-svg .rd-num{fill:#7f8f8a;font-size:12px;font-weight:400;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.pzp-radar{grid-template-columns:1fr;padding:16px}.pzp-rd-svg .rd-rot{font-size:19px}.pzp-rd-svg .rd-num{font-size:17px}.pzp-rd-svg .rd-esc{font-size:14px}}
