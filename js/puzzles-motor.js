@@ -245,6 +245,7 @@
             aceitar(uci, k): outro lance que também vale (encerra o puzzle) } */
   function Puzzle(raiz, d, op) {
     op = op || {};
+    raiz.classList.remove('treme');
     const tab = raiz.querySelector('.tab');
     const cel = [];
     [...tab.children].forEach(c => { cel[idx(c.dataset.sq)] = c; });
@@ -357,6 +358,7 @@
         marcas('errado', [para]);
         msg(op.erro || 'Não é esse lance. Tente de novo.', 'erro');
         raiz.classList.remove('treme'); void raiz.offsetWidth; raiz.classList.add('treme');
+        setTimeout(() => raiz.classList.remove('treme'), 400);   // senão o próximo puzzle treme ao montar
         espera(800, () => { marcas('errado'); mostrar(voltar); ultimo(k ? m[k - 1] : null); travado = false; });
       }
     }
