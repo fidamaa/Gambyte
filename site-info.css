@@ -450,8 +450,9 @@ body[data-site] :is(.hp-atencao,.hp-info){border-left:1px solid #ffffff0f}
 .gd-geral a{color:#3fd69a}
 @media(max-width:760px){.home-dna{padding:22px 18px!important}}
 /* Botão de som junto do tabuleiro (js/modules/sons.js) */
-.som-btn{display:inline-grid;place-items:center;width:38px;height:38px;margin-left:auto;padding:0;border-radius:10px;border:1px solid var(--info-line,#ffffff1a);background:rgba(255,255,255,.02);color:#a9b8b3;cursor:pointer;vertical-align:top;transition:color .15s,border-color .15s}
+.som-btn{display:inline-grid;place-items:center;width:44px;height:44px;margin-left:auto;padding:0;border-radius:10px;border:1px solid var(--info-line,#ffffff1a);background:rgba(255,255,255,.02);color:#a9b8b3;cursor:pointer;vertical-align:top;transition:color .15s,border-color .15s}
 .som-btn:hover{color:#e9efed;border-color:#3fd69a66}
+.som-btn svg{width:22px;height:22px}
 .som-btn:focus-visible{outline:2px solid #8ff0c4;outline-offset:2px}
 .som-btn[aria-pressed="false"]{color:#6f7f7a}
 .pzp-modos+.som-btn{margin:5px 0 0 8px}
