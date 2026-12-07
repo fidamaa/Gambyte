@@ -229,4 +229,27 @@
   }
 
   modo(q.get('posicoes') === '1' ? 'posicoes' : 'puzzles', false);
+
+  // Aviso nos puzzles: há posições das suas partidas para refazer hoje.
+  // Uma vez por dia (fechou ou abriu, só volta amanhã); depois da página pronta.
+  const AVISO = 'gambyte_pp_aviso_v1', dia = new Date().toDateString();
+  function aviso() {
+    if (exemplo || !palco.isConnected || !box.hidden || typeof DNATreino === 'undefined' || typeof PlayerDNA === 'undefined') return;
+    try { if (localStorage.getItem(AVISO) === dia) return; } catch (e) { return; }
+    let n = 0, total = 0;
+    try { contexto(); pf = DNATreino.perfil(partidas()); if (pf.n < MIN) return; const h = hoje(); n = h.lista.length; total = h.total; } catch (e) { return; }
+    if (!n) return;
+    const c = document.createElement('div');
+    c.className = 'pp-aviso'; c.setAttribute('role', 'dialog'); c.setAttribute('aria-labelledby', 'pp-aviso-tit');
+    c.innerHTML = `<p class="pp-aviso-kicker">Treino tático com as suas partidas</p>
+      <p id="pp-aviso-tit" class="pp-aviso-tit">Você tem <b>${n}</b> ${n === 1 ? 'posição' : 'posições'} das suas partidas para refazer hoje.</p>
+      <p class="pp-aviso-txt">São lances em que você errou${total > n ? ` (${total} no total, que voltam aos poucos)` : ''}. Refazer fixa o padrão para a próxima partida.</p>
+      <div class="pp-aviso-bts"><button type="button" class="btn-ap btn-ap-solid" data-modo="posicoes">Refazer agora</button><button type="button" class="btn-ap pp-aviso-fechar">Agora não</button></div>`;
+    const fechar = () => { try { localStorage.setItem(AVISO, dia); } catch (e) { /* ok */ } c.remove(); removeEventListener('keydown', esc1); };
+    const esc1 = e => { if (e.key === 'Escape') fechar(); };
+    c.addEventListener('click', e => { if (e.target.closest('.pp-aviso-fechar,[data-modo]')) fechar(); });
+    addEventListener('keydown', esc1);
+    document.body.append(c);
+  }
+  if (document.readyState === 'complete') setTimeout(aviso, 1200); else addEventListener('load', () => setTimeout(aviso, 1200));
 })();

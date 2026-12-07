@@ -84,7 +84,7 @@
       if (p) {
         const src = pecaSrc(p);
         if (!img) { img = document.createElement('img'); img.alt = ''; img.width = 60; img.height = 60; img.draggable = false; img.decoding = 'sync'; c.appendChild(img); }
-        if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+        if ((img.getAttribute('src') || '').replace(/[?&]r=\d+$/, '') !== src) { img.setAttribute('src', src); delete img.dataset.tentou; }
       } else if (img) img.remove();
     });
     return antes;
@@ -123,6 +123,19 @@
         .onfinish = () => { img.style.zIndex = ''; };
     });
   }
+  // Peça que não carregou (muitos F5 seguidos deixam pedidos pendurados e a
+  // imagem vira o ícone de quebrada): tenta de novo, até 4 vezes, com intervalo crescente.
+  document.addEventListener('error', e => {
+    const img = e.target;
+    if (!(img instanceof HTMLImageElement) || !img.closest('.tab')) return;
+    const n = +(img.dataset.tentou || 0);
+    if (n >= 4) return;
+    img.dataset.tentou = n + 1;
+    const src = (img.getAttribute('src') || '').replace(/[?&]r=\d+$/, '');
+    if (!/\/pieces\//.test(src)) return;
+    setTimeout(() => { if (img.isConnected) img.setAttribute('src', src + (src.includes('?') ? '&' : '?') + 'r=' + (n + 1)); }, 300 * (n + 1));
+  }, true);
+
   /* ── Cores: as mesmas do "Cor do tabuleiro" (js/modules/tabuleiro-cores.js) ── */
   const CORES_TAB = { esmeralda: ['#e4e9e3', '#6f8c80'], classico: ['#f0d9b5', '#b58863'], azul: ['#dee3e6', '#7d96a8'], oliva: ['#ecebd4', '#86a06a'], lavanda: ['#ece6f3', '#9282b0'], grafite: ['#c9ced3', '#5f6b75'] };
   function aplicarCores() {
