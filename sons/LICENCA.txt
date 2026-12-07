@@ -18,8 +18,8 @@ promoção = toque mais um toque a 1,4x 60 ms depois.
 As notas do xeque-mate são feitas no navegador por js/modules/sons.js.
 
 Conjuntos de som (escolha em "Aparência do tabuleiro" > Som das peças):
-  sons/            Normal (padrão) = Estalo 1
-  sons/madeira/    Madeira
+  sons/            Normal (padrão) = Estalo 12 (ver arrumação no fim)
+  sons/madeira/    Madeira = Estalo 10 (ver arrumação no fim)
   sons/plastico/   Plástico: gravações de plástico batendo, toque curto e agudo
   sons/resina/     Resina: peça pesada, toque médio com eco um pouco mais longo
   sons/vinil/      Vinil: toque grave e abafado, quase sem eco
@@ -46,3 +46,9 @@ Montagem: golpe mantido 16 ms e caindo em 40 ms, mais eco sintetizado baixo.
 Captura = o golpe a 1,12x mais um golpe mais duro (733927 em 40,95 s);
 xeque = golpe + o mesmo a 1,35x 14 ms depois; roque = dois golpes a 90 ms;
 promoção = golpe + o mesmo a 1,2x 60 ms depois.
+
+Arrumação de 2026-12-06 (escolha do dono), pasta = estalo de origem:
+  sons/ (Normal) = Estalo 12   sons/grave/ = Estalo 9    sons/madeira/ = Estalo 10
+  sons/claro/ = Estalo 1       sons/firme/ = Estalo 3    sons/encorpado/ = Estalo 5
+  sons/estalado/ = Estalo 7    sons/abafado/ = Estalo 8  sons/macio/ = Estalo 11
+Saíram os Estalos 2, 4 e 6 e o antigo som de madeira (el_boss).

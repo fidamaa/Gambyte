@@ -18,14 +18,21 @@ window.Sons = (function () {
   // Conjuntos de som (escolha no quadro "Aparência do tabuleiro", tabuleiro-cores.js):
   // pasta em /sons/; o Normal é o padrão. Guarda em localStorage gambyte_som_estilo_v1.
   const KEY_ESTILO = 'gambyte_som_estilo_v1';
+  // Escolha do dono (2026-12-06): golpes de peça real (ver sons/LICENCA.txt) e
+  // plástico, resina e vinil. 12 opções, em grade de 3.
   const CONJUNTOS = [
     { id: 'normal', nome: 'Normal', dir: '' },
+    { id: 'grave', nome: 'Grave', dir: 'grave/' },
     { id: 'madeira', nome: 'Madeira', dir: 'madeira/' },
+    { id: 'claro', nome: 'Claro', dir: 'claro/' },
+    { id: 'firme', nome: 'Firme', dir: 'firme/' },
+    { id: 'encorpado', nome: 'Encorpado', dir: 'encorpado/' },
+    { id: 'estalado', nome: 'Estalado', dir: 'estalado/' },
+    { id: 'abafado', nome: 'Abafado', dir: 'abafado/' },
+    { id: 'macio', nome: 'Macio', dir: 'macio/' },
     { id: 'plastico', nome: 'Plástico', dir: 'plastico/' },
     { id: 'resina', nome: 'Resina', dir: 'resina/' },
     { id: 'vinil', nome: 'Vinil', dir: 'vinil/' },
-    // Estalos: golpes de peças reais em gravações CC0, no formato do chess.com (o Normal é o Estalo 1).
-    ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(k => ({ id: 'estalo-' + k, nome: 'Estalo ' + k, dir: 'estalo-' + k + '/' })),
   ];
   function estilo() { try { const v = localStorage.getItem(KEY_ESTILO); return CONJUNTOS.some(c => c.id === v) ? v : 'normal'; } catch (e) { return 'normal'; } }
 
@@ -36,7 +43,7 @@ window.Sons = (function () {
     const dir = CONJUNTOS.find(c => c.id === estilo()).dir;
     bytes = {}; buffers = {};
     for (const n of ARQS)
-      bytes[n] = fetch('/sons/' + dir + n + '.wav?v=3').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
+      bytes[n] = fetch('/sons/' + dir + n + '.wav?v=4').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
   }
   baixar();
   const decodificar = n => buffers[n] || (buffers[n] = bytes[n].then(ab => ab && new Promise(ok => ctx.decodeAudioData(ab.slice(0), ok, () => ok(null)))));
