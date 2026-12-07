@@ -289,11 +289,6 @@ html.pz-montando body>:is(main,.container,.info-footer),
 body.dna-carregando>:is(main,.container,.info-footer),
 body.jogar-page:not(.jg-pronto)>:is(main,.info-footer){animation:pg-segura 3s step-end both}
 html.pg-saindo body>:is(main,.container,.auth-container,.info-footer){animation:pg-sai .15s ease-in forwards}
-/* Fita (menu.js): entre as 5 páginas principais a página sai de lado e a nova entra (View Transition, mais abaixo) */
-:where(html.fita-chegou) body>:is(main,.container,.auth-container,.info-footer){animation:fita-entra .42s cubic-bezier(.1,.4,.6,1) both}
-:where(html.fita-chegou.fita-volta) body>:is(main,.container,.auth-container,.info-footer){animation-name:fita-entra-volta}
-@keyframes fita-entra{from{transform:translateX(calc(100vw + 12px))}}
-@keyframes fita-entra-volta{from{transform:translateX(calc(-100vw - 12px))}}
 @media (prefers-reduced-motion:reduce){body>:is(main,.container,.auth-container,.info-footer),html.pg-saindo body>:is(main,.container,.auth-container,.info-footer){animation:none}}
 
 /* ── Carregador: o cavalo dá a volta num quadrado 3×3 sem o centro ──
@@ -360,10 +355,6 @@ html{scrollbar-gutter:stable}
 ::view-transition-new(root),::view-transition-new(menu),::view-transition-new(menu-pilula){animation:none}
 ::view-transition-group(menu-pilula){animation-duration:.3s;animation-timing-function:cubic-bezier(.3,.8,.25,1)}
 ::view-transition-new(menu-pilula){height:100%}
-.nav-abas{view-transition-name:menu-abas}
-::view-transition-group(menu-abas){animation:none}
-::view-transition-old(menu-abas){display:none}
-::view-transition-new(menu-abas){animation:none}
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 body[data-site="gambyte"] .info-links>a[aria-current="page"]::after,body[data-site="gambyte"] .nav-mais.tem-atual .nav-mais-btn::after{display:none}
 .info-links>a[aria-current="page"]:hover{background:#3fd69a1f}

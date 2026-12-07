@@ -528,7 +528,6 @@
       // Sentido pela ordem do menu: item à esquerda → a página sai para a direita
       // e a próxima entra pela esquerda (a próxima lê isso em sessionStorage).
       const de = posicao(location.pathname), para = posicao(u.pathname);
-      if (fita(de, para, u)) return;
       const volta = de >= 0 && para >= 0 && para < de;
       raiz.classList.toggle('pg-volta', volta);
       try { if (volta) sessionStorage.setItem('gambyte_pg_volta', '1'); else sessionStorage.removeItem('gambyte_pg_volta'); } catch (er) { /* ok */ }
@@ -538,61 +537,11 @@
     });
   }
 
-  // Fita: entre as 5 páginas principais a tela rola reto de lado, de uma página
-  // direto para a outra, como uma câmera indo de um monitor ao do lado. Fundo e
-  // menu ficam parados; só o conteúdo anda.
-  // No clique a página atual já sai (junto com a pílula do menu) enquanto o
-  // navegador baixa a próxima; a troca de documento só acontece quando ela
-  // terminou de sair. Trocar no meio do movimento fazia a página congelar
-  // (era a travada). A nova entra deslizando assim que fica pronta (site-info.css).
-  const FITA_MS = 420;
-  const fitaPode = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function fita(de, para, u) {
-    if (!fitaPode() || de < 0 || de > 4 || para < 0 || para > 4 || de === para) return false;
-    if (u.pathname !== PAGINAS[para].href) return false;   // só a página principal (não os artigos)
-    const dir = para > de ? 1 : -1;
-    try { sessionStorage.setItem('gambyte_fita', JSON.stringify({ id: PAGINAS[para].id, t: Date.now(), volta: dir < 0 })); } catch (er) { /* ok */ }
-    const pre = document.createElement('link');   // baixa a próxima enquanto a atual sai
-    pre.rel = 'prefetch'; pre.href = u.href;
-    document.head.append(pre);
-    fitaPilula(para);
-    const ate = [{ transform: 'translateX(0)' }, { transform: `translateX(${-dir * (document.documentElement.clientWidth + 12)}px)` }];
-    const anims = [...document.querySelectorAll('body>:is(main,.container,.auth-container,.info-footer,#abertura)')]
-      .map(el => el.animate(ate, { duration: FITA_MS, easing: 'cubic-bezier(.4,0,.9,.6)', fill: 'forwards' }));
-    let foi = false;
-    const ir = () => { if (!foi) { foi = true; location.href = u.href; } };
-    if (anims.length) anims[0].finished.then(ir, ir); else ir();
-    setTimeout(ir, FITA_MS + 150);   // aba em segundo plano (animação parada): vai assim mesmo
-    addEventListener('pageshow', () => anims.forEach(a => a.cancel()), { once: true });   // voltou pelo navegador
-    return true;
-  }
-  function fitaPilula(para) {   // a pílula do menu vai junto com a página
-    const links = document.querySelector('.info-links');
-    const pil = links && links.querySelector('.nav-pilula');
-    const alvo = links && [...links.querySelectorAll(':scope > a')].find(a => { try { return idDe(new URL(a.href, location.href).pathname) === PAGINAS[para].id; } catch (e) { return false; } });
-    if (!pil || !alvo) return;
-    const velha = pil.getBoundingClientRect();
-    alvo.prepend(pil);
-    const nova = pil.getBoundingClientRect();
-    pil.animate([{ left: (velha.left - nova.left) + 'px', right: (nova.right - velha.right) + 'px' }, { left: '0px', right: '0px' }],
-      { duration: FITA_MS, easing: 'cubic-bezier(.65,0,.35,1)' });
-  }
-  // Chegou pela fita: a página entra deslizando do lado certo (site-info.css),
-  // quando estiver pronta (as que montam escondidas seguram a entrada até lá).
-  function fitaChegada() {
-    let v = null;
-    try { v = JSON.parse(sessionStorage.getItem('gambyte_fita') || 'null'); sessionStorage.removeItem('gambyte_fita'); } catch (e) { /* ok */ }
-    if (!v || v.id !== atual || Date.now() - v.t > 8000 || !fitaPode()) return;
-    document.documentElement.classList.add('fita-chegou');
-    if (v.volta) document.documentElement.classList.add('fita-volta');
-  }
-
   function iniciar() { montarPular(); montar(); perfil(); seguirConta(); montarInstalar(); carregarFeedback(); carregarFundo(); trocaDePagina(); carregarSons(); }
   // O menu.js vem logo depois do </nav>: a barra fica pronta antes da primeira pintura.
   if (document.querySelector('body > .info-nav')) { montar(); perfil(); }
   // Veio de um item à direita no menu: entra pela esquerda (antes da primeira pintura).
   try { if (sessionStorage.getItem('gambyte_pg_volta')) { sessionStorage.removeItem('gambyte_pg_volta'); document.documentElement.classList.add('pg-volta'); } } catch (e) { /* ok */ }
-  if (document.body) fitaChegada();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
   else iniciar();
 })();
