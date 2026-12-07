@@ -28,7 +28,7 @@ body.jg-jogando .jg-intro{display:none}
 @keyframes jg-pulso{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:none}}
 
 /* Painel */
-.jg-painel{min-width:0;position:sticky;top:16px}
+.jg-painel{min-width:0}
 .jg-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:18px}
 .jg-card[hidden]{display:none}
 .jg-card h2{margin:0;font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:24px}
