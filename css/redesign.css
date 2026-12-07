@@ -703,3 +703,6 @@ body.em-analise .lances-vazio{display:none}
 .lance-digitado input::placeholder{color:var(--text2)}
 .lance-digitado input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .lance-digitado .nav-btn{min-height:44px;padding:0 18px}
+
+/* Tela larga (2026-12-07): a análise usa o espaço; o tabuleiro cresce até a altura da tela */
+@media (min-width:1600px){.container:has(.analysis-layout){max-width:1800px}}

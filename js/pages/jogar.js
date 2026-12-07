@@ -68,8 +68,8 @@
       const topo = jogo && caixa ? caixa.getBoundingClientRect().top + scrollY : 150;
       altura = Math.max(360, innerHeight - Math.min(topo, 120) - 68);
     }
-    // No computador, maior que o da análise (até 800 px)
-    return Math.floor(Math.min(800, disp, altura) / 8) * 8;
+    // No computador, até 1000 px, limitado pela altura da tela
+    return Math.floor(Math.min(1000, disp, altura) / 8) * 8;
   }
   function montarTabuleiro() {
     const cv = $('board-canvas');

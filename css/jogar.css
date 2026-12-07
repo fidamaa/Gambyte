@@ -263,3 +263,6 @@ body.jg-jogando .jg-intro{display:none}
 .jg-digitar input:focus-visible,.jg-digitar button:focus-visible{outline:2px solid #8ff0c4;outline-offset:2px}
 .jg-digitar .btn-board{min-height:44px;padding:0 18px;justify-content:center;border-color:var(--border2);background:var(--bg3)}
 .jg-digitar small{grid-column:1/-1;font-size:12.5px;color:var(--text2,#b9c4bf);line-height:1.4}
+
+/* Tela larga (2026-12-07) */
+@media (min-width:1600px){.jg{width:min(1800px,calc(100% - 40px))}}

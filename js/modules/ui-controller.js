@@ -75,10 +75,10 @@ const UIController = (() => {
     const ferr = document.getElementById('tab-ferr');
     const lado = ferr && getComputedStyle(ferr).flexDirection === 'column' ? ferr.offsetWidth + 8 : 0;
     const available = Math.max(160, width - 48 - lado);
-    // No computador, o tabuleiro inteiro cabe na tela quando a página rola
-    // até a análise (a abertura fica acima; descontamos barra e placar).
-    const alturaUtil = window.innerWidth > 760 ? Math.max(320, window.innerHeight - 170) : 9999;
-    return Math.floor(Math.min(720, available, alturaUtil) / 8) * 8;
+    // No computador, o tabuleiro inteiro (com as letras embaixo) cabe na tela
+    // sem rolar: descontamos menu, barra de busca e avisos do motor em cima.
+    const alturaUtil = window.innerWidth > 760 ? Math.max(320, window.innerHeight - 205) : 9999;
+    return Math.floor(Math.min(1000, available, alturaUtil) / 8) * 8;
   }
 
   function resizeBoard() {

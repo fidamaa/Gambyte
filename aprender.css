@@ -776,3 +776,6 @@ html.ap-folha-aberta .ap-folha{opacity:1;visibility:visible;transform:none;trans
 
 .pzp-radar{scroll-margin-top:90px}
 @media(max-width:700px){.pzp-rd-lista{grid-template-columns:1fr 1fr}}
+
+/* Tela larga (2026-12-07): ferramenta usa o espaço; o tabuleiro cresce até a altura da tela */
+@media(min-width:1600px){.pzp{width:min(1600px,calc(100% - 40px))}.pzp .pz-tab{width:min(1000px,calc(100svh - 188px),100%)}}
