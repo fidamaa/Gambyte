@@ -262,6 +262,25 @@
   // outra aba resolveu puzzles: o rating mostrado acompanha
   addEventListener('storage', e => { if (e.key === G.chave('gambyte_puzzles')) { s = G.lerRating(); placar(); } });
   placar();
+  // Pré-lance ligado/desligado (o motor lê gambyte_prelance_v1), ao lado do botão de som
+  const modos = $('.pzp-modos');
+  if (modos) {
+    const bp = document.createElement('button');
+    bp.type = 'button'; bp.className = 'som-btn pre-btn'; bp.setAttribute('aria-label', 'Pré-lance');
+    const pintarPre = () => {
+      let on = true;
+      try { on = localStorage.getItem('gambyte_prelance_v1') !== '0'; } catch (e) { /* ok */ }
+      bp.setAttribute('aria-pressed', String(on));
+      bp.title = on ? 'Pré-lance ligado: marque o próximo lance enquanto o adversário joga (clique para desligar)' : 'Pré-lance desligado (clique para ligar)';
+      bp.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 17 5-5-5-5"/><path d="m13 17 5-5-5-5"/>' + (on ? '' : '<path d="M4 20 20 4"/>') + '</svg>';
+    };
+    bp.addEventListener('click', () => {
+      try { localStorage.setItem('gambyte_prelance_v1', bp.getAttribute('aria-pressed') === 'true' ? '0' : '1'); } catch (e) { /* ok */ }
+      pintarPre();
+    });
+    pintarPre();
+    modos.after(bp);
+  }
   // ?tema=garfo (vindo do plano de treino do DNA): já começa no tema
   const temaPedido = new URLSearchParams(location.search).get('tema');
   if (temaPedido && TEMAS[temaPedido]) {

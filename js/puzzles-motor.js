@@ -244,6 +244,12 @@
     const nome = meu === 'w' ? 'Brancas' : 'Pretas';
     let k = 0, fen = d.f, casas = casasDe(d.f), sel = null, travado = true, fim = false, mapa = {};
     let erros = 0, usouDica = false, viu = false, timers = [], arrasto = null;
+    // Pré-lance: enquanto o adversário vai jogar (esperaAdv), o jogador já marca
+    // o próximo lance (pre = [de, para]); ele sai quando chega a vez.
+    let esperaAdv = false, pre = null, preSel = null;
+    const preLigado = () => { try { return localStorage.getItem('gambyte_prelance_v1') !== '0'; } catch (e) { return true; } };
+    const minha = sq => { const p = casas[idx(sq)]; return !!p && (branca(p) ? 'w' : 'b') === meu; };
+    function preLimpar() { pre = null; preSel = null; marcas('pre'); marcas('sel'); }
     raiz.classList.add('vivo');
     const setas = Setas(tab);
     bts.innerHTML = (op.dica ? `<button type="button" class="pz-bt" data-acao="dica">${svg('luz')}<span>Dica</span></button>` : '')
@@ -292,8 +298,12 @@
       depois && depois();
     }
     function suaVez(primeira) {
-      travado = false;
+      travado = false; esperaAdv = false;
       preparar();
+      const pl = pre;
+      preLimpar();
+      // pré-lance que ficou ilegal: só some, sem contar como erro
+      if (pl && (mapa[pl[0]] || []).includes(pl[1])) { tentar(pl[0], pl[1], false, 'q'); return; }
       msg(primeira ? `${nome} jogam. ${d.obj || 'Ache o melhor lance.'}` : 'Continue: qual é o próximo lance?', primeira ? '' : 'info');
     }
     function tentar(de, para, arrastado, promo) {
@@ -321,7 +331,7 @@
         marcas('certo', [para]);
         k++;
         if (k >= m.length || ehMate(depois) || outro) { terminar(true); return; }
-        travado = true;
+        travado = true; esperaAdv = true;
         msg('Isso!', 'ok');
         espera(550, () => { marcas('certo'); adversario(() => suaVez(false)); });
       } else {
@@ -337,7 +347,7 @@
       }
     }
     function terminar(acertou) {
-      fim = true; travado = true;
+      fim = true; travado = true; esperaAdv = false; preLimpar();
       const limpo = acertou && !erros && !usouDica && !viu;
       msg(acertou ? (limpo ? 'Resolvido de primeira!' : 'Resolvido!') : 'Esta é a solução.', acertou ? 'ok' : 'info');
       if (explEl) {
@@ -355,7 +365,7 @@
     }
     function verSolucao() {
       if (fim) return;
-      viu = true; travado = true;
+      viu = true; travado = true; esperaAdv = false; preLimpar();
       soltar(); marcas('h');
       if (op.aoErrar) op.aoErrar();
       const passo = () => { if (k >= m.length) { terminar(false); return; } mostrar(fens[k + 1]); ultimo(m[k]); k++; espera(750, passo); };
@@ -363,7 +373,7 @@
     }
     function comecar() {
       limpar();
-      k = 0; erros = 0; usouDica = false; viu = false; fim = false; travado = true;
+      k = 0; erros = 0; usouDica = false; viu = false; fim = false; travado = true; esperaAdv = !!o; preLimpar();
       raiz.classList.remove('feito');
       soltar(); setas.limpar(); ['h', 'u', 'certo', 'errado'].forEach(c => marcas(c));
       mostrar(d.f, false);
@@ -388,8 +398,24 @@
     });
 
     const casaEm = (x, y) => { const el = document.elementFromPoint(x, y); const c = el && el.closest('[data-sq]'); return c && tab.contains(c) ? c.dataset.sq : null; };
+    function prePonteiro(e) {
+      const c = e.target.closest('[data-sq]');
+      const sq = c && c.dataset.sq;
+      e.preventDefault();
+      // com pré-lance marcado, qualquer toque cancela
+      if (pre || !sq || sq === preSel) { preLimpar(); return; }
+      if (preSel && !minha(sq)) { pre = [preSel, sq]; preSel = null; marcas('sel'); marcas('pre', pre); return; }
+      if (!minha(sq)) { preLimpar(); return; }
+      preSel = sq; marcas('sel', [sq]);
+      arrasto = { sq, x: e.clientX, y: e.clientY, img: c.querySelector('img:not(.fantasma)'), mov: false, pre: true };
+      try { tab.setPointerCapture(e.pointerId); } catch (er) { /* ok */ }
+    }
+    // toque fora do tabuleiro cancela o pré-lance
+    document.addEventListener('pointerdown', e => { if (pre && tab.isConnected && !tab.contains(e.target) && !e.target.closest('.pz-bts')) preLimpar(); });
     tab.addEventListener('pointerdown', e => {
-      if (travado || fim || e.button > 0) return;
+      if (e.button > 0) return;
+      if (travado && esperaAdv && !fim && preLigado()) { prePonteiro(e); return; }
+      if (travado || fim) return;
       const c = e.target.closest('[data-sq]');
       if (!c) return;
       const sq = c.dataset.sq;
@@ -408,7 +434,7 @@
       arrasto.mov = true;
       Object.assign(arrasto.img.style, { zIndex: 5, pointerEvents: 'none', transform: `translate(${dx}px, ${dy}px) scale(1.12)` });
       const s = casaEm(e.clientX, e.clientY);
-      marcas('sobre', s && (mapa[arrasto.sq] || []).includes(s) ? [s] : []);
+      marcas('sobre', s && (arrasto.pre ? s !== arrasto.sq : (mapa[arrasto.sq] || []).includes(s)) ? [s] : []);
     });
     function fimArrasto(e, valido) {
       if (!arrasto) return;
@@ -418,6 +444,11 @@
       if (a.img) Object.assign(a.img.style, { transform: '', zIndex: '', pointerEvents: '' });
       if (!valido || !a.mov) return;
       const s = casaEm(e.clientX, e.clientY);
+      if (a.pre) {
+        if (s && s !== a.sq && preSel === a.sq && esperaAdv) { pre = [a.sq, s]; preSel = null; marcas('sel'); marcas('pre', pre); }
+        else if (!esperaAdv && s && s !== a.sq && (mapa[a.sq] || []).includes(s)) tentar(a.sq, s, true); // a vez chegou no meio do arrasto
+        return;
+      }
       if (s && s !== a.sq && (mapa[a.sq] || []).includes(s)) tentar(a.sq, s, true);
     }
     tab.addEventListener('pointerup', e => fimArrasto(e, true));

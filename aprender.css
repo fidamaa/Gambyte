@@ -749,3 +749,7 @@ html.ap-folha-aberta .ap-folha{opacity:1;visibility:visible;transform:none;trans
 .pzp-rd-svg .rd-rot{fill:#cfdad6;font-size:14px;font-weight:500}
 .pzp-rd-svg .rd-num{fill:#7f8f8a;font-size:12px;font-weight:400;font-variant-numeric:tabular-nums}
 @media(max-width:700px){.pzp-radar{grid-template-columns:1fr;padding:16px}.pzp-rd-svg .rd-rot{font-size:19px}.pzp-rd-svg .rd-num{font-size:17px}.pzp-rd-svg .rd-esc{font-size:14px}}
+
+/* Pré-lance (js/puzzles-motor.js): casas de origem e destino do lance marcado */
+.pz .tab .c.pre{background-image:linear-gradient(rgba(70,130,210,.55),rgba(70,130,210,.55))}
+.pre-btn{margin:5px 0 0 8px}
