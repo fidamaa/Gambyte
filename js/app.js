@@ -287,7 +287,8 @@ const App = (() => {
   // de lances rola por dentro. No celular as colunas empilham e nada muda.
   function setupAlinhamento() {
     // O painel em abas ao lado do tabuleiro tem a mesma altura da coluna do
-    // tabuleiro (até o fim do gráfico); a aba aberta rola por dentro. No
+    // tabuleiro (até o campo de digitar lance), com o gráfico de vantagem no
+    // pé; a aba aberta rola por dentro. No
     // celular as colunas empilham e o painel cresce com o conteúdo.
     const board = document.querySelector('.board-panel');
     const lado = document.querySelector('.side-panel');
@@ -299,9 +300,9 @@ const App = (() => {
       requestAnimationFrame(() => {
         pendente = false;
         const mesmaLinha = window.innerWidth > 760 && Math.abs(lado.getBoundingClientRect().top - board.getBoundingClientRect().top) < 4;
-        const chart = board.querySelector('.chart-section');
-        const fim = chart ? chart.getBoundingClientRect().bottom - board.getBoundingClientRect().top : board.offsetHeight;
-        lado.style.height = mesmaLinha ? Math.max(420, Math.min(fim, window.innerHeight - 110)) + 'px' : '';
+        const ult = document.getElementById('lance-digitado');
+        const fim = ult ? ult.getBoundingClientRect().bottom - board.getBoundingClientRect().top : board.offsetHeight;
+        lado.style.height = mesmaLinha ? Math.max(420, fim) + 'px' : '';
         lado.classList.toggle('alinhado', mesmaLinha);
       });
     };

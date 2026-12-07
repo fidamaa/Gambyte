@@ -706,3 +706,11 @@ body.em-analise .lances-vazio{display:none}
 
 /* Tela larga (2026-12-07): a análise usa o espaço; o tabuleiro cresce até a altura da tela */
 @media (min-width:1600px){.container:has(.analysis-layout){max-width:1800px}}
+
+/* Painel ao lado do tabuleiro fica parado (não acompanha a rolagem) e leva o
+   gráfico de vantagem no pé, sempre à vista (2026-12-07) */
+.side-panel{position:relative!important; top:auto!important}
+.side-panel>.chart-section{flex:none; margin:0; padding:12px 16px 14px!important; border-top:1px solid var(--linha)!important}
+.side-panel>.chart-section .chart-head{margin-bottom:8px}
+.side-panel canvas#chart{height:150px!important}
+.side-panel.alinhado>.side-pane{flex:1 1 0}
