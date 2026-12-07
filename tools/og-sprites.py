@@ -1,5 +1,5 @@
-# Gera functions/_lib/sprites.js: paleta de 256 cores + as 24 peças (50x50, sobre casa clara e escura)
-# em índices da paleta, para a imagem do tabuleiro da prévia de link (functions/og.js).
+# Gera worker/_lib/sprites.js: paleta de 256 cores + as 24 peças (50x50, sobre casa clara e escura)
+# em índices da paleta, para a imagem do tabuleiro da prévia de link (worker/og.js).
 # Entrada: tools/og-sprites.json (peças das pieces/*.svg desenhadas no navegador, RGB em base64).
 import json, base64
 from PIL import Image
@@ -23,7 +23,7 @@ for k in nomes:
     erro = max(erro, sum(abs(pal[ix[j // 3]][j % 3] - b[j]) for j in range(len(b))) / len(b))
     out[k] = base64.b64encode(ix).decode()
 print('paleta', len(pal), 'erro medio max por peca', round(erro, 2))
-with open('functions/_lib/sprites.js', 'w', encoding='utf-8') as f:
+with open('worker/_lib/sprites.js', 'w', encoding='utf-8') as f:
     f.write('// Gerado por tools/og-sprites.py. Não editar à mão.\n')
     f.write('export const Q = %d;\nexport const PALETA = "%s";\nexport const PECAS = %s;\n' % (
         Q, base64.b64encode(bytes(v for c in pal for v in c)).decode(), json.dumps(out)))

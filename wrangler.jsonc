@@ -1,0 +1,12 @@
+// Site estático (arquivos da raiz, menos o que está no .assetsignore) + um
+// Worker pequeno só para /a e /og (prévia do link de análise no WhatsApp).
+{
+  "name": "gambyte",
+  "main": "worker/index.js",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/a", "/og"]
+  }
+}

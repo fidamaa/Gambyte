@@ -1,7 +1,7 @@
 // Link compartilhado da análise: /a?p=<partida>&l=<lance>&i=<posição>_<precisões>.
 // Devolve uma página mínima com a prévia (jogadores, precisão dos dois lados e a
 // imagem do tabuleiro) que o WhatsApp e as redes leem, e que leva na hora à
-// análise em /?p=...&l=... . Fica fora do "/" para não mexer na página principal.
+// análise em /?p=...&l=... . Roda no Worker (worker/index.js), fora do "/".
 import { casas } from './og.js';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);

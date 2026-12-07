@@ -21,3 +21,7 @@ docs/
 
 # Automação do GitHub (atualização mensal do banco de partidas)
 .github/
+
+# Código do Worker (/a e /og) e a configuração do deploy
+worker/
+wrangler.jsonc
