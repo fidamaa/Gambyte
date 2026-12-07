@@ -349,6 +349,7 @@
         espera(550, () => { marcas('certo'); adversario(() => suaVez(false)); });
       } else {
         erros++;
+        if (window.Sons) setTimeout(() => Sons.tocar('erro'), 150);
         if (op.aoErrar) op.aoErrar();
         travado = true;
         const voltar = fen;
@@ -362,6 +363,7 @@
     function terminar(acertou) {
       fim = true; travado = true; esperaAdv = false; preLimpar();
       const limpo = acertou && !erros && !usouDica && !viu;
+      if (acertou && window.Sons) setTimeout(() => Sons.tocar('acerto'), 250);  // depois do som do último lance
       msg(acertou ? (limpo ? 'Resolvido de primeira!' : 'Resolvido!') : 'Esta é a solução.', acertou ? 'ok' : 'info');
       if (explEl) {
         explEl.hidden = false;

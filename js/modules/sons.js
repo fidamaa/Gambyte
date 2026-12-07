@@ -86,6 +86,8 @@ window.Sons = (function () {
     roque: c => arquivo(c, 'roque'),
     promocao: c => arquivo(c, 'promocao'),
     xeque: c => arquivo(c, 'xeque'),
+    acerto: (c, t) => { nota(c, t, 660, 0.09, 0.15); nota(c, t + 0.09, 880, 0.09, 0.3); },
+    erro: (c, t) => { nota(c, t, 220, 0.1, 0.12); nota(c, t + 0.1, 175, 0.1, 0.25); },
     mate: (c, t) => { arquivo(c, 'captura'); nota(c, t + 0.12, 262, 0.12, 0.6); nota(c, t + 0.12, 196, 0.1, 0.7); },
   };
 
