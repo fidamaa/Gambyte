@@ -1601,12 +1601,11 @@ body.pos-ed-aberto{overflow:hidden}
 .btn-demo-play::after{content:"";position:absolute;left:9px;top:7px;border-left:8px solid #07090b;border-top:5px solid transparent;border-bottom:5px solid transparent}
 .demo-cta-nota{font-size:13px;color:var(--text3,#8d9b97)}
 @media(max-width:760px){.demo-cta{margin-top:8px}.btn-demo{width:100%;justify-content:center;font-size:14.5px}.demo-cta-nota{width:100%;text-align:center;font-size:12.5px}}
-/* Aviso de xeque-mate no centro do tabuleiro */
-#board-mate{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:25;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 22px;border-radius:14px;background:#0e1316;border:2px solid #3fd69a;box-shadow:0 8px 24px rgba(0,0,0,.55);text-align:center;animation:mate-pop .35s ease-out both;white-space:nowrap}
+/* Xeque-mate: rei de quem perdeu tombado, num selo vermelho no canto da casa dele (live-engine.js) */
+#board-mate{position:absolute;z-index:25;pointer-events:none;display:grid;place-items:center;border-radius:50%;background:#a81616;border:1.5px solid rgba(0,0,0,.35);box-shadow:0 2px 5px rgba(0,0,0,.55);transform:translate(-50%,-50%);animation:mate-pop .3s cubic-bezier(.2,.75,.2,1.3) both}
 #board-mate[hidden]{display:none}
-#board-mate strong{font:400 clamp(20px,4.2vw,28px)/1.1 'DM Serif Display',Georgia,serif;color:#3fd69a}
-#board-mate span{font:600 13px/1.3 'Outfit',sans-serif;color:#e9efed}
-@keyframes mate-pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+#board-mate img{width:78%;height:78%;transform:rotate(-90deg);filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+@keyframes mate-pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 
 /* Estado dos motores (embaixo do botão Analisar) */
 .motor-status { display:flex; flex-direction:column; gap:2px; flex-basis:100%; font-size:12px; color:var(--text2); }

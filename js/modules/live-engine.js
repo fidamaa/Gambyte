@@ -191,20 +191,38 @@ const LiveEngine = (() => {
     }, 30);
   }
 
-  // Aviso de xeque-mate no centro do tabuleiro (some na próxima posição).
-  function aviso(vencedor) {
+  // Xeque-mate: selo com o rei de quem perdeu tombado, no canto de cima da
+  // casa dele (como o selo de classificação). Some na próxima posição.
+  // shortcut: não se reposiciona se o tabuleiro mudar de tamanho ou virar com o mate na tela.
+  function aviso(vencedor, fen) {
     const ref = $('move-class-overlay');
     const pai = ref && ref.parentElement;
     let el = $('board-mate');
     if (!vencedor) { if (el) el.hidden = true; return; }
-    if (!pai) return;
+    if (!pai || typeof BoardUI === 'undefined') return;
+    const rei = vencedor === 'white' ? 'k' : 'K';
+    let casa = null;
+    (fen || '').split(' ')[0].split('/').forEach((linha, r) => {
+      let c = 0;
+      for (const ch of linha) { if (ch === rei) casa = 'abcdefgh'[c] + (8 - r); c += /\d/.test(ch) ? +ch : 1; }
+    });
+    if (!casa) return;
     if (!el) {
       el = document.createElement('div');
       el.id = 'board-mate';
       el.setAttribute('role', 'status');
       pai.appendChild(el);
     }
-    el.innerHTML = `<strong>Xeque-mate!</strong><span>${vencedor === 'white' ? 'Brancas vencem' : 'Pretas vencem'} · ${vencedor === 'white' ? '1-0' : '0-1'}</span>`;
+    const { x, y } = BoardUI.sqToXY(casa);
+    const sq = BoardUI.sqSize();
+    const lado = Math.round(Math.max(22, Math.min(36, sq * 0.42)));
+    el.style.width = el.style.height = lado + 'px';
+    el.style.left = (x + sq - lado * 0.3) + 'px';
+    el.style.top = Math.max(y + lado * 0.3, lado / 2) + 'px';
+    const txt = `Xeque-mate: ${vencedor === 'white' ? 'brancas vencem' : 'pretas vencem'}`;
+    el.setAttribute('aria-label', txt);
+    el.title = txt;
+    el.innerHTML = `<img src="${BoardUI.pieceSrc(rei)}" alt="">`;
     el.hidden = false;
   }
 
@@ -220,7 +238,7 @@ const LiveEngine = (() => {
     }
     EngineSuggestion.updateArrow(null);
     EvalBar.fim(vencedor);
-    aviso(vencedor);
+    aviso(vencedor, fen);
   }
 
   // Fim de jogo ou nada para analisar: limpa a linha e mostra o motivo.
