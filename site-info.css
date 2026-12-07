@@ -462,3 +462,29 @@ body[data-site] :is(.hp-atencao,.hp-info){border-left:1px solid #ffffff0f}
 .promo-op{display:grid;place-items:center;padding:7%;border:0;background:none;cursor:pointer}
 .promo-op img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
 .promo-op:hover,.promo-op:focus-visible{background:#3fd69a55;outline:none}
+
+/* ══ Celular (2026-12-07): menos rolagem para chegar no que importa e letras legíveis ══ */
+@media (max-width:760px){
+  /* Análise, antes de abrir uma partida: sem a contagem zerada e com o gráfico vazio baixo */
+  body:not(.em-analise) #side-lances .classification-legend,
+  body:not(.em-analise) #side-lances .moves-section{display:none}
+  body:not(.em-analise) .side-panel canvas#chart{height:84px!important}
+  /* Índice dos artigos mais compacto */
+  body .ap-toc{padding:12px 10px 8px;margin-bottom:26px}
+  body .ap-toc a{min-height:40px;padding:6px 8px;gap:10px}
+  body .ap-toc a::before{width:24px;height:24px}
+  body .ap-toc li{font-size:14.5px!important}
+  /* Banco de partidas: jogadores, torneios e aberturas numa fileira que desliza */
+  body .bp-exp-grupo>div{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+  body .bp-exp-grupo .bp-tag{flex:none;max-width:78vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:40px}
+  /* Pro: logo menor para o título e o preço aparecerem logo */
+  body[data-site] .hero-logo-pro{width:76px;height:76px}
+  /* Letras pequenas demais */
+  body .ap-card-nivel{font-size:11.5px;letter-spacing:.4px}
+}
+@media (max-width:640px){
+  /* DNA: as 5 abas cabem inteiras (o nome quebra em duas linhas se precisar) */
+  body .dna-hub{overflow:visible}
+  body .dna-hub button{flex:1 1 0;min-width:0;padding:9px 3px;font-size:12.5px;line-height:1.15;white-space:normal;min-height:44px}
+}
+@media (max-width:760px){body .nav-abas a{font-size:12.5px}}
