@@ -31,6 +31,9 @@
   conferirMontagem();
   raiz.classList.add(rodar ? 'abertura-rodando' : 'sem-abertura');
   if (rodar) raiz.classList.add('abertura-segura');
+  // Pasta das peças: definida antes de montarDeUmaVez(), que já a usa.
+  var dirPecas = '/pieces/';
+  try { var est = localStorage.getItem('gambyte_pecas_v1'); if (/^(merida|olinda|madeira-merida|brasilia|facetada)$/.test(est || '')) dirPecas += est + '/'; } catch (e) { /* ok */ }
   if (!rodar) { montarDeUmaVez(); return; }
   try { sessionStorage.setItem('gambyte_abertura', '1'); } catch (e) { /* ok */ }
 
@@ -84,9 +87,6 @@
       Promise.all(pecas.concat([fontes])).then(mostrar, mostrar);
     });
   }
-
-  var dirPecas = '/pieces/';
-  try { var est = localStorage.getItem('gambyte_pecas_v1'); if (/^(merida|olinda|madeira-merida|brasilia|facetada)$/.test(est || '')) dirPecas += est + '/'; } catch (e) { /* ok */ }
 
   var acabou = false, el = null;
   function liberarSite() { raiz.classList.remove('abertura-segura'); }
