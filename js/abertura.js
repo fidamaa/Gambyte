@@ -118,7 +118,7 @@
   var T_CAI = 120, CAI = 300;           // o cubo cai no canto
   var T_ROLA = T_CAI + CAI + 40;        // e começa a rolar
   var ROLAS = [], tRola = T_ROLA;       // 15 rolagens, cada uma um pouco mais rápida
-  for (var k = 0; k < 15; k++) { ROLAS.push([tRola, 105 - 4 * k]); tRola += 105 - 4 * k; }
+  for (var k = 0; k < 15; k++) { ROLAS.push([tRola, 138 - 5.5 * k]); tRola += 138 - 5.5 * k; }
   // No fim o cubo tomba pela borda e cai para fora do tabuleiro, girando.
   var T_FORA = tRola, TOMBA = 160, QUEDA = 400;
   var T_GIRA = T_FORA + TOMBA + 240, GIRA = 500;   // o tabuleiro fica reto
