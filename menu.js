@@ -539,29 +539,31 @@
   }
 
   // Fita: entre as 5 páginas principais a tela rola reto de lado, de uma página
-  // direto para a outra, como uma câmera indo de um monitor ao do lado.
-  // A página atual fica parada até a próxima estar pronta e então as duas
-  // deslizam juntas (View Transition, site-info.css), num movimento só: se a
-  // atual começasse a sair no clique, ela congelaria no meio quando o navegador
-  // troca de documento (era a travada). Só a pílula do menu anda já no clique.
-  // Internet lenta (a próxima demora): a atual sai, fica o fundo, e a nova
-  // entra quando carregar.
-  const FITA_MS = 420, FITA_ESPERA = 350;
-  const fitaPode = () => 'onpagereveal' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // direto para a outra, como uma câmera indo de um monitor ao do lado. Fundo e
+  // menu ficam parados; só o conteúdo anda.
+  // No clique a página atual já sai (junto com a pílula do menu) enquanto o
+  // navegador baixa a próxima; a troca de documento só acontece quando ela
+  // terminou de sair. Trocar no meio do movimento fazia a página congelar
+  // (era a travada). A nova entra deslizando assim que fica pronta (site-info.css).
+  const FITA_MS = 420;
+  const fitaPode = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
   function fita(de, para, u) {
     if (!fitaPode() || de < 0 || de > 4 || para < 0 || para > 4 || de === para) return false;
     if (u.pathname !== PAGINAS[para].href) return false;   // só a página principal (não os artigos)
     const dir = para > de ? 1 : -1;
     try { sessionStorage.setItem('gambyte_fita', JSON.stringify({ id: PAGINAS[para].id, t: Date.now(), volta: dir < 0 })); } catch (er) { /* ok */ }
+    const pre = document.createElement('link');   // baixa a próxima enquanto a atual sai
+    pre.rel = 'prefetch'; pre.href = u.href;
+    document.head.append(pre);
     fitaPilula(para);
-    let anims = [];
-    const lenta = setTimeout(() => {   // a próxima ainda não chegou: a atual sai para mostrar que está indo
-      const ate = [{ transform: 'translateX(0)' }, { transform: `translateX(${-dir * (document.documentElement.clientWidth + 12)}px)` }];
-      anims = [...document.querySelectorAll('body>:is(main,.container,.auth-container,.info-footer,#abertura)')]
-        .map(el => el.animate(ate, { duration: FITA_MS, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'forwards' }));
-    }, FITA_ESPERA);
-    addEventListener('pageshow', () => { clearTimeout(lenta); anims.forEach(a => a.cancel()); }, { once: true });   // voltou pelo navegador
-    requestAnimationFrame(() => { location.href = u.href; });   // a pílula começa a andar antes do navegador ficar ocupado com a troca
+    const ate = [{ transform: 'translateX(0)' }, { transform: `translateX(${-dir * (document.documentElement.clientWidth + 12)}px)` }];
+    const anims = [...document.querySelectorAll('body>:is(main,.container,.auth-container,.info-footer,#abertura)')]
+      .map(el => el.animate(ate, { duration: FITA_MS, easing: 'cubic-bezier(.4,0,.9,.6)', fill: 'forwards' }));
+    let foi = false;
+    const ir = () => { if (!foi) { foi = true; location.href = u.href; } };
+    if (anims.length) anims[0].finished.then(ir, ir); else ir();
+    setTimeout(ir, FITA_MS + 150);   // aba em segundo plano (animação parada): vai assim mesmo
+    addEventListener('pageshow', () => anims.forEach(a => a.cancel()), { once: true });   // voltou pelo navegador
     return true;
   }
   function fitaPilula(para) {   // a pílula do menu vai junto com a página
@@ -575,31 +577,14 @@
     pil.animate([{ left: (velha.left - nova.left) + 'px', right: (nova.right - velha.right) + 'px' }, { left: '0px', right: '0px' }],
       { duration: FITA_MS, easing: 'cubic-bezier(.65,0,.35,1)' });
   }
-  // Chegou pela fita: marca o html antes da primeira pintura (a View Transition lê isso).
+  // Chegou pela fita: a página entra deslizando do lado certo (site-info.css),
+  // quando estiver pronta (as que montam escondidas seguram a entrada até lá).
   function fitaChegada() {
     let v = null;
     try { v = JSON.parse(sessionStorage.getItem('gambyte_fita') || 'null'); sessionStorage.removeItem('gambyte_fita'); } catch (e) { /* ok */ }
     if (!v || v.id !== atual || Date.now() - v.t > 8000 || !fitaPode()) return;
-    const h = document.documentElement.classList, b = document.body.classList;
-    h.add('fita-vt');
-    if (v.volta) h.add('fita-volta');
-    h.add('fita-chegou');   // sem a entrada própria da página: quem traz a página é a fita
-    // Página que monta escondida (tabuleiro, DNA): a fita espera ela ficar pronta
-    // (até 1,2 s) para não entrar vazia e o conteúdo surgir depois.
-    const segura = () => h.contains('montando') || h.contains('pz-montando') || b.contains('dna-carregando') || (b.contains('jogar-page') && !b.contains('jg-pronto'));
-    addEventListener('pagereveal', e => {
-      const vt = e.viewTransition;
-      if (!vt) { h.remove('fita-vt', 'fita-volta'); return; }
-      vt.finished.finally(() => h.remove('fita-vt', 'fita-volta'));
-      vt.ready.then(() => {
-        if (!segura()) return;
-        const raiz = document.getAnimations().filter(a => /\(root\)/.test(a.effect && a.effect.pseudoElement || ''));
-        raiz.forEach(a => a.pause());
-        const t0 = performance.now();
-        const olhar = () => { if (!segura() || performance.now() - t0 > 1200) raiz.forEach(a => a.play()); else requestAnimationFrame(olhar); };
-        requestAnimationFrame(olhar);
-      }).catch(() => {});
-    }, { once: true });
+    document.documentElement.classList.add('fita-chegou');
+    if (v.volta) document.documentElement.classList.add('fita-volta');
   }
 
   function iniciar() { montarPular(); montar(); perfil(); seguirConta(); montarInstalar(); carregarFeedback(); carregarFundo(); trocaDePagina(); carregarSons(); }
