@@ -174,7 +174,28 @@
     box.innerHTML = `<div class="dna-stats">${nums}</div>
       <h2 class="rs-frase">${frase}</h2>
       <p class="rs-desc">${desc}${faixa}</p>
-      ${cards}`;
+      ${cards}
+      ${typeof DNACartao !== 'undefined' && !PlayerDNA.emExemplo() ? '<button type="button" class="dc-abrir" id="dna-cartao-bt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg>Compartilhar meu DNA</button>' : ''}`;
+    // Cartão para o story: os mesmos números e frases do resumo
+    $('dna-cartao-bt')?.addEventListener('click', e => {
+      const forte = temPerfil ? ax[0] : null, fraco = temPerfil ? ax[ax.length - 1] : null;
+      let v1 = null;
+      try { if (temPerfil && typeof DNATreino !== 'undefined') { const pf = DNATreino.perfil(d.partidas || PlayerDNA.partidasDe(PlayerDNA.meusNomes())); if (pf.n >= 5) v1 = pf.vazamentos[0]; } } catch (er) { v1 = null; }
+      const stats = [];
+      if (d.precisao != null) stats.push(['Precisão', pct(d.precisao)]);
+      if (d.pontos != null) stats.push(['Resultados', `${Math.round(d.pontos * 100)}%`]);
+      stats.push(['Partidas', String(d.n)]);
+      DNACartao.abrir({
+        estilo: estilo || null,
+        nivel: milhar(r.valor),
+        preliminar: !!r.preliminar,
+        faixa: `Provavelmente entre ${milhar(r.min)} e ${milhar(r.max)}`,
+        stats,
+        tracos: temPerfil && E ? Object.entries(E.tracos).filter(([k, v]) => v != null && E.nomes[k]).sort((a, b) => b[1] - a[1]).map(([k, v]) => [E.nomes[k], v]) : [],
+        forte: forte ? (NOME_LONGO[forte.k] || forte.nome) : null,
+        treinar: v1 ? v1.nome : fraco && fraco.v < 75 ? (NOME_LONGO[fraco.k] || fraco.nome) : null,
+      }, e.currentTarget);
+    });
     renderEstilo(d);
   }
   // Detalhes do estilo: a mistura de estilos e os traços, cada um com uma frase

@@ -35,7 +35,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || req.headers.has('range')) return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin || url.pathname.startsWith('/_prints/')) return;
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/_prints/') || url.pathname === '/a' || url.pathname === '/og') return;
   e.respondWith((async () => {
     try {
       // Uma falha passageira (F5 seguido, rede piscando) não pode virar uma

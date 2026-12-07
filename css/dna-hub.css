@@ -301,3 +301,18 @@ html.nav-recolhida .dna-hub{top:10px}
   .st-grupo .dna-bloco{padding:18px 16px}
 }
 .dna-corpo .dp-treino,.dna-corpo .dna-pz{scroll-margin-top:150px}
+
+/* Cartão do DNA para compartilhar (js/modules/dna-cartao.js) */
+.dc-abrir{display:inline-flex;align-items:center;gap:9px;margin-top:18px;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid rgba(63,214,154,.45);background:rgba(63,214,154,.08);color:#dff7ec;font:600 15px/1 'Outfit',sans-serif;cursor:pointer;transition:background .2s,border-color .2s}
+.dc-abrir:hover{background:rgba(63,214,154,.16);border-color:#3fd69a}
+.dc-abrir:focus-visible{outline:2px solid #8ff0c4;outline-offset:2px}
+.dc-abrir svg{width:18px;height:18px}
+.dc-fundo{position:fixed;inset:0;z-index:20000;display:grid;place-items:center;padding:16px;background:rgba(3,5,6,.82);backdrop-filter:blur(4px)}
+.dc-caixa{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;max-height:100%;padding:18px;border-radius:20px;border:1px solid rgba(255,255,255,.08);background:#0c1214;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.dc-img{display:block;height:min(68vh,640px);max-width:100%;aspect-ratio:9/16;object-fit:contain;border-radius:14px;border:1px solid rgba(255,255,255,.06)}
+.dc-bts{display:flex;gap:10px;width:100%}
+.dc-bt{flex:1;display:grid;place-items:center;min-height:46px;padding:0 16px;border-radius:12px;border:0;background:#3fd69a;color:#06130d;font:600 15px/1 'Outfit',sans-serif;text-decoration:none;cursor:pointer}
+.dc-bt.dc-sec{background:none;border:1px solid rgba(255,255,255,.14);color:#e9efed}
+.dc-bt:focus-visible{outline:2px solid #8ff0c4;outline-offset:2px}
+.dc-nota{margin:0;font-size:13px;color:#9fb0aa;text-align:center}
+.dc-x{position:absolute;top:8px;right:8px;width:40px;height:40px;border:0;border-radius:10px;background:rgba(0,0,0,.45);color:#fff;font-size:24px;line-height:1;cursor:pointer}

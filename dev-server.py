@@ -45,6 +45,16 @@ class COOPCOEPHandler(SimpleHTTPRequestHandler):
             return caminho + ".html"
         return caminho
 
+    # /a (prévia do link de análise) é uma função do Cloudflare; aqui só leva à análise.
+    def do_GET(self):
+        if self.path.startswith("/a?"):
+            self.send_response(302)
+            self.send_header("Location", "/" + self.path[2:])
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        super().do_GET()
+
     def end_headers(self):
         self.send_header("Cross-Origin-Opener-Policy", "same-origin")
         self.send_header("Cross-Origin-Embedder-Policy", "require-corp")

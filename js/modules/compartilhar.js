@@ -47,10 +47,16 @@ const Compartilhar = (() => {
     throw new Error('link inválido');
   }
 
-  async function link(partida, lance) {
-    const url = new URL('/', location.origin);
+  // prev = { fen, acc:[brancas, pretas] }: o link vai por /a, que mostra no
+  // WhatsApp e nas redes a imagem dessa posição e a precisão dos dois lados.
+  async function link(partida, lance, prev) {
+    const url = new URL(prev ? '/a' : '/', location.origin);
     url.searchParams.set('p', await codificar(pgnMinimo(partida)));
     if (lance != null && lance >= 0) url.searchParams.set('l', String(lance + 1));
+    if (prev && prev.fen) {
+      const acc = prev.acc && prev.acc.every(Boolean) ? prev.acc : [];
+      url.searchParams.set('i', [prev.fen.split(' ')[0].replace(/\//g, '_'), ...acc].join('_'));
+    }
     return url.toString();
   }
 

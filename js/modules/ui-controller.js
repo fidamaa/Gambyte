@@ -176,7 +176,13 @@ const UIController = (() => {
           if (soLance) { url = new URL('/', location.origin); url.searchParams.set('fen', FreePlay.currentFEN()); url = url.toString(); }
           else url = await Compartilhar.link(PGNParser.parsePGN(FreePlay.pgnTexto()));
         } else if (_temPartida()) {
-          url = await Compartilhar.link(parsedGameRef, soLance ? currentMoveIdx : null);
+          const fens = parsedGameRef.fensAfter;
+          const fen = !soLance ? fens[fens.length - 1] : currentMoveIdx < 0 ? _fenInicial() : fens[currentMoveIdx];
+          // Precisão só com a análise pronta (no meio dela o número ainda muda)
+          const md = parsedGameRef.movesData;
+          const pronta = md && md.length === parsedGameRef.moves.length && md.every(m => m && m.evalAfter != null);
+          const acc = pronta ? [els.whiteAcc, els.blackAcc].map(e => ((e && e.textContent.trim().match(/^(\d{1,3}(?:,\d)?)%$/)) || [])[1]) : [];
+          url = await Compartilhar.link(parsedGameRef, soLance ? currentMoveIdx : null, { fen, acc: acc.map(x => x && x.replace(',', '.')) });
         } else {
           _flashPgnFeedback(btnExport, 'Analise uma partida para compartilhar.');
           return;
