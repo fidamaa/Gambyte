@@ -18,7 +18,7 @@ promoção = toque mais um toque a 1,4x 60 ms depois.
 As notas do xeque-mate são feitas no navegador por js/modules/sons.js.
 
 Conjuntos de som (escolha em "Aparência do tabuleiro" > Som das peças):
-  sons/            Normal (padrão; igual ao de madeira)
+  sons/            Normal (padrão) = Estalo 1
   sons/madeira/    Madeira
   sons/plastico/   Plástico: gravações de plástico batendo, toque curto e agudo
   sons/resina/     Resina: peça pesada, toque médio com eco um pouco mais longo
@@ -27,3 +27,22 @@ Plástico, resina e vinil usam também estas gravações CC0 (licença conferida
   stevielematt 707823 "PLASTIC_TAPPING_44100"  https://freesound.org/people/stevielematt/sounds/707823/
   MMMaellon 702329 "smallplastichit4.wav"       https://freesound.org/people/MMMaellon/sounds/702329/
 com a mesma montagem (estalo curto + eco sintetizado), em velocidades e filtros diferentes.
+
+Estalos (Normal = Estalo 1; sons/estalo-2/ a sons/estalo-12/), 2026-12-06:
+cada conjunto é um golpe de peça de xadrez real recortado de gravações CC0
+do Freesound (licença conferida na página de cada uma):
+  Amatsuuu 629181 "Chess_foley.mp3"            https://freesound.org/people/Amatsuuu/sounds/629181/
+  JJTaynos 733932 "Chess Pieces Move (Far)"    https://freesound.org/people/JJTaynos/sounds/733932/
+  JJTaynos 733927 "Chess Pieces Move (Close)"  https://freesound.org/people/JJTaynos/sounds/733927/
+  MattyCauldron 765866 "Chess Pieces"          https://freesound.org/people/MattyCauldron/sounds/765866/
+  IENBA 849792 "Small Chess Set"               https://freesound.org/people/IENBA/sounds/849792/
+Golpes escolhidos pelo espectro mais parecido com o som de lance do chess.com
+(medido só para comparar; nada do chess.com é usado): Estalo 1 = 629181 em
+25,49 s; 2 = 733932 em 14,37 s; 3 = 733932 em 30,52 s; 4 = 629181 em 19,54 s;
+5 = 629181 em 24,61 s; 6 = 733927 em 38,45 s; 7 = 733932 em 52,61 s;
+8 = 629181 em 20,54 s; 9 = 765866 em 10,71 s; 10 = 849792 em 15,76 s;
+11 = 733927 em 24,41 s; 12 = 629181 em 24,87 s.
+Montagem: golpe mantido 16 ms e caindo em 40 ms, mais eco sintetizado baixo.
+Captura = o golpe a 1,12x mais um golpe mais duro (733927 em 40,95 s);
+xeque = golpe + o mesmo a 1,35x 14 ms depois; roque = dois golpes a 90 ms;
+promoção = golpe + o mesmo a 1,2x 60 ms depois.

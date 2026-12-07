@@ -1,9 +1,10 @@
 /* Sons dos lances, baixinhos: lance, captura, roque, promoção, xeque e mate.
-   Arquivos em sons/*.wav: toques curtos de peça de madeira, no estilo do
-   chess.com, montados a partir de gravações CC0 do Freesound (el_boss; receita
-   e licença em sons/LICENCA.txt). O mate soma duas notas graves suaves.
-   Carregado pelo menu.js nas páginas com tabuleiro; os tabuleiros chamam
-   Sons.doLance(...).
+   Arquivos em sons/<conjunto>/*.wav. O Normal (sons/*.wav) é um golpe de peça
+   real tirado de gravação CC0, no formato do som do chess.com (estalo curto e
+   um eco baixinho); os outros conjuntos são escolhidos em "Aparência do
+   tabuleiro". Fontes e montagem em sons/LICENCA.txt. O mate soma duas notas
+   graves suaves. Carregado pelo menu.js nas páginas com tabuleiro; os
+   tabuleiros chamam Sons.doLance(...).
    Desligar: botão de som junto do tabuleiro (botao() abaixo); guarda em
    localStorage gambyte_som_v1 = '0'. */
 window.Sons = (function () {
@@ -23,6 +24,8 @@ window.Sons = (function () {
     { id: 'plastico', nome: 'Plástico', dir: 'plastico/' },
     { id: 'resina', nome: 'Resina', dir: 'resina/' },
     { id: 'vinil', nome: 'Vinil', dir: 'vinil/' },
+    // Estalos: golpes de peças reais em gravações CC0, no formato do chess.com (o Normal é o Estalo 1).
+    ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(k => ({ id: 'estalo-' + k, nome: 'Estalo ' + k, dir: 'estalo-' + k + '/' })),
   ];
   function estilo() { try { const v = localStorage.getItem(KEY_ESTILO); return CONJUNTOS.some(c => c.id === v) ? v : 'normal'; } catch (e) { return 'normal'; } }
 
@@ -33,7 +36,7 @@ window.Sons = (function () {
     const dir = CONJUNTOS.find(c => c.id === estilo()).dir;
     bytes = {}; buffers = {};
     for (const n of ARQS)
-      bytes[n] = fetch('/sons/' + dir + n + '.wav?v=2').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
+      bytes[n] = fetch('/sons/' + dir + n + '.wav?v=3').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
   }
   baixar();
   const decodificar = n => buffers[n] || (buffers[n] = bytes[n].then(ab => ab && new Promise(ok => ctx.decodeAudioData(ab.slice(0), ok, () => ok(null)))));
