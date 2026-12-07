@@ -3,7 +3,7 @@
    geradas por tools/build.mjs). Só a primeira tentativa conta: errar um
    lance ou pular desconta na hora; acertar tudo sem erro soma; resolver com
    a dica vale meio acerto. O rating (Elo) e os puzzles já vistos ficam
-   neste aparelho (GambytePuzzle.lerRating) e aparecem no DNA.
+   neste aparelho (GambytePuzzle.lerRating) e aparecem em "Seus temas", abaixo do tabuleiro.
    - O puzzle da vez fica guardado (gambyte_pz_atual): o F5 volta nele, e um
      erro já contado continua contando (não dá para fugir de um puzzle).
    - Pular mostra o resto da sequência no tabuleiro, lance a lance.
@@ -97,14 +97,20 @@
     const faltam = temas.filter(([, v]) => v[1] < MIN_TEMA).sort((a, b) => b[1][1] - a[1][1])
       .map(([t, v]) => `${MIN_TEMA - v[1]} de ${nome(t)}`);
     const txtFaltam = faltam.length ? `<p class="pzp-rd-falta">Para entrar no radar ${faltam.length > 1 ? 'faltam' : 'falta'} ${faltam.slice(0, 4).join(', ').replace(/, ([^,]*)$/, ' e $1')}${faltam.length > 4 ? ' e outros' : ''}.</p>` : '';
-    let frase, svg = '', lista = '';
+    let frase, svg = '';
+    const porNota = prontos.slice().sort((a, b) => b[1] - a[1]), bom = porNota[0], fraco = porNota[porNota.length - 1];
+    const temDois = porNota.length >= 2 && bom[1] - fraco[1] >= 50;
+    // o resumo do rating de puzzles (antes ficava no plano de treino do DNA)
+    const card = (rot, val, cls, sub) => `<li${cls ? ` class="${cls}"` : ''}><span>${rot}</span><b>${val}</b>${sub ? `<small>${sub}</small>` : ''}</li>`;
+    const lista = s.n ? `<ul class="pzp-rd-lista">${card('Rating', s.r)}${card('Feitos', s.n)}${card('Acerto', Math.round(s.ok / s.n * 100) + '%', '', `${s.ok} de ${s.n}`)}${card('Melhor sequência', s.rec)}`
+      + (temDois ? card('Melhor tema', nome(bom[0]), 'bom', `${bom[1]} · ${s.temas[bom[0]][0]} de ${bom[2]} certos`) + card('Para treinar', nome(fraco[0]), 'fraco', `${fraco[1]} · ${s.temas[fraco[0]][0]} de ${fraco[2]} certos`) : '')
+      + '</ul>' + (temDois ? `<button type="button" class="pz-bt pzp-rd-treinar" data-tema="${fraco[0]}">Treinar ${nome(fraco[0])}</button>` : '') : '';
     if (prontos.length < 3) {
       frase = s.n ? `O radar aparece com ${MIN_TEMA} puzzles em pelo menos 3 temas.` : `Resolva puzzles e veja aqui em que temas você vai melhor. Cada tema entra com ${MIN_TEMA} puzzles.`;
     } else {
       // ordem fixa (a do menu de temas), para o desenho não mudar de lugar
       const ordem = Object.keys(TEMAS);
       prontos.sort((a, b) => ordem.indexOf(a[0]) - ordem.indexOf(b[0]));
-      const porNota = prontos.slice().sort((a, b) => b[1] - a[1]), bom = porNota[0], fraco = porNota[porNota.length - 1];
       frase = bom[1] - fraco[1] < 50 ? 'Você está parecido em todos os temas do radar.'
         : `Você vai melhor em <b>${nome(bom[0])}</b> (${bom[1]}) e pior em <b class="fraco">${nome(fraco[0])}</b> (${fraco[1]}).`;
       // escala: do centro (lo) à borda (hi), em centenas
@@ -124,9 +130,6 @@
         return `<text x="${x.toFixed(1)}" y="${(y + dy).toFixed(1)}" text-anchor="${anc}" class="rd-rot"><tspan>${nome(t)}</tspan><tspan x="${x.toFixed(1)}" dy="1.2em" class="rd-num">${v}</tspan><title>${nome(t)}: ${v} em ${q} puzzles</title></text>`;
       }).join('');
       const desc = prontos.map(([t, v, q]) => `${nome(t)}: ${v} (${q} puzzles)`).join('; ');
-      // lista do melhor ao pior, com os acertos, e um atalho para treinar o tema fraco
-      lista = `<ol class="pzp-rd-lista">${porNota.map(([t, v]) => { const x = s.temas[t]; return `<li class="${t === bom[0] ? 'bom' : t === fraco[0] ? 'fraco' : ''}"><span>${nome(t)}</span><b>${v}</b><small>${x[0]} de ${x[1]} certos · ${Math.round(x[0] / x[1] * 100)}%</small></li>`; }).join('')}</ol>`
-        + (bom[1] - fraco[1] >= 50 ? `<button type="button" class="pz-bt pzp-rd-treinar" data-tema="${fraco[0]}">Treinar ${nome(fraco[0])}</button>` : '');
       svg = `<svg viewBox="0 0 ${W} ${H}" class="pzp-rd-svg" role="img" aria-label="Radar dos temas. ${desc}.">${aneis}${raios}${esc}<polygon points="${forma}" class="rd-forma"/>${pts}${rotulos}</svg>`;
     }
     caixa.innerHTML = `<div class="pzp-rd-txt"><h2>Seus temas</h2><p class="pzp-rd-frase">${frase}</p>${lista}${txtFaltam}<p class="pzp-rd-nota">Cada número é o rating que você mostra naquele tema, pela dificuldade dos puzzles e pelos acertos.</p></div>${svg}`;

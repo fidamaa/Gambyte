@@ -16,11 +16,10 @@
      Cada aba tem endereço (/dna, #plano, #historico...) e o voltar do
      navegador troca de aba. Endereços antigos continuam valendo:
      #dna-plano e
-     #dna-puzzles abrem o Plano. */
+     #dna-puzzles (o rating de puzzles, que agora fica em /puzzles) abrem o Plano. */
   const abas = Array.from(document.querySelectorAll('[data-hub]'));
   const ABAS = ['visao', 'plano', 'estatisticas', 'historico', 'aberturas'];
   const ALIAS = { dna: 'visao', 'dna-plano': 'plano', 'dna-puzzles': 'plano' };
-  const ALVO = { 'dna-puzzles': 'dna-puzzles' };
   function rolarPara(id) {
     requestAnimationFrame(() => { const e = $(id); if (e) e.scrollIntoView({ behavior: reduzir ? 'auto' : 'smooth', block: 'start' }); });
   }
@@ -42,7 +41,6 @@
     if (qual === 'historico') renderHistorico();
     if (qual === 'aberturas') abrirExplorador();
     if (semRolar) return;
-    if (ALVO[pedido]) rolarPara(ALVO[pedido]);
     else if (empurrar && mudou) {
       // trocou de aba lá embaixo: volta para o começo da aba
       const hub = document.querySelector('.dna-hub');
