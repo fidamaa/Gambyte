@@ -109,7 +109,7 @@
         : `Você vai melhor em <b>${nome(bom[0])}</b> (${bom[1]}) e pior em <b class="fraco">${nome(fraco[0])}</b> (${fraco[1]}).`;
       // escala: do centro (lo) à borda (hi), em centenas
       const lo = Math.max(0, Math.floor((fraco[1] - 200) / 100) * 100), hi = Math.ceil((bom[1] + 100) / 100) * 100;
-      const W = 460, H = 380, cx = W / 2, cy = H / 2 + 4, R = 128, n = prontos.length;
+      const W = 460, H = 350, cx = W / 2, cy = H / 2 + 2, R = 116, n = prontos.length;
       const ponto = (i, f) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + Math.cos(a) * R * f, cy + Math.sin(a) * R * f]; };
       const xy = p => p.map(c => c.toFixed(1)).join(',');
       const aneis = [0.25, 0.5, 0.75, 1].map(f => `<polygon points="${prontos.map((_, i) => xy(ponto(i, f))).join(' ')}" class="rd-anel"/>`).join('');
