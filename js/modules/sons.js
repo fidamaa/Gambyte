@@ -22,7 +22,7 @@ window.Sons = (function () {
   // plástico, resina e vinil. 12 opções, em grade de 3.
   const CONJUNTOS = [
     { id: 'normal', nome: 'Normal', dir: '' },
-    { id: 'grave', nome: 'Grave', dir: 'grave/' },
+    { id: 'toque', nome: 'Toque', dir: 'toque/' },
     { id: 'madeira', nome: 'Madeira', dir: 'madeira/' },
     { id: 'claro', nome: 'Claro', dir: 'claro/' },
     { id: 'firme', nome: 'Firme', dir: 'firme/' },
@@ -43,7 +43,7 @@ window.Sons = (function () {
     const dir = CONJUNTOS.find(c => c.id === estilo()).dir;
     bytes = {}; buffers = {};
     for (const n of ARQS)
-      bytes[n] = fetch('/sons/' + dir + n + '.wav?v=4').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
+      bytes[n] = fetch('/sons/' + dir + n + '.wav?v=5').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
   }
   baixar();
   const decodificar = n => buffers[n] || (buffers[n] = bytes[n].then(ab => ab && new Promise(ok => ctx.decodeAudioData(ab.slice(0), ok, () => ok(null)))));

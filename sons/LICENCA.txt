@@ -52,3 +52,6 @@ Arrumação de 2026-12-06 (escolha do dono), pasta = estalo de origem:
   sons/claro/ = Estalo 1       sons/firme/ = Estalo 3    sons/encorpado/ = Estalo 5
   sons/estalado/ = Estalo 7    sons/abafado/ = Estalo 8  sons/macio/ = Estalo 11
 Saíram os Estalos 2, 4 e 6 e o antigo som de madeira (el_boss).
+
+Troca de 2026-12-06 (pedido do dono): sons/ (Normal) = Estalo 9 (era o Grave);
+sons/toque/ (Toque) = Estalo 12 (era o Normal). Não há mais sons/grave/.
