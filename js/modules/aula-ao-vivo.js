@@ -123,11 +123,20 @@
 
   // ── Abrir e fechar a sala ────────────────────────────────────
   function mostrarVivo(estado, texto) { $('av-vivo').dataset.estado = estado; $('av-vivo-txt').textContent = texto; }
-  async function abrir() {
+  // Leva até a aba da sala: no PC ela fica ao lado do tabuleiro; no celular, embaixo dele.
+  function irParaSala(rolar) {
+    $('side-tab-aula').hidden = false;
+    $('side-tab-aula').click();
+    if (!rolar) return;
+    const alvo = $('side-panel').getBoundingClientRect().top > $('board-canvas').getBoundingClientRect().bottom ? $('side-panel') : $('board-canvas');
+    const topo = 88;   // o topo flutuante volta ao rolar para cima (mesma folga do painel lateral)
+    scrollBy({ top: alvo.getBoundingClientRect().top - topo, behavior: 'smooth' });
+  }
+  async function abrir(rolar) {
     let s = null;
     try { s = (await supabaseClient.auth.getSession()).data.session; } catch (e) { /* sem sessão */ }
     if (!s) { $('av-precisa-conta').hidden = false; return; }
-    if (canal) return;
+    if (canal) { irParaSala(rolar); return; }
     codigo = s.user.id.slice(0, 8);
     let cache = null;
     try { cache = JSON.parse(localStorage.getItem('gambyte_perfil') || 'null'); } catch (e) { /* sem armazenamento */ }
@@ -146,9 +155,9 @@
     try { localStorage.setItem(ABERTA, '1'); } catch (e) { /* sem armazenamento */ }
     $('av-link').value = location.origin + '/aula?sala=' + codigo;
     $('av-precisa-conta').hidden = true;
-    $('av-abrir').hidden = true;
-    $('av-corpo').hidden = false;
+    $('av-abrir').textContent = 'Ir para a sala';
     $('sala-aula').classList.add('aberta');
+    irParaSala(rolar);
     mostrarVivo('conectando', 'Conectando…');
     // A posição que está no tabuleiro agora vai para quem entrar.
     if (ultimo) registrar(ultimo[0], ultimo[1], ultimo[2], ultimo[3], ultimo[4], null);
@@ -159,9 +168,10 @@
     canal = mesa = null;
     mexe = 'prof'; alunos = {};
     try { localStorage.removeItem(ABERTA); } catch (e) { /* sem armazenamento */ }
-    $('av-corpo').hidden = true;
-    $('av-abrir').hidden = false;
+    $('av-abrir').textContent = 'Abrir sala';
     $('sala-aula').classList.remove('aberta');
+    if ($('side-tab-aula').getAttribute('aria-selected') === 'true') $('side-tab-lances').click();
+    $('side-tab-aula').hidden = true;
     preencherAlunos();
   }
   function contar() {
@@ -170,7 +180,7 @@
     alunos = {};
     for (const k of Object.keys(st)) if (k !== 'prof') alunos[k] = String((st[k][0] && st[k][0].nome) || '').slice(0, 30) || 'Aluno sem nome';
     const n = Object.keys(alunos).length;
-    mostrarVivo('vivo', 'Ao vivo · ' + (n === 1 ? '1 pessoa assistindo' : n + ' pessoas assistindo'));
+    mostrarVivo('vivo', n ? 'Sala aberta · ' + (n === 1 ? '1 pessoa assistindo' : n + ' pessoas assistindo') : 'Sala aberta · ninguém assistindo ainda');
     if (mexe !== 'prof' && mexe !== 'todos' && !alunos[mexe]) { mexe = 'prof'; agendar(); }
     preencherAlunos();
   }
@@ -180,7 +190,7 @@
     sel.innerHTML = opcoes.map(([v, t]) => `<option value="${v}">${t.replace(/[&<>"]/g, '')}</option>`).join('');
     sel.value = mexe;
     const nomes = Object.values(alunos);
-    $('av-alunos').textContent = nomes.length ? 'Na sala: ' + nomes.join(', ') : 'Ninguém na sala ainda. Mande o link para os alunos.';
+    $('av-alunos').textContent = nomes.length ? 'Na sala: ' + nomes.join(', ') : 'Mande o link para os alunos entrarem.';
   }
 
   // Lance pedido por um aluno: só se ele estiver liberado, na mesma posição e legal.
@@ -202,15 +212,22 @@
     try { BoardUI.render(montagem.tab.map(l => l.slice()), null, null, montagem.sel, []); } finally { meu = false; }
   }
   function marcarModo() {
-    for (const b of document.querySelectorAll('#sala-aula [data-modo]')) b.setAttribute('aria-checked', String((b.dataset.modo === 'montagem') === !!montagem));
+    for (const b of document.querySelectorAll('#side-aula [data-modo]')) b.setAttribute('aria-checked', String((b.dataset.modo === 'montagem') === !!montagem));
     $('av-montagem').hidden = !montagem;
     document.body.classList.toggle('av-montando', !!montagem);
     // Na montagem, as peças ficam logo embaixo do tabuleiro (dá para arrastar sem rolar).
-    const pecas = $('av-pecas'), sob = document.querySelector('.board-panel-inner');
-    if (montagem && sob && pecas.previousElementSibling !== sob) { sob.after(pecas); pecas.classList.add('sob-tabuleiro'); }
-    else if (!montagem && pecas.classList.contains('sob-tabuleiro')) { $('av-montagem').prepend(pecas); pecas.classList.remove('sob-tabuleiro'); }
+    // No celular (painel embaixo do tabuleiro) vai o bloco inteiro, com Usar e Cancelar junto.
+    const pecas = $('av-pecas'), bloco = $('av-montagem'), sob = document.querySelector('.board-panel-inner');
+    if (montagem && sob && !pecas.classList.contains('sob-tabuleiro')) {
+      const empilhado = $('side-panel').getBoundingClientRect().top > $('board-canvas').getBoundingClientRect().bottom;
+      sob.after(empilhado ? bloco : pecas);
+      pecas.classList.add('sob-tabuleiro'); bloco.classList.toggle('sob-tabuleiro', empilhado);
+    } else if (!montagem && pecas.classList.contains('sob-tabuleiro')) {
+      $('side-aula').querySelector('.av-modo').after(bloco); bloco.prepend(pecas);
+      pecas.classList.remove('sob-tabuleiro'); bloco.classList.remove('sob-tabuleiro');
+    }
     for (const b of $('av-pecas').children) b.setAttribute('aria-checked', String(!!montagem && b.dataset.peca === montagem.peca));
-    for (const b of document.querySelectorAll('#sala-aula [data-vez]')) b.setAttribute('aria-checked', String(!!montagem && b.dataset.vez === montagem.vez));
+    for (const b of document.querySelectorAll('#av-montagem [data-vez]')) b.setAttribute('aria-checked', String(!!montagem && b.dataset.vez === montagem.vez));
   }
   function entrarMontagem() {
     if (montagem) return;
@@ -220,7 +237,7 @@
     marcarModo();
     desenharMontagem();
     const cv = $('board-canvas').getBoundingClientRect();
-    const topo = Math.max(0, document.querySelector('.info-nav')?.getBoundingClientRect().bottom || 0) + 8;
+    const topo = 88;   // o topo flutuante volta ao rolar para cima (mesma folga do painel lateral)
     if (cv.top < topo || $('av-pecas').getBoundingClientRect().bottom > innerHeight) scrollBy({ top: cv.top - topo, behavior: 'smooth' });
   }
   function problema(tab, vez) {
@@ -335,8 +352,8 @@
     // Peças trocam de estilo (tabuleiro-cores.js): a caixa acompanha.
     addEventListener('gambyte:pecas', () => { for (const im of box.querySelectorAll('img')) im.src = BoardUI.pieceSrc(im.parentNode.dataset.peca); });
 
-    for (const b of document.querySelectorAll('#sala-aula [data-modo]')) b.addEventListener('click', () => { if (b.dataset.modo === 'montagem') entrarMontagem(); else sairMontagem(true); });
-    for (const b of document.querySelectorAll('#sala-aula [data-vez]')) b.addEventListener('click', () => { if (!montagem) return; montagem.vez = b.dataset.vez; marcarModo(); agendar(); });
+    for (const b of document.querySelectorAll('#side-aula [data-modo]')) b.addEventListener('click', () => { if (b.dataset.modo === 'montagem') entrarMontagem(); else sairMontagem(true); });
+    for (const b of document.querySelectorAll('#av-montagem [data-vez]')) b.addEventListener('click', () => { if (!montagem) return; montagem.vez = b.dataset.vez; marcarModo(); agendar(); });
     $('av-vazio').onclick = () => { montagem.tab = tabuleiro8('8/8/8/8/8/8/8/8 w - - 0 1'); montagem.sel = null; desenharMontagem(); };
     $('av-inicial').onclick = () => { montagem.tab = tabuleiro8(INICIAL); montagem.vez = 'w'; montagem.sel = null; marcarModo(); desenharMontagem(); };
     $('av-cancelar').onclick = () => sairMontagem(false);
@@ -344,7 +361,8 @@
   }
 
   // ── Botões ────────────────────────────────────────────────────
-  $('av-abrir').onclick = abrir;
+  $('av-abrir').onclick = () => abrir(true);
+  $('av-tab-x').addEventListener('click', e => { e.stopPropagation(); fechar(); });
   $('av-fechar').onclick = fechar;
   $('av-mexe').onchange = e => { mexe = e.target.value; enviarJa(); };
   $('av-motor').onchange = () => { lerSelo(); enviarJa(); };
@@ -365,8 +383,6 @@
   let pedirAbrir = false;
   try { pedirAbrir = localStorage.getItem(ABERTA) === '1'; } catch (e) { /* sem armazenamento */ }
   if (new URLSearchParams(location.search).has('aula')) {
-    pedirAbrir = true;
-    setTimeout(() => $('sala-aula').scrollIntoView({ block: 'center' }), 600);
-  }
-  if (pedirAbrir) abrir();
+    setTimeout(() => abrir(true), 600);
+  } else if (pedirAbrir) abrir(false);
 })();

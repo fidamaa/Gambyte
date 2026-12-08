@@ -13,13 +13,6 @@ body.aula-page:not(.au-pronto)>:is(main,.info-footer){animation:pg-segura 3s ste
 
 /* Faixa de cima: ao vivo e quantos assistem */
 .au-faixa{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 4px 0 18px;flex-wrap:wrap}
-.au-vivo{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--bg3);border:1px solid var(--border2)}
-.au-vivo i{width:9px;height:9px;border-radius:50%;background:var(--text3);flex:none}
-.au-vivo[data-estado="vivo"]{border-color:#1f6b4f;background:#3fd69a14}
-.au-vivo[data-estado="vivo"] i{background:var(--accent);box-shadow:0 0 0 0 #3fd69a88;animation:au-pulso 2s infinite}
-.au-vivo[data-estado="espera"] i{background:#f5c56b}
-.au-vivo[data-estado="erro"] i{background:var(--red)}
-@keyframes au-pulso{0%{box-shadow:0 0 0 0 #3fd69a66}70%{box-shadow:0 0 0 7px #3fd69a00}100%{box-shadow:0 0 0 0 #3fd69a00}}
 .au-quem{font-size:14px;color:var(--text2)}
 
 /* Painel */
@@ -34,6 +27,10 @@ body.aula-page:not(.au-pronto)>:is(main,.info-footer){animation:pg-segura 3s ste
 .au-selo{position:absolute;left:0;top:0;z-index:6;transform:translate(-50%,-50%);pointer-events:none;line-height:0}
 .au .jg-lances{max-height:260px;position:relative}
 
+.au-vivo{font-size:14px;font-weight:600;color:var(--text2)}
+.au-vivo[data-estado="vivo"]{color:var(--accent)}
+.au-vivo[data-estado="espera"]{color:#f5c56b}
+.au-vivo[data-estado="erro"]{color:#f09a9a}
 @media(max-width:900px){
   .au-duas{grid-template-columns:1fr}
   body.aula-page .jg-painel{order:0}
@@ -42,4 +39,3 @@ body.aula-page:not(.au-pronto)>:is(main,.info-footer){animation:pg-segura 3s ste
   .au-entrada{padding:16px 0 4px}
   .au-faixa{padding-left:14px}
 }
-@media(prefers-reduced-motion:reduce){.au-vivo[data-estado="vivo"] i{animation:none}}
