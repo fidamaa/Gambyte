@@ -43,7 +43,7 @@ html.abertura-rodando body{overflow:hidden}
 .ab-voo,.ab-cam{width:var(--t); height:var(--t); will-change:transform}
 .ab-cam{transform-origin:50% 50%}
 .ab-voo{position:relative}
-.ab-cubo{position:absolute; left:-50%; top:-50%; width:200%; height:200%; pointer-events:none}
+.ab-tab.ab-pronto i{opacity:1}
 .ab-tab{position:relative; width:100%; height:100%}
 .ab-tab i{position:absolute; width:calc(12.5% + .6px); height:calc(12.5% + .6px); opacity:0}
 .ab-tab b{position:absolute; width:12.5%; height:12.5%; opacity:0}
