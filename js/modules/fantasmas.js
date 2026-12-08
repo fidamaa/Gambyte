@@ -10,8 +10,9 @@
      nos níveis baixos) e ganha ou perde pelo jeito do lance (captura,
      xeque, retomar, avanço, recuo, roque, peão, dama, peça entregue, peça
      atacada que foge, desenvolvimento e o livro de aberturas do banco).
-     O estilo do DNA dá um empurrão pequeno (Atacante prefere capturas e
-     xeques; Sólido, lances quietos).
+     Com o perfil do jogador (perfis-jogador.js), entra também o que ele
+     mesmo costuma jogar naquela posição. O estilo (mais capturas, mais
+     xeques) foi medido e não melhorou a previsão, por isso não entra.
    - Seus lances: o melhor lance do motor.
    - 2 ou 3 ramos (as respostas mais prováveis do adversário), cada um
      com 4 lances.
@@ -30,27 +31,21 @@ const Fantasmas = (() => {
   // Chance de cada candidato ∝ exp(−perda/T + Σ peso·traço), com
   // T = exp(t0 + t1·z) e cada peso = w0 + w1·z.
   // Medido em 3.706 lances de partidas reais (Lichess até 2000 e torneios
-  // 2200+); ajustado em 70% das partidas e conferido nas outras 30%:
-  // acerta o lance jogado em 41,9% (o motor puro: 37,9%) e ele fica entre
-  // os 3 mais prováveis em 69,6%. A chance mostrada bate com o acerto real
-  // (média dita 42,6%). Incluir capturas e xeques fora dos 10 melhores não
-  // melhorou a previsão (40,3%) e foi descartado.
+  // 2200+); ajustado em 70% das partidas e conferido nas outras 30%. Sem
+  // perfil do jogador: acerta o lance jogado em 41,9% (motor puro: 37,9%)
+  // e ele fica entre os 3 mais prováveis em 69,6%. Com o repertório do
+  // jogador tirado das outras partidas dele: 43,5% no geral, 44,7% com 5 a
+  // 19 partidas no perfil e 55,8% com 20 ou mais. A chance mostrada bate
+  // com o acerto real. Medidos e descartados (não melhoraram): capturas e
+  // xeques fora dos 10 melhores; a frequência de capturas/xeques/avanços
+  // de cada jogador (estilo).
   const P = {
-    t0: 2.32, t1: -0.72,
-    w: { captura: [1.3, -0.37], xeque: [0.78, -0.39], retoma: [0.72, -0.05], avanco: [0.18, -0.06], recuo: [-0.24, -0.01],
-         roque: [1.88, -0.06], peao: [0.2, -0.17], dama: [-0.13, 0.01], ingenuo: [-1.33, 0.42], foge: [0.51, -0.17],
-         desenvolve: [0.61, -0.09], livro: [3.79, -0.29], foraLivro: [-0.67, -1.21] }
+    t0: 2.33, t1: -0.73,
+    w: { captura: [1.31, -0.37], xeque: [0.77, -0.38], retoma: [0.73, -0.05], avanco: [0.18, -0.07], recuo: [-0.24, -0.01],
+         roque: [1.91, -0.08], peao: [0.19, -0.18], dama: [-0.12, 0.01], ingenuo: [-1.3, 0.41], foge: [0.51, -0.16],
+         desenvolve: [0.67, -0.08], livro: [3.39, -0.74], foraLivro: [-0.56, -1.43], meu: [2.55, -0.6], foraMeu: [-1.5, 0.41] }
   };
   const TRACOS = Object.keys(P.w);
-
-  // Estilo do DNA → empurrão nos traços (não medido: é pequeno de propósito).
-  const ESTILO = {
-    atacante:   { captura: .25, xeque: .25, avanco: .25 },
-    tatico:     { captura: .2, xeque: .2 },
-    solido:     { recuo: .2, roque: .2, captura: -.1 },
-    posicional: { peao: .15, recuo: .1 },
-    defensor:   { recuo: .25, roque: .2, avanco: -.15 },
-  };
 
   const fenDepois = (fen, u) => {
     const st = PGNParser.applyMoveUCI(PGNParser.fenToBoard(fen), u);
@@ -125,14 +120,13 @@ const Fantasmas = (() => {
     return out;
   }
 
-  // Chance de cada candidato para um jogador desse rating e estilo.
-  function chances(cands, rating, estilo, p = P) {
+  // Chance de cada candidato para um jogador desse rating.
+  function chances(cands, rating, p = P) {
     const z = ((rating || 1500) - 1500) / 500;
     const T = Math.exp(p.t0 + p.t1 * z);
-    const emp = ESTILO[estilo] || {};
     const logit = cands.map(c => {
       let s = -c.perda / T;
-      for (const k of TRACOS) if (c.t[k]) s += c.t[k] * (p.w[k][0] + p.w[k][1] * z + (emp[k] || 0));
+      for (const k of TRACOS) if (c.t[k]) s += c.t[k] * (p.w[k][0] + p.w[k][1] * z);
       return s;
     });
     const m = Math.max(...logit);
@@ -158,7 +152,8 @@ const Fantasmas = (() => {
   async function lanceDele(fen, ult, perfil) {
     const c = await candidatos(fen, ult);
     if (!c.length) return null;
-    const pr = chances(c, perfil.rating, perfil.estilo);
+    const cc = perfil.pf ? c.map(x => ({ ...x, t: { ...x.t, ...PerfisJogador.tracos(perfil.pf, fen, x.uci) } })) : c;
+    const pr = chances(cc, perfil.rating);
     return c.map((x, i) => ({ uci: x.uci, p: pr[i] })).sort((a, b) => b.p - a.p);
   }
   async function lanceSeu(fen, ult) {
@@ -220,7 +215,7 @@ const Fantasmas = (() => {
     let r = null;
     try {
       const d = PlayerDNA.calcular([nome]);
-      if (d && d.suficiente) r = { rating: d.rating && d.rating.valor, estilo: d.estilo && d.estilo.estilo ? d.estilo.estilo.k : null, nomeEstilo: d.estilo && d.estilo.estilo ? d.estilo.estilo.nome : null };
+      if (d && d.suficiente) r = { rating: d.rating && d.rating.valor };
     } catch (e) { /* sem DNA */ }
     dnaCache.set(nome, r);
     return r;
@@ -231,9 +226,12 @@ const Fantasmas = (() => {
     const lado = (nome, elo) => {
       const d = doDNA(nome);
       const r = +elo || (d && d.rating) || 0;
-      return { rating: r || 1500, informado: !!r, estilo: (d && d.estilo) || null, nomeEstilo: (d && d.nomeEstilo) || null };
+      return { rating: r || 1500, informado: !!r };
     };
-    return { w: lado(h.White, h.WhiteElo), b: lado(h.Black, h.BlackElo) };
+    const ld = { w: lado(h.White, h.WhiteElo), b: lado(h.Black, h.BlackElo) };
+    // Perfil de cada lado (perfis-jogador.js): só numa partida com nomes.
+    if (typeof PerfisJogador !== 'undefined') for (const cor of ['w', 'b']) ld[cor].k = PerfisJogador.chaveDe(h, cor);
+    return ld;
   }
 
   // O lance que levou à posição mostrada (para "retomar").
@@ -281,7 +279,8 @@ const Fantasmas = (() => {
     const el = $('fant-quem');
     if (!el) return;
     const ele = ld[voce === 'w' ? 'b' : 'w'];
-    const nivel = `(${ele.informado ? '≈' + Math.round(ele.rating) : 'nível 1500, não informado'}${ele.nomeEstilo ? ', ' + ele.nomeEstilo : ''})`;
+    const pf = !ele.k ? '' : ele.montando ? ', montando o perfil…' : ele.pf && ele.pf.n ? `, perfil de ${ele.pf.n} ${ele.pf.n === 1 ? 'partida' : 'partidas'}${ele.pf.n < 5 ? ', ainda fraco' : ''}` : ', sem perfil ainda';
+    const nivel = `(${ele.informado ? '≈' + Math.round(ele.rating) : 'nível 1500, não informado'}${pf})`;
     el.textContent = seu ? `Seu lance: ${seu}. Se ele responder ${nivel}` : `Se ele jogar ${nivel}`;
   }
 
@@ -295,6 +294,14 @@ const Fantasmas = (() => {
     if (!FreePlay.regras.lancesLegais(fen).length) { escreverRamos('Fim de jogo.'); return; }
     const voce = BoardUI.isFlipped() ? 'b' : 'w';
     const ld = lados();
+    for (const cor of ['w', 'b']) if (ld[cor].k) ld[cor].pf = await PerfisJogador.perfil(ld[cor].k);
+    if (tok !== token) return;
+    const ele = ld[voce === 'w' ? 'b' : 'w'];
+    // Sem perfil bom: busca as partidas públicas do adversário e refaz a previsão.
+    if (ele.k && ele.k.publico && !(ele.pf && ele.pf.n >= 20)) {
+      ele.montando = true;
+      PerfisJogador.buscar(ele.k).then(novos => { ele.montando = false; if (tok !== token) return; if (novos) { fenVista = null; agendar(); } else escreverQuem(ld, voce, ramos[0] && ramos[0].ponto === 1 ? ramos[0].lances[0].san : null); });
+    }
     escreverQuem(ld, voce);
     escreverRamos('Calculando…');
     let rs;
