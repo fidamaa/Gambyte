@@ -770,7 +770,7 @@ ${FOOTER}
       { '@type': 'ListItem', position: 2, name: 'Treino de aberturas', item: url }] }];
   const a0 = dados[0];
   const itemLinha = (l, i) => `<li><button type="button" data-i="${i}"${i ? '' : ' aria-current="true"'}><span>${esc(l.nome)}</span><small class="ab-st nova">Nova</small></button></li>`;
-  fs.writeFileSync(path.join(ROOT, 'aberturas.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/aberturas.css?v=1', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=20', '/js/pages/aberturas.js?v=1', '/js/modules/aberturas-nuvem.js?v=1'], cedo: '/js/pz-cedo.js' })}
+  fs.writeFileSync(path.join(ROOT, 'aberturas.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/aberturas.css?v=2', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=20', '/js/pages/aberturas.js?v=2', '/js/modules/aberturas-nuvem.js?v=1'], cedo: '/js/pz-cedo.js' })}
 <body class="info-page ap-page pzp-page abp-page" data-site="gambyte">
 ${NAV('')}
 <main class="info-content ap-content pzp abp">

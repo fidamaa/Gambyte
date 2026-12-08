@@ -104,6 +104,7 @@
         registrar(a, l, acertou && limpo);
         el.msg.textContent = acertou && limpo ? 'Linha completa, sem erro!' : acertou ? 'Linha completa. Como teve erro ou dica, ela volta amanhã.' : 'Esta é a linha inteira. Ela volta amanhã.';
         raiz.classList.toggle('perdeu', !acertou);
+        if (raiz.querySelector('[data-acao="proxima"]')) { pintarLista(); return; }   // "Mostrar a linha" de novo depois do fim
         const bt = document.createElement('button');
         bt.type = 'button'; bt.className = 'pz-bt pz-bt-prox'; bt.dataset.acao = 'proxima';
         bt.innerHTML = '<span>Próxima variante</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';

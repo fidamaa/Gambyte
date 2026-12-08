@@ -2,6 +2,8 @@
    .pzp) com a escolha da abertura, o porquê de cada lance e as variantes. */
 .abp .pz-lado .ab-escolha{order:2;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .abp .pz-lado .ab-porque{order:5}
+/* a linha inteira quebra em várias linhas em vez de sair da tela */
+.abp .pz-linha{white-space:normal;overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone;line-height:1.7}
 .abp .pz-lado .ab-linhas{order:9;margin-top:6px;padding-top:16px;border-top:1px solid var(--info-line)}
 .ab-escolha button{display:flex;flex-direction:column;gap:2px;min-height:52px;padding:8px 11px;border:1px solid var(--info-line);border-radius:12px;background:#0d1316;color:var(--info-text);font:inherit;text-align:left;cursor:pointer;transition:border-color .18s}
 .ab-escolha button:hover{border-color:#2f9e6b}
