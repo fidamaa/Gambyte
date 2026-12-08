@@ -31,6 +31,9 @@ export async function onRequestGet({ request }) {
   if (!p) return Response.redirect(destino.toString(), 302);
   destino.searchParams.set('p', p);
   if (/^\d+$/.test(q.get('l') || '')) destino.searchParams.set('l', q.get('l'));
+  // Navegador (link colado, F5): direto para a análise. Robôs de prévia não mandam Sec-Fetch-Mode.
+  const robo = /bot|crawl|spider|facebookexternalhit|whatsapp|telegram|slack|discord|twitter|linkedin|pinterest|skype|embedly|preview/i.test(request.headers.get('user-agent') || '');
+  if (!robo && request.headers.get('sec-fetch-mode') === 'navigate') return Response.redirect(destino.toString(), 302);
 
   const h = await cabecalho(p);
   const nome = (n, e) => n && n !== '?' ? n + (/^\d{3,4}$/.test(e || '') ? ` (${e})` : '') : null;

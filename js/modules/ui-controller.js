@@ -176,13 +176,7 @@ const UIController = (() => {
           if (soLance) { url = new URL('/', location.origin); url.searchParams.set('fen', FreePlay.currentFEN()); url = url.toString(); }
           else url = await Compartilhar.link(PGNParser.parsePGN(FreePlay.pgnTexto()));
         } else if (_temPartida()) {
-          const fens = parsedGameRef.fensAfter;
-          const fen = !soLance ? fens[fens.length - 1] : currentMoveIdx < 0 ? _fenInicial() : fens[currentMoveIdx];
-          // Precisão só com a análise pronta (no meio dela o número ainda muda)
-          const md = parsedGameRef.movesData;
-          const pronta = md && md.length === parsedGameRef.moves.length && md.every(m => m && m.evalAfter != null);
-          const acc = pronta ? [els.whiteAcc, els.blackAcc].map(e => ((e && e.textContent.trim().match(/^(\d{1,3}(?:,\d)?)%$/)) || [])[1]) : [];
-          url = await Compartilhar.link(parsedGameRef, soLance ? currentMoveIdx : null, { fen, acc: acc.map(x => x && x.replace(',', '.')) });
+          url = await Compartilhar.link(parsedGameRef, soLance ? currentMoveIdx : null, _previa(soLance));
         } else {
           _flashPgnFeedback(btnExport, 'Analise uma partida para compartilhar.');
           return;
@@ -241,6 +235,31 @@ const UIController = (() => {
   // peça abre uma linha a partir do lance mostrado; sem partida, a linha
   // começa da posição inicial.
   function _temPartida() { return !!(parsedGameRef && parsedGameRef.moves && parsedGameRef.moves.length); }
+
+  // Prévia do link: a posição e as precisões (só com a análise concluída; entre as etapas ela ainda muda)
+  let _concluida = null;
+  function _analisePronta() { return !!parsedGameRef && _concluida === parsedGameRef; }
+  addEventListener('gambyte:analise-concluida', () => { _concluida = parsedGameRef; _atualizarEndereco(); });
+  function _previa(soLance) {
+    const fens = parsedGameRef.fensAfter;
+    const fen = !soLance ? fens[fens.length - 1] : currentMoveIdx < 0 ? _fenInicial() : fens[currentMoveIdx];
+    const acc = _analisePronta() ? [els.whiteAcc, els.blackAcc].map(e => ((e && e.textContent.trim().match(/^(\d{1,3}(?:,\d)?)%$/)) || [])[1]) : [];
+    return { fen, acc: acc.map(x => x && x.replace(',', '.')) };
+  }
+  // A barra de endereço mostra o link da análise (o mesmo do Compartilhar), para copiar e colar.
+  let _endVez = 0, _endRef, _endPronta;
+  async function _atualizarEndereco() {
+    if (typeof Compartilhar === 'undefined' || (location.pathname !== '/' && location.pathname !== '/a')) return;
+    const ref = _temPartida() ? parsedGameRef : null, pronta = !!ref && _analisePronta();
+    if (ref === _endRef && pronta === _endPronta) return;
+    _endRef = ref; _endPronta = pronta;
+    const vez = ++_endVez;
+    let alvo = null;
+    if (ref) { try { alvo = new URL(await Compartilhar.link(ref, null, _previa(false))); } catch (e) { return; } }
+    else if (location.pathname !== '/a') return; // sem partida: só limpa o endereço que nós pusemos
+    if (vez !== _endVez) return;
+    try { history.replaceState(history.state, '', (alvo ? alvo.pathname + alvo.search : '/') + location.hash); } catch (e) { /* ok */ }
+  }
 
   // Exportar a linha livre só quando ela existe de fato (há lances nela,
   // ou não há partida carregada); senão exporta a partida.
@@ -704,6 +723,7 @@ const UIController = (() => {
     initBoard();
     renderBoardAtMove(-1);
     _avisar('gambyte:partida', { parsed: parsedGame });
+    if (!parsedGame.movesData) _atualizarEndereco();
   }
 
   // ── Tabuleiro vazio (sempre presente) ────────────────────────
