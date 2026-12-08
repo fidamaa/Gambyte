@@ -729,3 +729,5 @@ body.em-analise .lances-vazio{display:none}
 .fant-ramo:hover,.fant-ramo[aria-pressed="true"]{border-color:rgba(63,214,154,.55); color:#e9fff6}
 .fant-msg{font-size:13px; color:var(--text3)}
 .fant-nota{margin:0; font-size:12px; line-height:1.45; color:var(--text3)}
+.fant-pro{display:inline-flex; align-items:center; gap:6px; min-height:34px; padding:0 4px; font-size:13px; color:var(--text3); text-decoration:none}
+.fant-pro:hover{color:#e9fff6}

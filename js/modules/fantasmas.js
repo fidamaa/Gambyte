@@ -163,7 +163,7 @@ const Fantasmas = (() => {
 
   // Raiz: devolve os ramos já com o primeiro lance dele; cada ramo tem
   // .pronto, uma promessa que completa os 4 lances.
-  async function prever(fen, ult, lados, voce) {
+  async function prever(fen, ult, lados, voce, nRamos = RAMOS) {
     const pre = [];
     let f = fen, u = ult;
     if (vez(f) === voce) {
@@ -174,7 +174,7 @@ const Fantasmas = (() => {
     }
     const lista = await lanceDele(f, u, lados[vez(f)]);
     if (!lista) return pre.length ? [{ lances: pre, ponto: -1, pronto: Promise.resolve() }] : [];
-    const escolhidos = lista.filter((x, i) => i === 0 || x.p >= MIN_RAMO).slice(0, RAMOS);
+    const escolhidos = lista.filter((x, i) => i === 0 || x.p >= MIN_RAMO).slice(0, nRamos);
     let fila = Promise.resolve();
     return escolhidos.map(x => {
       const ramo = { lances: pre.concat(passo(f, x.uci, 'ele', x.p)), ponto: pre.length };
@@ -246,6 +246,8 @@ const Fantasmas = (() => {
     } catch (e) { return null; }
   }
 
+  // Grátis: o ramo mais provável. Pro: os 3 ramos e tocar para ir à linha.
+  const pro = () => typeof AuthSystem !== 'undefined' && !!AuthSystem.isPremium && AuthSystem.isPremium();
   const pct = p => (p >= .995 ? '99' : Math.max(1, Math.round(p * 100))) + '%';
 
   function faixa() {
@@ -270,9 +272,16 @@ const Fantasmas = (() => {
       b.setAttribute('aria-pressed', i === ativo ? 'true' : 'false');
       if (x) b.innerHTML = `<b>${x.san}</b> ${pct(x.p)}`;
       else b.innerHTML = `<b>${r.lances[0].san}</b>`;
-      b.title = 'Linha: ' + r.lances.map(l => l.san).join(' ') + '. Toque para levar o tabuleiro para esta linha.';
+      b.title = 'Linha: ' + r.lances.map(l => l.san).join(' ') + (pro() ? '. Toque para levar o tabuleiro para esta linha.' : '. Toque para ver de novo.');
       box.appendChild(b);
     });
+    if (!pro()) {
+      const a = document.createElement('a');
+      a.className = 'fant-pro';
+      a.href = '/gambyte-premium';
+      a.innerHTML = 'Mais ramos e ir para a linha <span class="menu-pro">Pro</span>';
+      box.appendChild(a);
+    }
   }
 
   function escreverQuem(ld, voce, seu) {
@@ -305,7 +314,7 @@ const Fantasmas = (() => {
     escreverQuem(ld, voce);
     escreverRamos('Calculando…');
     let rs;
-    try { rs = await prever(fen, ultimoLance(), ld, voce); } catch (e) { rs = []; }
+    try { rs = await prever(fen, ultimoLance(), ld, voce, pro() ? RAMOS : 1); } catch (e) { rs = []; }
     if (tok !== token) return;
     ramos = rs;
     if (!ramos.length) { escreverRamos('Sem previsão para esta posição.'); return; }
@@ -481,10 +490,14 @@ const Fantasmas = (() => {
     $('btn-fantasmas').addEventListener('click', () => ligar(!ligado));
     $('fant-rep').addEventListener('click', () => { if (ramos.length) { token++; tocar(ramos.map((r, i) => i), token); } });
     const box = $('fant-ramos');
-    box.addEventListener('click', e => { const b = e.target.closest('.fant-ramo'); if (b) irPara(+b.dataset.i); });
+    box.addEventListener('click', e => {
+      const b = e.target.closest('.fant-ramo');
+      if (!b) return;
+      if (pro()) irPara(+b.dataset.i); else { token++; tocar([+b.dataset.i], token); }
+    });
     box.addEventListener('mouseover', e => {
       const b = e.target.closest('.fant-ramo');
-      if (b && +b.dataset.i !== ativo && matchMedia('(hover:hover)').matches) { token++; tocar([+b.dataset.i], token); }
+      if (b && pro() && +b.dataset.i !== ativo && matchMedia('(hover:hover)').matches) { token++; tocar([+b.dataset.i], token); }
     });
     // Toda vez que o tabuleiro muda de posição (ou vira), a previsão recomeça.
     for (const nome of ['render', 'renderWithAnim', 'setFlipped']) {
@@ -497,6 +510,9 @@ const Fantasmas = (() => {
         return r;
       };
     }
+    // Entrou (ou saiu) do Pro: a previsão refaz com os ramos do plano.
+    let eraPro = pro();
+    if (typeof AuthSystem !== 'undefined' && AuthSystem.onChange) AuthSystem.onChange(() => { if (pro() !== eraPro) { eraPro = pro(); if (ligado) { fenVista = null; agendar(); } } });
     if (ligado) agendar();
   }
   // Na hora (o script vem depois do tabuleiro): com o modo ligado, o F5 já abre com a faixa.
