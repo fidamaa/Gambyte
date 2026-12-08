@@ -360,5 +360,6 @@ const BotEngine = (() => {
     return vez === cor ? cp : -cp;
   }
 
-  return { NIVEIS, MIN, MAX, PASSO, valido, escolher, avaliar, contexto, ajustar, perfil, ingenuo, deveDesistir };
+  // perdaDe e feitio também servem às peças fantasmas (fantasmas.js).
+  return { NIVEIS, MIN, MAX, PASSO, valido, escolher, avaliar, contexto, ajustar, perfil, ingenuo, deveDesistir, perdaDe, feitio };
 })();

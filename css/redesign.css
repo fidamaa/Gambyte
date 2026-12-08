@@ -714,3 +714,18 @@ body.em-analise .lances-vazio{display:none}
 .side-panel>.chart-section .chart-head{margin-bottom:8px}
 .side-panel canvas#chart{height:150px!important}
 .side-panel.alinhado>.side-pane{flex:1 1 0}
+
+/* Peças fantasmas (fantasmas.js) */
+#btn-fantasmas[aria-pressed="true"]{color:#e9fff6; border-color:rgba(63,214,154,.5); background:rgba(63,214,154,.12)}
+.fant{margin:8px 0 0; padding:8px 10px 10px; border:1px solid var(--linha); border-radius:12px}
+.fant[hidden]{display:none}
+.fant-topo{display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:13px; color:var(--text3)}
+.fant-rep{width:32px; height:32px; flex:none; display:grid; place-items:center; border-radius:8px; border:1px solid var(--linha); background:transparent; color:var(--text2); cursor:pointer}
+.fant-rep:hover{color:#e9fff6; border-color:rgba(63,214,154,.5)}
+.fant-rep svg{width:16px; height:16px}
+.fant-ramos{display:flex; flex-wrap:wrap; align-items:center; gap:6px; min-height:36px; margin:6px 0}
+.fant-ramo{min-height:34px; padding:0 11px; border-radius:8px; border:1px solid var(--linha); background:rgba(255,255,255,.03); color:var(--text3); font:500 13px/1 'Outfit',sans-serif; cursor:pointer}
+.fant-ramo b{margin-right:5px; font:600 13px/1 'JetBrains Mono',monospace; color:#e9fff6}
+.fant-ramo:hover,.fant-ramo[aria-pressed="true"]{border-color:rgba(63,214,154,.55); color:#e9fff6}
+.fant-msg{font-size:13px; color:var(--text3)}
+.fant-nota{margin:0; font-size:12px; line-height:1.45; color:var(--text3)}
