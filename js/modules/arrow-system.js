@@ -103,6 +103,7 @@ const ArrowSystem = (() => {
         else { if (i >= 0) manualArrows.splice(i, 1); manualArrows.push({ from: de, to: sq, cor: dragCor }); }
       }
       _scheduleRedraw();
+      if (aoMudar) aoMudar();
     });
   }
 
@@ -133,6 +134,19 @@ const ArrowSystem = (() => {
     manualArrows = [];
     preview = null;
     if (marks.length) { marks = []; if (BoardUI._forceRedraw) BoardUI._forceRedraw(); }
+    _scheduleRedraw();
+    if (aoMudar) aoMudar();
+  }
+
+  // Setas e casas do jogador, para a sala de aula ao vivo (aula.js):
+  // ler, trocar (o que veio de quem ensina) e saber quando mudaram.
+  let aoMudar = null;
+  function onChange(cb) { aoMudar = cb; }
+  function getManual() { return { setas: manualArrows.map(a => ({ ...a })), marcas: marks.map(m => ({ ...m })) }; }
+  function setManual(setas, marcas) {
+    manualArrows = (setas || []).filter(a => a && a.from && a.to).map(a => ({ from: a.from, to: a.to, cor: CORES[a.cor] ? a.cor : 'padrao' }));
+    marks = (marcas || []).filter(m => m && m.sq).map(m => ({ sq: m.sq, cor: MARCAS[m.cor] ? m.cor : 'padrao' }));
+    if (BoardUI._forceRedraw) BoardUI._forceRedraw();
     _scheduleRedraw();
   }
 
@@ -247,5 +261,5 @@ const ArrowSystem = (() => {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  return { init, setEngineArrow, setShowEngine, setAltArrows, setShowAlts, setAltQtd, altQtd: () => altQtd, clearManual, redraw, getMarks };
+  return { init, setEngineArrow, setShowEngine, setAltArrows, setShowAlts, setAltQtd, altQtd: () => altQtd, clearManual, redraw, getMarks, getManual, setManual, onChange };
 })();
