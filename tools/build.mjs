@@ -712,8 +712,15 @@ ${NAV('')}
 <section class="ap-sobre"><h2>Como funciona</h2>
 <p>Cada puzzle vem de uma partida real. O adversário faz um lance que abre uma chance, e você acha a sequência que aproveita. Toque na peça e depois na casa, ou arraste a peça. Pular mostra a sequência inteira no tabuleiro, e os quadradinhos dos últimos puzzles abrem cada um de novo para você rever.</p>
 <p>Você começa com 800 de rating. Acertou, o rating sobe e os próximos ficam mais difíceis. Errou um lance ou pulou, ele desce e os próximos ficam mais fáceis. Só a primeira tentativa conta: errou uma vez e depois acertou, conta como erro. A dica marca a peça que se mexe e vale meio acerto. No começo o rating anda mais rápido, até chegar ao seu nível.</p>
-<p>São ${totalTreino} posições, de 400 a 3000 de dificuldade. Os puzzles que você já fez não voltam enquanto houver outros no seu nível. O rating e o histórico ficam guardados neste aparelho e aparecem em <a href="#seus-temas">Seus temas</a>, logo abaixo do tabuleiro. Em <b>Suas posições</b>, no alto da página, os lances em que você errou nas suas próprias partidas viram exercícios como estes, saídos do plano de treino do DNA: acertou de primeira, a posição volta em 1, 3, 7 e 21 dias; errou, volta amanhã.</p>
-<p>As posições vêm da base aberta de puzzles do Lichess (domínio público) e cada lance foi conferido pelo motor de regras do Gambyte.</p></section>
+<p>São ${totalTreino} posições, de 400 a 3000 de dificuldade. Os puzzles que você já fez não voltam enquanto houver outros no seu nível. O rating e o histórico ficam guardados neste aparelho (e na sua conta, se você entrar) e aparecem em <a href="#seus-temas">Seus temas</a>, logo abaixo do tabuleiro. Em <b>Suas posições</b>, no alto da página, os lances em que você errou nas suas próprias partidas viram exercícios como estes, saídos do plano de treino do DNA: acertou de primeira, a posição volta em 1, 3, 7 e 21 dias; errou, volta amanhã.</p>
+<p>As posições vêm da base aberta de puzzles do Lichess (domínio público) e cada lance foi conferido pelo motor de regras do Gambyte.</p>
+<h2>Perguntas rápidas</h2>
+<div class="home-faq">
+<details><summary>Preciso de conta para fazer puzzles?</summary><p>Não. Sem conta, o rating e o histórico ficam neste aparelho. Com uma conta grátis, eles vão junto para qualquer aparelho em que você entrar.</p></details>
+<details><summary>Quantos puzzles por dia vale a pena fazer?</summary><p>Poucos e com atenção rendem mais que muitos no chute. Dez a vinte por dia, calculando a sequência inteira antes de mexer a primeira peça, treinam o que conta na partida: ver o lance do adversário e o seu próximo lance juntos.</p></details>
+<details><summary>Errei. Como aproveitar o erro?</summary><p>Antes de pular, olhe a posição de novo e pergunte o que o lance certo ameaça. Depois toque no quadradinho do puzzle em Últimos puzzles e refaça. Se o mesmo tema aparece sempre em vermelho em Seus temas, leia o guia dele na Biblioteca.</p></details>
+<details><summary>Meu rating de puzzle é o meu rating de partida?</summary><p>Não. Ele mede o quanto você acha táticas sem relógio e sabendo que existe uma. Numa partida ninguém avisa, por isso quem tem rating alto em puzzles costuma ter rating de partida mais baixo.</p></details>
+</div></section>
 <aside class="ap-cta"><div><strong>Quer entender o tema primeiro?</strong><p>Os guias de tática explicam garfo, cravada, ataque descoberto e os padrões de mate, com diagramas.</p></div><a class="btn-ap btn-ap-solid" href="/aprender/#trilha">Ver os guias</a></aside>
 </main>
 ${FOOTER}
@@ -792,7 +799,14 @@ ${NAV('')}
 <section class="ap-sobre"><h2>Como funciona</h2>
 <p>Escolha a abertura e jogue os lances do seu lado, tocando na peça e depois na casa ou arrastando. O site responde com o lance da teoria. Se o seu lance não for o da linha, ele volta, a casa de saída e a de chegada do lance certo ficam marcadas e uma frase explica o porquê. A cada lance certo aparece também a ideia por trás dele.</p>
 <p>Cada variante tem a própria agenda de revisão. Fez a linha inteira sem erro e sem ajuda, ela volta em 1, 3, 7 e depois 21 dias; errou, volta amanhã. Depois de três revisões seguidas sem erro, em dias diferentes, a variante fica marcada como dominada. O progresso fica guardado neste aparelho e, se você entrar na sua conta, também nela.</p>
-<p>São ${dados.length} aberturas e ${totalLinhas} variantes principais. Cada posição das linhas está na base aberta de aberturas do Lichess (classificação ECO), a mesma que o analisador usa para dar nome à abertura da sua partida, e cada lance foi conferido pelo motor de regras do Gambyte.</p></section>
+<p>São ${dados.length} aberturas e ${totalLinhas} variantes principais. Cada posição das linhas está na base aberta de aberturas do Lichess (classificação ECO), a mesma que o analisador usa para dar nome à abertura da sua partida, e cada lance foi conferido pelo motor de regras do Gambyte.</p>
+<h2>Perguntas rápidas</h2>
+<div class="home-faq">
+<details><summary>Qual abertura escolher?</summary><p>Uma de brancas e uma contra 1.e4 já cobrem a maior parte das suas partidas. Para começar, a Italiana ou a Londres de brancas, e a Caro-Kann ou a Francesa de pretas, que têm planos claros e poucas armadilhas. A Siciliana e o Gambito da Dama pedem mais teoria e recompensam quem já joga há um tempo.</p></details>
+<details><summary>Preciso decorar todas as variantes?</summary><p>Não. Decore a linha principal e entenda por que cada lance é jogado: a frase que aparece a cada acerto é para isso. Quem sabe o porquê encontra um bom lance quando o adversário sai da teoria.</p></details>
+<details><summary>E se o adversário jogar outra coisa?</summary><p>Na partida real ele vai sair da linha cedo ou tarde. Siga os princípios de abertura (centro, desenvolvimento, rei seguro) e depois analise a partida no Gambyte: o analisador mostra o nome da abertura e onde a teoria acabou.</p></details>
+<details><summary>Quanto tempo por dia?</summary><p>Cinco a dez minutos bastam. As variantes que vencem a revisão aparecem sozinhas, então é só abrir a página e jogar as que estiverem marcadas para hoje.</p></details>
+</div></section>
 <aside class="ap-cta"><div><strong>Quer entender os planos primeiro?</strong><p>Os guias de aberturas explicam as ideias da Italiana, do Gambito da Dama e da Siciliana, com diagramas.</p></div><a class="btn-ap btn-ap-solid" href="/aprender/#todos">Ver os guias</a></aside>
 </main>
 ${FOOTER}
