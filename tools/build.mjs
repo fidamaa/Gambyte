@@ -237,6 +237,7 @@ const ICONES = {
   livro: '<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
   esq: '<path d="m15 18-6-6 6-6"/>',
+  fechar: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   dir: '<path d="m9 18 6-6-6-6"/>',
   robo: '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 13h.01M15 13h.01M9 17h6"/>',
   alvo: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".6"/>',
@@ -569,7 +570,7 @@ ${dadosJS({ guias: guiasJSON, pz: Object.fromEntries(pzs.map(p => [p.id, p.dados
 /* ── Xadrez em 5 minutos: o básico para quem nunca jogou ───────────
    Cartões curtos com diagrama, separados dos guias. O corpo vem de
    tools/basico.html, com os diagramas conferidos como os dos artigos. */
-const B5 = 'xadrez-em-5-minutos', B5_CSS = '/basico.css?v=2';
+const B5 = 'xadrez-em-5-minutos', B5_CSS = '/basico.css?v=3';
 {
   const ARQ = 'basico.html';
   let corpo = fs.readFileSync(path.join(ROOT, 'tools', ARQ), 'utf8').replace(/\r\n/g, '\n').replace(/^<!--[\s\S]*?-->\n/, '');
@@ -636,7 +637,7 @@ ${dadosJS({ guias: guiasJSON })}
   }];
   const total = artigos.reduce((n, a) => n + a.meta.minutos, 0);
   const recente = artigos.map(a => a.meta.atualizado).sort().pop();
-  fs.writeFileSync(path.join(OUT, 'index.html'), `${head({ titulo: 'Biblioteca de xadrez: guias, glossário e banco de partidas', descricao, url, tipo: 'website', ld, css: B5_CSS, js: ['/biblioteca.js?v=1'] })}
+  fs.writeFileSync(path.join(OUT, 'index.html'), `${head({ titulo: 'Biblioteca de xadrez: guias, glossário e banco de partidas', descricao, url, tipo: 'website', ld, css: B5_CSS, js: ['/biblioteca.js?v=2'] })}
 <body class="info-page ap-page ap-hub-page" data-site="gambyte">
 ${NAV('/aprender/')}
 <main class="info-content ap-content ap-hub bb">
@@ -659,6 +660,8 @@ ${NAV('/aprender/')}
 </section>
 <aside class="ap-cta"><div><strong>Do estudo para a prática</strong><p>Depois de ler, cole o PGN de uma partida sua e veja onde esses temas apareceram. A análise é gratuita e roda no seu navegador.</p></div><a class="btn-ap btn-ap-solid" href="/">Analisar uma partida</a></aside>
 </main>
+<dialog class="bb-pop" aria-labelledby="pop-t"><button type="button" class="bb-pop-x" data-resp="fechar" aria-label="Fechar">${ic('fechar')}</button>${miniatura(PGNParser.INITIAL_FEN)}<div class="bb-pop-txt"><p class="bb-pop-k">Bem-vindo à Biblioteca</p><h2 id="pop-t">Você já jogou xadrez antes?</h2><p class="bb-pop-p">Assim a gente mostra por onde começar.</p>
+<div class="bb-pop-bts"><a class="bb-pop-bt bb-pop-sim" href="/aprender/${B5}" data-resp="leigo" autofocus><strong>Não, quero aprender</strong><small>Comece pelo Xadrez em 5 minutos: as regras em cartões curtos, com desenho.</small></a><button type="button" class="bb-pop-bt" data-resp="sabe"><strong>Sim, já sei jogar</strong><small>Ver os guias por nível e por assunto.</small></button></div></div></dialog>
 ${FOOTER}
 ${dadosJS({ guias: guiasJSON })}
 </body>

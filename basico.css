@@ -150,3 +150,33 @@
   .bb-card{padding:13px;gap:13px}.bb-card .ap-mini{width:84px;height:84px}.bb-card strong{font-size:19px}
   .bb-dest{margin-bottom:34px}
 }
+
+/* Pergunta da primeira visita à Biblioteca */
+.bb-pop{width:min(760px,calc(100% - 28px));max-height:calc(100dvh - 28px);padding:0;border:1px solid #1f6b4f;border-radius:24px;background:linear-gradient(160deg,#12241e,#0b1013 60%);color:var(--info-text);box-shadow:0 30px 80px #000c;font-family:'Outfit',system-ui,sans-serif}
+.bb-pop[open]{display:grid;grid-template-columns:260px 1fr;gap:30px;align-items:center;padding:34px;animation:bb-pop .28s cubic-bezier(.2,.75,.2,1)}
+.bb-pop::backdrop{background:#000b;backdrop-filter:blur(3px)}
+@keyframes bb-pop{from{opacity:0;transform:translateY(14px) scale(.98)}}
+.bb-pop .ap-mini{width:100%;height:auto;aspect-ratio:1;border-radius:14px}
+.bb-pop-x{position:absolute;top:14px;right:14px;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:12px;background:#ffffff0d;color:var(--info-muted);cursor:pointer}
+.bb-pop-x:hover{background:#ffffff1a;color:var(--info-text)}
+.bb-pop-x svg{width:20px;height:20px}
+.bb-pop-k{margin:0 0 6px;font-size:14px;font-weight:600;color:var(--info-accent)}
+.bb-pop h2{margin:0 0 8px;font:400 clamp(30px,4vw,40px)/1.1 'DM Serif Display',Georgia,serif}
+.bb-pop-p{margin:0 0 20px;font-size:16px;color:var(--info-muted)}
+.bb-pop-bts{display:grid;gap:10px}
+.bb-pop-bt{display:block;width:100%;padding:15px 18px;border-radius:16px;border:1px solid var(--info-line);background:var(--info-surface);color:var(--info-text)!important;font:inherit;text-align:left;text-decoration:none!important;cursor:pointer;transition:border-color .18s,background .18s,transform .12s}
+.bb-pop-bt:hover{border-color:var(--info-accent)}
+.bb-pop-bt:active{transform:scale(.99)}
+.bb-pop-bt:focus-visible,.bb-pop-x:focus-visible{outline:2px solid #8ff0c4;outline-offset:2px}
+.bb-pop-bt strong{display:block;font-size:18px;font-weight:600}
+.bb-pop-bt small{display:block;margin-top:2px;font-size:14px;line-height:1.4;color:var(--info-muted)}
+.bb-pop-sim{background:linear-gradient(135deg,#6ee7b4,#14a372);border-color:transparent}
+.bb-pop-sim strong{color:#04140d}.bb-pop-sim small{color:#0b3a28}
+.bb-pop-sim:hover{border-color:#b5f5d8}
+@media(max-width:640px){
+  .bb-pop[open]{grid-template-columns:1fr;gap:16px;padding:22px 18px 18px}
+  .bb-pop .ap-mini{width:120px;justify-self:start}
+  .bb-pop h2{font-size:28px}
+  .bb-pop-p{margin-bottom:16px}
+}
+@media(prefers-reduced-motion:reduce){.bb-pop[open]{animation:none}}

@@ -16,6 +16,21 @@
     else { p.classList.add('completo'); p.querySelector('.bb-porta-ir').textContent = 'Rever'; }
   });
 
+  // Primeira visita: pergunta se a pessoa já jogou. Quem já leu algum guia não vê.
+  const pop = document.querySelector('.bb-pop');
+  let perguntou = true;
+  try { perguntou = !!localStorage.getItem('gambyte_bib_pergunta'); } catch (e) { /* sem armazenamento: não pergunta */ }
+  if (pop && pop.showModal && !perguntou && !Object.keys(lidos).length) {
+    try { localStorage.setItem('gambyte_bib_pergunta', '1'); } catch (e) { /* idem */ }
+    pop.showModal();
+    pop.addEventListener('click', e => {
+      const r = pop.getBoundingClientRect(); // clique fora da caixa fecha
+      if (e.target === pop && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) { pop.close(); return; }
+      const b = e.target.closest('button[data-resp]');
+      if (b) pop.close();
+    });
+  }
+
   const campo = document.querySelector('.bb-busca input');
   if (!campo) return;
   const semAcento = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
