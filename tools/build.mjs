@@ -770,21 +770,28 @@ ${FOOTER}
   const totalLinhas = dados.reduce((n, a) => n + a.linhas.length, 0);
   const url = `${SITE}/aberturas`;
   const titulo = 'Treino de aberturas de xadrez: jogue as linhas da teoria';
-  const descricao = `Treine ${dados.length} aberturas no tabuleiro: ${dados.map(a => a.nome.replace(/^(Abertura|Defesa|Sistema) /, '')).join(', ')}. Você joga, o site responde com a teoria e corrige na hora.`;
+  const descricao = `Treine ${dados.length} aberturas e ${totalLinhas} variantes no tabuleiro, da Italiana e da Espanhola à Siciliana, Caro-Kann, Índia do Rei e Nimzo-Índia. Você joga, o site responde com a teoria e explica cada lance.`;
   const ld = [{ '@context': 'https://schema.org', '@type': 'WebPage', name: titulo, description: descricao, inLanguage: 'pt-BR', url },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Gambyte', item: SITE + '/' },
       { '@type': 'ListItem', position: 2, name: 'Treino de aberturas', item: url }] }];
   const a0 = dados[0];
+  // As mesmas abas ficam no topo de partidas.html (feita à mão): copie de lá se mudar aqui.
+  const estudoAbas = atual => `<nav class="est-abas" aria-label="Aberturas e partidas de mestres">${[
+    ['/aberturas', 'aberturas', 'Treino de aberturas', 'Jogue a teoria lance a lance'],
+    ['/partidas', 'tabuleiro', 'Partidas de mestres', 'Torneios entre jogadores 2200+']].map(([href, ic, nome, sub]) =>
+    `<a href="${href}"${href === atual ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICONES[ic]}</svg><span><strong>${nome}</strong><small>${sub}</small></span></a>`).join('')}</nav>`;
+  const semAcento = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const itemLinha = (l, i) => `<li><button type="button" data-i="${i}"${i ? '' : ' aria-current="true"'}><span>${esc(l.nome)}</span><small class="ab-st nova">Nova</small></button></li>`;
-  fs.writeFileSync(path.join(ROOT, 'aberturas.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/aberturas.css?v=2', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=20', '/js/pages/aberturas.js?v=2', '/js/modules/aberturas-nuvem.js?v=1'], cedo: '/js/pz-cedo.js' })}
+  fs.writeFileSync(path.join(ROOT, 'aberturas.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/aberturas.css?v=3', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=20', '/js/pages/aberturas.js?v=3', '/js/modules/aberturas-nuvem.js?v=1'], cedo: '/js/pz-cedo.js' })}
 <body class="info-page ap-page pzp-page abp-page" data-site="gambyte">
 ${NAV('')}
 <main class="info-content ap-content pzp abp">
+${estudoAbas('/aberturas')}
 <section class="pzp-palco" aria-label="Treino">
 <div class="pz pzp-pz"><div class="pz-tab">${tabPuzzle(PGNParser.INITIAL_FEN, false)}</div><div class="pz-lado">
 <div class="pzp-topo"><div><h1>Treino de aberturas</h1><p class="pzp-sub">Você joga a sua parte, o site responde com a teoria.</p></div></div>
-<div class="ab-escolha" role="group" aria-label="Abertura">${dados.map((a, i) => `<button type="button" data-ab="${a.id}" aria-pressed="${!i}"><strong>${esc(a.nome)}</strong><small>${a.lado === 'w' ? 'Brancas' : 'Pretas'} · <span class="ab-prog">0 de ${a.linhas.length} dominadas</span></small></button>`).join('')}</div>
+<div class="ab-escolha"><label class="ab-busca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Buscar abertura ou variante" aria-label="Buscar abertura ou variante" autocomplete="off" spellcheck="false"></label><div class="ab-caixa">${[['w', 'Com as brancas'], ['b', 'Com as pretas']].map(([lado, rot]) => `<p class="ab-grupo">${rot}</p><ul>${dados.filter(a => a.lado === lado).map(a => `<li><button type="button" data-ab="${a.id}" data-busca="${esc(semAcento([a.nome, a.resumo, ...a.linhas.map(l => l.nome)].join(' ')))}" aria-pressed="${a === a0}"><span>${esc(a.nome)}</span><small class="ab-prog">0/${a.linhas.length}</small></button></li>`).join('')}</ul>`).join('')}<p class="ab-nada" hidden>Nenhuma abertura com esse nome.</p></div></div>
 <p class="pz-kicker">${esc(a0.nome)} · ${esc(a0.linhas[0].nome)}</p>
 <p class="pz-obj"></p>
 <p class="pz-msg" role="status" aria-live="polite"></p>

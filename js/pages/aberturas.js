@@ -27,7 +27,7 @@
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const $ = sel => raiz.querySelector(sel);
   const el = { kicker: $('.pz-kicker'), obj: $('.pz-obj'), msg: $('.pz-msg'), porque: $('.ab-porque'), expl: $('.pz-expl'), linha: $('.pz-linha'),
-    escolha: $('.ab-escolha'), lista: $('.ab-lista'), resumo: $('.ab-resumo'), guia: $('.ab-guia') };
+    caixa: $('.ab-caixa'), busca: $('.ab-busca input'), lista: $('.ab-lista'), resumo: $('.ab-resumo'), guia: $('.ab-guia') };
 
   const chaveDe = (a, l) => a.id + '/' + l.id;
   const reg = (a, l) => s.l[chaveDe(a, l)];
@@ -63,10 +63,19 @@
       const [c, t] = status(A, l, agora);
       return `<li><button type="button" data-i="${i}"${l === L ? ' aria-current="true"' : ''}><span>${esc(l.nome)}</span><small class="ab-st ${c}">${t}</small></button></li>`;
     }).join('');
-    for (const b of el.escolha.querySelectorAll('[data-ab]')) {
+    for (const b of el.caixa.querySelectorAll('[data-ab]')) {
       const a = D.find(x => x.id === b.dataset.ab);
+      if (!a) continue;
+      const dom = a.linhas.filter(l => (reg(a, l) || {}).c >= 3).length;
       b.setAttribute('aria-pressed', String(a === A));
-      b.querySelector('.ab-prog').textContent = `${a.linhas.filter(l => (reg(a, l) || {}).c >= 3).length} de ${a.linhas.length} dominadas`;
+      b.querySelector('.ab-prog').textContent = `${dom}/${a.linhas.length}`;
+      b.querySelector('.ab-prog').title = `${dom} de ${a.linhas.length} variantes dominadas`;
+    }
+    // a escolhida fica visível dentro da caixa (rola só a caixa, não a página)
+    const atual = el.caixa.querySelector('[aria-pressed="true"]');
+    if (atual) {
+      const c = el.caixa.getBoundingClientRect(), b = atual.getBoundingClientRect();
+      if (b.top < c.top + 30 || b.bottom > c.bottom) el.caixa.scrollTop += b.top - c.top - (c.height - b.height) / 2;
     }
     el.resumo.textContent = A.resumo;
     el.guia.hidden = !A.guia;
@@ -118,10 +127,21 @@
 
   raiz.addEventListener('click', e => {
     if (e.target.closest('[data-acao="proxima"]')) { iniciar(A, proxima(A)); return; }
-    const ab = e.target.closest('.ab-escolha [data-ab]');
-    if (ab) { const a = D.find(x => x.id === ab.dataset.ab); if (a && a !== A) { history.replaceState(null, '', '#' + a.id); iniciar(a, proxima(a)); } return; }
     const li = e.target.closest('.ab-lista [data-i]');
-    if (li) iniciar(A, A.linhas[+li.dataset.i]);
+    if (li) { iniciar(A, A.linhas[+li.dataset.i]); return; }
+    const ab = e.target.closest('.ab-caixa [data-ab]');
+    if (ab) { const a = D.find(x => x.id === ab.dataset.ab); if (a && a !== A) { history.replaceState(null, '', '#' + a.id); iniciar(a, proxima(a)); } }
+  });
+  // Busca na caixa de aberturas: pelo nome, pelo resumo e pelos nomes das variantes, sem acento
+  const semAcento = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  el.busca.addEventListener('input', () => {
+    const q = semAcento(el.busca.value.trim());
+    for (const ul of el.caixa.querySelectorAll('ul')) {
+      let algum = false;
+      for (const li of ul.children) { const ok = !q || li.firstChild.dataset.busca.includes(q); li.hidden = !ok; algum = algum || ok; }
+      ul.hidden = !algum; ul.previousElementSibling.hidden = !algum;
+    }
+    el.caixa.querySelector('.ab-nada').hidden = !!el.caixa.querySelector('li:not([hidden])');
   });
   // a conta trouxe outro progresso (aberturas-nuvem.js)
   addEventListener('gambyte-aberturas', () => { s = ler(); pintarLista(); });

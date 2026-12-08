@@ -1,16 +1,35 @@
 /* Treino de aberturas (/aberturas): o painel dos puzzles (aprender.css,
    .pzp) com a escolha da abertura, o porquê de cada lance e as variantes. */
-.abp .pz-lado .ab-escolha{order:2;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.abp .pz-lado .ab-escolha{order:2;display:flex;flex-direction:column;gap:8px}
 .abp .pz-lado .ab-porque{order:5}
 /* a linha inteira quebra em várias linhas em vez de sair da tela */
 .abp .pz-linha{white-space:normal;overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone;line-height:1.7}
 .abp .pz-lado .ab-linhas{order:9;margin-top:6px;padding-top:16px;border-top:1px solid var(--info-line)}
-.ab-escolha button{display:flex;flex-direction:column;gap:2px;min-height:52px;padding:8px 11px;border:1px solid var(--info-line);border-radius:12px;background:#0d1316;color:var(--info-text);font:inherit;text-align:left;cursor:pointer;transition:border-color .18s}
-.ab-escolha button:hover{border-color:#2f9e6b}
-.ab-escolha button[aria-pressed="true"]{border-color:#3fd69a;background:#3fd69a12}
-.ab-escolha button:focus-visible{outline:2px solid #b5f5d8;outline-offset:2px}
-.ab-escolha strong{font-size:14px;font-weight:600;line-height:1.25}
-.ab-escolha small{font-size:12px;line-height:1.3;color:#8a9a96}
+.ab-busca{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--info-line);border-radius:12px;background:#0d1316;color:#8aa39a}
+.ab-busca:focus-within{border-color:#3fd69a}
+.ab-busca svg{width:17px;height:17px;flex:none}
+.ab-busca input{flex:1;min-width:0;padding:10px 0;border:0;outline:0;background:none;color:#e9efed;font:inherit;font-size:15px}
+.ab-caixa{max-height:264px;overflow-y:auto;overscroll-behavior:contain;padding:4px;border:1px solid var(--info-line);border-radius:12px;background:#0a0f11;scrollbar-width:thin;scrollbar-color:#2c3c37 transparent}
+.ab-caixa ul{display:flex;flex-direction:column;gap:2px;list-style:none;margin:0!important;padding:0!important}
+.ab-caixa li{margin:0!important}
+.ab-caixa [hidden]{display:none!important}
+.ab-grupo{position:sticky;top:-4px;z-index:1;margin:0!important;padding:8px 10px 5px;background:#0a0f11;font-size:12.5px!important;line-height:1.2!important;font-weight:600;color:#7f958d!important}
+.ab-caixa button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:40px;padding:8px 10px;border:0;border-radius:8px;background:none;color:#dfe8e4;font:inherit;font-size:14.5px;text-align:left;cursor:pointer}
+.ab-caixa button:hover{background:#ffffff0a}
+.ab-caixa button[aria-pressed="true"]{background:#3fd69a1a;color:#fff;box-shadow:inset 3px 0 0 #3fd69a}
+.ab-caixa button:focus-visible{outline:2px solid #b5f5d8;outline-offset:-2px}
+.ab-caixa .ab-prog{flex:none;font-size:12.5px;color:#7f958d;font-variant-numeric:tabular-nums}
+.ab-nada{margin:0!important;padding:12px 10px;font-size:14px!important;color:#8a9a96!important}
+/* Abas Treino de aberturas / Partidas de mestres (iguais em aberturas.css e css/partidas.css) */
+.est-abas{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-width:760px;margin:6px 0 22px;padding:6px;border:1px solid #24323a;border-radius:16px;background:#0b1013}
+.est-abas a{display:flex;align-items:center;gap:12px;min-height:58px;padding:10px 16px;border-radius:11px;color:#b8c7c2;text-decoration:none;transition:background .18s,color .18s}
+.est-abas a:hover{background:#ffffff08;color:#e9efed}
+.est-abas a[aria-current="page"]{background:#3fd69a17;color:#f3f7f5;box-shadow:inset 0 0 0 1px #2c6b52}
+.est-abas a:focus-visible{outline:2px solid #b5f5d8;outline-offset:2px}
+.est-abas svg{width:26px;height:26px;flex:none;fill:none;stroke:#3fd69a;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.est-abas strong{display:block;font-size:16px;font-weight:600;line-height:1.25}
+.est-abas small{display:block;margin-top:2px;font-size:13px;line-height:1.3;color:#8a9a96}
+@media (max-width:560px){.est-abas{margin:2px 0 14px}.est-abas a{gap:9px;min-height:54px;padding:8px 10px}.est-abas svg{width:22px;height:22px}.est-abas strong{font-size:14.5px}.est-abas small{display:none}}
 .ab-porque{margin:0!important;padding:10px 13px;border-radius:12px;border:1px solid var(--info-line);background:#0d1316;font-size:14.5px!important;line-height:1.5!important;color:#d6e2de!important}
 .ab-porque[hidden]{display:none}
 .ab-porque.ok{border-color:#2c4a3b}
@@ -27,6 +46,11 @@
 .ab-st.dominada{background:#3fd69a1f;color:#7fe3b2}
 .ab-guia{margin:10px 0 0!important;font-size:14px!important}
 .ab-guia[hidden]{display:none}
+/* computador: a barra cobre tabuleiro e painel e começa na borda do tabuleiro (como .pzp-modos dos puzzles) */
+@media (min-width:901px){
+  .abp>.est-abas{max-width:none;width:calc(var(--pzb) + 408px);margin:0 0 14px max(0px,calc((100% - var(--pzb) - 408px) / 2))}
+  .abp>.est-abas a{min-height:48px;padding:6px 14px}
+}
 /* celular: o lance e o porquê logo abaixo do tabuleiro; a escolha depois */
 @media (max-width:760px){
   .abp .pz-lado .ab-porque{order:3}
