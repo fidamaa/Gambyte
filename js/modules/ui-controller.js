@@ -192,6 +192,20 @@ const UIController = (() => {
       };
       document.getElementById('pgn-menu-link-analise')?.addEventListener('click', () => compartilhar(false));
       document.getElementById('pgn-menu-link-lance')?.addEventListener('click', () => compartilhar(true));
+      // Sala de aula ao vivo (/aula): a partida (ou a linha jogada) abre na sala de quem ensina, no lance mostrado.
+      document.getElementById('pgn-menu-aula')?.addEventListener('click', () => {
+        pgnMenu.hidden = true;
+        let pgn, ver = null;
+        if (_usarLinhaLivre()) pgn = FreePlay.pgnTexto();
+        else if (_temPartida()) {
+          const ini = _fenInicial();
+          pgn = (ini !== PGNParser.INITIAL_FEN ? `[FEN "${ini}"]
+` : '') + parsedGameRef.moves.join(' ');
+          ver = currentMoveIdx + 1;
+        } else { _flashPgnFeedback(btnExport, 'Analise uma partida para levar à sala.'); return; }
+        try { localStorage.setItem('gambyte_aula_levar', JSON.stringify({ pgn, ver, quando: Date.now() })); } catch (e) { /* sem armazenamento */ }
+        location.href = '/aula';
+      });
       if (btnDownload) btnDownload.addEventListener('click', () => {
         pgnMenu.hidden = true;
         if (_usarLinhaLivre()) { FreePlay.exportPGN(); return; }

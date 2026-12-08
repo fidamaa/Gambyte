@@ -317,7 +317,7 @@
   }
 
   // ── Colar FEN ou PGN ──────────────────────────────────────────
-  function colar(texto) {
+  function colar(texto, ver) {
     texto = String(texto || '').trim();
     if (!texto) return;
     const fen = texto.split(/\s+/).length >= 2 && FEN_OK(texto.split(/\s+/).slice(0, 6).join(' ') + ' ') ? texto.split(/\s+/).slice(0, 6).join(' ') : null;
@@ -346,7 +346,7 @@
       pos = PGNParser.boardToFen(novo);
     }
     if (!lances.length) { aviso('Não deu para ler: cole um FEN ou os lances de uma partida (PGN).'); return false; }
-    novaPosicao(inicio, lances, 0);
+    novaPosicao(inicio, lances, Number.isInteger(ver) && ver >= 0 && ver < lances.length ? ver : ver === lances.length ? null : 0);
     return true;
   }
 
@@ -562,6 +562,15 @@
     });
   }
 
+  // Partida trazida do analisador (Mostrar na sala de aula ao vivo), válida por 30 min.
+  function levar(apagar) {
+    try {
+      const l = JSON.parse(localStorage.getItem('gambyte_aula_levar') || 'null');
+      if (apagar) localStorage.removeItem('gambyte_aula_levar');
+      return l && typeof l.pgn === 'string' && Date.now() - l.quando < 30 * 60000 ? l : null;
+    } catch (e) { return null; }
+  }
+
   // ── Entrada ───────────────────────────────────────────────────
   async function sessao() {
     try { const { data } = await supabaseClient.auth.getSession(); return data && data.session; } catch (e) { return null; }
@@ -595,6 +604,8 @@
       $('au-quem').textContent = 'Você está dando aula';
       montarPaleta();
       ligarBotoes();
+      const l = levar(true);
+      if (l) { montarTabuleiro(); colar(l.pgn, l.ver); historico = []; }
     } else {
       $('au-quem').textContent = '';
     }
@@ -606,9 +617,15 @@
     addEventListener('resize', () => { if (innerWidth === largura) return; largura = innerWidth; montarTabuleiro(); });
     conectar().catch(e => { console.warn('[Aula]', e); mostrarVivo('erro', 'Sem conexão'); });
   }
-  function telaDeEntrada() {
+  async function telaDeEntrada() {
+    // Veio do analisador com uma partida: abre direto a própria sala.
+    if (levar()) {
+      const s = await sessao();
+      if (s) { history.replaceState(null, '', '/aula?sala=' + s.user.id.slice(0, 8)); entrarNaSala(s.user.id.slice(0, 8)); return; }
+    }
     $('au-entrada').hidden = false;
     document.body.classList.add('au-pronto');
+    if (levar()) { $('au-precisa-conta').hidden = false; $('au-precisa-conta').firstChild.textContent = 'Para mostrar a partida na sua sala, entre na sua conta do Gambyte (é grátis) e volte para esta página: a partida fica esperando por 30 minutos. '; }
     $('au-abrir').onclick = async () => {
       const s = await sessao();
       if (!s) { $('au-precisa-conta').hidden = false; return; }
