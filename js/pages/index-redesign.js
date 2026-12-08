@@ -62,7 +62,7 @@
   function exemplo() {
     if (!campo) return;
     const curto = innerWidth < 520;
-    campo.placeholder = curto ? `Usuário do ${siteNome()} ou PGN` : `Seu usuário do ${siteNome()}, ou cole o PGN da partida`;
+    campo.placeholder = curto ? `Seu usuário do ${siteNome()} ou PGN aqui` : `Digite aqui seu usuário do ${siteNome()}, ou cole o PGN da partida`;
   }
   function marcarSite(s) {
     document.querySelectorAll('[data-hero-site]').forEach(b => b.setAttribute('aria-pressed', b.dataset.heroSite === s ? 'true' : 'false'));
