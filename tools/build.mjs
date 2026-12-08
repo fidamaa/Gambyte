@@ -22,6 +22,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { legais, ehMate, lancesDeMate, acharSan, completarFen } from './regras.mjs';
+import { ABERTURAS } from './aberturas.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC  = path.join(ROOT, 'tools', 'artigos');
@@ -570,7 +571,7 @@ ${dadosJS({ guias: guiasJSON, pz: Object.fromEntries(pzs.map(p => [p.id, p.dados
 /* ── Xadrez em 5 minutos: o básico para quem nunca jogou ───────────
    Cartões curtos com diagrama, separados dos guias. O corpo vem de
    tools/basico.html, com os diagramas conferidos como os dos artigos. */
-const B5 = 'xadrez-em-5-minutos', B5_CSS = '/basico.css?v=3';
+const B5 = 'xadrez-em-5-minutos', B5_CSS = '/basico.css?v=4';
 {
   const ARQ = 'basico.html';
   let corpo = fs.readFileSync(path.join(ROOT, 'tools', ARQ), 'utf8').replace(/\r\n/g, '\n').replace(/^<!--[\s\S]*?-->\n/, '');
@@ -652,7 +653,7 @@ ${NAV('/aprender/')}
 <p class="bb-vazio" hidden>Nenhum guia encontrado. Tente outra palavra.</p>
 <div class="bb-temas">${temas}</div></section>
 <section aria-labelledby="tb-t"><h2 id="tb-t">Também na Biblioteca</h2>
-<div class="bb-tb"><a href="/partidas"><strong>Banco de partidas</strong><small>Milhares de partidas de torneios entre jogadores 2200+, para ver lance a lance.</small></a><a href="/aprender/glossario"><strong>Glossário</strong><small>Os termos do xadrez explicados em português.</small></a><a href="/puzzles"><strong>Puzzles</strong><small>Treine o que leu, no seu nível.</small></a></div></section>
+<div class="bb-tb"><a href="/partidas"><strong>Banco de partidas</strong><small>Milhares de partidas de torneios entre jogadores 2200+, para ver lance a lance.</small></a><a href="/aprender/glossario"><strong>Glossário</strong><small>Os termos do xadrez explicados em português.</small></a><a href="/puzzles"><strong>Puzzles</strong><small>Treine o que leu, no seu nível.</small></a><a href="/aberturas"><strong>Treino de aberturas</strong><small>Jogue as linhas da Italiana, Siciliana, Caro-Kann e outras, com correção na hora.</small></a></div></section>
 <section class="ap-sobre bb-sobre">
 <h2>Aprenda xadrez com exemplos que você pode testar</h2>
 <p class="info-summary">${artigos.length} guias originais em português, com diagramas e sequências conferidas lance a lance. Leia um tema, depois procure o mesmo padrão em uma partida sua.</p>
@@ -723,6 +724,84 @@ ${FOOTER}
   if (fs.existsSync(path.join(OUT, 'puzzles.html'))) fs.unlinkSync(path.join(OUT, 'puzzles.html'));
 }
 
+/* ── Treino de aberturas (/aberturas): as linhas de tools/aberturas.mjs,
+   conferidas lance a lance e posição a posição contra a base ECO ── */
+{
+  const arq = 'aberturas.mjs';
+  const ECO = new Function(fs.readFileSync(path.join(ROOT, 'js/data/eco-data.js'), 'utf8') + '\nreturn ECO_RAW;')();
+  const pos = fen => fen.split(' ').slice(0, 3).join(' ');
+  const livro = new Set([pos(PGNParser.INITIAL_FEN)]);
+  for (const [seq] of ECO) {
+    let st = PGNParser.fenToBoard(PGNParser.INITIAL_FEN);
+    for (const san of seq.split(' ')) { st = PGNParser.applyMove(st, san); if (!st) break; livro.add(pos(PGNParser.boardToFen(st))); }
+  }
+  const ids = new Set();
+  const dados = ABERTURAS.map(a => {
+    if (ids.has(a.id)) falha(arq, `abertura repetida: ${a.id}`);
+    ids.add(a.id);
+    const usadas = new Set(), brancas = a.lado === 'w';
+    const linhas = a.linhas.map(l => {
+      const sans = l.lances.split(' ');
+      if (!jogar(arq, PGNParser.INITIAL_FEN, l.lances)) return null;
+      if ((sans.length % 2 === 1) !== brancas) falha(arq, `${a.id}/${l.id}: a linha tem que terminar num lance de quem treina`);
+      let fen = PGNParser.INITIAL_FEN;
+      const m = [], p = [];
+      sans.forEach((san, i) => {
+        const x = acharSan(fen, san);
+        m.push(x.uci); fen = x.fen;
+        const ate = sans.slice(0, i + 1).join(' ');
+        if (!livro.has(pos(fen))) falha(arq, `${a.id}/${l.id}: "${ate}" sai da base ECO`);
+        const meu = (i % 2 === 0) === brancas;
+        if (meu) { usadas.add(ate); if (!a.por[ate]) falha(arq, `${a.id}/${l.id}: falta o porquê de "${ate}"`); }
+        p.push(meu ? a.por[ate] || '' : '');
+      });
+      return { id: l.id, nome: l.nome, san: sans, m, p };
+    }).filter(Boolean);
+    for (const k of Object.keys(a.por)) if (!usadas.has(k)) falha(arq, `${a.id}: porquê sem linha: "${k}"`);
+    return { id: a.id, nome: a.nome, lado: a.lado, guia: a.guia || '', resumo: a.resumo, linhas };
+  });
+  const totalLinhas = dados.reduce((n, a) => n + a.linhas.length, 0);
+  const url = `${SITE}/aberturas`;
+  const titulo = 'Treino de aberturas de xadrez: jogue as linhas da teoria';
+  const descricao = `Treine ${dados.length} aberturas no tabuleiro: ${dados.map(a => a.nome.replace(/^(Abertura|Defesa|Sistema) /, '')).join(', ')}. Você joga, o site responde com a teoria e corrige na hora.`;
+  const ld = [{ '@context': 'https://schema.org', '@type': 'WebPage', name: titulo, description: descricao, inLanguage: 'pt-BR', url },
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Gambyte', item: SITE + '/' },
+      { '@type': 'ListItem', position: 2, name: 'Treino de aberturas', item: url }] }];
+  const a0 = dados[0];
+  const itemLinha = (l, i) => `<li><button type="button" data-i="${i}"${i ? '' : ' aria-current="true"'}><span>${esc(l.nome)}</span><small class="ab-st nova">Nova</small></button></li>`;
+  fs.writeFileSync(path.join(ROOT, 'aberturas.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/aberturas.css?v=1', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=20', '/js/pages/aberturas.js?v=1', '/js/modules/aberturas-nuvem.js?v=1'], cedo: '/js/pz-cedo.js' })}
+<body class="info-page ap-page pzp-page abp-page" data-site="gambyte">
+${NAV('')}
+<main class="info-content ap-content pzp abp">
+<section class="pzp-palco" aria-label="Treino">
+<div class="pz pzp-pz"><div class="pz-tab">${tabPuzzle(PGNParser.INITIAL_FEN, false)}</div><div class="pz-lado">
+<div class="pzp-topo"><div><h1>Treino de aberturas</h1><p class="pzp-sub">Você joga a sua parte, o site responde com a teoria.</p></div></div>
+<div class="ab-escolha" role="group" aria-label="Abertura">${dados.map((a, i) => `<button type="button" data-ab="${a.id}" aria-pressed="${!i}"><strong>${esc(a.nome)}</strong><small>${a.lado === 'w' ? 'Brancas' : 'Pretas'} · <span class="ab-prog">0 de ${a.linhas.length} dominadas</span></small></button>`).join('')}</div>
+<p class="pz-kicker">${esc(a0.nome)} · ${esc(a0.linhas[0].nome)}</p>
+<p class="pz-obj"></p>
+<p class="pz-msg" role="status" aria-live="polite"></p>
+<noscript><p>O treino precisa do JavaScript ligado.</p></noscript>
+<p class="ab-porque" hidden></p>
+<div class="pz-expl" hidden><strong>Linha:</strong> <span class="lances pz-linha"></span></div>
+<div class="pz-bts"></div>
+<form class="pz-digitar" autocomplete="off"><label for="pz-lance" class="pz-digitar-rot">Ou digite o lance</label><input id="pz-lance" type="text" autocapitalize="off" spellcheck="false" placeholder="ex.: Nf3 ou Cf3"><button type="submit" class="pz-bt">Jogar</button></form>
+<div class="ab-linhas"><p class="ab-linhas-tit"><span class="ab-resumo">${esc(a0.resumo)}</span></p><ol class="ab-lista">${a0.linhas.map(itemLinha).join('')}</ol><p class="ab-guia"${a0.guia ? '' : ' hidden'}><a href="/aprender/${a0.guia}">Ler o guia da abertura</a></p></div>
+</div></div>
+</section>
+<section class="ap-sobre"><h2>Como funciona</h2>
+<p>Escolha a abertura e jogue os lances do seu lado, tocando na peça e depois na casa ou arrastando. O site responde com o lance da teoria. Se o seu lance não for o da linha, ele volta, a casa de saída e a de chegada do lance certo ficam marcadas e uma frase explica o porquê. A cada lance certo aparece também a ideia por trás dele.</p>
+<p>Cada variante tem a própria agenda de revisão. Fez a linha inteira sem erro e sem ajuda, ela volta em 1, 3, 7 e depois 21 dias; errou, volta amanhã. Depois de três revisões seguidas sem erro, em dias diferentes, a variante fica marcada como dominada. O progresso fica guardado neste aparelho e, se você entrar na sua conta, também nela.</p>
+<p>São ${dados.length} aberturas e ${totalLinhas} variantes principais. Cada posição das linhas está na base aberta de aberturas do Lichess (classificação ECO), a mesma que o analisador usa para dar nome à abertura da sua partida, e cada lance foi conferido pelo motor de regras do Gambyte.</p></section>
+<aside class="ap-cta"><div><strong>Quer entender os planos primeiro?</strong><p>Os guias de aberturas explicam as ideias da Italiana, do Gambito da Dama e da Siciliana, com diagramas.</p></div><a class="btn-ap btn-ap-solid" href="/aprender/#todos">Ver os guias</a></aside>
+</main>
+${FOOTER}
+<script type="application/json" id="ab-dados">${JSON.stringify(dados)}</script>
+</body>
+</html>
+`);
+}
+
 /* ── Partidas de exemplo para a página inicial ─────────────────── */
 fs.writeFileSync(path.join(ROOT, 'js/data/sample-games.js'),
   `/* Gerado por tools/build.mjs a partir das partidas dos artigos — não edite à mão. */\nconst SAMPLE_GAMES = ${JSON.stringify(partidas, null, 2)};\n`);
@@ -739,7 +818,7 @@ fs.writeFileSync(path.join(ROOT, 'js/data/sample-games.js'),
     if (!/<article>[\s\S]*<\/article>/.test(html)) throw new Error('como-usar.html sem <article>');
     fs.writeFileSync(pag, html.replace(/<article>[\s\S]*<\/article>/, () => '<article>\n' + corpo + '</article>'));
   }
-  const fixas = ['', 'jogar', 'aula', 'dna', 'aprender/', 'puzzles', 'partidas', 'como-usar', 'sobre', 'novidades', 'contato', 'gambyte-premium', 'privacidade', 'termos', 'licencas'];
+  const fixas = ['', 'jogar', 'aula', 'dna', 'aprender/', 'puzzles', 'aberturas', 'partidas', 'como-usar', 'sobre', 'novidades', 'contato', 'gambyte-premium', 'privacidade', 'termos', 'licencas'];
   // lastmod de cada página = último commit do arquivo dela (o índice do Aprender usa o artigo mais recente)
   const recente = artigos.map(a => a.meta.atualizado).sort().pop();
   const dataDe = u => u === 'aprender/' ? recente : ultimaData(u === '' ? 'index.html' : u + '.html');

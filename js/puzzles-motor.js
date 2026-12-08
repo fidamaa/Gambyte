@@ -242,7 +242,8 @@
      adversário (puzzles de partidas reais: o lance dele cria a chance) }
      op = { dica: mostra o botão Dica, aoErrar(), aoTerminar({acertou, limpo}),
             inicio: texto enquanto o 1º lance (d.o) é jogado,
-            aceitar(uci, k): outro lance que também vale (encerra o puzzle) } */
+            aceitar(uci, k): outro lance que também vale (encerra o puzzle),
+            aoLance(k, certo): a cada tentativa do jogador (k = índice em d.m) } */
   function Puzzle(raiz, d, op) {
     op = op || {};
     raiz.classList.remove('treme');
@@ -339,6 +340,7 @@
       const depois = jogar(fen, uci);
       const outro = uci !== sol && !!depois && !ehMate(depois) && !!op.aceitar && op.aceitar(uci, k);
       const certo = uci === sol || (depois && ehMate(depois)) || outro;
+      if (op.aoLance) op.aoLance(k, certo);
       if (certo) {
         mostrar(depois, !arrastado);
         ultimo(uci);

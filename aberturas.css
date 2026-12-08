@@ -1,0 +1,33 @@
+/* Treino de aberturas (/aberturas): o painel dos puzzles (aprender.css,
+   .pzp) com a escolha da abertura, o porquê de cada lance e as variantes. */
+.abp .pz-lado .ab-escolha{order:2;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.abp .pz-lado .ab-porque{order:5}
+.abp .pz-lado .ab-linhas{order:9;margin-top:6px;padding-top:16px;border-top:1px solid var(--info-line)}
+.ab-escolha button{display:flex;flex-direction:column;gap:2px;min-height:52px;padding:8px 11px;border:1px solid var(--info-line);border-radius:12px;background:#0d1316;color:var(--info-text);font:inherit;text-align:left;cursor:pointer;transition:border-color .18s}
+.ab-escolha button:hover{border-color:#2f9e6b}
+.ab-escolha button[aria-pressed="true"]{border-color:#3fd69a;background:#3fd69a12}
+.ab-escolha button:focus-visible{outline:2px solid #b5f5d8;outline-offset:2px}
+.ab-escolha strong{font-size:14px;font-weight:600;line-height:1.25}
+.ab-escolha small{font-size:12px;line-height:1.3;color:#8a9a96}
+.ab-porque{margin:0!important;padding:10px 13px;border-radius:12px;border:1px solid var(--info-line);background:#0d1316;font-size:14.5px!important;line-height:1.5!important;color:#d6e2de!important}
+.ab-porque[hidden]{display:none}
+.ab-porque.ok{border-color:#2c4a3b}
+.ab-porque.erro{border-color:#6b3a37;background:#1c1212}
+.ab-linhas-tit{margin:0 0 10px!important;font-size:13.5px!important;line-height:1.45!important;color:#9fb0aa!important}
+.ab-lista{display:flex;flex-direction:column;gap:6px;list-style:none;margin:0!important;padding:0!important}
+.ab-lista li{margin:0!important}
+.ab-lista button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:8px 12px;border:1px solid transparent;border-radius:10px;background:#ffffff08;color:var(--info-text);font:inherit;font-size:14.5px;text-align:left;cursor:pointer}
+.ab-lista button:hover{border-color:var(--info-line)}
+.ab-lista button[aria-current="true"]{border-color:#3fd69a}
+.ab-lista button:focus-visible{outline:2px solid #b5f5d8;outline-offset:2px}
+.ab-st{flex:none;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#ffffff0d;color:#9fb0aa}
+.ab-st.revisar{background:#f0c36a1f;color:#f0c36a}
+.ab-st.dominada{background:#3fd69a1f;color:#7fe3b2}
+.ab-guia{margin:10px 0 0!important;font-size:14px!important}
+.ab-guia[hidden]{display:none}
+/* celular: o lance e o porquê logo abaixo do tabuleiro; a escolha depois */
+@media (max-width:760px){
+  .abp .pz-lado .ab-porque{order:3}
+  .abp .pz-lado .ab-escolha{order:8}
+  .abp .pz-lado .ab-linhas{order:9}
+}
