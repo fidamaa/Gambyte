@@ -1,0 +1,145 @@
+<!-- Xadrez em 5 minutos (/aprender/xadrez-em-5-minutos): o básico para quem
+     nunca jogou, em cartões curtos. O build confere cada diagrama como os
+     dos artigos; setas="e2e4", x="casas em vermelho", livre="1" para peça
+     sozinha no tabuleiro, fixo="1" para conferir lances sem passo a passo. -->
+<section class="b5-grupo" id="o-jogo" aria-labelledby="g-jogo">
+<h2 id="g-jogo"><span>1</span>O jogo</h2>
+<div class="b5-grade">
+<div class="b5-card">
+[[tab marca="d1 d8" vez="nao"]]
+<div class="b5-txt"><h3>A largada</h3>
+<ul><li>64 casas e 16 peças para cada lado.</li><li>A casa do canto direito, perto de você, é <b>clara</b>.</li><li>A dama começa na casa da sua cor.</li><li>As <b>brancas começam</b>. Depois, um lance de cada vez.</li></ul></div>
+</div>
+<div class="b5-card b5-meta">
+<div class="b5-txt"><h3>O objetivo</h3>
+<p class="b5-grande">Dar <b>xeque-mate</b> no rei do adversário.</p>
+<p>O rei nunca é capturado. Quando ele está atacado e não tem como escapar, o jogo acaba. <a href="#xeque-mate">Ver o mate</a></p></div>
+</div>
+</div>
+</section>
+
+<section class="b5-grupo" id="pecas" aria-labelledby="g-pecas">
+<h2 id="g-pecas"><span>2</span>Como as peças andam</h2>
+<p class="b5-legenda"><span><i class="b5-q b5-q-m"></i>casa para onde a peça pode ir</span><span><i class="b5-q b5-q-x"></i>peça que pode ser capturada</span></p>
+<div class="b5-grade">
+<div class="b5-card">
+[[tab fen="8/8/8/8/4K3/8/8/8 w - - 0 1" livre="1" marca="d3 e3 f3 d4 f4 d5 e5 f5" vez="nao"]]
+<div class="b5-txt"><h3><img src="/pieces/king-w.svg" alt="" width="28" height="28">Rei</h3>
+<p>Anda <b>1 casa</b> em qualquer direção.</p><p>É a peça mais importante: se ele cair em mate, acabou.</p></div>
+</div>
+<div class="b5-card">
+[[tab fen="8/8/8/8/3Q4/8/8/8 w - - 0 1" livre="1" marca="d1 d2 d3 d5 d6 d7 d8 a4 b4 c4 e4 f4 g4 h4 a1 b2 c3 e5 f6 g7 h8 a7 b6 c5 e3 f2 g1" vez="nao"]]
+<div class="b5-txt"><h3><img src="/pieces/queen-w.svg" alt="" width="28" height="28">Dama</h3>
+<p>Anda em <b>linha reta e na diagonal</b>, quantas casas quiser.</p><p>É a peça mais forte.</p></div>
+</div>
+<div class="b5-card">
+[[tab fen="8/8/8/8/8/2R5/8/8 w - - 0 1" livre="1" marca="c1 c2 c4 c5 c6 c7 c8 a3 b3 d3 e3 f3 g3 h3" vez="nao"]]
+<div class="b5-txt"><h3><img src="/pieces/rook-w.svg" alt="" width="28" height="28">Torre</h3>
+<p>Anda em <b>linha reta</b>: para a frente, para trás e para os lados, quantas casas quiser.</p></div>
+</div>
+<div class="b5-card">
+[[tab fen="8/8/8/8/8/3B4/8/8 w - - 0 1" livre="1" marca="b1 c2 e2 f1 c4 b5 a6 e4 f5 g6 h7" vez="nao"]]
+<div class="b5-txt"><h3><img src="/pieces/bishop-w.svg" alt="" width="28" height="28">Bispo</h3>
+<p>Anda na <b>diagonal</b>, quantas casas quiser.</p><p>Fica sempre na cor em que começou.</p></div>
+</div>
+<div class="b5-card">
+[[tab fen="8/8/8/2PPP3/2PNP3/2PPP3/8/8 w - - 0 1" livre="1" marca="b3 b5 c2 c6 e2 e6 f3 f5" setas="d4f5" vez="nao"]]
+<div class="b5-txt"><h3><img src="/pieces/knight-w.svg" alt="" width="28" height="28">Cavalo</h3>
+<p>Anda em <b>L</b>: duas casas para um lado e uma para o outro.</p><p>É a única peça que <b>pula</b> por cima das outras.</p></div>
+</div>
+<div class="b5-card">
+[[tab fen="8/8/2pn4/2P5/8/8/4P3/8 w - - 0 1" livre="1" marca="e3 e4" x="d6" setas="e2e4 c5d6" vez="nao"]]
+<div class="b5-txt"><h3><img src="/pieces/pawn-w.svg" alt="" width="28" height="28">Peão</h3>
+<p>Anda <b>1 casa para a frente</b>. No primeiro lance pode andar 2.</p><p>Captura só na <b>diagonal</b>, 1 casa à frente. Nunca volta.</p></div>
+</div>
+<div class="b5-card">
+[[tab fen="8/8/8/8/3P4/8/8/3R2n1 w - - 0 1" livre="1" marca="a1 b1 c1 e1 f1 d2 d3" x="g1" setas="d1g1" vez="nao"]]
+<div class="b5-txt"><h3>Capturar</h3>
+<p>A peça vai até a casa da adversária, que <b>sai do jogo</b>.</p><p>Ninguém passa por cima de outra peça (só o cavalo). Peça da sua cor bloqueia o caminho.</p></div>
+</div>
+<div class="b5-card b5-valores">
+<div class="b5-txt"><h3>Quanto vale cada peça</h3>
+<ul class="b5-pts"><li><img src="/pieces/pawn-w.svg" alt="" width="40" height="40"><b>1</b><span>peão</span></li><li><img src="/pieces/knight-w.svg" alt="" width="40" height="40"><b>3</b><span>cavalo</span></li><li><img src="/pieces/bishop-w.svg" alt="" width="40" height="40"><b>3</b><span>bispo</span></li><li><img src="/pieces/rook-w.svg" alt="" width="40" height="40"><b>5</b><span>torre</span></li><li><img src="/pieces/queen-w.svg" alt="" width="40" height="40"><b>9</b><span>dama</span></li></ul>
+<p>Use para decidir uma troca: dar um cavalo (3) por uma torre (5) é bom negócio.</p></div>
+</div>
+</div>
+</section>
+
+<section class="b5-grupo" id="xeque" aria-labelledby="g-xeque">
+<h2 id="g-xeque"><span>3</span>Xeque e xeque-mate</h2>
+<div class="b5-grade">
+<div class="b5-card">
+[[tab fen="4r1k1/8/8/8/8/8/3P1P2/4K3 w - - 0 1" x="e1" marca="d1 f1" setas="e8e1" vez="nao"]]
+<div class="b5-txt"><h3>Xeque</h3>
+<p>O rei está <b>atacado</b>. Quem leva xeque é obrigado a sair dele:</p>
+<ul><li>fugir com o rei,</li><li>pôr uma peça na frente, ou</li><li>capturar quem dá o xeque.</li></ul></div>
+</div>
+<div class="b5-card" id="xeque-mate">
+[[tab fen="6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1" lances="1. Re8#" fixo="1" x="g8" setas="e1e8." vez="nao"]]
+<div class="b5-txt"><h3>Xeque-mate</h3>
+<p>É o xeque <b>sem saída</b>: o rei não tem para onde fugir, ninguém bloqueia, ninguém captura.</p><p>O jogo acaba e quem deu o mate <b>ganha</b>.</p></div>
+</div>
+</div>
+</section>
+
+<section class="b5-grupo" id="especiais" aria-labelledby="g-especiais">
+<h2 id="g-especiais"><span>4</span>Três regras especiais</h2>
+<div class="b5-grade">
+<div class="b5-card">
+[[tab fen="4k3/8/8/8/8/8/8/R3K2R w KQ - 0 1" lances="1. O-O" mostra="antes" fixo="1" marca="g1 f1" setas="e1g1 h1h2f2f1" vez="nao"]]
+<div class="b5-txt"><h3>Roque</h3>
+<p>O rei anda <b>2 casas</b> na direção da torre, e a torre <b>pula</b> para o outro lado dele. Vale para os dois lados.</p>
+<p class="b5-obs">Só se o rei e a torre ainda não se mexeram, não há peça entre eles e o rei não está em xeque nem passa por casa atacada.</p></div>
+</div>
+<div class="b5-card">
+[[tab fen="4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 2" lances="2. exd6" mostra="antes" fixo="1" marca="d6" x="d5" setas="d7d5. e5d6" vez="nao"]]
+<div class="b5-txt"><h3>En passant</h3>
+<p>O peão preto andou <b>2 casas</b> e parou ao lado do peão branco.</p><p>O branco pode capturá-lo como se ele tivesse andado só 1. Só vale <b>no lance seguinte</b>.</p></div>
+</div>
+<div class="b5-card">
+[[tab fen="4k3/1P6/8/8/8/8/8/4K3 w - - 0 1" lances="1. b8=Q+" mostra="antes" fixo="1" marca="b8" setas="b7b8" vez="nao"]]
+<div class="b5-txt"><h3>Promoção</h3>
+<p>O peão que chega à <b>última fileira</b> vira outra peça na hora: dama, torre, bispo ou cavalo.</p><p>Quase sempre se escolhe a <b>dama</b>.</p></div>
+</div>
+</div>
+</section>
+
+<section class="b5-grupo" id="empate" aria-labelledby="g-empate">
+<h2 id="g-empate"><span>5</span>Quando empata</h2>
+<div class="b5-grade">
+<div class="b5-card">
+[[tab fen="7k/8/5KQ1/8/8/8/8/8 b - - 0 1" x="g8 g7 h7" vez="nao"]]
+<div class="b5-txt"><h3>Afogamento</h3>
+<p>As pretas jogam, o rei <b>não está em xeque</b>, mas não tem nenhum lance permitido.</p><p>Não é vitória: é <b>empate</b>.</p></div>
+</div>
+<div class="b5-card b5-meta">
+<div class="b5-txt"><h3>Outros empates</h3>
+<ul><li>Sobram poucas peças e ninguém consegue dar mate (por exemplo, só os dois reis).</li><li>A mesma posição se repete <b>3 vezes</b>.</li><li><b>50 lances</b> de cada lado sem captura e sem lance de peão.</li><li>Os dois jogadores combinam o empate.</li></ul></div>
+</div>
+</div>
+</section>
+
+<section class="b5-grupo" id="comeco" aria-labelledby="g-comeco">
+<h2 id="g-comeco"><span>6</span>Para começar bem</h2>
+<div class="b5-grade">
+<div class="b5-card">
+[[tab lances="1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. O-O" fixo="1" marca="d4 d5 e4 e5" vez="nao"]]
+<div class="b5-txt"><h3>Primeiros lances</h3>
+<ul><li>Comece com um peão do <b>centro</b> (as casas marcadas).</li><li>Tire <b>cavalos e bispos</b> logo cedo.</li><li>Faça o <b>roque</b> para proteger o rei.</li><li>Não saia com a dama cedo.</li></ul></div>
+</div>
+<div class="b5-card">
+[[tab lances="1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7#" fixo="1" x="e8" setas="h5f7. c4f7" vez="nao"]]
+<div class="b5-txt"><h3>Cuidado com o mate do pastor</h3>
+<p>Dama e bispo atacam juntos a casa ao lado do rei, que só ele defende. Mate em 4 lances.</p><p>Se a dama adversária aparecer mirando essa casa, <b>proteja-a</b> antes (por exemplo, com a sua dama).</p></div>
+</div>
+</div>
+</section>
+
+<section class="b5-agora" aria-labelledby="g-agora">
+<h2 id="g-agora">Pronto. E agora?</h2>
+<div class="b5-links">
+<a class="b5-link" href="/jogar"><strong>Jogue contra o computador</strong><small>Comece no nível mais fácil.</small></a>
+<a class="b5-link" href="/puzzles"><strong>Resolva puzzles</strong><small>Posições curtas, no seu nível.</small></a>
+<a class="b5-link" href="/aprender/#trilha-iniciante"><strong>Siga a trilha do iniciante</strong><small>Os guias completos, quando quiser ir além.</small></a>
+</div>
+</section>

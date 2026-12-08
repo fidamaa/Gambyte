@@ -1,0 +1,83 @@
+/* Xadrez em 5 minutos (/aprender/xadrez-em-5-minutos) e a chamada para ela na Biblioteca. */
+
+/* Chamada: no topo da Biblioteca e no nível Iniciante da trilha */
+.b5-chamada{display:flex;align-items:center;gap:14px;margin:18px 0 0;padding:14px 16px;border-radius:16px;border:1px solid #1f6b4f;background:linear-gradient(135deg,#3fd69a1f,#3fd69a08);color:var(--info-text)!important;text-decoration:none!important;transition:border-color .18s,background .18s}
+.b5-chamada:hover{border-color:var(--info-accent);background:#3fd69a24}
+.b5-chamada:focus-visible{outline:2px solid #8ff0c4;outline-offset:2px}
+.b5-chamada>span:nth-child(2){flex:1;min-width:0}
+.b5-chamada strong{display:block;font-size:17px;font-weight:600;color:var(--info-accent)}
+.b5-chamada small{display:block;font-size:14px;line-height:1.45;color:var(--info-muted)}
+.b5-chamada>svg{flex:none;width:22px;height:22px;color:var(--info-accent)}
+/* tabuleirinho 4x4 desenhado só com CSS */
+.b5-chamada-tab{flex:none;width:44px;height:44px;border-radius:9px;background:conic-gradient(#6f8c80 25%,#e4e9e3 0 50%,#6f8c80 0 75%,#e4e9e3 0) 0 0/50% 50%;box-shadow:0 0 0 1px #3a4358}
+.b5-chamada-p{margin:0 0 12px;padding:10px 12px}
+.b5-chamada-p .b5-chamada-tab{width:34px;height:34px;border-radius:7px}
+.b5-chamada-p strong{font-size:15.5px}
+.b5-chamada-p small{font-size:13px}
+
+/* Página */
+.b5-topo{margin:0 0 8px}
+.b5-topo h1{margin:8px 0 10px}
+.b5-topo .info-summary{font-size:18px;margin:0 0 16px}
+.b5-nav{display:flex;flex-wrap:wrap;gap:8px}
+.b5-nav a{display:inline-flex;align-items:center;min-height:38px;padding:6px 14px;border-radius:99px;border:1px solid var(--info-line);background:var(--info-surface);font-size:14px;font-weight:500;color:#d0dbd6!important;text-decoration:none!important;transition:border-color .18s,color .18s}
+.b5-nav a:hover{border-color:var(--info-accent);color:var(--info-accent)!important}
+
+.b5 .b5-grupo{margin:34px 0 0;scroll-margin-top:20px}
+.b5 .b5-grupo h2{display:flex;align-items:center;gap:12px;margin:0 0 14px;font-size:26px}
+.b5 .b5-grupo h2 span{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#3fd69a1a;border:1px solid #184f3c;color:var(--info-accent);font:600 15px/1 'Outfit',system-ui,sans-serif}
+.b5-legenda{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:-4px 0 14px!important;font-size:14px!important;line-height:1.4!important;color:var(--info-muted)!important}
+.b5-legenda span{display:inline-flex;align-items:center;gap:7px}
+.b5-q{flex:none;width:16px;height:16px;border-radius:4px}
+.b5-q-m{box-shadow:inset 0 0 0 3px #2f9e6b;background:#2f9e6b40}
+.b5-q-x{box-shadow:inset 0 0 0 3px #d9534f;background:#d9534f40}
+
+.b5-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:14px}
+.b5-card{display:grid;grid-template-columns:minmax(0,44%) 1fr;gap:16px;align-items:center;padding:14px;border:1px solid var(--info-line);border-radius:18px;background:var(--info-surface);scroll-margin-top:20px}
+.b5-card.b5-meta,.b5-card.b5-valores{grid-template-columns:1fr}
+.b5-card .tab-fig{margin:0;width:100%}
+.b5-card .tab-fig figcaption:empty{display:none}
+.b5-card .tab{border-radius:8px;box-shadow:0 0 0 1px #3a4358}
+.b5-txt h3{display:flex;align-items:center;gap:6px;margin:0 0 6px!important;font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:23px!important;line-height:1.15}
+.b5-txt h3 img{width:28px;height:28px;margin-left:-3px}
+.b5 .b5-txt p,.b5 .b5-txt li{font-size:15.5px;line-height:1.5;margin:0 0 6px}
+.b5 .b5-txt ul{padding-left:18px;margin:0}
+.b5 .b5-txt li{margin-bottom:4px}
+.b5 .b5-txt b{color:var(--info-text);font-weight:600}
+.b5 .b5-txt p.b5-grande{font-size:21px;line-height:1.35}
+.b5 .b5-txt p.b5-obs{font-size:13.5px;color:var(--info-muted)}
+.b5-pts{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0!important;margin:4px 0 10px!important}
+.b5 .b5-pts li{flex:1 1 0;min-width:56px;display:flex;flex-direction:column;align-items:center;gap:2px;margin:0;padding:8px 4px;border-radius:12px;background:#ffffff06;border:1px solid var(--info-line);font-size:13px;color:var(--info-muted)}
+.b5-pts img{width:40px;height:40px}
+.b5-pts b{font-size:22px;line-height:1;color:var(--info-accent)!important}
+
+/* casa em vermelho (captura ou casa proibida) e setas sobre o tabuleiro */
+.tab .c.x{box-shadow:inset 0 0 0 4px #d9534f;background-image:linear-gradient(#d9534f40,#d9534f40)}
+.tab{position:relative}
+.tab-setas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.tab-setas polyline{fill:none;stroke:#f0a63a;stroke-width:.17;stroke-linecap:round;stroke-linejoin:round;opacity:.92}
+.tab-setas polygon{fill:#f0a63a;opacity:.92}
+.tab-setas .tr polyline{stroke-dasharray:.22 .2;opacity:.75}
+.tab-setas .tr polygon{opacity:.75}
+
+.b5-agora{margin:40px 0 0!important}
+.b5 .b5-agora h2{margin:0 0 14px}
+.b5-links{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px}
+.b5-link{display:block;padding:16px 18px;border-radius:16px;border:1px solid #1f6b4f;background:var(--info-surface);text-decoration:none!important;transition:border-color .18s,background .18s}
+.b5-link:hover{border-color:var(--info-accent);background:#3fd69a14}
+.b5-link strong{display:block;font-size:16.5px;color:var(--info-accent)}
+.b5-link small{display:block;font-size:14px;color:var(--info-muted)}
+
+@media(max-width:640px){
+  .b5-topo .info-summary{font-size:16px}
+  .b5 .b5-grupo{margin-top:28px}
+  .b5 .b5-grupo h2{font-size:22px}
+  .b5-card{gap:12px;padding:12px;border-radius:16px}
+  .b5-txt h3{font-size:20px!important}
+  .b5-txt h3 img{width:24px;height:24px}
+  .b5 .b5-txt p,.b5 .b5-txt li{font-size:14.5px;line-height:1.45}
+  .b5 .b5-txt ul{padding-left:16px}
+  .b5 .b5-txt p.b5-grande{font-size:19px}
+  .b5-pts img{width:32px;height:32px}
+  .b5-chamada strong{font-size:16px}
+}

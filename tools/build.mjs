@@ -163,26 +163,29 @@ function diagrama(arq, a) {
   if (fen.split(' ').length === 4) fen += ' 0 1';
   const linhas = fen.split(' ')[0].split('/');
   if (linhas.length !== 8 || linhas.some(l => [...l].reduce((n, ch) => n + (/\d/.test(ch) ? +ch : 1), 0) !== 8)) falha(arq, `FEN com fileira errada: ${fen}`);
-  if ((fen.split(' ')[0].match(/K/g) || []).length !== 1 || (fen.split(' ')[0].match(/k/g) || []).length !== 1) falha(arq, `FEN sem exatamente um rei de cada cor: ${fen}`);
+  // livre="1": peça sozinha para mostrar como anda (só no Xadrez em 5 minutos)
+  if (!a.livre && ((fen.split(' ')[0].match(/K/g) || []).length !== 1 || (fen.split(' ')[0].match(/k/g) || []).length !== 1)) falha(arq, `FEN sem exatamente um rei de cada cor: ${fen}`);
   let passos = null;
   if (a.lances) {
     const r = jogar(arq, fen, a.lances);
     if (!r) return '';
     if (a.mostra !== 'antes') fen = r.fen;
-    passos = { i: a.mostra === 'antes' ? 0 : r.passos.length - 1, f: r.passos.map(p => p.fen), l: r.passos.map(p => p.lance) };
+    // fixo="1": confere os lances mas o diagrama não vira passo a passo
+    if (!a.fixo) passos = { i: a.mostra === 'antes' ? 0 : r.passos.length - 1, f: r.passos.map(p => p.fen), l: r.passos.map(p => p.lance) };
   }
   if (!miniaturaAtual) miniaturaAtual = fen;
   diagramasAtual++;
   const st = PGNParser.fenToBoard(fen);
   // quem NÃO tem a vez não pode estar em xeque (posição impossível)
-  if (PGNParser.isInCheck(st.board, st.turn !== 'w')) falha(arq, `posição impossível (lado sem a vez está em xeque): ${fen}`);
+  if (!a.livre && PGNParser.isInCheck(st.board, st.turn !== 'w')) falha(arq, `posição impossível (lado sem a vez está em xeque): ${fen}`);
   const marcas = new Set((a.marca || '').split(/[\s,]+/).filter(Boolean));
-  for (const m of marcas) if (!/^[a-h][1-8]$/.test(m)) falha(arq, `casa inválida em marca: ${m}`);
+  const xs = new Set((a.x || '').split(/[\s,]+/).filter(Boolean));
+  for (const m of [...marcas, ...xs]) if (!/^[a-h][1-8]$/.test(m)) falha(arq, `casa inválida em marca: ${m}`);
   let cel = '';
   const pecas = [];
   for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
     const casa = 'abcdefgh'[c] + (8 - r), p = st.board[r][c];
-    const cls = ['c', (r + c) % 2 ? 'cd' : 'cl', marcas.has(casa) ? 'm' : ''].filter(Boolean).join(' ');
+    const cls = ['c', (r + c) % 2 ? 'cd' : 'cl', marcas.has(casa) ? 'm' : '', xs.has(casa) ? 'x' : ''].filter(Boolean).join(' ');
     const coord = (c === 0 ? ` data-r="${8 - r}"` : '') + (r === 7 ? ` data-f="${'abcdefgh'[c]}"` : '');
     let img = '';
     if (p) {
@@ -193,10 +196,31 @@ function diagrama(arq, a) {
     cel += `<span class="${cls}"${coord}>${img}</span>`;
   }
   const vez = a.vez === 'nao' ? '' : `<span class="tab-vez ${st.turn === 'w' ? 'vb' : 'vp'}">${st.turn === 'w' ? 'Jogam as brancas' : 'Jogam as pretas'}</span>`;
-  return `<figure class="tab-fig"${passos ? ` data-passos="${esc(JSON.stringify(passos))}"` : ''}><div class="tab" role="img" aria-label="Diagrama de xadrez: ${esc(pecas.join(', '))}.">${cel}</div>`
+  return `<figure class="tab-fig"${passos ? ` data-passos="${esc(JSON.stringify(passos))}"` : ''}><div class="tab" role="img" aria-label="Diagrama de xadrez: ${esc(pecas.join(', '))}.">${cel}${setas(arq, a.setas)}</div>`
     + `<figcaption>${vez}${a.leg ? `<span>${a.leg}</span>` : ''}</figcaption></figure>`;
 }
 let miniaturaAtual = null, diagramasAtual = 0;
+
+/* Setas sobre o diagrama: setas="e2e4 g1f3"; o salto do cavalo vira um L,
+   mais casas fazem um caminho ("h1h2f2f1") e um "." no fim deixa a seta
+   tracejada (lance que já aconteceu). */
+function setas(arq, s) {
+  if (!s) return '';
+  const xy = q => ['abcdefgh'.indexOf(q[0]) + .5, 8 - +q[1] + .5];
+  return '<svg class="tab-setas" viewBox="0 0 8 8" aria-hidden="true">' + s.split(/\s+/).filter(Boolean).map(t => {
+    const m = t.match(/^((?:[a-h][1-8]){2,})(\.?)$/);
+    if (!m) { falha(arq, `seta inválida: ${t}`); return ''; }
+    const pts = m[1].match(/../g).map(xy), [x2, y2] = pts.pop(), [x1, y1] = pts[0];
+    const dx = x2 - x1, dy = y2 - y1;
+    if (pts.length === 1 && Math.abs(dx) * Math.abs(dy) === 2) pts.push(Math.abs(dx) === 2 ? [x2, y1] : [x1, y2]);
+    const [px, py] = pts[pts.length - 1], len = Math.hypot(x2 - px, y2 - py), ux = (x2 - px) / len, uy = (y2 - py) / len;
+    const bx = x2 - ux * .32, by = y2 - uy * .32; // a ponta fica perto do centro da casa
+    const f = n => +n.toFixed(3);
+    const corpo = [...pts, [bx, by]].map(p => p.map(f).join(',')).join(' ');
+    const ponta = [[x2 - ux * .02, y2 - uy * .02], [bx - uy * .24, by + ux * .24], [bx + uy * .24, by - ux * .24]].map(p => p.map(f).join(',')).join(' ');
+    return `<g${m[2] ? ' class="tr"' : ''}><polyline points="${corpo}"/><polygon points="${ponta}"/></g>`;
+  }).join('') + '</svg>';
+}
 
 /* ── Ícones de traço fino (mesma família da barra de cima) ─────── */
 const ICONES = {
@@ -415,7 +439,7 @@ const NAV = atual => `<nav class="info-nav" aria-label="Navegação do Gambyte">
   + `<a class="nav-loja" href="/gambyte-premium">Gambyte Pro</a>`
   + `</div><div class="info-nav-side"><a class="nav-pro so-logo" href="/gambyte-premium" aria-label="Gambyte Pro" title="Gambyte Pro"></a></div></nav><script src="/menu.js"></script><i id="menu-pronto" hidden></i>`;
 const FOOTER = `<footer class="info-footer"><div><strong>Gambyte</strong><p>Projeto independente de Rampini. Aprender com a prática.</p></div><nav aria-label="Informações institucionais"><a href="/sobre">Sobre</a><a href="/novidades">Novidades</a><a href="/aprender/">Biblioteca</a><a href="/como-usar">Guia de análise</a><a href="/gambyte-premium">Gambyte Pro</a><a href="/contato">Contato</a><a href="/privacidade">Privacidade</a><a href="/termos">Termos de Uso</a><a href="/licencas">Créditos e licença</a></nav><small>© 2026 Rampini</small></footer>`;
-const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=9'], cedo = '' }) => `<!doctype html>
+const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=9'], cedo = '', css = '' }) => `<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
@@ -436,7 +460,7 @@ const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=9'], ced
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site-info.css?v=45"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#07090b"><link rel="apple-touch-icon" href="/apple-touch-icon-v3.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
-<link rel="stylesheet" href="/aprender.css?v=41">${cedo ? `<script src="${cedo}"></script>` : ''}
+<link rel="stylesheet" href="/aprender.css?v=41">${css ? `<link rel="stylesheet" href="${css}">` : ''}${cedo ? `<script src="${cedo}"></script>` : ''}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 
 ${js.map(j => `<script src="${j}" defer></script>`).join('')}
@@ -542,6 +566,51 @@ ${dadosJS({ guias: guiasJSON, pz: Object.fromEntries(pzs.map(p => [p.id, p.dados
   fs.writeFileSync(path.join(OUT, meta.slug + '.html'), html);
 }
 
+/* ── Xadrez em 5 minutos: o básico para quem nunca jogou ───────────
+   Cartões curtos com diagrama, separados dos guias. O corpo vem de
+   tools/basico.html, com os diagramas conferidos como os dos artigos. */
+const B5 = 'xadrez-em-5-minutos', B5_CSS = '/basico.css?v=1';
+const B5_CHAMADA = `<span class="b5-chamada-tab" aria-hidden="true"></span><span><strong>Nunca jogou? Comece aqui</strong><small>Xadrez em 5 minutos: as regras em cartões curtos, com desenho.</small></span>${ic('dir')}`;
+{
+  const ARQ = 'basico.html';
+  let corpo = fs.readFileSync(path.join(ROOT, 'tools', ARQ), 'utf8').replace(/\r\n/g, '\n').replace(/^<!--[\s\S]*?-->\n/, '');
+  corpo = corpo.replace(/\[\[tab ([^\]]*)\]\]/g, (_, at) => diagrama(ARQ, attrs(at)));
+  if (/\[\[/.test(corpo)) falha(ARQ, 'sobrou marcação [[...]] não reconhecida');
+  const url = `${SITE}/aprender/${B5}`;
+  const titulo = 'Xadrez em 5 minutos: o básico para quem nunca jogou';
+  const descricao = 'As regras do xadrez em cartões curtos e com desenho: como cada peça anda, xeque e xeque-mate, roque, en passant, promoção, empate e os primeiros lances.';
+  const data = ultimaData('tools/' + ARQ);
+  const ld = [{
+    '@context': 'https://schema.org', '@type': 'Article', headline: titulo, description: descricao, inLanguage: 'pt-BR',
+    datePublished: '2026-12-07', dateModified: data < '2026-12-07' ? '2026-12-07' : data, mainEntityOfPage: url,
+    author: { '@type': 'Person', name: 'Rampini', url: `${SITE}/sobre` },
+    publisher: { '@type': 'Organization', name: 'Gambyte', logo: { '@type': 'ImageObject', url: `${SITE}/logo.png` } },
+  }, {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Gambyte', item: SITE + '/' },
+      { '@type': 'ListItem', position: 2, name: 'Biblioteca', item: SITE + '/aprender/' },
+      { '@type': 'ListItem', position: 3, name: 'Xadrez em 5 minutos', item: url }],
+  }];
+  const grupos = [...corpo.matchAll(/<section class="b5-grupo" id="([^"]+)"[^>]*>\s*<h2[^>]*><span>\d+<\/span>([^<]+)<\/h2>/g)];
+  fs.writeFileSync(path.join(OUT, B5 + '.html'), `${head({ titulo, descricao, url, tipo: 'article', ld, css: B5_CSS })}
+<body class="info-page ap-page b5-page" data-site="gambyte">
+${NAV('/aprender/')}
+<main class="info-content ap-content ap-hub b5">
+<header class="b5-topo">
+<p class="info-kicker"><a href="/aprender/">Biblioteca</a> / Para quem nunca jogou</p>
+<h1>Xadrez em 5 minutos</h1>
+<p class="info-summary">O básico, sem enrolação: cada regra num cartão curto, com desenho. Leia em ordem ou pule para o que quiser.</p>
+<nav class="b5-nav" aria-label="Nesta página">${grupos.map(g => `<a href="#${g[1]}">${g[2]}</a>`).join('')}</nav>
+</header>
+${corpo.trim()}
+</main>
+${FOOTER}
+${dadosJS({ guias: guiasJSON })}
+</body>
+</html>
+`);
+}
+
 /* ── Índice ────────────────────────────────────────────────────── */
 {
   const url = `${SITE}/aprender/`;
@@ -565,7 +634,7 @@ ${dadosJS({ guias: guiasJSON, pz: Object.fromEntries(pzs.map(p => [p.id, p.dados
     + `<div class="ap-niveis-abas" hidden>${niveisTrilha.map(([id, nome, , lista]) => `<button type="button" class="ap-nivel-aba" data-nivel="${id}"><span>${nome}</span><small class="ap-nivel-aba-n">${lista.length} guias</small></button>`).join('')}</div>`
     + `<div class="ap-niveis">${niveisTrilha.map(([id, nome, desc, lista]) => {
       const ex = lista.reduce((n, sl) => n + nPz(sl), 0);
-      return `<div class="ap-nivel" id="trilha-${id}" data-nivel="${id}"><div class="ap-nivel-topo"><h3>${nome}</h3><span class="ap-nivel-n">${lista.length} guias${ex ? ` · ${ex} exercícios` : ''}</span></div><p class="ap-nivel-desc">${desc}</p>`
+      return `<div class="ap-nivel" id="trilha-${id}" data-nivel="${id}"><div class="ap-nivel-topo"><h3>${nome}</h3><span class="ap-nivel-n">${lista.length} guias${ex ? ` · ${ex} exercícios` : ''}</span></div><p class="ap-nivel-desc">${desc}</p>${id === 'iniciante' ? `<a class="b5-chamada b5-chamada-p" href="/aprender/${B5}">${B5_CHAMADA}</a>` : ''}`
         + `<span class="ap-nivel-barra" aria-hidden="true"><span></span></span><ol class="ap-passos">${lista.map((sl, k) => {
           const a = porSlug[sl], np = nPz(sl);
           return `<li><a class="ap-passo" href="/aprender/${sl}" data-slug="${sl}"><span class="ap-passo-num">${k + 1}</span><span class="ap-passo-txt"><strong>${esc(a.meta.titulo)}</strong><small>${a.meta.minutos} min${np ? ` · ${np} ${np > 1 ? 'exercícios' : 'exercício'}` : ''}</small></span><span class="ap-passo-ir">${ic('dir')}</span></a></li>`;
@@ -576,11 +645,11 @@ ${dadosJS({ guias: guiasJSON, pz: Object.fromEntries(pzs.map(p => [p.id, p.dados
     + `<div class="ap-filtros" role="group" aria-label="Filtrar guias"><button type="button" data-filtro="" aria-pressed="true">Todos</button>${niveisTrilha.map(([id, nome]) => `<button type="button" data-filtro="${id}" aria-pressed="false">${nome}</button>`).join('')}<button type="button" data-filtro="naolidos" aria-pressed="false">Não lidos</button></div></div>`
     + `<p class="ap-busca-vazio" hidden>Nenhum guia encontrado. Tente outra palavra.</p>`;
   const recente = artigos.map(a => a.meta.atualizado).sort().pop();
-  fs.writeFileSync(path.join(OUT, 'index.html'), `${head({ titulo: 'Biblioteca de xadrez: guias, glossário e banco de partidas', descricao, url, tipo: 'website', ld })}
+  fs.writeFileSync(path.join(OUT, 'index.html'), `${head({ titulo: 'Biblioteca de xadrez: guias, glossário e banco de partidas', descricao, url, tipo: 'website', ld, css: B5_CSS })}
 <body class="info-page ap-page ap-hub-page" data-site="gambyte">
 ${NAV('/aprender/')}
 <main class="info-content ap-content ap-hub">
-<section class="bib-topo" aria-labelledby="bib-t"><h1 id="bib-t">Biblioteca</h1><p class="info-summary">Tudo o que o Gambyte tem para estudar, num lugar só: guias, glossário e um banco com milhares de partidas de torneio para ver lance a lance.</p><nav class="bib-acervo" aria-label="O que tem na Biblioteca">${[[ '#trilha', 'livro', 'Guias de estudo', `${artigos.length} guias, do primeiro lance aos finais` ],[ '/partidas', 'banco', 'Banco de partidas', 'Milhares de partidas de torneios recentes entre jogadores 2200+, renovadas todo mês' ],[ '/aprender/glossario', 'fundamentos', 'Glossário', 'Os termos do xadrez explicados em português' ],[ '#c-partidas', 'partidas', 'Partidas comentadas', 'Clássicas explicadas lance a lance' ],].map(([h, i, t, d]) => `<a class="bib-item" href="${h}"><span class="bib-ic">${ic(i)}</span><span><strong>${t}</strong><small>${d}</small></span></a>`).join('')}</nav></section>
+<section class="bib-topo" aria-labelledby="bib-t"><h1 id="bib-t">Biblioteca</h1><p class="info-summary">Tudo o que o Gambyte tem para estudar, num lugar só: guias, glossário e um banco com milhares de partidas de torneio para ver lance a lance.</p><a class="b5-chamada" href="/aprender/${B5}">${B5_CHAMADA}</a><nav class="bib-acervo" aria-label="O que tem na Biblioteca">${[[ '#trilha', 'livro', 'Guias de estudo', `${artigos.length} guias, do primeiro lance aos finais` ],[ '/partidas', 'banco', 'Banco de partidas', 'Milhares de partidas de torneios recentes entre jogadores 2200+, renovadas todo mês' ],[ '/aprender/glossario', 'fundamentos', 'Glossário', 'Os termos do xadrez explicados em português' ],[ '#c-partidas', 'partidas', 'Partidas comentadas', 'Clássicas explicadas lance a lance' ],].map(([h, i, t, d]) => `<a class="bib-item" href="${h}"><span class="bib-ic">${ic(i)}</span><span><strong>${t}</strong><small>${d}</small></span></a>`).join('')}</nav></section>
 <div class="ap-hero ap-hero-so">
 <div class="ap-prog" data-total="${artigos.length}">
 <div class="ap-prog-topo"><span class="ap-prog-anel" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5"/><circle class="ap-prog-arco" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="0 100"/></svg><b class="ap-prog-pct">0%</b></span><div><strong>Seu progresso</strong><span class="ap-prog-txt">Nenhum guia lido ainda. Os guias que você terminar ficam marcados aqui, neste aparelho.</span></div></div>
@@ -676,11 +745,11 @@ fs.writeFileSync(path.join(ROOT, 'js/data/sample-games.js'),
     if (!/<article>[\s\S]*<\/article>/.test(html)) throw new Error('como-usar.html sem <article>');
     fs.writeFileSync(pag, html.replace(/<article>[\s\S]*<\/article>/, () => '<article>\n' + corpo + '</article>'));
   }
-  const fixas = ['', 'jogar', 'dna', 'aprender/', 'puzzles', 'partidas', 'como-usar', 'sobre', 'novidades', 'contato', 'gambyte-premium', 'privacidade', 'termos', 'licencas'];
+  const fixas = ['', 'jogar', 'aula', 'dna', 'aprender/', 'puzzles', 'partidas', 'como-usar', 'sobre', 'novidades', 'contato', 'gambyte-premium', 'privacidade', 'termos', 'licencas'];
   // lastmod de cada página = último commit do arquivo dela (o índice do Aprender usa o artigo mais recente)
   const recente = artigos.map(a => a.meta.atualizado).sort().pop();
   const dataDe = u => u === 'aprender/' ? recente : ultimaData(u === '' ? 'index.html' : u + '.html');
-  const urls = [...fixas.map(u => [u, dataDe(u)]), ...artigos.map(a => [`aprender/${a.meta.slug}`, a.meta.atualizado])];
+  const urls = [...fixas.map(u => [u, dataDe(u)]), [`aprender/${B5}`, ultimaData('tools/basico.html')], ...artigos.map(a => [`aprender/${a.meta.slug}`, a.meta.atualizado])];
   fs.writeFileSync(path.join(ROOT, 'sitemap.xml'),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`
     + urls.map(([u, d]) => `  <url><loc>${SITE}/${u}</loc><lastmod>${d}</lastmod></url>`).join('\n') + `\n</urlset>\n`);
