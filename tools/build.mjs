@@ -571,7 +571,7 @@ ${dadosJS({ guias: guiasJSON, pz: Object.fromEntries(pzs.map(p => [p.id, p.dados
 /* ── Xadrez em 5 minutos: o básico para quem nunca jogou ───────────
    Cartões curtos com diagrama, separados dos guias. O corpo vem de
    tools/basico.html, com os diagramas conferidos como os dos artigos. */
-const B5 = 'xadrez-em-5-minutos', B5_CSS = '/basico.css?v=5';
+const B5 = 'xadrez-em-5-minutos', B5_CSS = '/basico.css?v=6';
 {
   const ARQ = 'basico.html';
   let corpo = fs.readFileSync(path.join(ROOT, 'tools', ARQ), 'utf8').replace(/\r\n/g, '\n').replace(/^<!--[\s\S]*?-->\n/, '');
@@ -787,7 +787,7 @@ ${FOOTER}
     `<a href="${href}"${href === atual ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICONES[ic]}</svg><span><strong>${nome}</strong><small>${sub}</small></span></a>`).join('')}</nav>`;
   const semAcento = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const itemLinha = (l, i) => `<li><button type="button" data-i="${i}"${i ? '' : ' aria-current="true"'}><span>${esc(l.nome)}</span><small class="ab-st nova">Nova</small></button></li>`;
-  fs.writeFileSync(path.join(ROOT, 'aberturas.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/aberturas.css?v=3', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=20', '/js/pages/aberturas.js?v=3', '/js/modules/aberturas-nuvem.js?v=1'], cedo: '/js/pz-cedo.js' })}
+  fs.writeFileSync(path.join(ROOT, 'aberturas.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/aberturas.css?v=4', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=20', '/js/pages/aberturas.js?v=3', '/js/modules/aberturas-nuvem.js?v=1'], cedo: '/js/pz-cedo.js' })}
 <body class="info-page ap-page pzp-page abp-page" data-site="gambyte">
 ${NAV('')}
 <main class="info-content ap-content pzp abp">

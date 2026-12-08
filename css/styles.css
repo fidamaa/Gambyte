@@ -1623,7 +1623,7 @@ body.pos-ed-aberto{overflow:hidden}
 .btn-bot{text-decoration:none;padding-left:10px}
 .btn-bot-ico{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#3fd69a26;color:var(--accent);flex:none}
 .btn-bot-ico svg{width:15px;height:15px}
-.trazer-bot{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;border-radius:12px;border:1px solid #1f6b4f;background:linear-gradient(135deg,#3fd69a12,#3fd69a05);color:var(--text);text-decoration:none;transition:border-color .18s,background .18s}
+.trazer-bot{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;border-radius:12px;border:1px solid rgba(63,214,154,.4);background:none;color:var(--text);text-decoration:none;transition:border-color .18s,background .18s}
 .trazer-bot:hover{border-color:var(--accent);background:#3fd69a1a}
 .trazer-bot:focus-visible{outline:2px solid #8ff0c4;outline-offset:2px}
 .trazer-bot-ico{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:10px;background:#3fd69a1f;color:var(--accent)}
