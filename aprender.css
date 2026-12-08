@@ -625,7 +625,7 @@ html.ap-folha-aberta .ap-folha{opacity:1;visibility:visible;transform:none;trans
 .pzp-hist-tit small{color:#7f8f8a;font-size:12.5px}
 .pzp-hist-tit:has(+ .pzp-hist:empty){display:none}
 .pzp-hist li{width:auto;height:auto;background:none!important}
-.pzp-hist button{display:block;width:22px;height:22px;padding:0;border:0;border-radius:5px;background:#2f9e6b;cursor:pointer}
+.pzp-hist button{display:block;min-width:22px;height:24px;padding:0 6px;border:0;border-radius:6px;background:#2f9e6b;color:#fff;font:700 12px/24px 'Outfit',sans-serif;font-variant-numeric:tabular-nums;cursor:pointer}
 .pzp-hist button.erro{background:#b04a4a}
 .pzp-hist button:hover{filter:brightness(1.2)}
 .pzp-hist button:focus-visible{outline:2px solid #b5f5d8;outline-offset:2px}

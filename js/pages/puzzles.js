@@ -41,7 +41,7 @@
   function gravarAtual(p, extra) {
     try { localStorage.setItem(CHAVE_ATUAL, JSON.stringify(Object.assign({ p }, extra))); } catch (e) { /* sem armazenamento */ }
   }
-  let ultimoP = null;
+  let ultimoP = null, pendente = null;   // pendente: puzzle da vez deixado aberto para rever um anterior
 
   // A página aparece de uma vez, já com o puzzle e as peças (ver js/pz-cedo.js)
   let revelado = false;
@@ -75,7 +75,13 @@
     el.seq.textContent = s.seq;
     el.rec.textContent = s.rec;
     radar();
-    el.hist.innerHTML = s.hist.slice(-12).map(h => `<li><button type="button" class="${h[3] ? 'ok' : 'erro'}" data-id="${h[2]}" data-r="${h[1]}" title="${h[3] ? 'Acertou' : 'Errou'} · rating ${h[1]} · abrir de novo" aria-label="${h[3] ? 'Acertou' : 'Errou'}, rating ${h[1]}. Abrir de novo"></button></li>`).join('');
+    // quanto cada puzzle mudou o rating: guardado (h[4]) ou, nos antigos, a diferença para o anterior
+    const H = s.hist, i0 = Math.max(0, H.length - 12);
+    el.hist.innerHTML = H.slice(i0).map((h, j) => {
+      const i = i0 + j, d = h[4] != null ? h[4] : i ? h[1] - H[i - 1][1] : H.length < 400 ? h[1] - 800 : null;
+      const txt = d == null ? '' : d > 0 ? `+${d}` : d < 0 ? `−${-d}` : '±0';
+      return `<li><button type="button" class="${h[3] ? 'ok' : 'erro'}" data-id="${h[2]}" data-r="${h[1]}" title="${h[3] ? 'Acertou' : 'Errou'} · ${txt} · rating ${h[1]} · abrir de novo" aria-label="${h[3] ? 'Acertou' : 'Errou'}, ${txt}, rating ${h[1]}. Abrir de novo">${txt}</button></li>`;
+    }).join('');
   }
 
   /* Radar dos temas: um rating de desempenho por tema, com os puzzles já
@@ -188,7 +194,7 @@
     revendo = !!rever; refeito = false;
     s.vistos[id] = 1;
     G.gravarRating(s);
-    gravarAtual(p, { contado });
+    if (!rever) gravarAtual(p, { contado });   // revendo: o F5 volta no puzzle da vez, não no revisto
 
     if (jogo) jogo.parar();
     raiz.querySelector('.pz-tab').innerHTML = G.tabuleiroHTML(fen, meu === 'b');
@@ -201,7 +207,7 @@
     el.delta.textContent = '';
     el.kicker.textContent = (revendo ? 'Revendo · ' : '') + `Dificuldade ${rating}`;
     el.obj.innerHTML = `<span class="tab-vez pzp-vez"><img src="${G.pecaSrc(meu === 'w' ? 'K' : 'k')}" alt="" width="22" height="22">Você joga de ${meu === 'w' ? 'brancas' : 'pretas'}</span>`;
-    if (revendo) { el.seguinte.textContent = 'Este puzzle já foi contado: aqui é só para rever.'; el.seguinte.hidden = false; }
+    if (revendo) { el.seguinte.textContent = 'Este puzzle já foi contado: aqui é só para rever.' + (pendente ? ' O Próximo volta para o puzzle que estava aberto.' : ''); el.seguinte.hidden = false; }
     const obj = mate ? `Mate em ${n}.` : n > 1 ? 'Ache a sequência que ganha.' : 'Ache o melhor lance.';
     tt.textContent = atual.t.length ? 'Tema: ' + atual.t.map(t => TEMAS[t] || t).join(', ') : '';
 
@@ -219,7 +225,7 @@
         else if (!acertou) el.msg.textContent = 'Completo. Esta era a sequência.';
         raiz.classList.toggle('perdeu', !acertou);
         terminado = true;
-        gravarAtual(p, { contado: true, fim: true });
+        if (!revendo) gravarAtual(p, { contado: true, fim: true });
         const bt = document.createElement('button');
         bt.type = 'button'; bt.className = 'pz-bt pz-bt-prox'; bt.dataset.acao = 'proximo';
         bt.innerHTML = '<span>Próximo puzzle</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
@@ -241,6 +247,8 @@
     const meu = ++pedido;
     clearTimeout(timerProx);
     el.seguinte.hidden = true;
+    // depois de rever um anterior, volta no puzzle que estava aberto (não dá para fugir dele)
+    if (pendente) { const x = pendente; pendente = null; mostrar(x.p, x.contado); return; }
     const p = await escolher();
     if (meu !== pedido) return;
     if (p) mostrar(p);
@@ -251,10 +259,9 @@
   // Quadradinho do histórico: abre aquele puzzle de novo, sem mexer no rating.
   el.hist.addEventListener('click', async e => {
     const b = e.target.closest('button[data-id]');
-    if (!b || (atual && !terminado && !contado)) {
-      if (b) { el.seguinte.textContent = 'Termine ou pule o puzzle da vez para rever um anterior.'; el.seguinte.hidden = false; }
-      return;
-    }
+    if (!b) return;
+    // puzzle da vez ainda aberto: fica guardado e o Próximo volta nele
+    if (atual && !terminado && !revendo && ultimoP) pendente = { p: ultimoP, contado };
     const meu = ++pedido;
     const p = await acharPorId(b.dataset.id, +b.dataset.r);
     if (meu === pedido && p) mostrar(p, true, true);
