@@ -205,7 +205,7 @@ const Fantasmas = (() => {
   let ligado = false;
   try { ligado = localStorage.getItem(CHAVE) === '1'; } catch (e) { /* ok */ }
   let fenVista = null, token = 0, timer = null, ramos = [], ativo = -1;
-  let cv = null, cx = null, raf = 0, cores = null;
+  let cv = null, cx = null, raf = 0;
 
   // O que se sabe de cada lado: Elo da partida, ou o DNA (se o nome tem partidas suficientes).
   const dnaCache = new Map();
@@ -360,15 +360,6 @@ const Fantasmas = (() => {
     if (cv.width !== bc.width || cv.height !== bc.height) { cv.width = bc.width; cv.height = bc.height; }
     cv.style.width = bc.style.width; cv.style.height = bc.style.height;
     cv.style.left = bc.offsetLeft + 'px'; cv.style.top = bc.offsetTop + 'px';
-    // Cor de cada casa (num canto, sem peça), para "tirar" a peça real do lugar.
-    const k = bc.width / (BoardUI.sqSize() * 8);
-    const bx = bc.getContext('2d');
-    cores = {};
-    for (const sq of CASAS) {
-      const { x, y } = BoardUI.sqToXY(sq);
-      const d = bx.getImageData(Math.round(x * k) + 2, Math.round(y * k) + 2, 1, 1).data;
-      cores[sq] = `rgb(${d[0]},${d[1]},${d[2]})`;
-    }
     return true;
   }
 
@@ -379,8 +370,8 @@ const Fantasmas = (() => {
     document.querySelectorAll('#fant-ramos .fant-ramo').forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === i ? 'true' : 'false'));
   }
 
-  // Desenha a posição prevista por cima da real: casas que a linha
-  // esvaziou ganham a cor da casa; peças novas entram translúcidas.
+  // Desenha a posição prevista por cima da real: as peças reais ficam onde
+  // estão, e cada peça que a linha move aparece como uma cópia translúcida.
   function quadro(b0, bk, voando, t, alpha, feitos) {
     const sq = BoardUI.sqSize(), k = cv.width / (sq * 8);
     cx.setTransform(k, 0, 0, k, 0, 0);
@@ -391,9 +382,7 @@ const Fantasmas = (() => {
       const a = peca(b0, s), b = voando && s === voando.de ? null : peca(bk, s);
       if (a === b) continue;
       const { x, y } = BoardUI.sqToXY(s);
-      if (a) { cx.fillStyle = cores[s]; cx.fillRect(x, y, sq, sq); }
       if (b) {
-        if (!a) { cx.fillStyle = cores[s]; cx.fillRect(x, y, sq, sq); }
         cx.globalAlpha = alpha * 0.52;
         cx.drawImage(img(b), x + pad, y + pad, sq - pad * 2, sq - pad * 2);
         cx.globalAlpha = alpha;
