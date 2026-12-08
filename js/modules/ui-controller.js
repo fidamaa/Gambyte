@@ -192,20 +192,6 @@ const UIController = (() => {
       };
       document.getElementById('pgn-menu-link-analise')?.addEventListener('click', () => compartilhar(false));
       document.getElementById('pgn-menu-link-lance')?.addEventListener('click', () => compartilhar(true));
-      // Sala de aula ao vivo (/aula): a partida (ou a linha jogada) abre na sala de quem ensina, no lance mostrado.
-      document.getElementById('pgn-menu-aula')?.addEventListener('click', () => {
-        pgnMenu.hidden = true;
-        let pgn, ver = null;
-        if (_usarLinhaLivre()) pgn = FreePlay.pgnTexto();
-        else if (_temPartida()) {
-          const ini = _fenInicial();
-          pgn = (ini !== PGNParser.INITIAL_FEN ? `[FEN "${ini}"]
-` : '') + parsedGameRef.moves.join(' ');
-          ver = currentMoveIdx + 1;
-        } else { _flashPgnFeedback(btnExport, 'Analise uma partida para levar à sala.'); return; }
-        try { localStorage.setItem('gambyte_aula_levar', JSON.stringify({ pgn, ver, quando: Date.now() })); } catch (e) { /* sem armazenamento */ }
-        location.href = '/aula';
-      });
       if (btnDownload) btnDownload.addEventListener('click', () => {
         pgnMenu.hidden = true;
         if (_usarLinhaLivre()) { FreePlay.exportPGN(); return; }
@@ -1148,6 +1134,19 @@ const UIController = (() => {
     // Link compartilhado (?p=...&l=...): abrir a partida num lance.
     partida: () => parsedGameRef,
     alternativasDoLance: () => { if (currentMoveIdx >= 0) _alternativasExtras(currentMoveIdx); },
-    irPara: idx => { if (_temPartida()) renderBoardAtMove(Math.max(-1, Math.min(idx, parsedGameRef.fensAfter.length - 1))); }
+    irPara: idx => { if (_temPartida()) renderBoardAtMove(Math.max(-1, Math.min(idx, parsedGameRef.fensAfter.length - 1))); },
+    // Sala de aula ao vivo (aula-ao-vivo.js): a posição mostrada, a lista de
+    // lances até ela e um lance pedido por um aluno (como se fosse no tabuleiro).
+    fenAtual: () => (FreePlay.isActive() ? FreePlay.currentFEN() : _fenRevisao()),
+    lancesAtuais: () => {
+      const ini = _fenInicial();
+      if (FreePlay.isActive()) {
+        const base = _branchBaseCtx ? _branchBaseCtx.moves : [];
+        const linha = base.concat(FreePlay.getBranchView().path.map(p => p.san));
+        return { ini, sans: linha, i: linha.length };
+      }
+      return { ini, sans: parsedGameRef ? parsedGameRef.moves.slice() : [], i: currentMoveIdx + 1 };
+    },
+    jogarLance: (de, para, promo) => { if (!FreePlay.isActive()) _enterFreePlay(); return FreePlay.tryMove(de, para, true, promo); }
   };
 })();

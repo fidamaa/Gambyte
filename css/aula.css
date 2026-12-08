@@ -22,53 +22,16 @@ body.aula-page:not(.au-pronto)>:is(main,.info-footer){animation:pg-segura 3s ste
 @keyframes au-pulso{0%{box-shadow:0 0 0 0 #3fd69a66}70%{box-shadow:0 0 0 7px #3fd69a00}100%{box-shadow:0 0 0 0 #3fd69a00}}
 .au-quem{font-size:14px;color:var(--text2)}
 
-/* Barra de quem ensina, embaixo do tabuleiro */
-.au-barra{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding-left:18px}
-.au-nav button{width:48px;height:42px}
-.au-ferr{display:flex;gap:6px;margin-left:auto}
-.au-bt{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 13px;font:500 14px 'Outfit',sans-serif;color:var(--text);background:var(--bg3);border:1px solid var(--border2);border-radius:10px;cursor:pointer}
-.au-bt svg{width:18px;height:18px;flex:none}
-.au-bt:hover:not(:disabled){border-color:var(--text3)}
-.au-bt:disabled{opacity:.35;cursor:default}
-.au-bt[aria-pressed="true"]{border-color:var(--accent);background:#3fd69a1c;color:var(--accent)}
-.au-bt:focus-visible,.au-cores button:focus-visible,.au-pecas button:focus-visible,.au-vez button:focus-visible{outline:2px solid #8ff0c4;outline-offset:2px}
-.au-barra.editando .au-nav,.au-barra.editando #au-desfazer{opacity:.35;pointer-events:none}
-.au-cores{display:flex;align-items:center;gap:8px;width:100%}
-.au-cores [data-cor]{width:32px;height:32px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
-.au-cores [data-cor="padrao"]{background:rgb(255,170,0)}
-.au-cores [data-cor="verde"]{background:rgb(159,207,63)}
-.au-cores [data-cor="vermelho"]{background:rgb(248,85,63)}
-.au-cores [data-cor="azul"]{background:rgb(72,193,249)}
-.au-cores [aria-checked="true"]{border-color:var(--text);box-shadow:0 0 0 2px var(--bg)}
-.au-limpar{margin-left:auto;font:500 13.5px 'Outfit',sans-serif;color:var(--text2);background:none;border:0;cursor:pointer;padding:6px 4px}
-.au-limpar:hover{color:var(--text)}
-
 /* Painel */
-.au-link{display:flex;flex-direction:column;gap:8px}
-.au-link-linha{display:grid;grid-template-columns:1fr auto;gap:8px}
-.au-link input{min-height:44px;padding:0 12px;border:1px solid var(--border2);border-radius:10px;background:var(--bg);color:var(--text);font:14px 'JetBrains Mono',monospace;min-width:0}
-.au-link .btn-board{min-height:44px;padding:0 18px;justify-content:center;border-color:#1f6b4f;background:#3fd69a1c;color:var(--accent)}
-.au-link small{font-size:13px;color:var(--text2)}
-.au-link strong{font-family:'JetBrains Mono',monospace;color:var(--text);letter-spacing:.04em}
 .au-status{margin:0;font-size:14.5px;line-height:1.5;color:var(--text2)}
-.au-grade{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.au-grade button{min-height:44px;font-size:14.5px;border-radius:10px;cursor:pointer;font-family:inherit;padding:8px 6px}
-.au-prof{display:flex;flex-direction:column;gap:16px}
-
-/* Montar posição */
-.au-editor{display:flex;flex-direction:column;gap:12px}
-.au-pecas{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
-.au-pecas button{aspect-ratio:1;display:grid;place-items:center;padding:3px;background:var(--bg3);border:1px solid var(--border2);border-radius:9px;cursor:pointer;color:var(--text2)}
-.au-pecas button img{width:100%;height:100%;display:block}
-.au-pecas button svg{width:60%;height:60%}
-.au-pecas button[data-peca="k"]{grid-column:1}
-.au-pecas button[aria-checked="true"]{border-color:var(--accent);background:#3fd69a24;box-shadow:inset 0 0 0 1px var(--accent)}
-.au-dica{font-size:13px;line-height:1.45;color:var(--text2)}
-.au-vez{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.au-vez button{min-height:40px;font:500 14px 'Outfit',sans-serif;color:var(--text);background:var(--bg3);border:1px solid var(--border2);border-radius:10px;cursor:pointer}
-.au-vez button[aria-checked="true"]{border-color:var(--accent);background:#3fd69a1c;color:var(--accent)}
-
-body.au-prof #board-canvas{touch-action:none}
+.au-status.au-pode{color:var(--accent);font-weight:600}
+.au-bt-link{display:flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
+/* Avaliação (quando quem ensina liga) */
+.au-aval{display:inline-flex;align-items:center;gap:8px;margin-left:auto;font:600 14px 'JetBrains Mono',monospace;color:var(--text)}
+.au-aval-barra{width:90px;height:10px;border-radius:5px;background:#2b2f33;overflow:hidden;border:1px solid var(--border2)}
+.au-aval-barra i{display:block;height:100%;width:50%;background:#e9efed;transition:width .4s ease}
+/* Selo do lance, em cima da casa de destino (como no analisador) */
+.au-selo{position:absolute;left:0;top:0;z-index:6;transform:translate(-50%,-50%);pointer-events:none;line-height:0}
 .au .jg-lances{max-height:260px;position:relative}
 
 @media(max-width:900px){
@@ -77,10 +40,6 @@ body.au-prof #board-canvas{touch-action:none}
 }
 @media(max-width:760px){
   .au-entrada{padding:16px 0 4px}
-  .au-faixa,.au-barra{padding-left:14px}
-  .au-nav{flex:1}
-  .au-nav button{flex:1;width:auto}
-  .au-ferr{margin-left:0;width:100%}
-  .au-ferr .au-bt{flex:1;justify-content:center;padding:0 8px}
+  .au-faixa{padding-left:14px}
 }
 @media(prefers-reduced-motion:reduce){.au-vivo[data-estado="vivo"] i{animation:none}}

@@ -1,6 +1,6 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sala de aula de xadrez ao vivo | Gambyte</title><meta name="description" content="Dê aula de xadrez ao vivo e de graça: você mexe no tabuleiro e quem tem o link vê na hora os lances, as setas, as casas marcadas e as posições que você montar, no computador ou no celular."><meta name="author" content="Rampini"><meta name="robots" content="index,follow"><link rel="canonical" href="https://gambyte.com.br/aula"><meta property="og:type" content="website"><meta property="og:image" content="https://gambyte.com.br/og-image.png?v=3"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Gambyte: sala de aula de xadrez ao vivo"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://gambyte.com.br/og-image.png?v=3"><meta property="og:title" content="Sala de aula de xadrez ao vivo | Gambyte"><meta property="og:description" content="Você mexe no tabuleiro e seus alunos veem na hora: lances, setas, casas marcadas e posições montadas."><meta property="og:url" content="https://gambyte.com.br/aula"><meta property="og:locale" content="pt_BR">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=JetBrains+Mono:wght@400;600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=28"><link rel="stylesheet" href="site-info.css?v=45"><link rel="stylesheet" href="css/jogar.css?v=15"><link rel="stylesheet" href="css/aula.css?v=1">
+<link rel="stylesheet" href="css/styles.css?v=28"><link rel="stylesheet" href="site-info.css?v=45"><link rel="stylesheet" href="css/jogar.css?v=15"><link rel="stylesheet" href="css/aula.css?v=2">
 <link rel="preload" as="image" href="/pieces/king-w.svg"><link rel="preload" as="image" href="/pieces/king-b.svg"><link rel="preload" as="image" href="/pieces/queen-w.svg"><link rel="preload" as="image" href="/pieces/queen-b.svg"><link rel="preload" as="image" href="/pieces/rook-w.svg"><link rel="preload" as="image" href="/pieces/rook-b.svg"><link rel="preload" as="image" href="/pieces/bishop-w.svg"><link rel="preload" as="image" href="/pieces/bishop-b.svg"><link rel="preload" as="image" href="/pieces/knight-w.svg"><link rel="preload" as="image" href="/pieces/knight-b.svg"><link rel="preload" as="image" href="/pieces/pawn-w.svg"><link rel="preload" as="image" href="/pieces/pawn-b.svg">
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#07090b"><link rel="apple-touch-icon" href="/apple-touch-icon-v3.png"><meta name="apple-mobile-web-app-title" content="Gambyte"><link rel="icon" href="favicon.ico?v=3" sizes="48x48"><link rel="icon" href="icone-v3-192.png" type="image/png" sizes="192x192">
 <meta name="google-adsense-account" content="ca-pub-7858747311725137"><script src="/js/anuncios.js"></script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7858747311725137" crossorigin="anonymous"></script>
@@ -14,13 +14,12 @@
   <!-- Sem sala no endereço: dar aula ou assistir -->
   <section class="au-entrada" id="au-entrada" hidden>
     <h1>Sala de aula ao vivo</h1>
-    <p class="au-lead">Você mexe no tabuleiro e quem tem o link vê na hora: os lances, as setas, as casas marcadas e as posições que você montar. Funciona no computador e no celular, sem instalar nada.</p>
+    <p class="au-lead">Quem ensina mexe no tabuleiro do analisador e quem tem o link vê na hora: os lances, a peça escolhida, as setas, as casas marcadas e as posições montadas. Funciona no computador e no celular, sem instalar nada.</p>
     <div class="au-duas">
       <div class="jg-card">
         <h2>Dar aula</h2>
-        <p class="au-txt">A sua sala tem um link fixo: mande uma vez para os alunos e use em todas as aulas.</p>
-        <button type="button" class="btn-primary jg-comecar" id="au-abrir">Abrir minha sala</button>
-        <p class="au-aviso" id="au-precisa-conta" hidden>Para abrir uma sala, entre na sua conta do Gambyte (é grátis) e volte para esta página. <a href="/gambyte-login.html">Entrar ou criar conta</a></p>
+        <p class="au-txt">A aula usa o tabuleiro do analisador: dá para abrir uma partida, ver a avaliação e mostrar tudo aos alunos. A sua sala tem um link fixo.</p>
+        <a class="btn-primary jg-comecar au-bt-link" href="/?aula=1">Abrir minha sala no analisador</a>
       </div>
       <div class="jg-card">
         <h2>Assistir a uma aula</h2>
@@ -29,103 +28,51 @@
     </div>
   </section>
 
-  <!-- A sala -->
+  <!-- A sala (quem assiste) -->
   <div class="jg-layout" id="au-sala" hidden>
     <section class="jg-mesa" aria-label="Tabuleiro da aula">
       <div class="au-faixa">
         <span class="au-vivo" id="au-vivo" data-estado="conectando"><i></i><span id="au-vivo-txt">Conectando…</span></span>
         <span class="au-quem" id="au-quem"></span>
+        <span class="au-aval" id="au-aval" hidden><span class="au-aval-barra"><i id="au-aval-b"></i></span><b id="au-aval-txt"></b></span>
       </div>
       <div class="jg-tab">
         <div class="board-wrapper" id="board-wrapper">
           <div class="board-coords-ranks" id="board-ranks"></div>
           <canvas id="board-canvas"></canvas>
           <canvas id="arrow-canvas" style="position:absolute;top:0;left:0;pointer-events:none;"></canvas>
+          <div class="au-selo" id="au-selo"></div>
           <div class="board-coords-files" id="board-files"></div>
-        </div>
-      </div>
-      <!-- Só quem ensina -->
-      <div class="au-barra" id="au-barra" hidden>
-        <div class="jg-nav au-nav" role="group" aria-label="Lances">
-          <button type="button" id="au-ini" aria-label="Início" title="Início"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 18-6-6 6-6"/><path d="M7 6v12"/></svg></button>
-          <button type="button" id="au-ant" aria-label="Lance anterior" title="Lance anterior (seta para a esquerda)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
-          <button type="button" id="au-prox" aria-label="Próximo lance" title="Próximo lance (seta para a direita)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
-          <button type="button" id="au-fim" aria-label="Último lance" title="Último lance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 18 6-6-6-6"/><path d="M17 6v12"/></svg></button>
-        </div>
-        <div class="au-ferr">
-          <button type="button" class="au-bt" id="au-caneta" aria-pressed="false" title="Desenhar: arraste para fazer uma seta, toque numa casa para marcar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Desenhar</span></button>
-          <button type="button" class="au-bt" id="au-virar" title="Virar o tabuleiro (para todos)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16"/><path d="m3 8 4-4 4 4"/><path d="M17 20V4"/><path d="m21 16-4 4-4-4"/></svg><span>Virar</span></button>
-          <button type="button" class="au-bt" id="au-desfazer" title="Desfaz a última mudança (lance, posição ou lista)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg><span>Desfazer</span></button>
-        </div>
-        <div class="au-cores" id="au-cores" role="radiogroup" aria-label="Cor do desenho" hidden>
-          <button type="button" role="radio" data-cor="padrao" aria-checked="true" aria-label="Laranja"></button>
-          <button type="button" role="radio" data-cor="verde" aria-checked="false" aria-label="Verde"></button>
-          <button type="button" role="radio" data-cor="vermelho" aria-checked="false" aria-label="Vermelho"></button>
-          <button type="button" role="radio" data-cor="azul" aria-checked="false" aria-label="Azul"></button>
-          <button type="button" class="au-limpar" id="au-limpar">Apagar desenhos</button>
         </div>
       </div>
     </section>
 
     <aside class="jg-painel">
-      <div class="jg-card" id="au-painel">
-        <!-- Quem ensina: o link da sala -->
-        <div class="au-link" id="au-link" hidden>
-          <span class="jg-rot">Link da sala</span>
-          <div class="au-link-linha"><input id="au-link-txt" type="text" readonly aria-label="Link da sala"><button type="button" class="btn-board" id="au-copiar">Copiar</button></div>
-          <small>Código <strong id="au-cod"></strong> · quem abrir o link assiste sem precisar de conta.</small>
-        </div>
+      <div class="jg-card">
         <p class="au-status" id="au-status" role="status" aria-live="polite"></p>
-
-        <!-- Montar posição (só quem ensina) -->
-        <div class="au-editor" id="au-editor" hidden>
-          <span class="jg-rot">Montar posição</span>
-          <div class="au-pecas" id="au-pecas" role="radiogroup" aria-label="Peça para colocar"></div>
-          <small class="au-dica">Escolha uma peça e toque nas casas. Sem peça escolhida, arraste as peças; para tirar uma, arraste para fora do tabuleiro ou use a borracha.</small>
-          <div class="au-vez" role="radiogroup" aria-label="Quem joga">
-            <button type="button" role="radio" data-vez="w" aria-checked="true">Brancas jogam</button>
-            <button type="button" role="radio" data-vez="b" aria-checked="false">Pretas jogam</button>
-          </div>
-          <div class="au-grade">
-            <button type="button" class="btn-secondary" id="au-ed-vazio">Tabuleiro vazio</button>
-            <button type="button" class="btn-secondary" id="au-ed-inicial">Posição inicial</button>
-          </div>
-          <div class="au-grade">
-            <button type="button" class="btn-secondary" id="au-ed-cancelar">Cancelar</button>
-            <button type="button" class="btn-primary" id="au-ed-pronto">Pronto</button>
-          </div>
-        </div>
-
-        <div class="jg-lances-caixa" id="au-lances-caixa">
+        <div class="jg-lances-caixa">
           <span class="jg-rot">Lances</span>
           <ol class="jg-lances" id="au-lances"></ol>
         </div>
-
-        <div class="au-prof" id="au-prof" hidden>
-          <div class="au-grade">
-            <button type="button" class="btn-secondary" id="au-montar">Montar posição</button>
-            <button type="button" class="btn-secondary" id="au-nova">Posição inicial</button>
-          </div>
-          <form class="jg-digitar" id="au-colar" autocomplete="off"><label for="au-colar-txt">Colar FEN ou PGN</label><input id="au-colar-txt" type="text" autocapitalize="off" spellcheck="false" placeholder="FEN da posição ou os lances da partida"><button type="submit" class="btn-board">Abrir</button><small>Um PGN abre no começo da partida: use as setas para mostrar lance a lance.</small></form>
-        </div>
+        <form class="jg-digitar" id="au-nome-form" autocomplete="off"><label for="au-nome">Seu nome (quem ensina vê quem está na sala)</label><input id="au-nome" type="text" maxlength="30" placeholder="ex.: Ana"><button type="submit" class="btn-board">Salvar</button></form>
       </div>
     </aside>
   </div>
 
   <section class="info-home jg-sobre" aria-labelledby="au-como">
     <h2 id="au-como">Como funciona a sala de aula</h2>
-    <p>Quem ensina abre a sala e manda o link para os alunos, pelo WhatsApp, por e-mail ou na chamada de vídeo. Daí em diante, tudo o que acontece no tabuleiro de quem ensina aparece no tabuleiro de quem assiste: cada lance, voltar e avançar na partida, uma posição montada peça por peça, as setas, as casas marcadas e o lado do tabuleiro.</p>
+    <p>Quem ensina abre a sala no analisador e manda o link para os alunos, pelo WhatsApp, por e-mail ou na chamada de vídeo. Daí em diante, tudo o que acontece naquele tabuleiro aparece no de quem assiste: cada lance, voltar e avançar na partida, a peça escolhida com as casas para onde ela anda, uma posição montada peça por peça, as setas, as casas marcadas e o lado do tabuleiro.</p>
     <div class="info-grid">
-      <div><h3>Para quem ensina</h3><p>Mova as peças arrastando ou tocando. As setas do teclado (ou os botões embaixo do tabuleiro) voltam e avançam os lances. No computador, o botão direito do mouse desenha setas e marca casas (Shift, Ctrl e Alt mudam a cor); no celular, ligue Desenhar e arraste o dedo.</p></div>
-      <div><h3>Para quem assiste</h3><p>Basta abrir o link, sem conta e sem instalar nada. O tabuleiro acompanha quem ensina sozinho. Se a internet cair, ao voltar a página pega a posição atual.</p></div>
-      <div><h3>Partidas e posições</h3><p>Cole o PGN de uma partida para comentá-la lance a lance, ou o FEN de uma posição. Em Montar posição você coloca as peças à mão, ideal para finais e exercícios.</p></div>
+      <div><h3>Para quem ensina</h3><p>É o tabuleiro do analisador: abra uma partida, jogue lances, volte e avance com as setas. No modo montagem, arraste as peças de fora para dentro, de uma casa para outra e para fora do tabuleiro. Se quiser, os alunos veem também a avaliação, a seta do melhor lance e se cada lance foi o melhor.</p></div>
+      <div><h3>Para quem assiste</h3><p>Basta abrir o link, sem conta e sem instalar nada. O tabuleiro acompanha quem ensina sozinho. Quando quem ensina liberar, você joga direto no tabuleiro. Se a internet cair, ao voltar a página pega a posição atual.</p></div>
+      <div><h3>Partidas e posições</h3><p>Analise uma partida e comente lance a lance, ou monte uma posição à mão, ideal para finais e exercícios. Tudo o que o analisador mostra pode ir para a aula.</p></div>
     </div>
     <h2>Perguntas rápidas</h2>
     <div class="home-faq">
       <details><summary>Preciso de conta?</summary><p>Para abrir uma sala, sim: uma conta grátis do Gambyte. Para assistir, não.</p></details>
-      <details><summary>Os alunos podem mexer no tabuleiro?</summary><p>Não: só quem ensina mexe, para a aula não virar bagunça. Quem assiste pode desenhar setas no próprio tabuleiro para pensar, mas elas somem no próximo lance de quem ensina e ninguém mais vê.</p></details>
+      <details><summary>Os alunos podem mexer no tabuleiro?</summary><p>Se quem ensina liberar: só quem ensina, todos os alunos ou um aluno escolhido. O lance do aluno passa pelo tabuleiro de quem ensina e só vale se for legal.</p></details>
       <details><summary>Quantas pessoas podem assistir?</summary><p>Uma turma inteira. Quem ensina vê quantas pessoas estão na sala naquele momento.</p></details>
-      <details><summary>A aula fica gravada?</summary><p>Não. A sala só transmite o tabuleiro; nada fica guardado no servidor. A posição e os lances ficam salvos no aparelho de quem ensina, para a aula continuar se a página for recarregada.</p></details>
+      <details><summary>A aula fica gravada?</summary><p>Não. A sala só transmite o tabuleiro; nada fica guardado no servidor.</p></details>
     </div>
   </section>
 </main>
@@ -135,11 +82,12 @@
 <script src="js/modules/pgn-parser.js?v=4"></script>
 <script src="js/modules/board-ui.js?v=7"></script>
 <script src="js/modules/tabuleiro-cores.js?v=6" defer></script>
-<script src="js/modules/arrow-system.js?v=4"></script>
+<script src="js/modules/arrow-system.js?v=5"></script>
 <script src="js/modules/free-play.js?v=7"></script>
+<script src="js/modules/selos.js?v=5"></script>
 <script src="js/vendor/supabase-2.118.0.js"></script>
 <script src="js/modules/supabase-config.js"></script>
-<script src="js/pages/aula.js?v=2"></script>
+<script src="js/pages/aula.js?v=3"></script>
 <footer class="info-footer"><div><strong>Gambyte</strong><p>Projeto independente de Rampini. Aprender com a prática.</p></div><nav aria-label="Informações institucionais"><a href="sobre">Sobre</a><a href="novidades">Novidades</a><a href="jogar">Jogar contra o bot</a><a href="aula">Sala de aula ao vivo</a><a href="aprender/">Biblioteca</a><a href="como-usar">Guia de análise</a><a href="gambyte-premium">Gambyte Pro</a><a href="contato">Contato</a><a href="privacidade">Privacidade</a><a href="termos">Termos de Uso</a><a href="licencas">Créditos e licença</a></nav><small>© 2026 Rampini</small></footer>
 </body>
 </html>

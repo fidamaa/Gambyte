@@ -261,5 +261,6 @@ const ArrowSystem = (() => {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  return { init, setEngineArrow, setShowEngine, setAltArrows, setShowAlts, setAltQtd, altQtd: () => altQtd, clearManual, redraw, getMarks, getManual, setManual, onChange };
+  return { init, setEngineArrow, setShowEngine, setAltArrows, setShowAlts, setAltQtd, altQtd: () => altQtd, clearManual, redraw, getMarks, getManual, setManual, onChange,
+           getEngine: () => (showEngine && engineArrow ? { from: engineArrow.from, to: engineArrow.to } : null) };
 })();
