@@ -1,10 +1,10 @@
-/* Abertura da página inicial (vinheta de marca, ~4,5 s).
-   Aparece só a logo, um cubo 2×2×2. Depois de ~1 s a câmera mergulha no
-   cubo até a face de cima encher a tela; colada nela, a face vira as 4
-   casas do centro do tabuleiro, e a câmera se afasta mostrando o tabuleiro
-   inteiro já formado, nas cores que a pessoa escolheu em "Cor do
-   tabuleiro". Ele gira até ficar reto, as peças assentam e ele voa até o
-   lugar do tabuleiro da página, onde o tabuleiro de verdade assume.
+/* Abertura da página inicial (vinheta de marca, ~4 s).
+   A logo é um cubo 2×2×2. Ele cai no canto de um chão escuro de 8×8 casas,
+   visto de lado, e rola em zigue-zague, duas casas por vez: cada lugar em
+   que encosta vira 4 casas do tabuleiro, nas cores que a pessoa escolheu em
+   "Cor do tabuleiro". Com o tabuleiro pintado, o cubo cai pela borda, o
+   tabuleiro gira até ficar reto, as peças assentam e ele voa até o lugar do
+   tabuleiro da página, onde o tabuleiro de verdade assume.
 
    Carregado no <head> (síncrono e pequeno) para decidir ANTES da primeira
    pintura se a vinheta roda: só na primeira visita da sessão, nunca para
@@ -100,7 +100,7 @@
     removeEventListener('keydown', fim);
   }
   addEventListener('keydown', fim);
-  if (!teste) setTimeout(fim, 9000);   // garantia: nunca prende o site
+  if (!teste) setTimeout(fim, 6000);   // garantia: nunca prende o site
 
   // Cores do tabuleiro escolhidas em "Cor do tabuleiro"
   // (mesma lista de js/modules/tabuleiro-cores.js).
@@ -112,19 +112,29 @@
   try { cores = TEMAS[localStorage.getItem('gambyte_tabuleiro_v1')] || cores; } catch (e) { /* padrão */ }
   // Cores da logo (o cubo): topo, lado esquerdo e lado direito
   var LUZ = [[0x14, 0xa3, 0x72], [0x3f, 0xd6, 0x9a], [0x8f, 0xf0, 0xc4]];
+  var CHAO = '#0f1517';
 
   // Tempos (ms)
-  var APARECE = 300;                    // o cubo (a logo) aparece sozinho
-  var T_ZOOM = 1200, ZOOM = 700;        // a câmera se aproxima e vira até ver o cubo de cima
-  var TROCA = 160;                      // colada na face de cima, a face vira as 4 casas do centro
-  var ZOOM_SAI = 700;                   // e se afasta: o tabuleiro inteiro, já formado, em 2D
-  var T_PRONTO = T_ZOOM + ZOOM + TROCA + ZOOM_SAI;
-  var T_PECAS = T_PRONTO + 150;  // as peças assentam nas casas iniciais
+  var T_CAI = 120, CAI = 300;           // o cubo cai no canto
+  var T_ROLA = T_CAI + CAI + 40;        // e começa a rolar
+  var ROLAS = [], tRola = T_ROLA;       // 15 rolagens, cada uma um pouco mais rápida
+  for (var k = 0; k < 15; k++) { ROLAS.push([tRola, 138 - 5.5 * k]); tRola += 138 - 5.5 * k; }
+  // No fim o cubo tomba pela borda e cai para fora do tabuleiro, girando.
+  var T_FORA = tRola, TOMBA = 160, QUEDA = 400;
+  var T_GIRA = T_FORA + TOMBA + 240, GIRA = 500;   // o tabuleiro fica reto
+  var T_PECAS = T_GIRA + 400;  // as peças assentam nas casas iniciais
   var T_SETA = T_PECAS + 320;  // seta do melhor lance (1.e4) e as barras do lado
   var T_VOO = T_SETA + 360, VOO = 530, SAI = 300;
   var SUAVE = 'cubic-bezier(.25,.1,.25,1)';
-  // Vista de lado do começo (a da logo): escala, rotateX, rotateZ
+  // Vista de lado: a mesma do CSS em .ab-cam (escala, rotateX, rotateZ)
   var ESC = .78, RX = 60 * Math.PI / 180, RZ = 45 * Math.PI / 180;
+  var INCLINADO = 'scale(' + ESC + ') rotateX(60deg) rotateZ(45deg)', RETO = 'scale(1) rotateX(0deg) rotateZ(0deg)';
+
+  // Caminho do cubo: 4×4 lugares de 2×2 casas, em zigue-zague, de cima para baixo;
+  // termina no canto da esquerda, para cair pela borda da frente
+  var CAMINHO = [];
+  for (var lin = 3; lin >= 0; lin--) for (var j = 0; j < 4; j++) CAMINHO.push([(3 - lin) % 2 ? 3 - j : j, lin]);
+  CAMINHO.reverse();
 
   function rodarVinheta() {
     var tab = document.getElementById('ab-tab');
@@ -137,33 +147,46 @@
     try { history.scrollRestoration = 'manual'; } catch (e) { /* ok */ }
     window.scrollTo(0, 0);
 
-    // O tabuleiro de verdade da vinheta (reto, 2D): escondido até a câmera
-    // terminar de se afastar, quando assume no lugar exato do desenho.
+    // O tabuleiro começa visto de lado e fica reto depois de pintado.
+    anima(cam, [{ transform: INCLINADO }, { transform: INCLINADO }], { duration: T_GIRA, fill: 'both' });
+    anima(cam, [{ transform: INCLINADO }, { transform: RETO }], { duration: GIRA, delay: T_GIRA, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' });
+
+    // O chão: 64 casas escuras; cada uma é pintada quando o cubo encosta nela.
+    var pintaEm = {};
+    CAMINHO.forEach(function (lugar, n) {
+      var t = n === 0 ? T_CAI + CAI : ROLAS[n - 1][0] + ROLAS[n - 1][1];
+      for (var a = 0; a < 2; a++) for (var b2 = 0; b2 < 2; b2++) pintaEm[(lugar[0] * 2 + a) + ',' + (lugar[1] * 2 + b2)] = t;
+    });
     for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) {
       var q = document.createElement('i');
       q.style.left = (c * 12.5) + '%';
       q.style.top = (r * 12.5) + '%';
-      q.style.background = (r + c) % 2 === 0 ? cores[0] : cores[1];
       tab.appendChild(q);
+      var casa = (r + c) % 2 === 0 ? cores[0] : cores[1];
+      anima(q, [{ opacity: 0, background: CHAO }, { opacity: 1, background: CHAO }], { duration: 200, delay: (r + c) * 6, fill: 'both' });
+      anima(q, [{ background: CHAO, filter: 'brightness(1)' }, { background: casa, filter: 'brightness(1.25)', offset: .6 }, { background: casa, filter: 'brightness(1)' }],
+        { duration: 260, delay: pintaEm[c + ',' + r], easing: 'ease-out', fill: 'forwards' });
     }
 
-    /* Cubo e tabuleiro durante o mergulho: desenhados de novo a cada quadro
-       num canvas do tamanho da tela, já na distância da câmera. Nada é
-       ampliado depois, então fica nítido em qualquer zoom. */
+    // O cubo, desenhado num canvas por cima, na mesma vista do tabuleiro inclinado.
     var tela = document.createElement('canvas');
-    tela.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
-    el.appendChild(tela);
+    tela.className = 'ab-cubo';
+    voo.appendChild(tela);
     var ctx = tela.getContext('2d');
-    var lado = cam.offsetWidth || 300, dpr = Math.min(2, window.devicePixelRatio || 1);
-    tela.width = Math.round(innerWidth * dpr); tela.height = Math.round(innerHeight * dpr);
-    var casa0 = lado / 8 * ESC * dpr, casaFim = lado / 8 * dpr;   // tamanho da casa no começo e no fim
-    var casaPico = Math.max(tela.width, tela.height) * .62;       // a face de cima (2 casas) cobre a tela
-    var cosX, sinX, cosZ, sinZ, k2;
-    function camera(casa, rx, rz) { k2 = casa; cosX = Math.cos(rx); sinX = Math.sin(rx); cosZ = Math.cos(rz); sinZ = Math.sin(rz); }
-    function projeta(u, v, z) {   // casas do tabuleiro (0..8) e altura em casas → pixels; o centro do tabuleiro fica no centro da tela
-      var x = (u - 4) * k2, y = (v - 4) * k2, zz = z * k2;
+    // Nítido: um pixel do canvas para cada pixel da tela (sem limite de densidade)
+    // e o canvas encaixado na grade de pixels do aparelho, sem reamostrar.
+    var rv = voo.getBoundingClientRect(), lado = rv.width || 300, dpr = window.devicePixelRatio || 1;
+    tela.width = tela.height = Math.ceil(lado * 2 * dpr);
+    var tam = tela.width / dpr;
+    var offL = Math.round((rv.left + (lado - tam) / 2) * dpr) / dpr - rv.left;
+    var offT = Math.round((rv.top + (rv.height - tam) / 2) * dpr) / dpr - rv.top;
+    tela.style.cssText = 'left:' + offL + 'px;top:' + offT + 'px;width:' + tam + 'px;height:' + tam + 'px';
+    var cx0 = (lado / 2 - offL) * dpr, cy0 = (rv.height / 2 - offT) * dpr;   // centro do tabuleiro, em pixels do canvas
+    var cosX = Math.cos(RX), sinX = Math.sin(RX), cosZ = Math.cos(RZ), sinZ = Math.sin(RZ);
+    function projeta(u, v, z) {   // casas do tabuleiro (0..8) e altura em casas → pixels do canvas
+      var k2 = lado / 8 * ESC * dpr, x = (u - 4) * k2, y = (v - 4) * k2, zz = z * k2;
       var x1 = x * cosZ - y * sinZ, y1 = x * sinZ + y * cosZ;
-      return [tela.width / 2 + x1, tela.height / 2 + y1 * cosX - zz * sinX];
+      return [cx0 + x1, cy0 + y1 * cosX - zz * sinX];
     }
     function tela3(n) {   // normal no espaço da tela: [x, y, z para quem olha]
       var x1 = n[0] * cosZ - n[1] * sinZ, y1 = n[0] * sinZ + n[1] * cosZ;
@@ -174,76 +197,85 @@
       var f = Math.max(0, Math.min(1, m[1])), A = LUZ[m[0]], B = LUZ[m[0] + 1];
       return 'rgb(' + [0, 1, 2].map(function (i) { return Math.round(A[i] + (B[i] - A[i]) * f); }).join(',') + ')';
     }
-    function quad(pts) {
-      ctx.beginPath();
-      pts.forEach(function (p, i) { var xy = projeta(p[0], p[1], p[2]); if (i) ctx.lineTo(xy[0], xy[1]); else ctx.moveTo(xy[0], xy[1]); });
-      ctx.closePath(); ctx.fill();
-    }
     // 6 faces do cubo (lado 2), cada uma com 2×2 quadradinhos: os 8 cubinhos da logo
     var FACES = [
       [[0, 0, 2], [1, 0, 0], [0, 1, 0], [0, 0, 1]], [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, -1]],
       [[0, 2, 0], [1, 0, 0], [0, 0, 1], [0, 1, 0]], [[0, 0, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0]],
       [[2, 0, 0], [0, 1, 0], [0, 0, 1], [1, 0, 0]], [[0, 0, 0], [0, 1, 0], [0, 0, 1], [-1, 0, 0]]];
     var FOLGA = .07;
-    // O cubo fica com a face de cima exatamente nas 4 casas do centro
-    // (d4, e4, d5, e5): no mergulho, essa face vira essas casas do tabuleiro.
-    function cubo() {
+    function cubo(t) {
+      ctx.clearRect(0, 0, tela.width, tela.height);
+      if (t < T_CAI || t >= T_FORA + TOMBA + QUEDA) return;
+      var n = 0, ang = 0, eixo = null, sobe = 0, alfa = 1, solto = null;
+      if (t < T_CAI + CAI) {   // caindo
+        var f = (t - T_CAI) / CAI; sobe = 7 * (1 - f * f); alfa = Math.min(1, f * 3);
+      } else {
+        for (var i = 0; i < ROLAS.length; i++) {
+          if (t >= ROLAS[i][0] + ROLAS[i][1]) { n = i + 1; continue; }
+          if (t >= ROLAS[i][0]) {
+            var g = (t - ROLAS[i][0]) / ROLAS[i][1]; g = g < .5 ? 2 * g * g : 1 - 2 * (1 - g) * (1 - g);
+            ang = g * Math.PI / 2; n = i;
+            var de = CAMINHO[i], para = CAMINHO[i + 1];
+            eixo = para[0] !== de[0] ? [0, para[0] > de[0] ? 1 : -1] : [1, para[1] > de[1] ? 1 : -1];
+          }
+          break;
+        }
+        if (t >= T_FORA) {   // tomba pela borda v = 8 e cai em queda livre
+          n = CAMINHO.length - 1; eixo = [1, 1];
+          var w0 = Math.PI / 2 / TOMBA;   // velocidade de giro ao soltar (rad/ms)
+          if (t < T_FORA + TOMBA) { var s = (t - T_FORA) / TOMBA; ang = Math.PI / 4 * s * s; }
+          else {
+            var dt = t - T_FORA - TOMBA;
+            ang = Math.PI / 4 + w0 * dt;
+            solto = [8 + Math.SQRT2 * w0 * dt, Math.SQRT2 - 1.3e-4 * dt * dt / 2];   // centro: v e altura
+            alfa = Math.max(0, Math.min(1, (QUEDA - dt) / 140));
+          }
+        }
+      }
+      var u0 = CAMINHO[n][0] * 2, v0 = CAMINHO[n][1] * 2;
+      var ca = Math.cos(ang), sa = Math.sin(ang);
+      function pos(p) {   // ponto do cubo (0..2) → tabuleiro, com a rolagem
+        var q = [p[0] + u0, p[1] + v0, p[2] + sobe];
+        if (solto) {   // gira em volta do próprio centro, que cai
+          var a0 = p[1] - 1, z0 = p[2] - 1;
+          q[1] = solto[0] + a0 * ca + z0 * sa; q[2] = solto[1] - a0 * sa + z0 * ca;
+        } else if (eixo) {
+          var ax = eixo[0], sg = eixo[1], piv = (ax ? v0 : u0) + (sg > 0 ? 2 : 0), a = q[ax] - piv, z = q[2];
+          q[ax] = piv + a * ca + sg * z * sa; q[2] = -sg * a * sa + z * ca;
+        }
+        return q;
+      }
+      function gira(nv) {
+        if (!eixo) return nv;
+        var ax = eixo[0], sg = eixo[1], r2 = nv.slice();
+        r2[ax] = nv[ax] * ca + sg * nv[2] * sa; r2[2] = -sg * nv[ax] * sa + nv[2] * ca;
+        return r2;
+      }
+      ctx.globalAlpha = alfa;
       FACES.forEach(function (fc) {
-        var ns = tela3(fc[3]);
-        if (ns[2] <= 1e-3) return;   // de costas (ou de lado) para quem olha
+        var ns = tela3(gira(fc[3]));
+        if (ns[2] <= 1e-3) return;   // de costas para quem olha
         ctx.fillStyle = cor(ns);
         for (var a = 0; a < 2; a++) for (var b = 0; b < 2; b++) {
-          quad([[a + FOLGA, b + FOLGA], [a + 1 - FOLGA, b + FOLGA], [a + 1 - FOLGA, b + 1 - FOLGA], [a + FOLGA, b + 1 - FOLGA]].map(function (s2) {
+          ctx.beginPath();
+          [[a + FOLGA, b + FOLGA], [a + 1 - FOLGA, b + FOLGA], [a + 1 - FOLGA, b + 1 - FOLGA], [a + FOLGA, b + 1 - FOLGA]].forEach(function (s2, k3) {
             var p = [0, 1, 2].map(function (i) { return fc[0][i] + fc[1][i] * s2[0] + fc[2][i] * s2[1]; });
-            return [p[0] + 3, p[1] + 3, p[2] - 2];
-          }));
+            var w = pos(p), xy = projeta(w[0], w[1], w[2]);
+            if (k3) ctx.lineTo(xy[0], xy[1]); else ctx.moveTo(xy[0], xy[1]);
+          });
+          ctx.closePath(); ctx.fill();
         }
       });
-    }
-    function tabuleiro() {
-      for (var r2 = 0; r2 < 8; r2++) for (var c2 = 0; c2 < 8; c2++) {
-        ctx.fillStyle = (r2 + c2) % 2 === 0 ? cores[0] : cores[1];
-        // um fio a mais em cada casa, para não aparecer risco entre elas
-        quad([[c2 - .01, r2 - .01, 0], [c2 + 1.01, r2 - .01, 0], [c2 + 1.01, r2 + 1.01, 0], [c2 - .01, r2 + 1.01, 0]]);
-      }
-    }
-    var liso = function (f) { return f * f * (3 - 2 * f); };
-    var vezes = function (de, ate, e) { return de * Math.pow(ate / de, e); };   // zoom em proporção: velocidade constante ao olho
-    var pronto = false;
-    function desenha(t) {
-      ctx.clearRect(0, 0, tela.width, tela.height);
-      var ja = t >= T_PRONTO;   // o tabuleiro de verdade assume, no mesmo lugar
-      if (ja !== pronto) { pronto = ja; tab.classList.toggle('ab-pronto', ja); tela.style.visibility = ja ? 'hidden' : ''; }
-      if (ja) return;
-      var fCubo = 1, fTab = 0;
-      if (t < T_ZOOM) {
-        var f0 = Math.min(1, t / APARECE);
-        camera(casa0 * (.92 + .08 * f0), RX, RZ); ctx.globalAlpha = f0;
-      } else if (t < T_ZOOM + ZOOM) {   // aproxima e vira até olhar de cima
-        var g = liso((t - T_ZOOM) / ZOOM), g2 = Math.pow((t - T_ZOOM) / ZOOM, 1.6);
-        camera(vezes(casa0, casaPico, g2), RX * (1 - g), RZ * (1 - g));
-      } else if (t < T_ZOOM + ZOOM + TROCA) {   // colada na face: vira as casas do tabuleiro
-        camera(casaPico, 0, 0); fTab = 1; fCubo = 1 - (t - T_ZOOM - ZOOM) / TROCA;
-      } else {   // afasta, já em 2D
-        var h = 1 - Math.pow(1 - (t - T_ZOOM - ZOOM - TROCA) / ZOOM_SAI, 1.6);
-        camera(vezes(casaPico, casaFim, h), 0, 0); fTab = 1; fCubo = 0;
-      }
-      if (fTab) { ctx.globalAlpha = 1; tabuleiro(); }
-      if (fCubo > 0) { ctx.globalAlpha *= fCubo; cubo(); }
       ctx.globalAlpha = 1;
     }
-    // O relógio só anda com quadros mostrados (no máximo 34 ms por quadro):
-    // se a página travar carregando, a vinheta espera em vez de pular o cubo.
-    // O resto (peças, seta, voo) começa quando o tabuleiro assume.
     if (!teste) {
-      var tv = 0, antes = null;
-      requestAnimationFrame(function quadro(agora) {
+      var t0 = performance.now();
+      (function quadro() {
         if (acabou) return;
-        if (antes !== null) tv += Math.min(agora - antes, 34);
-        antes = agora;
-        desenha(tv);
-        if (tv < T_PRONTO) requestAnimationFrame(quadro); else seguir();
-      });
+        var t = performance.now() - t0;
+        cubo(t);
+        if (t < T_FORA + TOMBA + QUEDA + 50) requestAnimationFrame(quadro);
+      })();
     }
 
     // As peças assentam nas casas iniciais, em cascata a partir do centro.
@@ -359,9 +391,9 @@
 
     if (teste) {
       todas.forEach(function (a) { a.pause(); a.currentTime = 0; });
-      window.aberturaInfo = { tabuleiroPronto: T_PRONTO, voo: T_VOO, fim: T_VOO + VOO + SAI };
+      window.aberturaInfo = { tabuleiroPronto: T_GIRA + GIRA, voo: T_VOO, fim: T_VOO + VOO + SAI };
       window.abertura = function (t) {
-        desenha(t);
+        cubo(t);
         if (t >= T_SETA) barras();
         todas.forEach(function (a) { a.currentTime = t; });
         barrasAnims.forEach(function (a) { a.currentTime = t - T_SETA; });
@@ -370,13 +402,9 @@
       };
       return;
     }
-    todas.forEach(function (a) { a.pause(); a.currentTime = 0; });
-    function seguir() {
-      todas.forEach(function (a) { a.currentTime = T_PRONTO; a.play(); });
-      setTimeout(barras, T_SETA - T_PRONTO);
-      setTimeout(saida, T_VOO - T_PRONTO);
-      setTimeout(fim, T_VOO + VOO + SAI - T_PRONTO);
-    }
+    setTimeout(barras, T_SETA);
+    setTimeout(saida, T_VOO);
+    setTimeout(fim, T_VOO + VOO + SAI);
   }
 
   document.addEventListener('DOMContentLoaded', function () {
