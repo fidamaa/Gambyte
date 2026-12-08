@@ -253,7 +253,7 @@ const AuthSystem = (() => {
     // O código do erro vem antes do texto: o texto do Supabase pode mudar.
     const COD = {
       same_password: 'Essa é a sua senha antiga. Escolha uma senha diferente.',
-      weak_password: 'Use uma senha de pelo menos 12 caracteres.',
+      weak_password: 'Use uma senha de pelo menos 8 caracteres.',
       otp_expired: 'Código errado ou vencido. Confira ou peça outro.',
       email_not_confirmed: 'Confirme seu e-mail antes de entrar.',
       over_email_send_rate_limit: 'Espere um minuto antes de pedir outro e-mail.',
@@ -265,7 +265,7 @@ const AuthSystem = (() => {
       [/database error saving new user/i, 'Esse e-mail teve uma conta apagada nos últimos 7 dias. Espere esse prazo ou use outro e-mail.'],
       [/invalid login credentials/i,'Email ou senha incorretos.'],
       [/invalid email/i,            'Email inválido.'],
-      [/password should be at least|weak password/i, 'Use uma senha de pelo menos 12 caracteres.'],
+      [/password should be at least|weak password/i, 'Use uma senha de pelo menos 8 caracteres.'],
       [/email not confirmed/i, 'Confirme seu e-mail antes de entrar.'],
       [/token has expired|otp_expired|invalid.*(otp|token)/i, 'Código errado ou vencido. Confira ou peça outro.'],
       [/only request this (once|after)/i, 'Espere um minuto antes de pedir outro e-mail.'],

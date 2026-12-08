@@ -87,7 +87,7 @@ async function doRegister() {
   const confirm = document.getElementById('reg-confirm').value;
   if (!name || !email || !pw) { showErr('register-error','Preencha todos os campos.'); return; }
   if (pw !== confirm)         { showErr('register-error','As senhas não coincidem.'); return; }
-  if (pw.length < 12)         { showErr('register-error','Use uma senha de pelo menos 12 caracteres.'); return; }
+  if (pw.length < 8)          { showErr('register-error','Use uma senha de pelo menos 8 caracteres.'); return; }
   const btn = document.getElementById('btn-register');
   btn.disabled = true; btn.textContent = 'Criando conta…';
   const res = await AuthSystem.register(email, pw, name);

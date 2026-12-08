@@ -151,7 +151,7 @@
     hideErr('cod-error'); $('cod-success').classList.remove('visible');
     const num = $('cod-num').value.replace(/\D/g, ''), senha = $('cod-senha').value;
     if (!cod.conferido && num.length < 6) { showErr('cod-error', 'Digite o código que está no e-mail.'); return; }
-    if (senha.length < 12) { showErr('cod-error', 'Use uma senha de pelo menos 12 caracteres.'); return; }
+    if (senha.length < 8) { showErr('cod-error', 'Use uma senha de pelo menos 8 caracteres.'); return; }
     // Ao conferir o código a conta já entra; o formulário continua na tela.
     window.recuperandoSenha = true;
     const r = await comBotao($('btn-codigo'), 'Conferindo…', async () => {
@@ -199,7 +199,7 @@
     e.preventDefault();
     hideErr('nova-error');
     const senha = $('nova-senha').value;
-    if (senha.length < 12) { showErr('nova-error', 'Use uma senha de pelo menos 12 caracteres.'); return; }
+    if (senha.length < 8) { showErr('nova-error', 'Use uma senha de pelo menos 8 caracteres.'); return; }
     const r = await comBotao($('btn-nova'), 'Salvando…', () => AuthSystem.novaSenha(senha));
     if (!r.ok) { showErr('nova-error', r.msg); return; }
     window.recuperandoSenha = false;
