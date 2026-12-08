@@ -569,8 +569,7 @@ ${dadosJS({ guias: guiasJSON, pz: Object.fromEntries(pzs.map(p => [p.id, p.dados
 /* ── Xadrez em 5 minutos: o básico para quem nunca jogou ───────────
    Cartões curtos com diagrama, separados dos guias. O corpo vem de
    tools/basico.html, com os diagramas conferidos como os dos artigos. */
-const B5 = 'xadrez-em-5-minutos', B5_CSS = '/basico.css?v=1';
-const B5_CHAMADA = `<span class="b5-chamada-tab" aria-hidden="true"></span><span><strong>Nunca jogou? Comece aqui</strong><small>Xadrez em 5 minutos: as regras em cartões curtos, com desenho.</small></span>${ic('dir')}`;
+const B5 = 'xadrez-em-5-minutos', B5_CSS = '/basico.css?v=2';
 {
   const ARQ = 'basico.html';
   let corpo = fs.readFileSync(path.join(ROOT, 'tools', ARQ), 'utf8').replace(/\r\n/g, '\n').replace(/^<!--[\s\S]*?-->\n/, '');
@@ -615,53 +614,45 @@ ${dadosJS({ guias: guiasJSON })}
 {
   const url = `${SITE}/aprender/`;
   const descricao = 'Guias originais de xadrez em português: tática, finais, aberturas, estratégia e partidas clássicas comentadas, com diagramas e exemplos para testar no analisador.';
-  const secoes = CATEGORIAS.map(([id, nome, desc]) => {
+  // Biblioteca: portas por nível, três guias em destaque e a lista por assunto.
+  // Sem ícones: o nível é desenhado em três barrinhas.
+  const NIVEL_N = { iniciante: 1, intermediario: 2, avancado: 3, consulta: 0 };
+  const barras = slug => `<span class="bb-nv" data-n="${NIVEL_N[nivelDe(slug)[0]]}" aria-hidden="true"><i></i><i></i><i></i></span>`;
+  const metaDe = a => `<span class="bb-m">${barras(a.meta.slug)}${nivelDe(a.meta.slug)[1]} · ${a.meta.minutos} min</span>`;
+  const curto = t => t.split(':')[0];
+  const PORTA_TXT = { iniciante: 'Notação, valor das peças e as primeiras táticas.', intermediario: 'Cravada, finais de peão e aberturas com plano.', avancado: 'Finais de torre, estrutura de peões e como estudar.' };
+  const niveisTrilha = NIVEIS.filter(n => n[0] !== 'consulta');
+  const portas = `<a class="bb-porta bb-porta-um" href="/aprender/${B5}"><strong>Nunca jogou</strong><p>As regras em cartões curtos, com desenho.</p><span class="bb-porta-pe">Começar <small>5 min</small></span></a>`
+    + niveisTrilha.map(([id, nome, , lista]) => `<a class="bb-porta" id="trilha-${id}" href="/aprender/${lista[0]}" data-nivel="${id}" data-guias="${lista.join(' ')}"><span class="bb-nv" data-n="${NIVEL_N[id]}" aria-hidden="true"><i></i><i></i><i></i></span><strong>${nome}</strong><p>${PORTA_TXT[id]}</p><span class="bb-porta-pe"><span class="bb-porta-ir">Começar</span> <small>${lista.length} guias</small></span></a>`).join('');
+  const DESTAQUES = ['garfo', 'padroes-de-mate', 'partida-da-opera'].map(s => porSlug[s]).filter(Boolean);
+  const destaque = a => `<a class="bb-card" href="/aprender/${a.meta.slug}" data-slug="${a.meta.slug}">${miniatura(a.miniatura)}<span><span class="bb-card-k">${nomeCat(a.meta.categoria)}</span><strong>${esc(curto(a.meta.titulo))}</strong><span class="bb-card-d">${esc(a.meta.descricao)}</span>${metaDe(a)}</span></a>`;
+  const temas = CATEGORIAS.map(([id, nome]) => {
     const lista = artigos.filter(a => a.meta.categoria === id);
-    return lista.length ? `<section class="ap-sec" aria-labelledby="c-${id}" data-cat="${id}"><div class="ap-sec-topo"><span class="ap-sec-ic">${ic(id)}</span><div><h2 id="c-${id}">${nome}</h2><p class="ap-sec-desc">${desc}</p></div></div><div class="ap-grid">${lista.map(cartao).join('')}</div></section>` : '';
-  }).join('\n');
-  const temas = CATEGORIAS.filter(c => artigos.some(a => a.meta.categoria === c[0])).map(([id, nome]) => {
-    const n = artigos.filter(a => a.meta.categoria === id).length;
-    return `<a class="ap-tema" href="#c-${id}" data-cat="${id}"><span class="ap-tema-ic">${ic(id)}</span><span class="ap-tema-txt"><strong>${nome}</strong><span class="ap-tema-n" data-total="${n}">${n} ${n > 1 ? 'guias' : 'guia'}</span></span><span class="ap-tema-barra" aria-hidden="true"><span></span></span></a>`;
+    return lista.length ? `<section class="bb-tema" id="c-${id}" aria-labelledby="ct-${id}"><h3 id="ct-${id}">${nome}<small>${lista.length} ${lista.length > 1 ? 'guias' : 'guia'}</small></h3><ul>${lista.map(a => `<li><a class="bb-item" href="/aprender/${a.meta.slug}" data-slug="${a.meta.slug}"><span class="bb-item-t">${esc(curto(a.meta.titulo))}</span><span class="bb-item-d">${esc(a.meta.descricao)}</span>${metaDe(a)}</a></li>`).join('')}</ul></section>` : '';
   }).join('');
   const ld = [{
     '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Biblioteca de xadrez do Gambyte', description: descricao, inLanguage: 'pt-BR', url,
     hasPart: artigos.map(a => ({ '@type': 'Article', headline: a.meta.titulo, url: `${SITE}/aprender/${a.meta.slug}` })),
   }];
   const total = artigos.reduce((n, a) => n + a.meta.minutos, 0);
-  const nPz = slug => puzzlesDe(slug).length;
-  const niveisTrilha = NIVEIS.filter(n => n[0] !== 'consulta');
-  const trilhaHTML = `<section class="ap-trilha" id="trilha" aria-labelledby="trilha-t"><div class="ap-trilha-topo"><h2 id="trilha-t">Sua trilha de estudo</h2><p>Os guias em ordem, do primeiro lance ao final de torre. Siga a trilha ou pule direto para o que precisa: o que você ler fica marcado neste aparelho.</p></div>`
-    + `<div class="ap-niveis-abas" hidden>${niveisTrilha.map(([id, nome, , lista]) => `<button type="button" class="ap-nivel-aba" data-nivel="${id}"><span>${nome}</span><small class="ap-nivel-aba-n">${lista.length} guias</small></button>`).join('')}</div>`
-    + `<div class="ap-niveis">${niveisTrilha.map(([id, nome, desc, lista]) => {
-      const ex = lista.reduce((n, sl) => n + nPz(sl), 0);
-      return `<div class="ap-nivel" id="trilha-${id}" data-nivel="${id}"><div class="ap-nivel-topo"><h3>${nome}</h3><span class="ap-nivel-n">${lista.length} guias${ex ? ` · ${ex} exercícios` : ''}</span></div><p class="ap-nivel-desc">${desc}</p>${id === 'iniciante' ? `<a class="b5-chamada b5-chamada-p" href="/aprender/${B5}">${B5_CHAMADA}</a>` : ''}`
-        + `<span class="ap-nivel-barra" aria-hidden="true"><span></span></span><ol class="ap-passos">${lista.map((sl, k) => {
-          const a = porSlug[sl], np = nPz(sl);
-          return `<li><a class="ap-passo" href="/aprender/${sl}" data-slug="${sl}"><span class="ap-passo-num">${k + 1}</span><span class="ap-passo-txt"><strong>${esc(a.meta.titulo)}</strong><small>${a.meta.minutos} min${np ? ` · ${np} ${np > 1 ? 'exercícios' : 'exercício'}` : ''}</small></span><span class="ap-passo-ir">${ic('dir')}</span></a></li>`;
-        }).join('')}</ol></div>`;
-    }).join('')}</div>`
-    + `<p class="ap-consulta" id="trilha-consulta"><strong>Para consultar:</strong> ${NIVEIS.find(n => n[0] === 'consulta')[3].map(sl => `<a href="/aprender/${sl}">${esc(porSlug[sl].meta.titulo.split(':')[0])}</a>`).join(' · ')}</p></section>`;
-  const buscaHTML = `<div class="ap-busca" hidden><label class="ap-busca-campo">${ic('lupa')}<input type="search" placeholder="Buscar guia: garfo, roque, finais…" aria-label="Buscar guia" autocomplete="off"></label>`
-    + `<div class="ap-filtros" role="group" aria-label="Filtrar guias"><button type="button" data-filtro="" aria-pressed="true">Todos</button>${niveisTrilha.map(([id, nome]) => `<button type="button" data-filtro="${id}" aria-pressed="false">${nome}</button>`).join('')}<button type="button" data-filtro="naolidos" aria-pressed="false">Não lidos</button></div></div>`
-    + `<p class="ap-busca-vazio" hidden>Nenhum guia encontrado. Tente outra palavra.</p>`;
   const recente = artigos.map(a => a.meta.atualizado).sort().pop();
-  fs.writeFileSync(path.join(OUT, 'index.html'), `${head({ titulo: 'Biblioteca de xadrez: guias, glossário e banco de partidas', descricao, url, tipo: 'website', ld, css: B5_CSS })}
+  fs.writeFileSync(path.join(OUT, 'index.html'), `${head({ titulo: 'Biblioteca de xadrez: guias, glossário e banco de partidas', descricao, url, tipo: 'website', ld, css: B5_CSS, js: ['/biblioteca.js?v=1'] })}
 <body class="info-page ap-page ap-hub-page" data-site="gambyte">
 ${NAV('/aprender/')}
-<main class="info-content ap-content ap-hub">
-<section class="bib-topo" aria-labelledby="bib-t"><h1 id="bib-t">Biblioteca</h1><p class="info-summary">Tudo o que o Gambyte tem para estudar, num lugar só: guias, glossário e um banco com milhares de partidas de torneio para ver lance a lance.</p><a class="b5-chamada" href="/aprender/${B5}">${B5_CHAMADA}</a><nav class="bib-acervo" aria-label="O que tem na Biblioteca">${[[ '#trilha', 'livro', 'Guias de estudo', `${artigos.length} guias, do primeiro lance aos finais` ],[ '/partidas', 'banco', 'Banco de partidas', 'Milhares de partidas de torneios recentes entre jogadores 2200+, renovadas todo mês' ],[ '/aprender/glossario', 'fundamentos', 'Glossário', 'Os termos do xadrez explicados em português' ],[ '#c-partidas', 'partidas', 'Partidas comentadas', 'Clássicas explicadas lance a lance' ],].map(([h, i, t, d]) => `<a class="bib-item" href="${h}"><span class="bib-ic">${ic(i)}</span><span><strong>${t}</strong><small>${d}</small></span></a>`).join('')}</nav></section>
-<div class="ap-hero ap-hero-so">
-<div class="ap-prog" data-total="${artigos.length}">
-<div class="ap-prog-topo"><span class="ap-prog-anel" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5"/><circle class="ap-prog-arco" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="0 100"/></svg><b class="ap-prog-pct">0%</b></span><div><strong>Seu progresso</strong><span class="ap-prog-txt">Nenhum guia lido ainda. Os guias que você terminar ficam marcados aqui, neste aparelho.</span></div></div>
-<div class="ap-prog-bts"><a class="btn-ap btn-ap-solid ap-prog-btn" href="/aprender/${trilha[0].meta.slug}">Começar pelo primeiro guia</a></div>
-</div>
-</div>
-${trilhaHTML}
-<h2 class="ap-todos-t" id="todos">Todos os guias por tema</h2>
-${buscaHTML}
-<nav class="ap-temas" aria-label="Temas">${temas}</nav>
-${secoes}
-<section class="ap-sobre">
+<main class="info-content ap-content ap-hub bb">
+<div class="bb-topo"><div class="bb-intro"><h1>Biblioteca</h1>
+<p class="bb-sub">${artigos.length} guias de xadrez em português, do primeiro lance aos finais. Escolha pelo seu nível ou pelo assunto.</p>
+<label class="bb-busca">${ic('lupa')}<input type="search" placeholder="O que você quer aprender? Garfo, roque, finais…" aria-label="Buscar guia" autocomplete="off"></label></div>
+<section class="bb-trilha" id="trilha" aria-labelledby="trilha-t"><h2 id="trilha-t">Por onde começar</h2>
+<div class="bb-portas">${portas}</div><p class="bb-h2p">Cada nível é uma trilha curta, em ordem. O que você lê fica marcado neste aparelho.</p></section></div>
+<section aria-labelledby="dest-t"><h2 id="dest-t">Para ler agora</h2><p class="bb-h2p">Três bons primeiros guias para quem já sabe mexer as peças.</p>
+<div class="bb-dest">${DESTAQUES.map(a => destaque(a)).join('')}</div></section>
+<section id="todos" aria-labelledby="todos-t"><h2 id="todos-t">Todos os guias</h2><p class="bb-h2p">Por assunto. Toque no título para abrir.</p>
+<p class="bb-vazio" hidden>Nenhum guia encontrado. Tente outra palavra.</p>
+<div class="bb-temas">${temas}</div></section>
+<section aria-labelledby="tb-t"><h2 id="tb-t">Também na Biblioteca</h2>
+<div class="bb-tb"><a href="/partidas"><strong>Banco de partidas</strong><small>Milhares de partidas de torneios entre jogadores 2200+, para ver lance a lance.</small></a><a href="/aprender/glossario"><strong>Glossário</strong><small>Os termos do xadrez explicados em português.</small></a><a href="/puzzles"><strong>Puzzles</strong><small>Treine o que leu, no seu nível.</small></a></div></section>
+<section class="ap-sobre bb-sobre">
 <h2>Aprenda xadrez com exemplos que você pode testar</h2>
 <p class="info-summary">${artigos.length} guias originais em português, com diagramas e sequências conferidas lance a lance. Leia um tema, depois procure o mesmo padrão em uma partida sua.</p>
 <p class="ap-meta">${artigos.length} artigos · cerca de ${total} minutos de leitura no total · Atualizado em ${dataExtenso(recente)}</p>
