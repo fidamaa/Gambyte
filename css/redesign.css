@@ -716,11 +716,9 @@ body.em-analise .lances-vazio{display:none}
 .side-panel.alinhado>.side-pane{flex:1 1 0}
 
 /* Peças fantasmas (fantasmas.js) */
-.fant-dica{position:absolute; right:calc(100% + 10px); top:0; z-index:1100; width:240px; padding:10px 12px; border-radius:12px; border:1px solid rgba(63,214,154,.45); background:rgba(12,16,18,.97); box-shadow:0 14px 34px rgba(0,0,0,.5); display:flex; flex-direction:column; gap:6px; font-size:12.5px; line-height:1.45; color:var(--text2)}
-.fant-dica[hidden]{display:none}
+.fant-dica{position:absolute; right:calc(100% + 10px); top:0; z-index:1100; width:240px; padding:10px 12px; border-radius:12px; border:1px solid rgba(63,214,154,.45); background:rgba(12,16,18,.97); box-shadow:0 14px 34px rgba(0,0,0,.5); display:none; flex-direction:column; gap:4px; pointer-events:none; font-size:12.5px; line-height:1.45; color:var(--text2)}
+#btn-fantasmas:hover+.fant-dica,#btn-fantasmas:focus-visible+.fant-dica{display:flex}
 .fant-dica b{color:#3fd69a; font-weight:600}
-.fant-dica button{align-self:flex-end; padding:4px 10px; border-radius:8px; border:1px solid var(--linha); background:rgba(255,255,255,.04); color:#e9fff6; font:inherit; font-size:12px; cursor:pointer}
-.fant-dica button:hover{border-color:rgba(63,214,154,.5)}
 @container (max-width:480px){.fant-dica{right:0; top:auto; bottom:calc(100% + 8px)}}
 #btn-fantasmas[aria-pressed="true"]{color:#e9fff6; border-color:rgba(63,214,154,.5); background:rgba(63,214,154,.12)}
 .fant{margin:8px 0 0; padding:8px 10px 10px; border:1px solid var(--linha); border-radius:12px}

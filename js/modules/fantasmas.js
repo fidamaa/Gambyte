@@ -477,10 +477,6 @@ const Fantasmas = (() => {
     if (!$('fant') || typeof BoardUI === 'undefined' || typeof UIController === 'undefined') return;
     faixa();
     $('btn-fantasmas').addEventListener('click', () => ligar(!ligado));
-    const dica = $('fant-dica');
-    const fecharDica = () => { if (dica) dica.hidden = true; try { localStorage.setItem('gambyte_fant_dica', '1'); } catch (e) {} };
-    $('btn-fantasmas').addEventListener('click', fecharDica);
-    if ($('fant-dica-ok')) $('fant-dica-ok').addEventListener('click', fecharDica);
     $('fant-rep').addEventListener('click', () => { if (ramos.length) { token++; tocar(ramos.map((r, i) => i), token); } });
     const box = $('fant-ramos');
     box.addEventListener('click', e => {
