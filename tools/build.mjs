@@ -571,7 +571,7 @@ ${dadosJS({ guias: guiasJSON, pz: Object.fromEntries(pzs.map(p => [p.id, p.dados
 /* ── Xadrez em 5 minutos: o básico para quem nunca jogou ───────────
    Cartões curtos com diagrama, separados dos guias. O corpo vem de
    tools/basico.html, com os diagramas conferidos como os dos artigos. */
-const B5 = 'xadrez-em-5-minutos', B5_CSS = '/basico.css?v=4';
+const B5 = 'xadrez-em-5-minutos', B5_CSS = '/basico.css?v=5';
 {
   const ARQ = 'basico.html';
   let corpo = fs.readFileSync(path.join(ROOT, 'tools', ARQ), 'utf8').replace(/\r\n/g, '\n').replace(/^<!--[\s\S]*?-->\n/, '');
@@ -644,7 +644,11 @@ ${NAV('/aprender/')}
 <main class="info-content ap-content ap-hub bb">
 <div class="bb-topo"><div class="bb-intro"><h1>Biblioteca</h1>
 <p class="bb-sub">${artigos.length} guias de xadrez em português, do primeiro lance aos finais. Escolha pelo seu nível ou pelo assunto.</p>
-<label class="bb-busca">${ic('lupa')}<input type="search" placeholder="O que você quer aprender? Garfo, roque, finais…" aria-label="Buscar guia" autocomplete="off"></label></div>
+<label class="bb-busca">${ic('lupa')}<input type="search" placeholder="O que você quer aprender? Garfo, roque, finais…" aria-label="Buscar guia" autocomplete="off"></label>
+<nav class="bb-treino" aria-label="Treinar no tabuleiro">${[
+  ['/aberturas', 'aberturas', 'Treino de aberturas', `${ABERTURAS.length} aberturas para jogar lance a lance`],
+  ['/partidas', 'tabuleiro', 'Partidas de mestres', 'Banco de partidas de torneios 2200+']].map(([href, i, nome, sub]) =>
+  `<a href="${href}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONES[i]}</svg><span><strong>${nome}</strong><small>${sub}</small></span></a>`).join('')}</nav></div>
 <section class="bb-trilha" id="trilha" aria-labelledby="trilha-t"><h2 id="trilha-t">Por onde começar</h2>
 <div class="bb-portas">${portas}</div><p class="bb-h2p">Cada nível é uma trilha curta, em ordem. O que você lê fica marcado neste aparelho.</p></section></div>
 <section aria-labelledby="dest-t"><h2 id="dest-t">Para ler agora</h2><p class="bb-h2p">Três bons primeiros guias para quem já sabe mexer as peças.</p>
