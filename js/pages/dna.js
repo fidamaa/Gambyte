@@ -156,7 +156,7 @@
           : `<b>Nenhuma clara</b><small>Nenhum ponto fraco se destaca. Jogue contra adversários mais fortes.</small>`;
       const tend = tendencia(d);
       cards = `<div class="rs-cards">
-        <div class="rs-card rs-bom"><span>Ponto forte</span><b>${esc(NOME_LONGO[forte.k] || forte.nome)}</b><small>${esc(rotuloEixo(forte.v)[0])}: é o que você faz melhor. ${baseTxt(forte)}</small></div>
+        <div class="rs-card rs-bom"><span>Ponto forte</span><b>${esc(NOME_LONGO[forte.k] || forte.nome)}</b><small>${esc(forte.o || '')} ${esc(forte.info || '')} Nota ${forte.v} de 100, a mais alta das suas notas.</small></div>
         <div class="rs-card rs-fraco"><span>Principal deficiência</span>${treinar}</div>
         <div class="rs-card rs-${tend ? tend[2] : 'medio'}"><span>Evolução</span>${tend ? `<b>${tend[0]}</b><small>${esc(tend[1])}</small>${miniEvo(d)}<a href="#estatisticas">Ver a evolução</a>` : `<b>Ainda sem tendência</b><small>A comparação aparece com 8 partidas (agora são ${d.n}).</small>`}</div>
       </div>`;
