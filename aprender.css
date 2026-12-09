@@ -789,3 +789,13 @@ html.ap-folha-aberta .ap-folha{opacity:1;visibility:visible;transform:none;trans
   .pzp>.pzp-modos,.pzp .pp-vazio{margin-left:max(0px,calc((100% - var(--pzb) - 408px) / 2))}
 }
 @media(min-width:1600px){.pzp{--pzb:min(1000px,calc(100svh - 188px),calc(min(1600px,100vw - 60px) - 408px))}}
+
+/* Treine o que você leu: exercícios dos diagnósticos do DNA que levam ao guia (tools/build.mjs) */
+.ap-treinar{margin:44px 0 0;padding-top:8px;scroll-margin-top:90px}
+.ap-treinar>p{margin:0 0 12px}
+.ap-dna-volta{padding:12px 14px;border-left:3px solid var(--accent,#3fd69a);border-radius:0 10px 10px 0;background:rgba(63,214,154,.06)}
+.ap-treinar-l{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.ap-treinar-l a{display:flex;flex-direction:column;gap:3px;height:100%;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.08);text-decoration:none;transition:border-color .2s}
+.ap-treinar-l a:hover{border-color:rgba(63,214,154,.55)}
+.ap-treinar-l strong{color:#f3f7f5;font-weight:600}
+.ap-treinar-l small{color:#97a6a2;font-size:13.5px;line-height:1.45}

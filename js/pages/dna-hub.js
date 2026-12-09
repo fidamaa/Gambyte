@@ -12,14 +12,15 @@
   function el(tag, attrs, pai) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (pai) pai.appendChild(e); return e; }
   const partidas = () => PlayerDNA.partidasDe(PlayerDNA.meusNomes());
 
-  /* ── Abas: Visão geral, Plano de treino, Estatísticas, Histórico, Aberturas ──
+  /* ── Abas: Visão geral (resumo, diagnóstico e plano), Estatísticas, Histórico, Aberturas ──
      Cada aba tem endereço (/dna, #plano, #historico...) e o voltar do
      navegador troca de aba. Endereços antigos continuam valendo:
      #dna-plano e
      #dna-puzzles (o rating de puzzles, que agora fica em /puzzles) abrem o Plano. */
   const abas = Array.from(document.querySelectorAll('[data-hub]'));
-  const ABAS = ['visao', 'plano', 'estatisticas', 'historico', 'aberturas'];
-  const ALIAS = { dna: 'visao', 'dna-plano': 'plano', 'dna-puzzles': 'plano' };
+  const ABAS = ['visao', 'estatisticas', 'historico', 'aberturas'];
+  // o plano de treino agora fica na Visão geral, logo abaixo do resumo
+  const ALIAS = { dna: 'visao', plano: 'visao', 'dna-plano': 'visao', 'dna-puzzles': 'visao' };
   function rolarPara(id) {
     requestAnimationFrame(() => { const e = $(id); if (e) e.scrollIntoView({ behavior: reduzir ? 'auto' : 'smooth', block: 'start' }); });
   }
@@ -567,6 +568,7 @@
     const h = location.hash.replace('#', '');
     if (h && !ABAS.includes(h) && !ALIAS[h]) { if (!document.body.dataset.hub) mostrar('visao', false); return; }
     mostrar(h, false);
+    if (ALIAS[h] === 'visao' && h !== 'dna') rolarPara('dna-plano');
   };
   window.addEventListener('hashchange', peloEndereco);
   peloEndereco();

@@ -1,0 +1,60 @@
+<!--meta {"titulo":"Como fazer um plano no meio-jogo: pior peça, colunas abertas e casas fortes","descricao":"O que fazer quando não há tática na posição: melhorar a pior peça, ocupar colunas abertas, usar casas que o adversário não controla e ler a estrutura de peões, com posições conferidas pelo motor.","categoria":"estrategia","ordem":32,"relacionados":["estrutura-de-peoes","converter-vantagem","lances-candidatos"]}-->
+<p>Depois da abertura, muitas partidas chegam a posições sem golpe à vista. É ali que aparecem os lances sem propósito: a peça que vai e volta, o peão empurrado “para ver o que acontece”. Cada um sozinho custa pouco, mas, somados, entregam a iniciativa ao adversário. Ter um plano não exige cálculo profundo; exige fazer as perguntas certas sobre a posição.</p>
+
+<h2 id="perguntas">As perguntas que levam a um plano</h2>
+<ol>
+<li><strong>Há tática?</strong> Xeques, capturas e ameaças primeiro, dos dois lados (veja <a href="/aprender/lances-candidatos">lances candidatos</a>). Se não há, siga para as próximas.</li>
+<li><strong>Qual é a minha pior peça?</strong> E para onde ela poderia ir?</li>
+<li><strong>Há colunas abertas ou semiabertas?</strong> Quem vai ocupá-las?</li>
+<li><strong>Há casas fortes?</strong> Casas que os peões do adversário não podem mais atacar.</li>
+<li><strong>O que a estrutura de peões pede?</strong> Ela costuma dizer em que lado do tabuleiro jogar.</li>
+</ol>
+<p>Raramente as cinco respostas apontam para lugares diferentes. Quase sempre, duas ou três convergem para a mesma ideia, e essa ideia é o plano.</p>
+
+<h2 id="pior-peca">Melhore a sua pior peça</h2>
+<p>Um conselho clássico de treinadores para posições calmas: encontre a peça que faz menos e dê a ela um trabalho. Sinais de uma peça ruim:</p>
+<ul>
+<li>um bispo preso atrás dos próprios peões, que estão nas casas da cor dele;</li>
+<li>um cavalo na borda do tabuleiro, onde controla poucas casas;</li>
+<li>uma torre ainda em casa, atrás de peões que não vão se abrir;</li>
+<li>uma peça que só defende, presa a uma tarefa que outra peça faria melhor.</li>
+</ul>
+<p>O plano pode levar vários lances, como um cavalo que vai de b1 para d2, f1, e3 e d5. Não tem problema: um lance que melhora uma peça vale mais que um lance que só “espera”.</p>
+
+<h2 id="colunas">Colunas abertas são das torres</h2>
+<p>Uma coluna sem peões é uma estrada para as torres. Em <em>Meu Sistema</em> (1925), Aron Nimzowitsch descreve o plano típico: ocupar a coluna aberta, usá-la para chegar à sétima fileira (onde a torre ataca os peões e prende o rei) e, se der, dobrar as torres.</p>
+[[tab fen="r4rk1/pp2qppp/2n1pn2/8/3P4/P1N2N2/1P2QPPP/R4RK1 w - - 0 14" marca="c1 d1 c8 d8" leg="Jogam as brancas. A coluna c está aberta e as colunas d e e estão semiabertas. As torres ainda estão em a1 e f1."]]
+<p>Nesta posição sem tática, o motor prefere justamente lances de torre: Rfd1, que defende o peão de d4 e se prepara para a coluna d, e Rac1, que ocupa a coluna c aberta. Os quatro melhores lances segundo o Stockfish ficam todos dentro desse plano. A posição é equilibrada, e quem ocupar as colunas primeiro sai na frente.</p>
+
+<h2 id="casas-fortes">Casas fortes e postos avançados</h2>
+<p>Uma casa forte, ou posto avançado, é uma casa no campo do adversário que nenhum peão dele pode atacar. Uma peça colocada ali, principalmente um cavalo, só pode ser expulsa por uma troca.</p>
+[[tab fen="r2q1rk1/1b2bppp/p2p1n2/1p2p3/4P3/1NN5/PPP1BPPP/R2Q1RK1 w - - 0 12" lances="12. Nd5" mostra="antes" marca="d5" leg="Sem o peão de c, as pretas não têm peão que ataque d5. O peão de e5 avançou e não protege mais essa casa."]]
+<p>Na estrutura típica de algumas linhas da Defesa Siciliana, o peão preto de e5 deixou a casa d5 sem proteção de peão. O motor indica [[l fen="r2q1rk1/1b2bppp/p2p1n2/1p2p3/4P3/1NN5/PPP1BPPP/R2Q1RK1 w - - 0 12" 12. Nd5]] como melhor lance: o cavalo ocupa a casa forte e, se as pretas o trocarem, as brancas recapturam com o peão e ganham espaço no centro. O tema aparece no guia da <a href="/aprender/defesa-siciliana">Defesa Siciliana</a>.</p>
+<div class="ap-dica"><strong>Como achar casas fortes</strong><p>Olhe para os peões do adversário e pergunte: “quais casas na frente deles nenhum peão pode mais proteger?”. Toda vez que um peão avança, ele deixa de proteger as casas que ficaram para trás nas colunas vizinhas.</p></div>
+
+<h2 id="estrutura">A estrutura de peões decide o lado</h2>
+<p>Os peões mudam devagar, e por isso dão a direção do plano. Algumas regras gerais, desenvolvidas no guia de <a href="/aprender/estrutura-de-peoes#plano">estrutura de peões</a>:</p>
+<ul>
+<li>jogue do lado em que você tem mais espaço, isto é, para onde as suas correntes de peões apontam;</li>
+<li>ataque os peões fracos do adversário (isolados, atrasados, dobrados) com peças;</li>
+<li>com mais peões de um lado, crie um peão passado ali.</li>
+</ul>
+
+<h2 id="identificar">Como saber se você joga sem plano</h2>
+<p>Na análise, os lances sem plano aparecem como pequenas perdas seguidas, sem gafe: imprecisões que somam meio peão aqui, meio peão ali. Uma partida com muitas imprecisões no meio-jogo e nenhuma tática perdida costuma ser uma partida sem plano. O seu <a href="/dna">DNA</a> agrupa esses momentos como “lances sem plano no meio-jogo”.</p>
+
+<h2 id="erros-comuns">Erros comuns</h2>
+<ul>
+<li>Mexer uma peça que já está bem colocada só para “fazer alguma coisa”.</li>
+<li>Avançar peões sem pensar nas casas que eles deixam para trás.</li>
+<li>Deixar as torres em casa até o fim do meio-jogo.</li>
+<li>Mudar de plano a cada lance. Um plano mediano seguido com coerência costuma render mais que três bons planos abandonados no meio.</li>
+<li>Pensar em estratégia sem antes conferir a tática da posição.</li>
+</ul>
+
+<h2 id="fontes">Fontes</h2>
+<ul>
+<li>Aron Nimzowitsch, <em>Meu Sistema</em> (1925): colunas abertas, sétima fileira, postos avançados e bloqueio.</li>
+<li>Jeremy Silman, <em>How to Reassess Your Chess</em> (4ª edição, 2010): avaliar a posição pelos desequilíbrios (peças menores, estrutura, espaço, material, iniciativa) para chegar a um plano.</li>
+<li>As duas posições foram montadas para este guia e conferidas pelo motor de regras do Gambyte e pelo Stockfish 18.</li>
+</ul>

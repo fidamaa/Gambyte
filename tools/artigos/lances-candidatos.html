@@ -1,0 +1,67 @@
+<!--meta {"titulo":"Lances candidatos: xeques, capturas e ameaças antes de cada decisão","descricao":"Um método de pensamento para cada lance: o que o adversário ameaça, quais são os seus lances forçantes, como comparar alternativas e a verificação final que corta a maioria das gafes.","categoria":"atencao","ordem":16,"relacionados":["pecas-indefesas","desvio-e-sobrecarga","gestao-do-tempo"]}-->
+<p>A maioria das gafes entre amadores não acontece por falta de conhecimento, e sim por falta de método. O jogador vê um lance que parece bom, joga e só depois percebe a resposta do adversário. O treinador americano Dan Heisman chamou isso de <em>hope chess</em>, “xadrez da esperança”: jogar sem conferir se o adversário tem uma resposta forçante, torcendo para que não tenha.</p>
+<p>Este guia propõe uma rotina curta, em quatro perguntas, que cabe em qualquer ritmo de jogo. Ela junta duas ideias clássicas: os <strong>lances candidatos</strong>, de Alexander Kotov, e a busca por <strong>xeques, capturas e ameaças</strong>, ensinada por quase todos os treinadores.</p>
+
+<h2 id="ameaca">1. O que o adversário quer com o último lance?</h2>
+<p>Antes de pensar no seu plano, olhe o lance que o adversário acabou de fazer. Ele ataca alguma peça? Abre uma linha para outra peça? Prepara um xeque? Libera uma casa?</p>
+<p>Uma forma prática de perguntar: “se fosse a vez dele de novo, o que ele jogaria?”. Esse lance imaginário é a ameaça. Se ela existe e é séria, o seu lance precisa respondê-la, por mais bonito que seja o seu plano.</p>
+<div class="ap-dica"><strong>Atenção às ameaças discretas</strong><p>As ameaças mais esquecidas não atacam diretamente: um bispo que se mexe e abre a diagonal da dama, uma torre que chega à coluna do seu rei, um peão que ameaça avançar e expulsar o defensor de uma peça.</p></div>
+
+<h2 id="forcantes">2. Quais são os meus lances forçantes?</h2>
+<p>Lances forçantes limitam as respostas do adversário: <strong>xeques</strong>, <strong>capturas</strong> e <strong>ameaças</strong> (nessa ordem, porque cada um força mais que o seguinte). Eles devem ser olhados primeiro, mesmo os que parecem perder material, porque é ali que estão os golpes.</p>
+<p>Nesta posição de uma partida real, as brancas estão perdendo: as pretas têm dama e torre na segunda fileira e ameaçam o rei branco. Um lance “normal” perde. Mas olhe os xeques primeiro:</p>
+[[tab fen="7k/pR4bp/8/2p2p2/8/5P2/P1qr1P1P/4R1K1 w - - 0 30" lances="30. Re8+ Bf8 31. Rxf8#" mostra="antes" marca="e8 g7 b7" leg="Jogam as brancas. Re8+ só deixa uma resposta, e a torre de b7 controla a sétima fileira."]]
+<p>[[l fen="7k/pR4bp/8/2p2p2/8/5P2/P1qr1P1P/4R1K1 w - - 0 30" 30. Re8+ Bf8 31. Rxf8#]]. O rei preto não tem casa: g7 está ocupada pelo próprio bispo e a sétima fileira está controlada pela torre de b7. A única defesa é Bf8, e a torre captura com mate. Segundo o motor, qualquer outro lance das brancas deixa as pretas com vantagem decisiva. Quem não olha os xeques primeiro perde uma partida que estava ganha.</p>
+
+<h2 id="candidatos">3. Escolha dois ou três candidatos e compare</h2>
+<p>Em <em>Think Like a Grandmaster</em> (1971), Alexander Kotov propôs listar os <strong>lances candidatos</strong> antes de calcular: os poucos lances que merecem atenção na posição. Depois, calcular cada um e comparar as posições no fim de cada linha. A ideia evita dois vícios comuns: calcular só o primeiro lance que vem à cabeça e pular de uma linha para outra sem terminar nenhuma.</p>
+<p>Na prática, para um iniciante ou intermediário, bastam dois ou três candidatos:</p>
+<ul>
+<li>os lances forçantes da pergunta 2 que parecem funcionar;</li>
+<li>o lance que segue o plano da posição (desenvolver, rocar, melhorar a pior peça);</li>
+<li>o lance que responde à ameaça da pergunta 1, se houver.</li>
+</ul>
+<p>Autores mais recentes, como Jacob Aagaard, flexibilizaram o método de Kotov: na prática ninguém calcula cada linha uma única vez em ordem rígida. O que fica é o essencial: <strong>quando você vê um lance bom, procure um melhor</strong> antes de jogar.</p>
+
+<h2 id="antecipar">4. Qual é a melhor resposta dele?</h2>
+<p>Para cada candidato, imagine a melhor resposta do adversário, não a que você espera. A pergunta é a mesma da etapa 2, só que do lado dele: depois do meu lance, quais são os xeques, capturas e ameaças do adversário?</p>
+<p>Um exemplo clássico da Abertura Espanhola, na variante das trocas:</p>
+[[tab lances="1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxc6 dxc6 5. Nxe5 Qd4" marca="e5 e4 d4" leg="O cavalo capturou o peão de e5. A dama preta ataca ao mesmo tempo o cavalo e o peão de e4."]]
+<p>Depois de 4... dxc6, o peão de e5 parece estar de graça, e 5. Nxe5 ganha um peão à primeira vista. Mas as pretas respondem 5... Qd4, que ataca o cavalo e o peão de e4 de uma vez. Na sequência mais comum, [[l 1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxc6 dxc6 5. Nxe5 Qd4 6. Nf3 Qxe4+]], as pretas recuperam o peão com xeque. O motor indica que 5... Qe7 também recupera o peão. Quem olhasse a resposta das pretas antes de capturar veria que o peão não estava de graça.</p>
+
+<h2 id="calcular">Como calcular sem se perder</h2>
+<ul>
+<li><strong>Calcule linhas forçantes até o fim.</strong> Uma sequência de xeques e capturas tem poucas respostas, e dá para ir longe. Uma linha de lances calmos, não: avalie a posição depois de dois ou três lances e pare.</li>
+<li><strong>Visualize a posição final.</strong> O erro de cálculo mais comum é “ver” uma peça na casa em que ela estava antes. Na posição final, confira onde cada peça está.</li>
+<li><strong>Cuidado com o lance intermediário.</strong> Numa troca, o adversário nem sempre recaptura na hora: às vezes ele intercala um xeque ou uma ameaça maior antes. Antes de contar uma troca como certa, pergunte se ele é obrigado a recapturar.</li>
+<li><strong>Compare posições, não lances.</strong> No fim de cada linha, pergunte qual posição você prefere: material, segurança do rei, atividade das peças.</li>
+</ul>
+
+<h2 id="verificar">A verificação antes de soltar a peça</h2>
+<p>Escolhido o lance, faça uma última conferência, a mais barata do xadrez. Com o lance já decidido, olhe o tabuleiro como se ele já tivesse sido jogado:</p>
+<ol>
+<li>Alguma peça minha ficou atacada e sem defesa?</li>
+<li>A peça que eu mexi defendia alguma coisa?</li>
+<li>Quais xeques e capturas o adversário tem agora?</li>
+</ol>
+<p>Se alguma resposta for ruim, volte aos candidatos. Essa conferência leva poucos segundos e é o que o guia de <a href="/aprender/pecas-indefesas#checklist">peças indefesas</a> chama de checklist de 10 segundos.</p>
+
+<h2 id="quanto-tempo">Quanto tempo gastar</h2>
+<p>A rotina completa não é para todo lance. Em posições calmas, as perguntas 1 e 4 e a verificação final bastam e levam segundos. Gaste tempo de verdade nos momentos críticos: quando há trocas, quando os reis estão expostos, quando a posição muda de caráter. O guia de <a href="/aprender/gestao-do-tempo">gestão do tempo</a> mostra como distribuir o relógio entre eles.</p>
+
+<h2 id="erros-comuns">Erros comuns</h2>
+<ul>
+<li>Jogar o primeiro lance bom que aparece, sem procurar um melhor.</li>
+<li>Olhar só os próprios xeques e esquecer os do adversário (ou o contrário).</li>
+<li>Descartar uma captura ou um xeque porque “perde material”, sem calcular a sequência.</li>
+<li>Pensar no plano por vários lances e esquecer de olhar o último lance do adversário.</li>
+<li>Calcular bem e jogar rápido demais na hora de mover, pulando a verificação final.</li>
+</ul>
+
+<h2 id="fontes">Fontes</h2>
+<ul>
+<li>Alexander Kotov, <em>Think Like a Grandmaster</em> (1971): lances candidatos e árvore de variantes.</li>
+<li>Dan Heisman, coluna <em>Novice Nook</em> (ChessCafe) e o artigo <em>The Secrets to “Real” Chess</em>: os conceitos de <em>hope chess</em> e <em>real chess</em> e a busca pelos lances forçantes do adversário.</li>
+<li>Jacob Aagaard, <em>Excelling at Chess Calculation</em> (2004), sobre os limites do método de Kotov na prática; resumo do conceito no verbete <a href="https://en.wikipedia.org/wiki/Candidate_move" rel="noopener">Candidate move</a> da Wikipédia.</li>
+<li>A posição do mate na última fileira é de uma partida real da base aberta de puzzles do Lichess (domínio público). Todos os lances foram conferidos pelo motor de regras do Gambyte e pelo Stockfish 18.</li>
+</ul>

@@ -35,15 +35,17 @@ const HOJE = new Date().toISOString().slice(0, 10);
    texto do fragmento. Um fragmento com mudança ainda não commitada conta como
    atualizado hoje; um artigo fora do Git conta como publicado hoje. */
 const git = args => { try { return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return ''; } };
+// mudança de verdade no texto: só fim de linha (CRLF/LF) não conta; arquivo fora do Git conta
+const mudou = arq => git(['status', '--porcelain', '--', arq]) !== '' && (git(['diff', '--name-only', '--', arq]) !== '' || git(['ls-files', '--', arq]) === '');
 function datasGit(arq) {
   const fonte = `tools/artigos/${arq}`;
   const criadas = git(['log', '--diff-filter=A', '--format=%ad', '--date=short', '--', fonte, `aprender/${arq}`]).split('\n').filter(Boolean).sort();
   const publicado = criadas[0] || HOJE;
-  const pendente = git(['status', '--porcelain', '--', fonte]) !== '';
+  const pendente = mudou(fonte);
   const atualizado = pendente ? HOJE : (git(['log', '-1', '--format=%ad', '--date=short', '--', fonte]) || publicado);
   return { publicado, atualizado: atualizado < publicado ? publicado : atualizado };
 }
-const ultimaData = arq => git(['status', '--porcelain', '--', arq]) !== '' ? HOJE
+const ultimaData = arq => mudou(arq) ? HOJE
   : git(['log', '-1', '--format=%ad', '--date=short', '--', arq]) || HOJE;
 const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const dataExtenso = iso => { const [a, m, d] = iso.split('-').map(Number); return `${d} de ${MESES[m - 1]} de ${a}`; };
@@ -54,8 +56,10 @@ const PGNParser = new Function(
 const CATEGORIAS = [
   ['fundamentos', 'Fundamentos',         'Notação, valor das peças e os princípios que sustentam todo o resto.'],
   ['tatica',      'Tática',              'Os temas que decidem a maioria das partidas entre amadores.'],
+  ['atencao',     'Atenção e cálculo',   'Peças soltas, ameaças do adversário, lances candidatos e a verificação antes de soltar a peça.'],
   ['finais',      'Finais',              'Posições com poucas peças em que a técnica vale mais que o cálculo.'],
-  ['estrategia',  'Estratégia e estudo', 'Planos, estrutura de peões, relógio e como treinar com as próprias partidas.'],
+  ['estrategia',  'Estratégia e estudo', 'Planos no meio-jogo, estrutura de peões, converter a vantagem, relógio e como treinar com as próprias partidas.'],
+  ['defesa',      'Defesa e segurança do rei', 'Abrigo do rei, como ver o ataque chegando e como resistir quando a posição piora.'],
   ['aberturas',   'Aberturas',           'Ideias e planos das aberturas mais jogadas, sem decoreba de variantes.'],
   ['partidas',    'Partidas comentadas', 'Partidas clássicas explicadas lance a lance para abrir no analisador.'],
   ['gambyte',     'Por dentro do Gambyte', 'Como a ferramenta calcula o que mostra na tela.'],
@@ -66,11 +70,11 @@ const CATEGORIAS = [
    guias de referência, fora da trilha. */
 const NIVEIS = [
   ['iniciante', 'Iniciante', 'As regras do jogo em notação, o valor das peças, os primeiros lances e as táticas que mais decidem partidas.',
-    ['notacao-algebrica', 'valor-das-pecas', 'principios-de-abertura', 'pecas-indefesas', 'garfo', 'padroes-de-mate', 'abertura-italiana', 'partida-da-opera']],
+    ['notacao-algebrica', 'valor-das-pecas', 'principios-de-abertura', 'pecas-indefesas', 'lances-candidatos', 'garfo', 'padroes-de-mate', 'abertura-italiana', 'partida-da-opera']],
   ['intermediario', 'Intermediário', 'Táticas mais finas, os primeiros finais teóricos, aberturas com plano e o uso do relógio.',
-    ['cravada-e-espeto', 'ataque-descoberto', 'finais-de-rei-e-peao', 'gambito-da-dama', 'defesa-siciliana', 'gestao-do-tempo']],
+    ['cravada-e-espeto', 'ataque-descoberto', 'desvio-e-sobrecarga', 'seguranca-do-rei', 'finais-de-rei-e-peao', 'converter-vantagem', 'gambito-da-dama', 'defesa-siciliana', 'gestao-do-tempo']],
   ['avancado', 'Avançado', 'Finais de torre, estrutura de peões, uma partida de ataque clássica e um método para estudar os próprios jogos.',
-    ['finais-de-torre', 'estrutura-de-peoes', 'partida-imortal', 'como-estudar-suas-partidas']],
+    ['finais-de-torre', 'estrutura-de-peoes', 'plano-no-meio-jogo', 'defender-posicoes-piores', 'partida-imortal', 'como-estudar-suas-partidas']],
   ['consulta', 'Consulta', 'Guias de referência para consultar quando precisar.',
     ['glossario', 'exportar-pgn', 'como-o-gambyte-classifica']],
 ];
@@ -231,6 +235,8 @@ const ICONES = {
   estrategia: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',
   aberturas: '<circle cx="6" cy="19" r="2"/><circle cx="6" cy="5" r="2"/><circle cx="18" cy="7" r="2"/><path d="M6 7v10"/><path d="M18 9c0 5-4 6-10 8"/>',
   partidas: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 8.5h8M8 12.5h5"/>',
+  atencao: '<circle cx="12" cy="12" r="3"/><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/>',
+  defesa: '<path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/>',
   gambyte: '<g fill="currentColor" stroke="none"><rect x="2" y="7.5" width="4.2" height="4.2" rx="1"/><rect x="7.4" y="7.5" width="4.2" height="4.2" rx="1"/><rect x="12.8" y="7.5" width="4.2" height="4.2" rx="1"/><rect x="18.2" y="7.5" width="4.2" height="4.2" rx="1"/><rect x="2" y="12.9" width="4.2" height="4.2" rx="1"/><rect x="7.4" y="12.9" width="4.2" height="4.2" rx="1"/><rect x="12.8" y="12.9" width="4.2" height="4.2" rx="1"/><rect x="18.2" y="12.9" width="4.2" height="4.2" rx="1"/></g>',
   relogio: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
   tabuleiro: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',
@@ -378,6 +384,8 @@ const TITULO_GUIA = {
   'padroes-de-mate': 'Ache o mate', 'pecas-indefesas': 'Ache a peça solta', 'valor-das-pecas': 'Ganhe material',
   'finais-de-rei-e-peao': 'Final de rei e peão', 'finais-de-torre': 'Final de torre', 'estrutura-de-peoes': 'O peão avançado decide',
   'principios-de-abertura': 'Castigue o erro na abertura',
+  'desvio-e-sobrecarga': 'Desvie o defensor', 'lances-candidatos': 'Xeques primeiro', 'seguranca-do-rei': 'Ataque o rei exposto',
+  'converter-vantagem': 'Converta a vantagem',
 };
 const objDe = (mate, n) => mate ? `Mate em ${n}.` : n > 1 ? 'Ache a sequência que ganha.' : 'Ache o melhor lance.';
 const pzGuia = {};
@@ -434,6 +442,41 @@ for (const [slug, lista] of Object.entries(reais.artigos)) {
 }
 const puzzlesDe = slug => pzGuia[slug] || [];
 
+/* ── DNA → Biblioteca → exercícios ─────────────────────────────────
+   O mapa de js/data/dna-biblioteca.js liga cada diagnóstico do DNA aos
+   guias e aos exercícios. Aqui: todo link do mapa tem que existir (guia e
+   seção), e cada guia ganha no fim o bloco "Treine o que você leu", com os
+   exercícios dos diagnósticos que levam a ele (muitos para muitos). */
+const DNAB = new Function(fs.readFileSync(path.join(ROOT, 'js/data/dna-biblioteca.js'), 'utf8') + '\nreturn DNABiblioteca;')();
+const DNAT = new Function(fs.readFileSync(path.join(ROOT, 'js/modules/dna-treino.js'), 'utf8') + '\nreturn DNATreino;')();
+for (const [k, d] of Object.entries(DNAB.D)) {
+  const causa = k.split('.')[0];
+  if (!k.startsWith('ctx.') && !DNAT.CAT[causa]) falha('dna-biblioteca.js', `diagnóstico desconhecido: ${k}`);
+  if (k.includes('.') && !k.startsWith('ctx.') && !DNAT.CAT[causa].sub[k.split('.')[1]]) falha('dna-biblioteca.js', `subtipo desconhecido: ${k}`);
+  for (const l of d.ler || []) {
+    const [sl, h] = l.split('#'), a = porSlug[sl];
+    if (!a) falha('dna-biblioteca.js', `${k}: guia inexistente ${sl}`);
+    else if (h && !a.corpo.includes(`id="${h}"`)) falha('dna-biblioteca.js', `${k}: seção inexistente ${l}`);
+  }
+  for (const t of d.treinar || []) if (t !== 'posicoes' && t !== 'aberturas' && !DNAB.TEMAS[t]) falha('dna-biblioteca.js', `${k}: exercício desconhecido ${t}`);
+}
+for (const k of Object.keys(DNAT.CAT)) if (!DNAB.D[k]) falha('dna-biblioteca.js', `o diagnóstico ${k} do DNA não leva a nenhum guia`);
+for (const sl of Object.keys(DNAB.GUIAS)) if (!porSlug[sl]) falha('dna-biblioteca.js', `GUIAS: guia inexistente ${sl}`);
+const nomeDiag = k => k.startsWith('ctx.') ? null : DNAT.CAT[k.split('.')[0]].nome;
+function treinarHTML(slug) {
+  const ts = DNAB.treinoDoGuia(slug);
+  const diags = [...new Set(DNAB.porGuia(slug).map(nomeDiag).filter(Boolean))];
+  if (!ts.length && !diags.length) return '';
+  const links = ts.map(t => t === 'posicoes' ? ['/puzzles?posicoes=1', 'Suas posições', 'Os lances em que você errou nas suas partidas, com repetição espaçada', ' data-posicoes']
+    : t === 'aberturas' ? ['/aberturas', 'Treino de aberturas', 'As linhas da teoria, lance a lance', '']
+    : [`/puzzles?tema=${t}`, `Puzzles: ${DNAB.TEMAS[t].toLowerCase()}`, 'Posições reais, no seu nível', '']);
+  return `<section class="ap-treinar" id="treinar" aria-labelledby="treinar-t"><h2 id="treinar-t">Treine o que você leu</h2>`
+    + `<p class="ap-dna-volta" hidden></p>`
+    + (diags.length ? `<p>No <a href="/dna">seu DNA</a>, este guia ajuda a corrigir: ${diags.map(esc).join(', ')}.</p>` : '')
+    + (links.length ? `<ul class="ap-treinar-l">${links.map(([h, t, d, at]) => `<li><a href="${h}"${at}><strong>${esc(t)}</strong><small>${esc(d)}</small></a></li>`).join('')}</ul>` : '')
+    + `</section>`;
+}
+
 /* ── Molde das páginas ─────────────────────────────────────────── */
 const NAV = atual => `<nav class="info-nav" aria-label="Navegação do Gambyte"><a class="info-brand" href="/" aria-label="Gambyte: página inicial"><img src="/logo.png?v=3" alt="" width="32" height="32"><span>Gambyte</span></a><div class="info-links">`
   + [['/', 'Analisar partida'], ['/aprender/', 'Biblioteca'], ['/como-usar', 'Guia de análise'], ['/sobre', 'Sobre'], ['/contato', 'Contato']]
@@ -441,7 +484,7 @@ const NAV = atual => `<nav class="info-nav" aria-label="Navegação do Gambyte">
   + `<a class="nav-loja" href="/gambyte-premium">Gambyte Pro</a>`
   + `</div><div class="info-nav-side"><a class="nav-pro so-logo" href="/gambyte-premium" aria-label="Gambyte Pro" title="Gambyte Pro"></a></div></nav><script src="/menu.js"></script><i id="menu-pronto" hidden></i>`;
 const FOOTER = `<footer class="info-footer"><div><strong>Gambyte</strong><p>Projeto independente de Rampini. Aprender com a prática.</p></div><nav aria-label="Informações institucionais"><a href="/sobre">Sobre</a><a href="/novidades">Novidades</a><a href="/aprender/">Biblioteca</a><a href="/como-usar">Guia de análise</a><a href="/gambyte-premium">Gambyte Pro</a><a href="/contato">Contato</a><a href="/privacidade">Privacidade</a><a href="/termos">Termos de Uso</a><a href="/licencas">Créditos e licença</a></nav><small>© 2026 Rampini</small></footer>`;
-const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=9'], cedo = '', css = '' }) => `<!doctype html>
+const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=10'], cedo = '', css = '' }) => `<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
@@ -462,7 +505,7 @@ const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=9'], ced
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site-info.css?v=45"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#07090b"><link rel="apple-touch-icon" href="/apple-touch-icon-v3.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
-<link rel="stylesheet" href="/aprender.css?v=41">${css ? `<link rel="stylesheet" href="${css}">` : ''}${cedo ? `<script src="${cedo}"></script>` : ''}
+<link rel="stylesheet" href="/aprender.css?v=42">${css ? `<link rel="stylesheet" href="${css}">` : ''}${cedo ? `<script src="${cedo}"></script>` : ''}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 
 ${js.map(j => `<script src="${j}" defer></script>`).join('')}
@@ -539,7 +582,7 @@ for (const art of artigos) {
     + (pzs.length ? `<a class="ap-chip ap-chip-link" href="#pratique">${ic('alvo')}${pzs.length} ${pzs.length > 1 ? 'exercícios' : 'exercício'}</a>` : '')
     + (art.diagramas ? `<span class="ap-chip">${ic('tabuleiro')}${art.diagramas} ${art.diagramas > 1 ? 'diagramas' : 'diagrama'}</span>` : '')
     + `</div>`;
-  const html = `${head({ titulo: meta.titulo, descricao: meta.descricao, url, tipo: 'article', ld, js: pzs.length ? ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=19', '/aprender.js?v=9'] : undefined })}
+  const html = `${head({ titulo: meta.titulo, descricao: meta.descricao, url, tipo: 'article', ld, js: pzs.length ? ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=19', '/aprender.js?v=10'] : undefined })}
 <body class="info-page ap-page ap-art" data-site="gambyte" data-slug="${meta.slug}">
 ${NAV('/aprender/')}
 <main class="info-content ap-content">
@@ -555,6 +598,7 @@ ${sumario}
 ${corpo.trim()}
 </div>
 ${pzs.length ? `<section class="ap-pratica" id="pratique" aria-labelledby="pratique-t"><h2 id="pratique-t">Pratique</h2><p>Sua vez. Faça os lances no tabuleiro. Se errar, o lance volta e você tenta de novo.</p>${pzs.map((p, k) => caixaPuzzle(p, k + 1)).join('')}<p class="ap-pratica-mais"><a class="btn-ap" href="/puzzles">${ic('alvo')}Mais puzzles, no seu nível</a></p></section>` : ''}
+${treinarHTML(meta.slug)}
 <div class="ap-fim"><button type="button" class="ap-lido-btn" data-lido hidden>${ic('check')}<span>Marcar como lido</span></button>${seq}</div>
 <aside class="ap-cta"><div><strong>Veja isso acontecer nas suas partidas</strong><p>Cole o PGN de um jogo seu e o Gambyte mostra, lance a lance, onde a avaliação mudou. É gratuito e roda no seu navegador.</p></div><a class="btn-ap btn-ap-solid" href="/">Analisar uma partida</a></aside>
 </article>

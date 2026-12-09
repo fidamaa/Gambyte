@@ -262,6 +262,18 @@
     estado.ultimo = slug;
     gravar();
 
+    /* Vindo do DNA (?de=dna&ponto=pecas): no fim do guia, o treino com as
+       posições desse ponto e a volta ao diagnóstico */
+    const q = new URLSearchParams(location.search);
+    const ponto = q.get('de') === 'dna' && /^[a-z.-]{2,30}$/.test(q.get('ponto') || '') ? q.get('ponto') : '';
+    const volta = document.querySelector('.ap-dna-volta');
+    if (ponto && volta) {
+      const causa = ponto.startsWith('ctx.') ? '' : ponto.split('.')[0];
+      document.querySelectorAll('[data-posicoes]').forEach(a => { if (causa) a.href = '/puzzles?posicoes=1&ponto=' + encodeURIComponent(causa); });
+      volta.innerHTML = 'Você chegou aqui pelo diagnóstico do seu DNA. Terminou a leitura? Treine abaixo e depois <a href="/dna#plano">volte ao seu diagnóstico</a> para acompanhar a evolução.';
+      volta.hidden = false;
+    }
+
     /* Barra de leitura no topo */
     const barra = document.createElement('div');
     barra.className = 'ap-barra';

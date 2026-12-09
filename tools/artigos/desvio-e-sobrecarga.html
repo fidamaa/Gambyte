@@ -1,0 +1,55 @@
+<!--meta {"titulo":"Desvio e sobrecarga: quando um defensor tem trabalho demais","descricao":"Como tirar um defensor do lugar (desvio), como explorar uma peça que defende duas coisas (sobrecarga) e como eliminar o defensor, com posições reais conferidas pelo motor.","categoria":"tatica","ordem":15,"relacionados":["pecas-indefesas","garfo","lances-candidatos"]}-->
+<p>Garfos e cravadas atacam peças. O desvio e a sobrecarga atacam outra coisa: os <strong>defensores</strong>. Uma peça pode parecer bem protegida, mas a proteção vale só enquanto o defensor fica onde está e não tem outra tarefa. Quando ele é obrigado a sair, ou quando defende duas coisas ao mesmo tempo, a defesa cai, e o material vai junto.</p>
+<p>Estes temas aparecem menos que o garfo, mas decidem muitas partidas entre amadores porque são difíceis de ver: nada está "pendurado" no tabuleiro até o lance que desvia o defensor.</p>
+
+<h2 id="o-que-e">O que é cada um</h2>
+<div class="ap-tabela-wrap"><table class="ap-tabela">
+<thead><tr><th>Tema</th><th>O que acontece</th><th>A pergunta que encontra</th></tr></thead>
+<tbody>
+<tr><td><strong>Sobrecarga</strong></td><td>Uma peça defende duas coisas ao mesmo tempo. Basta atacar uma delas: ao cuidar dela, o defensor abandona a outra.</td><td>“Quais peças do adversário têm duas tarefas?”</td></tr>
+<tr><td><strong>Desvio</strong></td><td>Um lance forçante (xeque, captura ou ameaça forte) obriga o defensor a sair da casa ou da linha que ele protege.</td><td>“O que acontece se este defensor sumir?”</td></tr>
+<tr><td><strong>Eliminar o defensor</strong></td><td>Você captura o defensor, muitas vezes entregando material, e a peça que ele protegia fica solta.</td><td>“Posso trocar ou capturar quem defende?”</td></tr>
+</tbody></table></div>
+<p>Na prática os três se misturam: uma peça sobrecarregada é desviada por um lance forçante. O que importa é o hábito de olhar para os defensores, e não só para as peças atacadas.</p>
+
+<h2 id="sobrecarga">Sobrecarga: uma torre, duas tarefas</h2>
+<p>Esta posição é de uma partida real jogada no Lichess. As brancas acabaram de jogar Rd2 e as duas torres parecem se proteger. Mas a torre de f2 tem duas tarefas: defender a torre de d2 pela segunda fileira e cobrir a primeira fileira, onde está o rei.</p>
+[[tab fen="5rk1/5pp1/p3b2p/1p2q3/8/P4Q2/1P1R1RPP/6K1 b - - 1 22" lances="22... Qe1+ 23. Rf1 Qxd2" mostra="antes" marca="f2 d2" leg="A torre de f2 defende a de d2 e também a primeira fileira. Qe1+ obriga a torre a escolher."]]
+<p>Depois de [[l fen="5rk1/5pp1/p3b2p/1p2q3/8/P4Q2/1P1R1RPP/6K1 b - - 1 22" 22... Qe1+]], a única defesa é 23. Rf1, interpondo a torre. Ela sai da segunda fileira, e a torre de d2 fica sem defesa: 23... Qxd2 ganha uma torre inteira. O motor confere: as pretas ficam com vantagem decisiva, e qualquer outro lance deixa a posição perto do equilíbrio.</p>
+<div class="ap-dica"><strong>Como identificar</strong><p>Para cada peça do adversário que defende alguma coisa, pergunte: “ela também defende outra coisa?”. Se a resposta for sim, procure um lance forçante contra uma das duas tarefas. As tarefas mais esquecidas são as invisíveis: cobrir a primeira fileira, uma casa de mate ou uma casa de promoção.</p></div>
+
+<h2 id="desvio">Desvio: a torre que tinha que ficar</h2>
+<p>Também de uma partida real. A dama preta em e6 está protegida pela torre de e8. Se a torre sair da coluna e, a dama fica solta diante da dama branca de e1.</p>
+[[tab fen="4r2k/pp4p1/4q2p/8/2p3P1/7P/P4RP1/4Q2K w - - 0 33" lances="33. Rf8+ Rxf8 34. Qxe6" mostra="antes" marca="e8 e6" leg="A torre de e8 protege a dama de e6. O xeque em f8 obriga a torre a sair da coluna."]]
+<p>[[l fen="4r2k/pp4p1/4q2p/8/2p3P1/7P/P4RP1/4Q2K w - - 0 33" 33. Rf8+]] é xeque e só tem uma resposta: 33... Rxf8, porque o rei preto não tem casa para fugir. A torre deixou a coluna e, e 34. Qxe6 captura a dama. As brancas entregaram uma torre e ganharam uma dama.</p>
+<p>O desvio quase sempre usa um lance forçante. Se o lance que desvia não for xeque, captura ou ameaça grave, o adversário simplesmente ignora e mantém o defensor no lugar.</p>
+
+<h2 id="eliminar">Eliminar o defensor</h2>
+<p>Às vezes não dá para desviar o defensor, mas dá para capturá-lo. Nesta posição real, o bispo preto de f5 está protegido pela dama de g5, e a dama está protegida pelo peão de h6.</p>
+[[tab fen="4rrk1/pp3pp1/2p4p/3pNbq1/3P4/5R1P/PP1Q1PP1/2R3K1 w - - 6 21" lances="21. Qxg5 hxg5 22. Rxf5" mostra="antes" marca="g5 f5" leg="A dama de g5 é a única defensora do bispo de f5. Trocar as damas elimina essa defesa."]]
+<p>[[l fen="4rrk1/pp3pp1/2p4p/3pNbq1/3P4/5R1P/PP1Q1PP1/2R3K1 w - - 6 21" 21. Qxg5 hxg5 22. Rxf5]]: a troca de damas parece neutra, mas, depois da recaptura com o peão, ninguém mais defende o bispo, e a torre o captura. As brancas ganham uma peça. Repare que a ideia nasce de uma pergunta simples: “quem defende o bispo?”. Sem essa pergunta, a troca de damas parece só uma troca.</p>
+
+<h2 id="por-que">Por que esses golpes passam despercebidos</h2>
+<ul>
+<li><strong>A defesa parece sólida.</strong> Quando você confere uma peça, vê que ela tem defensor e segue em frente. Raramente pergunta se o defensor está livre para defender.</li>
+<li><strong>As tarefas invisíveis.</strong> Uma torre na primeira fileira “não faz nada” até a fileira ser atacada. Um peão na frente do rei “não faz nada” até cobrir uma casa de mate.</li>
+<li><strong>O lance que desvia costuma ser um sacrifício.</strong> Entregar uma torre, como em Rf8+, vai contra o instinto. Por isso vale calcular os xeques e capturas mesmo quando eles perdem material à primeira vista.</li>
+</ul>
+
+<h2 id="corrigir">Como usar e como se defender</h2>
+<p><strong>No ataque:</strong> depois de achar as peças do adversário que estão defendidas, olhe quem as defende. Um defensor sobrecarregado ou preso a uma tarefa é o primeiro alvo de um lance forçante.</p>
+<p><strong>Na defesa:</strong> evite que uma peça sua fique com duas tarefas. Na posição da sobrecarga, bastava dar ao rei uma casa de fuga (por exemplo, com h3, a <em>luft</em>) ou não depender da torre para defender a primeira fileira. Antes de mover um defensor, pergunte o que ele estava protegendo; essa é a origem de muitas peças soltas, como mostra o guia de <a href="/aprender/pecas-indefesas">peças indefesas</a>.</p>
+
+<h2 id="erros-comuns">Erros comuns</h2>
+<ul>
+<li>Contar só quantas peças defendem, sem ver se cada defensor está livre.</li>
+<li>Descartar um xeque porque ele “perde a torre”, sem olhar o que vem depois.</li>
+<li>Achar que a troca de damas é sempre neutra: às vezes ela elimina o único defensor de outra peça.</li>
+</ul>
+
+<h2 id="fontes">Fontes</h2>
+<ul>
+<li>As três posições são de partidas reais da base aberta de puzzles do Lichess (domínio público, CC0), conferidas lance a lance pelo motor de regras do Gambyte e pelo Stockfish 18.</li>
+<li>A classificação dos temas (desvio, sobrecarga, eliminar o defensor) segue a usada nos temas de puzzle do Lichess e em livros de tática como <em>Winning Chess Tactics</em>, de Yasser Seirawan (1995).</li>
+<li>A partida mais citada sobre sobrecarga, Adams x Torre (Nova Orleans, 1920), não foi usada aqui: o historiador Edward Winter reúne dúvidas sobre se ela foi jogada de fato (<a href="https://www.chesshistory.com/winter/extra/adamstorre.html" rel="noopener">Adams v Torre – A Sham?</a>), e o Stockfish mostra que o lado que se defende tinha como evitar a derrota.</li>
+</ul>

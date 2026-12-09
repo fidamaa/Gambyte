@@ -148,16 +148,17 @@
       let v1 = null;
       try { if (typeof DNATreino !== 'undefined') { const pf = DNATreino.perfil(d.partidas || PlayerDNA.partidasDe(PlayerDNA.meusNomes())); if (pf.n >= 5) v1 = pf.vazamentos[0]; } } catch (e) { v1 = null; }
       const passo = PASSO[fraco.k];
+      // Principal deficiência: o ponto nº 1 do diagnóstico (o que mais custa); sem ele, a nota mais baixa
       const treinar = v1
-        ? `<b>${esc(v1.nome)}</b><small>${Math.round(v1.parte * 100)}% do que você deixa escapar nas partidas vem daqui.</small><a href="#dna-plano">Ver os exemplos e o treino</a>`
+        ? `<b>${esc(v1.nome)}</b><small>${Math.round(v1.parte * 100)}% do que você deixa escapar nas partidas vem daqui.</small><a href="#dna-plano" data-ir-diag>Ver o diagnóstico e como corrigir</a>`
         : fraco.v < 75 && passo
           ? `<b>${esc(NOME_LONGO[fraco.k] || fraco.nome)}</b><small>${esc(PORQUE[fraco.k] || '')} ${esc(passo[0])}</small><a href="${passo[1]}">Guia: ${esc(passo[2])}</a>`
-          : `<b>Subir o desafio</b><small>Nenhum ponto fraco claro. Jogue contra adversários mais fortes.</small>`;
+          : `<b>Nenhuma clara</b><small>Nenhum ponto fraco se destaca. Jogue contra adversários mais fortes.</small>`;
       const tend = tendencia(d);
       cards = `<div class="rs-cards">
-        <div class="rs-card rs-bom"><span>Ponto forte</span><b>${esc(NOME_LONGO[forte.k] || forte.nome)}</b><small>${esc(rotuloEixo(forte.v)[0])}: é o que você faz melhor.</small><small class="rs-base">${baseTxt(forte)}</small></div>
-        ${v1 ? '' : `<div class="rs-card rs-treinar"><span>Treinar primeiro</span>${treinar}<small class="rs-base">${baseTxt(fraco)}</small></div>`}
-        ${tend ? `<div class="rs-card rs-${tend[2]}"><span>Como está indo</span><b>${tend[0]}</b><small>${esc(tend[1])}</small>${miniEvo(d)}<a href="#estatisticas">Ver a evolução</a></div>` : ''}
+        <div class="rs-card rs-bom"><span>Ponto forte</span><b>${esc(NOME_LONGO[forte.k] || forte.nome)}</b><small>${esc(rotuloEixo(forte.v)[0])}: é o que você faz melhor. ${baseTxt(forte)}</small></div>
+        <div class="rs-card rs-fraco"><span>Principal deficiência</span>${treinar}</div>
+        <div class="rs-card rs-${tend ? tend[2] : 'medio'}"><span>Evolução</span>${tend ? `<b>${tend[0]}</b><small>${esc(tend[1])}</small>${miniEvo(d)}<a href="#estatisticas">Ver a evolução</a>` : `<b>Ainda sem tendência</b><small>A comparação aparece com 8 partidas (agora são ${d.n}).</small>`}</div>
       </div>`;
     } else {
       const f = MIN_ESTILO - d.n;
@@ -176,6 +177,7 @@
       <p class="rs-desc">${desc}${faixa}</p>
       ${cards}
       ${typeof DNACartao !== 'undefined' && !PlayerDNA.emExemplo() ? '<button type="button" class="dc-abrir" id="dna-cartao-bt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg>Compartilhar meu DNA</button>' : ''}`;
+    box.querySelector('[data-ir-diag]')?.addEventListener('click', e => { e.preventDefault(); const p = $('dna-plano'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     // Cartão para o story: os mesmos números e frases do resumo
     $('dna-cartao-bt')?.addEventListener('click', e => {
       const forte = temPerfil ? ax[0] : null, fraco = temPerfil ? ax[ax.length - 1] : null;
