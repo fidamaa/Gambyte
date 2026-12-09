@@ -597,3 +597,27 @@ body[data-site] .rs-card:last-child{border-bottom:0; padding-bottom:0}
   .dp-prio .dp-v-cab .dp-prio-rot{grid-column:2; justify-self:start}
 }
 .dp-obs-t{margin-top:4px!important}
+/* Ponto aberto em grade: no desktop, duas colunas (problema e porquê | exemplo;
+   como corrigir | onde treinar); abaixo de 900px, uma coluna na mesma ordem */
+.dp-grade{display:grid; grid-template-columns:minmax(0,1fr); gap:0}
+.dp-grade .dp-g-acoes{padding-top:14px}
+.dp-grade .dp-g-acoes .dp-acoes{margin-top:0}
+.dp-grade .dp-exs,.dp-grade .dp-amostra{max-width:none}
+.dp-grade .dp-amostra{margin:0}
+@media (min-width:900px){
+  .dp-det{padding-right:8px}
+  .dp-grade{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); grid-template-rows:auto 1fr auto; column-gap:40px;
+    grid-template-areas:"erro ex" "causa ex" "corr acoes"}
+  .dp-g-erro{grid-area:erro} .dp-g-ex{grid-area:ex} .dp-g-causa{grid-area:causa} .dp-g-corr{grid-area:corr} .dp-g-acoes{grid-area:acoes}
+  .dp-g-causa{border-bottom:1px solid var(--linha,rgba(255,255,255,.07))}
+  .dp-g-ex{padding-top:4px}
+  .dp-g-corr{border-bottom:0}
+  .dp-grade .dp-sec>p,.dp-grade .dp-sec ul{max-width:none}
+  .dp-grade-trava{grid-template-rows:auto auto; grid-template-areas:"erro ex" "acoes acoes"}
+  .dp-grade-trava .dp-g-erro{border-bottom:0}
+  .dp-grade-trava .dp-g-acoes{display:flex; align-items:center; gap:20px; border-top:1px solid var(--linha,rgba(255,255,255,.07))}
+  .dp-grade-trava .dp-g-acoes .dna-btn{width:auto; white-space:nowrap}
+}
+@media (min-width:1200px){
+  .dp-ex{grid-template-columns:150px minmax(0,1fr)}
+}

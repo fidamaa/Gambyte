@@ -132,25 +132,31 @@ const DNAPlano = (() => {
     if (bloqueado) {
       // o erro, um exemplo em texto (mostra que o diagnóstico é das partidas dela) e o guia, que é grátis
       const ex = DNATreino.exemplos(pf, v.k, 1)[0];
-      return `${observado}${ex ? `<p class="dp-amostra"><span class="dp-ex-rot">${ex.adv ? 'contra ' + esc(ex.adv) : 'numa partida sua'}, lance ${Math.floor(ex.p / 2) + 1}</span>${esc(ex.texto)}</p>` : ''}
-        <div class="dp-acoes">${aprender}</div>
-        <p class="dp-trava">${ex ? 'Os outros exemplos' : 'Os exemplos das suas partidas'}, a causa provável, o hábito e o treino deste ponto são do <a href="/gambyte-premium">Gambyte Pro</a>. O ponto nº 1, o que mais custa, fica aberto para todos.</p>`;
+      return `<div class="dp-grade dp-grade-trava"><div class="dp-sec dp-g-erro">${observado}</div>${ex ? `<div class="dp-sec dp-g-ex"><h4>Exemplo da sua partida</h4><p class="dp-amostra"><span class="dp-ex-rot">${ex.adv ? 'contra ' + esc(ex.adv) : 'numa partida sua'}, lance ${Math.floor(ex.p / 2) + 1}</span>${esc(ex.texto)}</p></div>` : ''}
+        <div class="dp-g-acoes"><div class="dp-acoes">${aprender}</div>
+        <p class="dp-trava">${ex ? 'Os outros exemplos' : 'Os exemplos das suas partidas'}, a causa provável, o hábito e o treino deste ponto são do <a href="/gambyte-premium">Gambyte Pro</a>. O ponto nº 1, o que mais custa, fica aberto para todos.</p></div></div>`;
     }
     const exs = DNATreino.exemplos(pf, v.k, 3);
     const ev = evidencias(v);
     const [c1, ...cOutras] = diag.causas;
-    return `<div class="dp-sec">${observado}</div>
-      ${exs.length ? `<div class="dp-sec"><h4>Exemplo da sua partida</h4><div class="dp-exs">${exemploHTML(exs[0])}</div><p class="dp-leg"><i class="dp-leg-u"></i>o seu lance <i class="dp-leg-m"></i>o melhor</p>${exs.length > 1 ? `<details class="dp-mais"><summary>Mais ${exs.length - 1} ${exs.length > 2 ? 'exemplos' : 'exemplo'} das suas partidas</summary><div class="dp-exs">${exs.slice(1).map(exemploHTML).join('')}</div></details>` : ''}</div>` : ''}
-      ${c1 ? `<div class="dp-sec"><h4>O que pode estar causando isso?</h4>${ev.length ? `<ul class="dp-ev">${ev.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+    /* Desktop: duas colunas. Esquerda, o problema e o porquê; direita, como
+       aparece nas partidas; embaixo, como corrigir ao lado de onde treinar.
+       No celular vira uma coluna, nessa mesma ordem de leitura. */
+    return `<div class="dp-grade">
+      <div class="dp-sec dp-g-erro">${observado}</div>
+      ${exs.length ? `<div class="dp-sec dp-g-ex"><h4>Exemplo da sua partida</h4><div class="dp-exs">${exemploHTML(exs[0])}</div><p class="dp-leg"><i class="dp-leg-u"></i>o seu lance <i class="dp-leg-m"></i>o melhor</p>${exs.length > 1 ? `<details class="dp-mais"><summary>Mais ${exs.length - 1} ${exs.length > 2 ? 'exemplos' : 'exemplo'} das suas partidas</summary><div class="dp-exs">${exs.slice(1).map(exemploHTML).join('')}</div></details>` : ''}</div>` : ''}
+      ${c1 ? `<div class="dp-sec dp-g-causa"><h4>O que pode estar causando isso?</h4>${ev.length ? `<ul class="dp-ev">${ev.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
         <p class="dp-c1"><b>Causa mais comum neste tipo de erro:</b> ${esc(c1)}</p>
         ${cOutras.length ? `<details class="dp-mais"><summary>Outras causas possíveis</summary><ul class="dp-causas">${cOutras.map(c => `<li>${esc(c)}</li>`).join('')}</ul></details>` : ''}
         <p class="dp-hip">Hipótese: o motor vê o lance jogado, não o que você pensou.</p></div>` : ''}
-      <div class="dp-sec"><h4>Como corrigir</h4><p>${esc(diag.habilidade)}</p>
+      <div class="dp-sec dp-g-corr"><h4>Como corrigir</h4><p>${esc(diag.habilidade)}</p>
         <p class="dp-habito"><b>Hábito:</b> ${esc(v.habito)}</p></div>
-      <div class="dp-acoes">${aprender}</div>
-      <ul class="dp-linhas">${linhasHTML(diag, v, ids)}
-        <li><details class="dp-prog-det"><summary><span>Seu progresso</span><em>Ver evolução</em></summary>${progPonto(v, ids, foco)}</details></li></ul>
-      ${leiaTb ? `<p class="dp-leia">Outros guias: ${leiaTb}</p>` : ''}`;
+      <div class="dp-g-acoes">
+        <div class="dp-acoes">${aprender}</div>
+        <ul class="dp-linhas">${linhasHTML(diag, v, ids)}
+          <li><details class="dp-prog-det"><summary><span>Seu progresso neste ponto</span><em>Ver evolução</em></summary>${progPonto(v, ids, foco)}</details></li></ul>
+        ${leiaTb ? `<p class="dp-leia">Outros guias: ${leiaTb}</p>` : ''}
+      </div></div>`;
   }
   let ctx = null; // o que a lista e o detalhe precisam, montado em render()
   function renderPontos() {
