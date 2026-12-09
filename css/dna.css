@@ -570,3 +570,30 @@ body[data-site] .rs-card:last-child{border-bottom:0; padding-bottom:0}
 @media (max-width:760px){.dp-porque{grid-template-columns:minmax(0,1fr)}}
 .dp-mais summary{width:max-content; padding:4px 0; font-size:14px; color:#8ff0c4; cursor:pointer}
 .dp-mais[open] summary{margin-bottom:10px}
+/* Ponto aberto: seções em ordem (erro, exemplo, causa, como corrigir) e linhas de treino */
+.dp-sec{padding:14px 0; border-bottom:1px solid var(--linha,rgba(255,255,255,.07))}
+.dp-sec:first-child{padding-top:4px}
+.dp-sec h4{margin:0 0 8px!important}
+.dp-sec>p,.dp-sec ul{margin:0; font-size:14.5px; line-height:1.55; color:var(--text2); max-width:72ch}
+.dp-sec ul{padding-left:18px}
+.dp-sec .dp-hip{margin-top:6px; font-size:13px; color:var(--text3)}
+.dp-sec .dp-mais{margin-top:8px}
+.dp-c1 b{font-weight:500; color:#e3ebe7}
+.dp-habito b{display:inline!important; margin:0!important}
+.dp-v-cab .dp-prio-rot{align-self:center; padding:3px 10px; border-radius:999px; background:rgba(63,214,154,.1); font-size:12.5px; white-space:nowrap}
+.dp-det .dp-acoes .dna-btn{width:100%; justify-content:center}
+.dp-linhas{list-style:none; margin:12px 0 0; padding:0; max-width:980px}
+.dp-linhas li{border-bottom:1px solid var(--linha,rgba(255,255,255,.07))}
+.dp-linhas a,.dp-linhas summary{display:flex; justify-content:space-between; align-items:center; gap:12px; padding:11px 2px; text-decoration:none; font-size:14.5px; color:#f3f7f5; cursor:pointer; list-style:none}
+.dp-linhas summary::-webkit-details-marker{display:none}
+.dp-linhas em{font-style:normal; font-size:13.5px; color:#8ff0c4; white-space:nowrap}
+.dp-linhas a:hover span,.dp-linhas summary:hover span{color:#8ff0c4}
+.dp-prog-det[open] summary em{visibility:hidden}
+.dp-prog-det .dp-progp{margin:0 0 12px; padding-top:0; border-top:0}
+.dp-prog-det .dp-progp p+p{margin-top:8px}
+.dp-prio .dp-v-cab{grid-template-columns:28px minmax(0,1fr) auto minmax(90px,200px)}
+@media (max-width:760px){
+  .dp-prio .dp-v-cab{grid-template-columns:22px minmax(0,1fr)}
+  .dp-prio .dp-v-cab .dp-prio-rot{grid-column:2; justify-self:start}
+}
+.dp-obs-t{margin-top:4px!important}

@@ -116,9 +116,11 @@
     if (ev.length < 8) return null;
     const m = l => l.reduce((a, p) => a + p.acc, 0) / l.length;
     const dif = m(ev.slice(-5)) - m(ev.slice(0, -5));
-    return dif >= 2 ? ['Em alta', `Precisão ${Math.round(dif)} pontos maior nas 5 partidas mais recentes.`, 'bom']
-      : dif <= -2 ? ['Em queda', `Precisão ${Math.round(-dif)} pontos menor nas 5 partidas mais recentes.`, 'fraco']
-      : ['Estável', 'Seu nível se manteve nas partidas mais recentes.', 'medio'];
+    // 5 partidas são pouco: o texto diz como foi medido e não trata a diferença como regra
+    const como = `Precisão média das 5 partidas mais recentes comparada com a das ${ev.length - 5} anteriores`;
+    return dif >= 2 ? ['Acima da sua média', `${como}: ${Math.round(dif)} pontos a mais. Com 5 partidas pode ser só uma fase boa; as próximas confirmam.`, 'bom']
+      : dif <= -2 ? ['Abaixo da sua média', `${como}: ${Math.round(-dif)} pontos a menos. Com 5 partidas pode ser só uma fase ruim; as próximas confirmam.`, 'fraco']
+      : ['Estável', `${como}: quase igual.`, 'medio'];
   }
   // Linha pequena da precisão das últimas partidas (o gráfico completo fica em Estatísticas)
   function miniEvo(d) {

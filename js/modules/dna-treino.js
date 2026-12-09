@@ -837,6 +837,19 @@ const DNATreino = (() => {
     const ml = pf.mediaLances || 30;
     return { antes: t ? t.r1 * ml : null, depois: t ? t.r2 * ml : null, nAntes: antes.length, nDepois: depois.length, sinal: t ? t.sinal : 0 };
   }
+  // Quando a pessoa começou a estudar o ponto k: o que vier primeiro entre
+  // terminar o guia vindo do DNA (aprender.js grava gambyte_estudo_v1),
+  // escolher o ponto como foco e responder uma posição dele no treino.
+  function inicioEstudo(k, ids) {
+    const s = lerT();
+    let t = Infinity;
+    try { const e = JSON.parse(localStorage.getItem(chaveT().replace(KEY, 'gambyte_estudo_v1')) || '{}'); if (e[k] > 0) t = e[k]; } catch (e) { /* ok */ }
+    if (s.foco && s.foco.k === k && s.foco.desde) t = Math.min(t, s.foco.desde);
+    const set = new Set(ids || []);
+    const h = s.hist.find(x => set.has(x[1])); // hist está em ordem de tempo
+    if (h) t = Math.min(t, h[0]);
+    return t < Infinity ? t : 0;
+  }
   // "Não foi isso": o momento sai dos exemplos, do treino e da conta
   function descartar(id) {
     const s = lerT();
@@ -862,5 +875,5 @@ const DNATreino = (() => {
     return { seq, voltam, novas, rev, revOk };
   }
 
-  return { resumir, perfil, chaveVaz, exemplos, explicar, posicoes, exercicio, fila, responder, feitosHoje, foco, definirFoco, progresso, descartar, estado, comparaTaxa, lerT, momentosDe, linhaTxt, sanDe, sanPt, fmtEv, CAT, custoDe, causaDe, golpeDaResposta, golpeMeu, faseDoLance, pendurada, ataques, atacantes, saldoNaLinha, ler, aplicar, ehBranca, val, rc, nomeCasa, baseRelogio };
+  return { resumir, perfil, chaveVaz, exemplos, explicar, posicoes, exercicio, fila, responder, feitosHoje, foco, definirFoco, progresso, inicioEstudo, descartar, estado, comparaTaxa, lerT, momentosDe, linhaTxt, sanDe, sanPt, fmtEv, CAT, custoDe, causaDe, golpeDaResposta, golpeMeu, faseDoLance, pendurada, ataques, atacantes, saldoNaLinha, ler, aplicar, ehBranca, val, rc, nomeCasa, baseRelogio };
 })();

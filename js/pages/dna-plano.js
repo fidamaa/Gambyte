@@ -69,8 +69,9 @@ const DNAPlano = (() => {
     return `<li class="dp-v${sel ? ' aberta' : ''}${i === 0 ? ' dp-prio' : ''}${foco && foco.k === v.k ? ' foco' : ''}">
       <button type="button" class="dp-v-cab" data-vaz="${v.k}" aria-expanded="${sel}" aria-controls="dp-det-${v.k}">
         <span class="dp-n">${i + 1}</span>
-        <span class="dp-v-nome"><b>${esc(v.nome)}</b><small>${i === 0 ? '<em class="dp-prio-rot">O que mais custa</em> · ' : ''}${dec(v.porPartida)} por partida · em ${v.jogos} de ${pf.n} ${tendTxt(v)}</small></span>
-        <span class="dp-v-parte" title="Parte do que você deixa escapar"><i style="width:${Math.max(4, Math.round(v.parte / pf.vazamentos[0].parte * 100))}%"></i><em>${pctTxt(v.parte)}</em></span>
+        <span class="dp-v-nome"><b>${esc(v.nome)}</b><small>${dec(v.porPartida)} por partida · em ${v.jogos} de ${pf.n} partidas ${tendTxt(v)}</small></span>
+        ${i === 0 ? '<em class="dp-prio-rot">Principal problema</em>' : ''}
+        <span class="dp-v-parte" title="Parte da chance de vitória que você deixou escapar nessas partidas que veio deste erro"><i style="width:${Math.max(4, Math.round(v.parte / pf.vazamentos[0].parte * 100))}%"></i><em>${pctTxt(v.parte)}</em></span>
       </button>
       ${sel ? `<div class="dp-det" id="dp-det-${v.k}">${detalheHTML(v, i, ctx.livre, foco, ctx.idsPorK)}</div>` : ''}</li>`;
   }
@@ -91,14 +92,16 @@ const DNAPlano = (() => {
   // Guia da Biblioteca e exercícios (js/data/dna-biblioteca.js)
   const B = () => (typeof DNABiblioteca !== 'undefined' ? DNABiblioteca : null);
   function linkGuia(l, k) { const [s, h] = l.split('#'); return `/aprender/${s}?de=dna&ponto=${encodeURIComponent(k)}${h ? '#' + h : ''}`; }
-  function exerciciosHTML(diag, v, ids) {
+  function linhasHTML(diag, v, ids) {
     const T = (B() || {}).TEMAS || {}, out = [];
+    const li = (href, nome, acao) => `<li><a href="${href}"><span>${nome}</span><em>${acao}</em></a></li>`;
+    const temas = diag.treinar.filter(t => T[t]);
     diag.treinar.forEach(t => {
-      if (t === 'posicoes') { if (ids.length) out.push(`<a class="dna-btn dna-btn-sec" href="${linkTreino(v.k)}">Suas posições (${ids.length})</a>`); }
-      else if (t === 'aberturas') out.push('<a class="dna-btn dna-btn-sec" href="/aberturas">Treino de aberturas</a>');
-      else if (T[t]) out.push(`<a class="dna-btn dna-btn-sec" href="/puzzles?tema=${t}">Puzzles: ${esc(T[t].toLowerCase())}</a>`);
+      if (t === 'posicoes') { if (ids.length) out.push(li(linkTreino(v.k), `Suas posições (${ids.length})`, 'Abrir treino')); }
+      else if (t === 'aberturas') out.push(li('/aberturas', 'Treino de aberturas', 'Abrir treino'));
     });
-    return out.slice(0, 4).join('');
+    if (temas.length) out.push(li(`/puzzles?tema=${temas[0]}`, `Puzzles relacionados: ${esc(temas.map(t => T[t].toLowerCase()).slice(0, 3).join(', '))}`, 'Abrir puzzles'));
+    return out.join('');
   }
   // Progresso de cada ponto: a tendência (com o teste do acaso) e as posições dele no treino
   function progPonto(v, ids, foco) {
@@ -113,8 +116,10 @@ const DNAPlano = (() => {
     const vistas = ids.filter(id => cx[id]).length, fixadas = ids.filter(id => cx[id] && cx[id][0] >= 3).length;
     const treino = ids.length ? ` No treino: ${ids.length === 1 ? '1 posição sua' : ids.length + ' posições suas'}, ${vistas} já ${vistas === 1 ? 'vista' : 'vistas'}, ${fixadas} ${fixadas === 1 ? 'fixada' : 'fixadas'} (acertada de novo depois de 3 dias ou mais).` : '';
     // desde que começou a treinar este ponto: o antes e depois, com as amostras
-    const prog = foco && foco.k === v.k && foco.desde ? DNATreino.progresso(pf, foco) : null;
-    return `<div class="dp-progp"><h4>Seu progresso neste ponto</h4><p>${tend}${treino}</p>${prog ? progHTML(prog, v, foco) : ''}</div>`;
+    const desde = exemplo() ? 0 : DNATreino.inicioEstudo(v.k, ids);
+    const prog = desde ? DNATreino.progresso(pf, { k: v.k, desde }) : null;
+    const semEstudo = exemplo() ? '' : '<p class="dp-prog">Quando você ler o guia até o fim ou treinar posições deste ponto, o DNA passa a comparar esse erro nas partidas de antes e de depois do estudo.</p>';
+    return `<div class="dp-progp">${prog ? progHTML(prog, v, desde) : semEstudo}<p>${tend}${treino}</p></div>`;
   }
   function detalheHTML(v, i, livre, foco, idsPorK) {
     const bloqueado = !livre && i > 0;
@@ -123,7 +128,7 @@ const DNAPlano = (() => {
     const diag = B() ? B().de(v.k, sub1) : { observado: '', causas: [], habilidade: '', ler: v.guia ? [v.guia] : [], treinar: [] };
     const aprender = diag.ler[0] ? `<a class="dna-btn" href="${linkGuia(diag.ler[0], v.k)}">Aprender a corrigir esse problema</a>` : '';
     const leiaTb = diag.ler.slice(1, 4).map(l => `<a href="${linkGuia(l, v.k)}">${esc(B() ? B().titulo(l) : l)}</a>`).join(' · ');
-    const observado = `<p class="dp-obs"><b>O erro</b>${esc(diag.observado)}</p>${subsTxt(v)}`;
+    const observado = `<h4 class="dp-obs-t">O erro</h4><p class="dp-obs">${esc(diag.observado)}</p>${subsTxt(v)}`;
     if (bloqueado) {
       // o erro, um exemplo em texto (mostra que o diagnóstico é das partidas dela) e o guia, que é grátis
       const ex = DNATreino.exemplos(pf, v.k, 1)[0];
@@ -133,17 +138,19 @@ const DNAPlano = (() => {
     }
     const exs = DNATreino.exemplos(pf, v.k, 3);
     const ev = evidencias(v);
-    return `${observado}
-      ${exs.length ? `<div class="dp-exs">${exemploHTML(exs[0])}${exs.length > 1 ? `<details class="dp-mais"><summary>Mais ${exs.length - 1} ${exs.length > 2 ? 'exemplos' : 'exemplo'} das suas partidas</summary><div class="dp-exs">${exs.slice(1).map(exemploHTML).join('')}</div></details>` : ''}</div><p class="dp-leg"><i class="dp-leg-u"></i>o seu lance <i class="dp-leg-m"></i>o melhor</p>` : ''}
-      <div class="dp-porque">
-        <div><h4>Causa provável</h4>${ev.length ? `<ul class="dp-ev">${ev.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
-          <p class="dp-hip">O motor vê o lance, não o que você pensou. Costuma ser uma destas:</p><ul>${diag.causas.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>
-        <div><h4>A habilidade</h4><p>${esc(diag.habilidade)}</p>
-          <p class="dp-habito"><b>O hábito que resolve</b>${esc(v.habito)}</p></div>
-      </div>
-      <div class="dp-acoes">${aprender}${exerciciosHTML(diag, v, ids)}</div>
-      ${leiaTb ? `<p class="dp-leia">Na Biblioteca, também: ${leiaTb}</p>` : ''}
-      ${progPonto(v, ids, foco)}`;
+    const [c1, ...cOutras] = diag.causas;
+    return `<div class="dp-sec">${observado}</div>
+      ${exs.length ? `<div class="dp-sec"><h4>Exemplo da sua partida</h4><div class="dp-exs">${exemploHTML(exs[0])}</div><p class="dp-leg"><i class="dp-leg-u"></i>o seu lance <i class="dp-leg-m"></i>o melhor</p>${exs.length > 1 ? `<details class="dp-mais"><summary>Mais ${exs.length - 1} ${exs.length > 2 ? 'exemplos' : 'exemplo'} das suas partidas</summary><div class="dp-exs">${exs.slice(1).map(exemploHTML).join('')}</div></details>` : ''}</div>` : ''}
+      ${c1 ? `<div class="dp-sec"><h4>O que pode estar causando isso?</h4>${ev.length ? `<ul class="dp-ev">${ev.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+        <p class="dp-c1"><b>Causa mais comum neste tipo de erro:</b> ${esc(c1)}</p>
+        ${cOutras.length ? `<details class="dp-mais"><summary>Outras causas possíveis</summary><ul class="dp-causas">${cOutras.map(c => `<li>${esc(c)}</li>`).join('')}</ul></details>` : ''}
+        <p class="dp-hip">Hipótese: o motor vê o lance jogado, não o que você pensou.</p></div>` : ''}
+      <div class="dp-sec"><h4>Como corrigir</h4><p>${esc(diag.habilidade)}</p>
+        <p class="dp-habito"><b>Hábito:</b> ${esc(v.habito)}</p></div>
+      <div class="dp-acoes">${aprender}</div>
+      <ul class="dp-linhas">${linhasHTML(diag, v, ids)}
+        <li><details class="dp-prog-det"><summary><span>Seu progresso</span><em>Ver evolução</em></summary>${progPonto(v, ids, foco)}</details></li></ul>
+      ${leiaTb ? `<p class="dp-leia">Outros guias: ${leiaTb}</p>` : ''}`;
   }
   let ctx = null; // o que a lista e o detalhe precisam, montado em render()
   function renderPontos() {
@@ -153,16 +160,16 @@ const DNAPlano = (() => {
   }
 
   // Evolução do foco, com as amostras e sem afirmar o que o acaso explica
-  function progHTML(prog, vf, foco) {
+  function progHTML(prog, vf, inicio) {
     const nome = `<b>${esc(vf.nome.toLowerCase())}</b>`;
-    const desde = dataCurta(foco.desde);
+    const desde = dataCurta(inicio);
     if (prog.nDepois < 5 || prog.antes == null || prog.nAntes < 5) {
-      return `<p class="dp-prog">Treinando ${nome} desde ${desde}. A comparação aparece depois de 5 partidas novas (${prog.nDepois} até agora): com menos que isso, a diferença ainda pode ser acaso.</p>`;
+      return `<p class="dp-prog">Você começou a estudar ${nome} em ${desde}. A comparação aparece depois de 5 partidas novas (${prog.nDepois} até agora): com menos que isso, a diferença ainda pode ser acaso.</p>`;
     }
     const num = `${dec(prog.antes)} por partida nas ${prog.nAntes} partidas antes, ${dec(prog.depois)} nas ${prog.nDepois} depois (contado por lance, para partidas longas e curtas pesarem igual)`;
-    if (prog.sinal < 0) return `<p class="dp-prog dp-prog-bom">Desde ${desde}, quando começou a treinar ${nome}, esse erro <b>caiu</b>: ${num}.</p>`;
+    if (prog.sinal < 0) return `<p class="dp-prog dp-prog-bom">Desde ${desde}, quando começou a estudar ${nome}, esse erro <b>caiu</b>: ${num}.</p>`;
     if (prog.sinal > 0) return `<p class="dp-prog">Desde ${desde}, ${nome} apareceu <b>mais</b>: ${num}. Vale rever os exemplos e o hábito acima.</p>`;
-    return `<p class="dp-prog">Desde ${desde}, treinando ${nome}: ${num}. Ainda não dá para dizer que mudou; mais partidas deixam a comparação firme.</p>`;
+    return `<p class="dp-prog">Desde ${desde}, quando começou a estudar ${nome}: ${num}. Ainda não dá para dizer que mudou; mais partidas deixam a comparação firme.</p>`;
   }
 
   function render() {
@@ -191,7 +198,7 @@ const DNAPlano = (() => {
     const est = DNATreino.estado(pf);
     const estTxt = [est.seq >= 2 ? `<b>${est.seq} dias seguidos</b> treinando` : '', est.rev ? `nas posições que voltaram, ${est.revOk} de ${est.rev} certas de primeira` : ''].filter(Boolean).join(' · ');
     box.innerHTML = `${topo}
-      <p class="dp-base">Base: ${pf.n} partidas, de ${dataCurta(pf.desde)} até hoje. A barra mostra quanto de cada erro pesa no total do que você deixou escapar.</p>
+      <p class="dp-base">Base: ${ps.length > pf.n ? `as ${pf.n} partidas mais recentes analisadas com o diagnóstico (de ${dataCurta(pf.desde)} até hoje); o resumo acima considera todas as ${ps.length}` : `${pf.n} partidas, de ${dataCurta(pf.desde)} até hoje`}. A porcentagem de cada ponto é quanto daquele erro pesa em toda a chance de vitória que você deixou escapar nessas partidas.</p>
       ${irTreinoHTML(foco, estTxt)}
       <ol class="dp-vaz" id="dp-vaz" aria-label="Seus pontos, do que mais custa para o que menos custa"></ol>
       ${quando || fortes ? `<div class="dp-extra">${quando ? `<div><h3>Quando acontece</h3><ul>${quando}</ul></div>` : ''}${fortes ? `<div><h3>O que já funciona</h3><ul>${fortes}</ul></div>` : ''}</div>` : ''}

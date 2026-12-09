@@ -272,6 +272,24 @@
       document.querySelectorAll('[data-posicoes]').forEach(a => { if (causa) a.href = '/puzzles?posicoes=1&ponto=' + encodeURIComponent(causa); });
       volta.innerHTML = 'Você chegou aqui pelo diagnóstico do seu DNA. Terminou a leitura? Treine abaixo e depois <a href="/dna#plano">volte ao seu diagnóstico</a> para acompanhar a evolução.';
       volta.hidden = false;
+      // Quem leu até o bloco de treino estudou o ponto: o DNA compara o erro antes e depois dessa data
+      const sec = document.getElementById('treinar');
+      if (causa && sec && 'IntersectionObserver' in window) new IntersectionObserver((es, o) => {
+        if (!es.some(e => e.isIntersecting)) return;
+        o.disconnect();
+        try {
+          let uid = '';
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (!/^sb-.+-auth-token$/.test(k)) continue;
+            const v = JSON.parse(localStorage.getItem(k) || 'null'), u = v && (v.user || (v.currentSession || {}).user);
+            if (u && u.id) { uid = ':' + u.id; break; }
+          }
+          const chave = 'gambyte_estudo_v1' + uid; // mesma chave por conta que o treino (GambytePuzzle.chave)
+          const e = JSON.parse(localStorage.getItem(chave) || '{}');
+          if (!e[causa]) { e[causa] = Date.now(); localStorage.setItem(chave, JSON.stringify(e)); }
+        } catch (err) { /* sem armazenamento */ }
+      }).observe(sec);
     }
 
     /* Barra de leitura no topo */
