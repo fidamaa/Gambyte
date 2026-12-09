@@ -488,3 +488,11 @@ body[data-site] :is(.hp-atencao,.hp-info){border-left:1px solid #ffffff0f}
   body .dna-hub button{flex:1 1 0;min-width:0;padding:9px 3px;font-size:12.5px;line-height:1.15;white-space:normal;min-height:44px}
 }
 @media (max-width:760px){body .nav-abas a{font-size:12.5px}}
+
+/* Toque (celular): sem desfoque atrás da barra de cima e das abas (o celular
+   refazia as duas camadas a cada quadro da rolagem). No lugar, o mesmo fundo
+   opaco, para o texto que rola por baixo não aparecer. */
+@media(hover:none) and (pointer:coarse){
+  body[data-site="gambyte"]>.info-nav{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(180deg,#141c20,#0b1013)}
+  body[data-site="gambyte"]>.nav-abas,.nav-abas{-webkit-backdrop-filter:none;backdrop-filter:none;background:#11151e}
+}

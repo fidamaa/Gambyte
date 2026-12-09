@@ -19,10 +19,12 @@
       try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) { /* bloqueador de anúncio */ }
       return true;
     };
-    if (pedir()) return;
+    // Com ResizeObserver, a primeira medida chega pronta depois do layout:
+    // ler offsetWidth agora forçaria um layout no meio da carga.
     const tentar = () => { if (pedir() && obs) obs.disconnect(); };
     const obs = typeof ResizeObserver === 'function' ? new ResizeObserver(tentar) : null;
     if (obs) obs.observe(ins);
+    else if (pedir()) return;
     window.addEventListener('load', tentar, { once: true });
   };
 })();

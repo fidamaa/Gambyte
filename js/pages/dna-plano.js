@@ -17,7 +17,8 @@ const DNAPlano = (() => {
   const NOVAS_PRO = 10;
   const pctTxt = v => Math.round(v * 100) + '%';
   const dec = v => (Math.round(v * 10) / 10).toString().replace('.', ',');
-  const dataCurta = ts => new Date(ts).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+  const fmtCurta = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' });   // um só: criar um por data pesava na carga
+  const dataCurta = ts => fmtCurta.format(new Date(ts));
   let pf = null, aberto; // aberto: undefined = o nº 1; "" = nenhum
   const exemplo = () => !!(PlayerDNA.emExemplo && PlayerDNA.emExemplo());
   const foraEx = new Set();

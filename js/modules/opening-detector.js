@@ -38,7 +38,14 @@ const OpeningDetector = (() => {
     return set;
   }
 
+  // Cada índice é montado só quando alguém precisa dele: montar os dois na
+  // carga travava a página ~1 s no celular, mesmo sem ninguém consultar.
   function build() {
+    if (!root) montarTrie();
+    if (!bookPositions) bookPositions = _buildBookPositions();
+  }
+
+  function montarTrie() {
     root = { children: new Map(), data: null };
     for (const [movesStr, eco, name, variation] of ECO_RAW) {
       const moves = movesStr.split(' ');
@@ -52,11 +59,6 @@ const OpeningDetector = (() => {
       // Store data at leaf (longest sequence wins by sort order)
       node.data = { eco, name, variation };
     }
-    bookPositions = _buildBookPositions();
-    console.log(
-      `[OpeningDetector] Trie construída com ${ECO_RAW.length} aberturas` +
-      ` (${bookPositions.size} posições únicas no índice de transposição)`
-    );
   }
 
   /**
@@ -64,7 +66,7 @@ const OpeningDetector = (() => {
    * de aberturas, em qualquer ordem de lances que chegue nela.
    */
   function isBookPosition(fen) {
-    if (!bookPositions) build();
+    if (!bookPositions) bookPositions = _buildBookPositions();
     return bookPositions.has(_normKey(fen));
   }
 
@@ -75,7 +77,7 @@ const OpeningDetector = (() => {
    * @returns {{ eco, name, variation } | null}
    */
   function detect(moves) {
-    if (!root) build();
+    if (!root) montarTrie();
     let node = root;
     let lastMatch = null;
 
@@ -90,10 +92,6 @@ const OpeningDetector = (() => {
     return lastMatch;
   }
 
-  // Build immediately in background
-  // (só se o leitor de PGN já carregou; senão monta na primeira consulta)
-  setTimeout(() => { if (!root && typeof PGNParser !== 'undefined') build(); }, 100);
-
-  function getRootNode() { if (!root) build(); return root; }
+  function getRootNode() { if (!root) montarTrie(); return root; }
   return { detect, build, getRootNode, isBookPosition };
 })();

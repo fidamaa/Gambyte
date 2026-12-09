@@ -799,3 +799,6 @@ html.ap-folha-aberta .ap-folha{opacity:1;visibility:visible;transform:none;trans
 .ap-treinar-l a:hover{border-color:rgba(63,214,154,.55)}
 .ap-treinar-l strong{color:#f3f7f5;font-weight:600}
 .ap-treinar-l small{color:#97a6a2;font-size:13.5px;line-height:1.45}
+
+/* Toque: sem desfoque atrás do botão fixo do sumário (fundo opaco no lugar). */
+@media(hover:none) and (pointer:coarse){.ap-sum-btn{-webkit-backdrop-filter:none;backdrop-filter:none;background:#121a1d}}

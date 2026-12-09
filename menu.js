@@ -203,7 +203,7 @@
   /* ── Some ao rolar para baixo, volta ao rolar para cima ── */
   function rolagem(nav) {
     const raiz = document.documentElement;
-    let ultimo = scrollY;
+    let ultimo = 0;   // ler scrollY aqui forçaria um layout no meio da carga
     const aberto = () => raiz.classList.contains('gaveta-aberta') || nav.querySelector('.nav-mais.aberta') || nav.matches(':focus-within');
     addEventListener('scroll', () => {
       const y = scrollY, d = y - ultimo;
@@ -459,7 +459,7 @@
   function carregarSons() {
     if (window.Sons || document.querySelector('script[src^="/js/modules/sons.js"]')) return;
     if (!document.querySelector('script[src*="board-ui.js"],script[src*="puzzles-motor.js"]')) return;
-    for (const src of ['/js/modules/sons.js?v=11', '/js/modules/promocao.js?v=2']) { const sc = document.createElement('script'); sc.src = src; document.head.appendChild(sc); }
+    for (const src of ['/js/modules/sons.js?v=12', '/js/modules/promocao.js?v=2']) { const sc = document.createElement('script'); sc.src = src; document.head.appendChild(sc); }
   }
 
   function carregarFeedback() {

@@ -94,6 +94,8 @@ window.Sons = (function () {
   let ultimo = 0;
   function tocar(tipo) {
     if (!ligado() || !SONS[tipo] || document.hidden) return;
+    // Antes do primeiro toque/clique o navegador não deixa tocar: nem cria o áudio (custava ~0,1 s na carga do celular).
+    if (!ctx && navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
     const agora = performance.now();
     if (agora - ultimo < 40) return;   // vários redesenhos do mesmo lance: um som só
     ultimo = agora;
