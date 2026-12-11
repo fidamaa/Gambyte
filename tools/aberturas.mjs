@@ -529,7 +529,7 @@ export const ABERTURAS = [
     },
   },
   {
-    id: 'caro-kann', nome: 'Defesa Caro-Kann', lado: 'b',
+    id: 'caro-kann', nome: 'Defesa Caro-Kann', lado: 'b', guia: 'defesa-caro-kann',
     resumo: 'O peão de c6 apoia ...d5. Clássica, Avanço, Panov e Troca.',
     linhas: [
       { id: 'classica', nome: 'Variante Clássica (Bf5)', lances: 'e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 Nf3 Nd7 h5 Bh7' },
