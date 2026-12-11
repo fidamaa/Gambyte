@@ -39,7 +39,7 @@ export const ABERTURAS = [
     },
   },
   {
-    id: 'espanhola', nome: 'Abertura Espanhola (Ruy Lopez)', lado: 'w',
+    id: 'espanhola', nome: 'Abertura Espanhola (Ruy Lopez)', lado: 'w', guia: 'abertura-espanhola',
     resumo: 'O bispo em b5 ataca o defensor de e5. Fechada, Marshall, Berlim, Aberta e Troca.',
     linhas: [
       { id: 'fechada', nome: 'Fechada, Variante Chigorin', lances: 'e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O h3 Na5 Bc2 c5 d4' },
