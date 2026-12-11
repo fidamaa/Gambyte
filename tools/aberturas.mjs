@@ -136,7 +136,7 @@ export const ABERTURAS = [
     },
   },
   {
-    id: 'londres', nome: 'Sistema Londres', lado: 'w',
+    id: 'londres', nome: 'Sistema Londres', lado: 'w', guia: 'sistema-londres',
     resumo: 'Bispo em f4 e a pirâmide c3, d4 e e3: o mesmo plano contra quase tudo.',
     linhas: [
       { id: 'contra-d5', nome: 'Contra ...d5 e ...c5', lances: 'd4 d5 Nf3 Nf6 Bf4 c5 e3 Nc6 Nbd2 e6 c3' },
