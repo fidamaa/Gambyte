@@ -204,6 +204,48 @@ const StockfishManager = (() => {
     }
   }
 
+  // ── Lite: baixa antes, sobe sem desistir ─────────────────────
+  // O prazo do worker contava o download dos 7 MB: na 4G lenta ele estourava
+  // no meio, caía para o completo (108 MB) e a análise ficava em "Preparando"
+  // até um F5. Agora o .wasm é baixado aqui (só para se a conexão ficar 15 s
+  // sem mandar nada) e entregue pronto ao worker, como o completo.
+  let liteUrl = null, liteBaixando = null;
+  function _baixarLite() {
+    if (liteUrl) return Promise.resolve(liteUrl);
+    if (!window.Blob || !URL.createObjectURL || !window.AbortController || !window.ReadableStream) return Promise.resolve(null);
+    return liteBaixando || (liteBaixando = (async () => {
+      const ctl = new AbortController();
+      let parado = setTimeout(() => ctl.abort(), 15000);
+      try {
+        const r = await fetch(LITE_FILE.replace(/\.js$/, '.wasm'), { signal: ctl.signal });
+        if (!r.ok || !r.body) throw new Error('HTTP ' + r.status);
+        const leitor = r.body.getReader(), partes = [];
+        for (;;) {
+          const { done, value } = await leitor.read();
+          clearTimeout(parado);
+          if (done) break;
+          partes.push(value);
+          parado = setTimeout(() => ctl.abort(), 15000);
+        }
+        const blob = new Blob(partes, { type: 'application/wasm' });
+        if (blob.size < 5000000) throw new Error('arquivo incompleto');
+        return (liteUrl = URL.createObjectURL(blob));
+      } catch (err) {
+        console.warn('[Stockfish] download do Lite falhou:', err.message);
+        return null;   // o worker tenta baixar do jeito dele
+      } finally { clearTimeout(parado); liteBaixando = null; }
+    })());
+  }
+  async function _urlLite() { const u = await _baixarLite(); return u ? LITE_FILE + '#' + encodeURIComponent(u) : LITE_FILE; }
+  // Nunca desiste: tenta de novo com espera crescente (até 15 s entre uma e outra).
+  async function _liteSempre() {
+    for (let tent = 0; ; tent++) {
+      if (tent) await _espera(Math.min(15000, 1500 * 2 ** (tent - 1)));
+      try { return await _startWorker(await _urlLite(), 30000); }
+      catch (err) { console.warn(`[Stockfish] Lite falhou (tentativa ${tent + 1}), tentando de novo:`, err.message); }
+    }
+  }
+
   async function _carregarCompleto() {
     if (fullLoading || slots.every(s => s.kind === 'full') && slots.length >= ALVO) return;
     // Quem pediu para economizar dados fica só com o Lite.
@@ -248,8 +290,18 @@ const StockfishManager = (() => {
     const forcado = param('motor') || (opts.soRapido ? 'lite' : null);
     if (forcado === 'lite') soLite = true;
     iniciado = true;
-    if (forcado === 'lite' || forcado === 'full') {
-      const url = forcado === 'lite' ? LITE_FILE : FULL_FILE + '#' + encodeURIComponent(await _urlWasmCompleto());
+    if (forcado === 'lite') {
+      _novoSlot(await _liteSempre(), 'lite');
+      // Um motor extra que não subiu (memória curta no celular) não pode
+      // derrubar o que já está pronto: segue com quantos houver.
+      for (let i = 1; i < ALVO; i++) {
+        try { _novoSlot(await _startWorker(await _urlLite(), 60000), 'lite'); }
+        catch (err) { console.warn(`[Stockfish] seguindo com ${slots.length} motor(es):`, err.message); break; }
+      }
+      return;
+    }
+    if (forcado === 'full') {
+      const url = FULL_FILE + '#' + encodeURIComponent(await _urlWasmCompleto());
       try {
         for (let i = 0; i < ALVO; i++) _novoSlot(await _startWorker(url, 60000), forcado);
       } catch (err) {
@@ -265,21 +317,11 @@ const StockfishManager = (() => {
     // Diagnóstico: ?atrasoLite=ms simula o motor rápido demorando.
     const atrasoLite = +(param('atrasoLite') || 0);
     if (atrasoLite) await new Promise(r => setTimeout(r, atrasoLite));
-    try {
-      let w;
-      // Uma falha passageira (rede piscou, aparelho ocupado) ganha uma segunda chance.
-      try { w = await _startWorker(LITE_FILE, 20000); }
-      catch (e1) { console.warn('[Stockfish] Lite falhou, tentando de novo:', e1.message); await _espera(1500); w = await _startWorker(LITE_FILE, 30000); }
-      _novoSlot(w, 'lite');
-    } catch (err) {
-      console.warn('[Stockfish] Lite falhou, carregando o completo:', err.message);
-      _novoSlot(await _startWorker(FULL_FILE + '#' + encodeURIComponent(await _urlWasmCompleto()), 120000), 'full');
-      return;
-    }
+    _novoSlot(await _liteSempre(), 'lite');
     // Segundo Lite (computador) logo em seguida; depois o completo.
     (async () => {
       for (let i = 1; i < ALVO; i++) {
-        try { _novoSlot(await _startWorker(LITE_FILE, 20000), 'lite'); } catch (e) { break; }
+        try { _novoSlot(await _startWorker(await _urlLite(), 30000), 'lite'); } catch (e) { break; }
       }
       _carregarCompleto();
     })();
@@ -379,38 +421,25 @@ const StockfishManager = (() => {
   // entre uma busca e outra, como na abertura da página. Caiu duas vezes:
   // fica no Lite (provável falta de memória no aparelho).
   async function _reviver(slot, kind) {
-    for (let tent = 0; tent < 4; tent++) {
-      if (tent) await _espera(1000 * 2 ** tent);
-      if (!slots.includes(slot)) return;           // terminate() no meio
-      try {
-        const w = await _startWorker(LITE_FILE, 30000);
-        if (!slots.includes(slot)) { w.terminate(); return; }
-        slot.w = w; slot.kind = 'lite'; slot.elo = 0;
-        slot.morto = false; slot.busy = false; slot.item = null; slot.parouEm = 0;
-        _ligar(slot);
-        console.log('[Stockfish] motor recarregado');
-        _esconderFalha();
-        _avisar();
-        _runNext();
-        if (kind === 'full' && !soLite && quedasCompleto < 2) { fullFailed = false; _carregarCompleto(); }
-        return;
-      } catch (err) {
-        console.warn(`[Stockfish] recarregar falhou (tentativa ${tent + 1}):`, err.message);
-      }
-    }
-    // Não voltou: tira o slot. Se não sobrou motor nenhum, ninguém fica esperando.
-    const i = slots.indexOf(slot);
-    if (i >= 0) slots.splice(i, 1);
-    if (!slots.length) { desistiu = true; _esvaziarFila(); _mostrarFalha(); }
-    else _runNext();
+    await _espera(1000);
+    if (!slots.includes(slot)) return;           // terminate() no meio
+    const w = await _liteSempre();               // não desiste: a fila espera o motor voltar
+    if (!slots.includes(slot)) { w.terminate(); return; }
+    slot.w = w; slot.kind = 'lite'; slot.elo = 0;
+    slot.morto = false; slot.busy = false; slot.item = null; slot.parouEm = 0;
+    _ligar(slot);
+    console.log('[Stockfish] motor recarregado');
+    _esconderFalha();
     _avisar();
+    _runNext();
+    if (kind === 'full' && !soLite && quedasCompleto < 2) { fullFailed = false; _carregarCompleto(); }
   }
 
   // Sem motor nenhum (init falhou de vez, ou a recuperação desistiu) e
   // alguém pediu uma busca: tenta subir um Lite de novo.
   function _garantirMotor() {
     if (garantindo || slots.length || iniciando) return;
-    garantindo = _startWorker(LITE_FILE, 30000)
+    garantindo = _liteSempre()
       .then(w => { desistiu = false; _esconderFalha(); _novoSlot(w, 'lite'); })
       .catch(err => { console.warn('[Stockfish] sem motor:', err.message); desistiu = true; _esvaziarFila(); _mostrarFalha(); })
       .finally(() => { garantindo = null; });
@@ -612,7 +641,7 @@ const StockfishManager = (() => {
   function analyzePosition(fen, depth, multiPV = 3, movesUCI = [], onUpdate = null, opts = {}) {
     return new Promise((resolve) => {
       if (!slots.length && iniciado) _garantirMotor();
-      if (!slots.length && !garantindo) {
+      if (!slots.length && !garantindo && !iniciando) {   // motor subindo: a busca entra na fila e espera
         console.warn('[Stockfish] Worker não disponível, retornando eval 0');
         resolve({ evals: [0], mateNs: [null], pvLines: [null], bestMove: null });
         return;
@@ -652,7 +681,7 @@ const StockfishManager = (() => {
   function analyzeLive(fen, depth, onUpdate, opts = {}) {
     return new Promise((resolve) => {
       if (!slots.length && iniciado) _garantirMotor();
-      if (!slots.length && !garantindo) { resolve(null); return; }
+      if (!slots.length && !garantindo && !iniciando) { resolve(null); return; }
       analysisQueue = analysisQueue.filter(it => {
         if (!it.live) return true;
         it.resolve({ evals: [null], mateNs: [null], pvLines: [null], bestMove: null, cancelled: true });
