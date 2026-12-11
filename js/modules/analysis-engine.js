@@ -549,7 +549,10 @@ const AnalysisEngine = (() => {
       const toRefine = candidates.filter(c => {
         const mm = movesData[c.index];
         if (conferir) return mm._saltou;
-        return !mm.isBook && !(mm._stable && depth > PHASE1_DEPTH);
+        // Erro grave sempre passa pela confirmação, mesmo estável: a 8 e a 12
+        // às vezes deixam de ver o mesmo lance. A profunda do Pro (até 40 s
+        // por busca) continua só para os instáveis.
+        return !mm.isBook && (!mm._stable || (mm._grave && !deep));
       });
       const passInfo = { pass, passCount: passadas.length, etapas: PHASE2_DEPTHS.length + 1, passStart: Date.now(), deep, conferir };
 
@@ -677,6 +680,7 @@ const AnalysisEngine = (() => {
         const salto = Math.abs((NIVEL_ROTULO[newCls] ?? 0) - (NIVEL_ROTULO[m.classification] ?? 0));
         m._stable = isStable && salto <= 1;
         m._saltou = pass > 0 && salto > 1;
+        m._grave = NIVEL_ROTULO[newCls] >= 4;
 
         if (newCls !== m.classification) {
           m.classification = newCls;
