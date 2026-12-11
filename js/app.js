@@ -167,7 +167,7 @@ const App = (() => {
   // Análise guardada: a mesma partida reaberta neste aparelho mostra o
   // mesmo resultado, sem refazer (o motor tem trava de tempo por lance e
   // não chega sempre à mesma profundidade). "Analisar de novo" refaz.
-  const GUARDA_KEY = 'gambyte_analises_v1', GUARDA_MAX = 12;
+  const GUARDA_KEY = 'gambyte_analises_v2', GUARDA_MAX = 12;
   function lerGuardadas() {
     try { const v = JSON.parse(localStorage.getItem(GUARDA_KEY) || '[]'); return Array.isArray(v) ? v : []; }
     catch (e) { return []; }

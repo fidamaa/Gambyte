@@ -958,6 +958,9 @@ const UIController = (() => {
     }
   }
 
+  // O completo assumiu no meio e a análise recomeçou com ele: a barra segue
+  // de onde estava, em vez de voltar para o começo.
+  let _barra = 0, _barraBase = 0;
   function updateProgress(data) {
     const { phase, done, total, depth, liveDepth, deep } = data;
     // Fração concluída nesta passada; dentro de um lance da passada
@@ -974,15 +977,18 @@ const UIController = (() => {
       const n = data.passCount || 1, k = data.pass || 0;
       pct = 35 + 65 * (k + frac) / n;
     }
+    if (!data.completo) _barraBase = 0;
+    else if (phase === 1 && !done) _barraBase = _barra;
+    _barra = pct = _barraBase + (100 - _barraBase) * pct / 100;
     els.progressFill.style.width = pct.toFixed(1) + '%';
     _avisar('gambyte:progresso', { phase, depth, deep: !!deep });
     // "Etapa N de M" com o nome da etapa: a leitura rápida e uma por passada.
-    const nEtapas = (data.passCount || 0) + 1;
+    const nEtapas = data.etapas || 1;
     const nAgora = phase === 1 ? 1 : Math.min(nEtapas, (data.pass || 0) + 2);
     const nome = phase === 1 ? 'Leitura rápida de todos os lances'
-      : deep ? 'Análise profunda dos lances difíceis'
+      : data.conferir ? 'Conferência dos lances que mudaram' : deep ? 'Análise profunda dos lances difíceis'
       : (data.pass || 0) === 0 ? 'Revisão dos lances' : 'Confirmação dos lances';
-    els.progressTitle.textContent = phase === 1 && !data.passCount
+    els.progressTitle.textContent = data.completo ? `Motor completo · ${nome}` : phase === 1 && !data.passCount
       ? `Etapa 1 · ${nome}` : `Etapa ${nAgora} de ${nEtapas} · ${nome}`;
     els.progressDepth.textContent = liveDepth ? `profundidade ${liveDepth} de ${depth}` : `profundidade ${depth}`;
     els.progressMoves.textContent = phase === 1

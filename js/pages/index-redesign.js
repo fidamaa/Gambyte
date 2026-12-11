@@ -328,7 +328,9 @@
       cont.querySelector('.progress-header')?.after(box);
     }
     const lista = etapasDe();
-    const atual = d.phase === 1 ? 0 : Math.max(0, lista.findIndex(x => x[0] >= d.depth));
+    // a conferência (22) vem depois da última etapa: fica nela
+    const k = lista.findIndex(x => x[0] >= d.depth);
+    const atual = d.phase === 1 ? 0 : k < 0 ? lista.length - 1 : k;
     box.innerHTML = lista.map((x, i) => `<span class="etapa${i < atual ? ' feita' : i === atual ? ' agora' : ''}"${i === atual ? ' aria-current="step"' : ''}><b>${i < atual ? '✓' : i + 1}</b><span>${x[1]}</span></span>`).join('<i aria-hidden="true"></i>');
   });
 

@@ -32,6 +32,12 @@ const AnalysisEngine = (() => {
   // e seguravam a análise inteira. Com a trava, elas param um pouco antes
   // (a profundidade alcançada fica registrada) e a análise termina antes.
   const MOVETIME_POR_PROF = { 16: 450, 18: 1800 };
+  // Conferência (análise comum): o lance cujo rótulo deu um salto grande na
+  // última passada ganha mais uma busca, de 1 linha, que desempata. Com 3
+  // linhas e a trava de 450 ms a última passada às vezes perdia o lance que
+  // a anterior já tinha achado (Ópera, 15. Bxd7+: +8 na 12, "gafe" na 16).
+  // Medido: com 1 linha o motor o acha sempre a partir de 1 s.
+  const CONFERIR_DEPTH = 22, CONFERIR_MOVETIME = 2000;
 
   // Nota do lance jogado pela MESMA busca do melhor lance: se o lance
   // jogado está entre as linhas do motor (MultiPV), a avaliação dele vem
@@ -257,7 +263,13 @@ const AnalysisEngine = (() => {
   /**
    * Main analysis entry point
    */
-  async function analyze(parsedGame) {
+  // Todo número do resultado final sai de um motor só: se o completo assumir
+  // no meio, a análise recomeça com ele. Entrando direto na profundidade 16,
+  // sem ter passado pela 8 e pela 12, ele errava mais (Ópera, 15. Bxd7+
+  // virava gafe em 3 de 6 análises com troca, e em 0 de 6 só com o completo).
+  // recomeco: { mudo } na chamada que refaz. mudo = os lances já tinham
+  // rótulo: a tela fica com eles até o resultado novo ficar pronto.
+  async function analyze(parsedGame, recomeco = null) {
     aborted = false;
     StockfishManager.descartarFundo();
     StockfishManager.segurarTroca(false);
@@ -283,14 +295,24 @@ const AnalysisEngine = (() => {
       isCheckmate: false      // FIX 5: lance final de xeque-mate
     }));
 
+    const mudo = !!(recomeco && recomeco.mudo);
+    const progresso = d => { if (onProgress) onProgress(recomeco ? { ...d, completo: true, movesData: mudo ? undefined : d.movesData } : d); };
+    const atualizou = m => { if (onMoveUpdate && !mudo) onMoveUpdate(m, [...movesData]); };
+    let usouRapido = false;
+    const trocou = (...res) => {
+      if (res.some(r => r.motor === 'lite')) usouRapido = true;
+      return usouRapido && StockfishManager.getEngineInfo().kind === 'full';
+    };
+    const recomecar = () => analyze(parsedGame, { mudo: mudo || movesData.every(m => m.classification) });
+
     // Positional cache: fen -> analysis result
     const cache = new Map();
 
     // O cache guarda a PROMESSA da busca: assim as posições de uma passada
     // podem ser adiantadas para a fila de uma vez (vários motores trabalham
     // em paralelo) e o laço só espera cada uma na sua vez.
-    function getAnalysis(fen, depth, fundo = false, sufixo = '') {
-      const key = `${fen}@${depth}${sufixo}`;
+    function getAnalysis(fen, depth, fundo = false) {
+      const key = `${fen}@${depth}`;
       if (cache.has(key)) return cache.get(key);
       const mt = MOVETIME_POR_PROF[depth] || 0;
       const p = StockfishManager.analyzePosition(fen, depth, MULTIPV, [], null,
@@ -299,17 +321,17 @@ const AnalysisEngine = (() => {
       return p;
     }
     // Adianta para a fila todas as posições dos lances indicados.
-    function adiantar(indices, depth, sufixo = '') {
-      for (const i of indices) { getAnalysis(fensBefore[i], depth, true, sufixo); getAnalysis(fensAfter[i], depth, true, sufixo); }
+    function adiantar(indices, depth) {
+      for (const i of indices) { getAnalysis(fensBefore[i], depth, true); getAnalysis(fensAfter[i], depth, true); }
     }
 
     // Busca da passada final da Análise Profunda: 1 linha, trava de tempo
     // e atualização ao vivo da profundidade alcançada.
-    function getDeepAnalysis(fen, depth, onLive, sufixo = '') {
-      const key = `${fen}@${depth}#deep${sufixo}`;
+    function getDeepAnalysis(fen, depth, onLive, movetime = DEEP_MOVETIME) {
+      const key = `${fen}@${depth}#deep`;
       if (cache.has(key)) return cache.get(key);
       const p = StockfishManager.analyzePosition(fen, depth, DEEP_MULTIPV, [],
-        onLive ? (u => onLive(u.depth)) : null, { movetime: DEEP_MOVETIME });
+        onLive ? (u => onLive(u.depth)) : null, { movetime });
       cache.set(key, p);
       return p;
     }
@@ -330,7 +352,7 @@ const AnalysisEngine = (() => {
     };
 
     // --- PHASE 1 ---
-    if (onProgress) onProgress({ phase: 1, done: 0, total, depth: PHASE1_DEPTH });
+    progresso({ phase: 1, done: 0, total, depth: PHASE1_DEPTH });
 
     let brilliantsUsed = 0;
     adiantar([...Array(total).keys()], PHASE1_DEPTH);
@@ -371,6 +393,7 @@ const AnalysisEngine = (() => {
       const afterResult  = await getAnalysis(fenAfter,  PHASE1_DEPTH);
       movesData[i]._motor = beforeResult.motor === 'lite' || afterResult.motor === 'lite' ? 'lite' : 'full';
       if (dead()) return;
+      if (trocou(beforeResult, afterResult)) return recomecar();
 
       // evalBefore e bestEval: perspectiva do lado a mover (positivo = bom para quem joga)
       // evalAfter: Stockfish retorna da perspectiva do OPONENTE após o lance
@@ -487,7 +510,7 @@ const AnalysisEngine = (() => {
         movesData[i].classification = 'book';
       }
 
-      if (onProgress) onProgress({
+      progresso({
         phase: 1,
         done: i + 1,
         total,
@@ -495,7 +518,7 @@ const AnalysisEngine = (() => {
         movesData: [...movesData]
       });
 
-      if (onMoveUpdate) onMoveUpdate(movesData[i], [...movesData]);
+      atualizou(movesData[i]);
     }
 
     // --- PHASE 2: Refinement ---
@@ -512,27 +535,26 @@ const AnalysisEngine = (() => {
 
     const isProMode = document.getElementById('pro-deep-toggle')?.checked ?? false;
     const PHASE2_DEPTHS = isProMode ? PHASE2_DEPTHS_PRO : PHASE2_DEPTHS_FREE;
-    // O motor completo manda: se ele ficou pronto no meio da análise, os
-    // lances cujo resultado final saiu do motor rápido são refeitos com o
-    // completo numa passada extra (refazer), na profundidade final.
-    const passadas = PHASE2_DEPTHS.map((d, pass) => ({ pass, depth: d, refazer: null }));
-    for (let k = 0; k < passadas.length; k++) {
-      const { pass, depth, refazer } = passadas[k];
-      const sufixo = refazer ? '#completo' : '';
+    // No Pro, a passada profunda já faz o papel da conferência.
+    const passadas = isProMode ? PHASE2_DEPTHS : [...PHASE2_DEPTHS, CONFERIR_DEPTH];
+    for (let pass = 0; pass < passadas.length; pass++) {
+      const depth = passadas[pass];
+      const conferir = pass === PHASE2_DEPTHS.length;
       if (dead()) return;
-      const deep = isProMode && pass === PHASE2_DEPTHS.length - 1;
+      const deep = conferir || (isProMode && pass === PHASE2_DEPTHS.length - 1);
       const prevDepth = pass > 0 ? PHASE2_DEPTHS[pass - 1] : PHASE1_DEPTH;
       // Só entram na conta os lances que serão de fato recalculados nesta
       // profundidade (os estáveis são pulados) — assim a barra e o tempo
       // restante refletem o trabalho real.
-      const toRefine = refazer ? candidates.filter(c => refazer.has(c.index)) : candidates.filter(c => {
+      const toRefine = candidates.filter(c => {
         const mm = movesData[c.index];
+        if (conferir) return mm._saltou;
         return !mm.isBook && !(mm._stable && depth > PHASE1_DEPTH);
       });
-      const passInfo = { pass, passCount: PHASE2_DEPTHS.length, passStart: Date.now(), deep };
+      const passInfo = { pass, passCount: passadas.length, etapas: PHASE2_DEPTHS.length + 1, passStart: Date.now(), deep, conferir };
 
-      if (onProgress) onProgress({ phase: 2, done: 0, total: toRefine.length, depth, ...passInfo });
-      if (!deep) adiantar(toRefine.map(c => c.index), depth, sufixo);
+      progresso({ phase: 2, done: 0, total: toRefine.length, depth, ...passInfo });
+      if (!deep) adiantar(toRefine.map(c => c.index), depth);
 
       for (let ci = 0; ci < toRefine.length; ci++) {
         if (dead()) return;
@@ -542,7 +564,7 @@ const AnalysisEngine = (() => {
         let lastLive = 0, half = 0;
         const onLive = deep && onProgress ? (d) => {
           if (dead()) return;
-          if (d > lastLive) { lastLive = d; onProgress({ phase: 2, done: ci, total: toRefine.length, depth, ...passInfo, liveDepth: d, liveHalf: half }); }
+          if (d > lastLive) { lastLive = d; progresso({ phase: 2, done: ci, total: toRefine.length, depth, ...passInfo, liveDepth: d, liveHalf: half }); }
         } : null;
 
         const fenBefore = fensBefore[i];
@@ -553,20 +575,21 @@ const AnalysisEngine = (() => {
 
         let bRes, aRes;
         if (deep) {
-          bRes = await getDeepAnalysis(fenBefore, depth, onLive, sufixo);
+          bRes = await getDeepAnalysis(fenBefore, depth, onLive, conferir ? CONFERIR_MOVETIME : undefined);
           lastLive = 0; half = 1;
-          aRes = await getDeepAnalysis(fenAfter, depth, onLive, sufixo);
+          aRes = await getDeepAnalysis(fenAfter, depth, onLive, conferir ? CONFERIR_MOVETIME : undefined);
         } else {
-          bRes = await getAnalysis(fenBefore, depth, false, sufixo);
-          aRes = await getAnalysis(fenAfter,  depth, false, sufixo);
+          bRes = await getAnalysis(fenBefore, depth);
+          aRes = await getAnalysis(fenAfter,  depth);
         }
         m._motor = bRes.motor === 'lite' || aRes.motor === 'lite' ? 'lite' : 'full';
         if (dead()) return;
+        if (trocou(bRes, aRes)) return recomecar();
         // Na passada profunda, as 3 linhas (lance único, peça pendurada)
         // vêm da passada anterior, que ainda usou MultiPV 3.
         const aResLines = deep ? ((await cache.get(`${fenAfter}@${prevDepth}`)) || aRes) : aRes;
         m.depthReached = Math.min(bRes.reachedDepth ?? depth, aRes.reachedDepth ?? depth);
-        if (deep) m._deepRefined = true;
+        if (deep && !conferir) m._deepRefined = true;
 
         const newBestEval  = bRes.evals[0] ?? m.bestEval;
         const newEvalAfter = aRes.evals[0] ?? m.evalAfter;
@@ -653,14 +676,15 @@ const AnalysisEngine = (() => {
         const NIVEL_ROTULO = { book: 0, brilliant: 0, great: 0, 'best-move': 0, excellent: 1, good: 2, inaccuracy: 3, mistake: 4, miss: 4, blunder: 5 };
         const salto = Math.abs((NIVEL_ROTULO[newCls] ?? 0) - (NIVEL_ROTULO[m.classification] ?? 0));
         m._stable = isStable && salto <= 1;
+        m._saltou = pass > 0 && salto > 1;
 
         if (newCls !== m.classification) {
           m.classification = newCls;
           if (newCls === 'brilliant') brilliantsUsed++;
-          if (onMoveUpdate) onMoveUpdate(m, [...movesData]);
+          atualizou(m);
         }
 
-        if (onProgress) onProgress({
+        progresso({
           phase: 2,
           done: ci + 1,
           total: toRefine.length,
@@ -673,7 +697,7 @@ const AnalysisEngine = (() => {
       // ── Dispara evento explícito ao concluir cada depth ──────────
       // Isso garante que o trigger de insights progressivos funcione
       // mesmo quando muitos lances foram pulados por estabilidade.
-      if (onProgress) onProgress({
+      progresso({
         phase: 2,
         done: toRefine.length,
         total: toRefine.length,
@@ -682,17 +706,11 @@ const AnalysisEngine = (() => {
         depthComplete: true,          // ← sinaliza fim de depth
         movesData: [...movesData]
       });
-
-      // Fim da última passada com o completo já em uso: refaz com ele o que
-      // ainda tem resultado do motor rápido.
-      if (!refazer && pass === PHASE2_DEPTHS.length - 1 && StockfishManager.getEngineInfo().kind === 'full') {
-        const doRapido = new Set(candidates.filter(c => movesData[c.index]._motor === 'lite').map(c => c.index));
-        if (doRapido.size) passadas.push({ pass, depth, refazer: doRapido });
-      }
     }
 
     StockfishManager.segurarTroca(false);
     if (dead()) return;
+    if (trocou()) return recomecar();
     if (onComplete) onComplete([...movesData]);
   }
 
