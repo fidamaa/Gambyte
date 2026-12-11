@@ -172,6 +172,13 @@ const App = (() => {
     try { const v = JSON.parse(localStorage.getItem(GUARDA_KEY) || '[]'); return Array.isArray(v) ? v : []; }
     catch (e) { return []; }
   }
+  // Na primeira visita o motor rápido dá lugar ao completo no meio da
+  // análise; a mistura pode inventar uma gafe, então não é reaproveitada.
+  // Feita só no rápido, vale enquanto o completo não estiver em uso.
+  function serve(moves, motorAtual) {
+    const tem = k => moves.some(m => m._motor === k);
+    return !tem('lite') || (!tem('full') && motorAtual !== 'full');
+  }
   function guardar(chave, moves) {
     let l = [{ chave, moves }, ...lerGuardadas().filter(x => x.chave !== chave)].slice(0, GUARDA_MAX);
     // armazenamento cheio: larga as mais antigas até caber
@@ -231,7 +238,7 @@ const App = (() => {
     const chave = (deepMode ? 'p:' : 'n:') + parsedGame.moves.join(' ');
     const btnDeNovo = document.getElementById('btn-reanalisar');
     if (btnDeNovo) btnDeNovo.hidden = true;
-    const guardada = forcar !== true && lerGuardadas().find(x => x.chave === chave);
+    const guardada = forcar !== true && lerGuardadas().find(x => x.chave === chave && serve(x.moves, StockfishManager.getEngineInfo().kind));
     if (guardada) {
       marcar('guardada', parsedGame.moves.length + ' meios-lances');
       concluir(parsedGame, guardada.moves, pgn, deepMode, true);
