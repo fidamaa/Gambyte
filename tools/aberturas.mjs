@@ -556,7 +556,7 @@ export const ABERTURAS = [
     },
   },
   {
-    id: 'francesa', nome: 'Defesa Francesa', lado: 'b',
+    id: 'francesa', nome: 'Defesa Francesa', lado: 'b', guia: 'defesa-francesa',
     resumo: 'O peão de e6 apoia ...d5. Avanço, Winawer, Clássica, Tarrasch e Troca.',
     linhas: [
       { id: 'avanco', nome: 'Variante do Avanço', lances: 'e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6 Bd3 cxd4 cxd4 Bd7' },
