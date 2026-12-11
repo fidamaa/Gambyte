@@ -164,7 +164,23 @@ const App = (() => {
     });
   }
 
-  async function runAnalysis() {
+  // Análise guardada: a mesma partida reaberta neste aparelho mostra o
+  // mesmo resultado, sem refazer (o motor tem trava de tempo por lance e
+  // não chega sempre à mesma profundidade). "Analisar de novo" refaz.
+  const GUARDA_KEY = 'gambyte_analises_v1', GUARDA_MAX = 12;
+  function lerGuardadas() {
+    try { const v = JSON.parse(localStorage.getItem(GUARDA_KEY) || '[]'); return Array.isArray(v) ? v : []; }
+    catch (e) { return []; }
+  }
+  function guardar(chave, moves) {
+    let l = [{ chave, moves }, ...lerGuardadas().filter(x => x.chave !== chave)].slice(0, GUARDA_MAX);
+    // armazenamento cheio: larga as mais antigas até caber
+    while (l.length) {
+      try { localStorage.setItem(GUARDA_KEY, JSON.stringify(l)); return; } catch (e) { l = l.slice(0, -1); }
+    }
+  }
+
+  async function runAnalysis(forcar) {
     const pgn = document.getElementById('pgn-input').value.trim();
     if (!pgn) { UIController.showError('Cole um PGN válido antes de analisar.'); return; }
 
@@ -212,6 +228,16 @@ const App = (() => {
     // Recursos de exportação do Pro e histórico local usam o resultado pronto.
     ProTools.setGame(parsedGame);
     const deepMode = document.getElementById('pro-deep-toggle')?.checked ?? false;
+    const chave = (deepMode ? 'p:' : 'n:') + parsedGame.moves.join(' ');
+    const btnDeNovo = document.getElementById('btn-reanalisar');
+    if (btnDeNovo) btnDeNovo.hidden = true;
+    const guardada = forcar !== true && lerGuardadas().find(x => x.chave === chave);
+    if (guardada) {
+      marcar('guardada', parsedGame.moves.length + ' meios-lances');
+      concluir(parsedGame, guardada.moves, pgn, deepMode, true);
+      if (btnDeNovo) btnDeNovo.hidden = false;
+      return;
+    }
 
     marcar('inicio', parsedGame.moves.length + ' meios-lances');
     AnalysisEngine.setCallbacks({
@@ -242,33 +268,8 @@ const App = (() => {
       },
       onComplete(allMoves) {
         marcar('fim', allMoves.length + ' lances');
-        diag.ultimaEtapa = 'concluída';
-        currentMovesData = allMoves;
-        // Attach movesData to parsedGame so renderBoardAtMove can access per-move data
-        if (parsedGame) parsedGame.movesData = allMoves;
-        UIController.updatePlayerStats(allMoves);
-        UIController.updateChart(allMoves);
-        UIController.setAnalyzing(false);
-        analyzing = false;
-        for (const m of allMoves) UIController.updateMoveElement(m);
-        document.getElementById('progress-fill').style.width = '100%';
-        document.getElementById('progress-title').textContent = 'Análise concluída';
-        document.getElementById('progress-container').classList.remove('visible');
-        UIController.refreshLive();
-        // ── INSIGHTS FINAIS (sempre atualiza ao completar) ──
-        InsightsUI.renderGlobalInsights(allMoves, /*isPartial=*/false);
-        ProTools.markComplete(deepMode ? 22 : 16);
-        if (deepMode) {
-          const revisados = allMoves.filter(m => m._deepRefined && !m.isCheckmate);
-          const completos = revisados.filter(m => (m.depthReached || 0) >= 22).length;
-          AuthUI.showToast(revisados.length
-            ? `Análise Profunda concluída: ${completos} de ${revisados.length} lances revisados chegaram à profundidade 22.`
-            : 'Análise Profunda concluída: as avaliações já estavam estáveis antes da profundidade 22.', 'success');
-        }
-        GameHistory.save(parsedGame, allMoves, pgn);
-        // DNA geral: resumo compacto da partida, só neste aparelho.
-        try { if (typeof PlayerDNA !== 'undefined') PlayerDNA.registrar(parsedGame, allMoves); } catch (e) { console.warn('DNA', e); }
-        window.dispatchEvent(new CustomEvent('gambyte:analise-concluida'));
+        guardar(chave, allMoves);
+        concluir(parsedGame, allMoves, pgn, deepMode, false);
       }
     });
 
@@ -280,6 +281,37 @@ const App = (() => {
       UIController.setAnalyzing(false);
       analyzing = false;
     }
+  }
+
+  // Fim da análise, feita agora ou guardada: mostra o resultado completo.
+  function concluir(parsedGame, allMoves, pgn, deepMode, daGuarda) {
+    diag.ultimaEtapa = 'concluída';
+    currentMovesData = allMoves;
+    // Attach movesData to parsedGame so renderBoardAtMove can access per-move data
+    if (parsedGame) parsedGame.movesData = allMoves;
+    UIController.updatePlayerStats(allMoves);
+    UIController.updateChart(allMoves);
+    UIController.setAnalyzing(false);
+    analyzing = false;
+    for (const m of allMoves) UIController.updateMoveElement(m);
+    document.getElementById('progress-fill').style.width = '100%';
+    document.getElementById('progress-title').textContent = 'Análise concluída';
+    document.getElementById('progress-container').classList.remove('visible');
+    UIController.refreshLive();
+    // ── INSIGHTS FINAIS (sempre atualiza ao completar) ──
+    InsightsUI.renderGlobalInsights(allMoves, /*isPartial=*/false);
+    ProTools.markComplete(deepMode ? 22 : 16);
+    if (deepMode && !daGuarda) {
+      const revisados = allMoves.filter(m => m._deepRefined && !m.isCheckmate);
+      const completos = revisados.filter(m => (m.depthReached || 0) >= 22).length;
+      AuthUI.showToast(revisados.length
+        ? `Análise Profunda concluída: ${completos} de ${revisados.length} lances revisados chegaram à profundidade 22.`
+        : 'Análise Profunda concluída: as avaliações já estavam estáveis antes da profundidade 22.', 'success');
+    }
+    GameHistory.save(parsedGame, allMoves, pgn);
+    // DNA geral: resumo compacto da partida, só neste aparelho.
+    try { if (typeof PlayerDNA !== 'undefined') PlayerDNA.registrar(parsedGame, allMoves); } catch (e) { console.warn('DNA', e); }
+    window.dispatchEvent(new CustomEvent('gambyte:analise-concluida'));
   }
 
   // A coluna do meio (classificações + lances) termina exatamente onde
@@ -316,7 +348,8 @@ const App = (() => {
     setupAlinhamento();
     initStockfish();
 
-    document.getElementById('btn-analyze').addEventListener('click', runAnalysis);
+    document.getElementById('btn-analyze').addEventListener('click', () => runAnalysis());
+    document.getElementById('btn-reanalisar')?.addEventListener('click', () => runAnalysis(true));
     document.getElementById('pgn-input').addEventListener('keydown', e => {
       if (e.ctrlKey && e.key === 'Enter') runAnalysis();
     });
