@@ -1,0 +1,51 @@
+<!--meta {"titulo":"Mates básicos: como dar mate com a dama, com uma torre e com duas torres","descricao":"A técnica para dar mate no rei sozinho com dama, com torre ou com duas torres, sem deixar a vitória virar empate por afogamento.","categoria":"finais","ordem":31,"relacionados":["padroes-de-mate","finais-de-rei-e-peao","finais-de-torre"]}-->
+<p>Toda partida ganha por vantagem de material termina do mesmo jeito: o adversário fica só com o rei, e você precisa dar o mate. Parece a parte fácil, mas é nela que muita vitória vira empate. O rei sozinho foge para o centro, os lances passam, a regra dos 50 lances se aproxima, e um descuido deixa o rei adversário <strong>afogado</strong>: sem nenhum lance legal e sem estar em xeque. Afogamento é empate.</p>
+<p>Este guia mostra os três mates que todo jogador precisa saber de cor: com <strong>duas torres</strong>, com a <strong>dama</strong> e com <strong>uma torre</strong>. Os três seguem a mesma ideia: primeiro tirar casas do rei até ele chegar à borda do tabuleiro, depois dar o xeque que não tem saída.</p>
+
+<h2 id="duas-torres">Duas torres: a escadinha</h2>
+<p>É o mais simples e não precisa do seu rei. As torres andam como degraus: <strong>uma corta uma fileira, a outra dá xeque na fileira seguinte</strong>, e o rei adversário é empurrado uma fileira por vez até a borda.</p>
+[[tab fen="8/8/8/8/5k2/8/R7/1R5K w - -" lances="1. Ra3 Ke4 2. Rb4+ Kd5 3. Ra5+ Kc6 4. Rh4 Kd6 5. Rh6+ Ke7 6. Ra7+ Kf8 7. Rh8#" mostra="antes" leg="As torres se revezam: uma segura a fileira, a outra dá xeque na de cima. Use as setas para ver os lances."]]
+<p>O primeiro lance, 1. Ra3, não dá xeque: ele só proíbe a terceira fileira. Depois disso cada xeque empurra o rei uma fileira para cima: 2. Rb4+ tira a quarta, 3. Ra5+ tira a quinta. Com o rei preto já perto das torres, em c6, o degrau seguinte, Rb6+, perderia a torre, porque o rei captura. Por isso vem 4. Rh4: a torre vai para o lado oposto do tabuleiro, longe do rei, e a escadinha continua com 5. Rh6+ e 6. Ra7+. Na oitava fileira, 7. Rh8# é mate: a sétima fileira está fechada pela outra torre.</p>
+<div class="ap-dica"><strong>A regra das torres longe</strong><p>Sempre que o rei adversário encostar numa torre, não a defenda com a outra: leve-a para a outra ponta da mesma fileira. Torre longe do rei não pode ser atacada, e a escadinha segue sem perder tempo.</p></div>
+
+<h2 id="dama">Dama: o salto de cavalo</h2>
+<p>A dama sozinha não dá mate em um rei no meio do tabuleiro: ela precisa da ajuda do seu rei no fim. O trabalho tem duas fases. Na primeira, a dama empurra o rei até a borda. Na segunda, o seu rei se aproxima e o mate sai.</p>
+<p>Para a primeira fase existe um método fácil de lembrar: <strong>coloque a dama a um salto de cavalo do rei adversário</strong> e, a cada lance dele, mova a dama de novo para a casa a um salto de cavalo. Nessa distância a dama tira do rei quase todas as casas, sem dar xeque e sem ficar ao alcance dele. O rei vai sendo espremido contra a borda sozinho.</p>
+[[tab fen="8/8/8/3k4/8/8/8/Q5K1 w - -" lances="1. Qf6 Ke4 2. Qd6 Kf5 3. Qe7 Kf4 4. Qe6 Kg5 5. Qf7 Kg4 6. Qf6 Kh5 7. Qg7 Kh4 8. Qg6 Kh3" mostra="antes" leg="A dama acompanha o rei sempre a um salto de cavalo. Em oito lances ele está preso na coluna h."]]
+<p>Repare que em quase todos os lances o rei preto tem só três casas para ir. Depois de 7. Qg7 ele tem uma casa só, e depois de 8. Qg6 também. Agora entra a segunda fase, e é aqui que mora o perigo.</p>
+
+<h2 id="afogamento">A armadilha do afogamento</h2>
+<p>Com o rei preto em h3 e a dama em g6, o lance que parece natural é continuar com o salto de cavalo: 1. Qg5. Mas aí o rei não tem mais casa nenhuma, e não está em xeque.</p>
+[[tab fen="8/8/6Q1/8/8/7k/8/6K1 w - -" lances="1. Qg5" leg="Depois de 1. Qg5 as pretas não têm lance legal e não estão em xeque: é afogamento, empate."]]
+<p>O rei branco em g1 cobre g2 e h2, e a dama em g5 cobre g4, h4 e g3. Todas as casas em volta de h3 estão proibidas. É empate imediato. A regra que evita isso é simples: <strong>quando o rei adversário já está na borda com uma ou duas casas, pare de apertar com a dama e traga o seu rei</strong>. Antes de cada lance, conte as casas que sobram para ele. Se a resposta for zero e não houver xeque, procure outro lance.</p>
+<p>O jeito certo é aproximar o rei branco e deixar o preto andando entre as duas casas que restam:</p>
+[[tab fen="8/8/6Q1/8/8/7k/8/6K1 w - -" lances="1. Kf2 Kh4 2. Kf3 Kh3 3. Qh5#" mostra="antes" leg="O rei branco sobe, o preto fica indo e voltando entre h3 e h4, e a dama dá o mate apoiada."]]
+<p>Se depois de 1. Kf2 as pretas jogarem 1...Kh2, o mate é na hora: [[l fen="8/8/6Q1/8/8/7k/8/6K1 w - -" 1. Kf2 Kh2 2. Qg2#]], com a dama protegida pelo rei.</p>
+<p>O mesmo acidente aparece com o rei preto no canto. Neste exemplo as brancas trazem o rei para perto e, no último passo, caem no afogamento:</p>
+[[tab fen="1k6/8/2Q5/2K5/8/8/8/8 w - -" lances="1. Kb6" leg="Com o rei preto em b8, a dama já cobre a8, b7, c7 e c8. 1. Kb6 tira a última casa livre, a7. Sem xeque e sem lance: empate."]]
+<p>A correção é gastar um lance com a dama, mudando de quem é a vez, e só então encostar o rei:</p>
+[[tab fen="1k6/8/2Q5/2K5/8/8/8/8 w - -" lances="1. Qd7 Ka8 2. Kb6 Kb8 3. Qd8#" mostra="antes" leg="1. Qd7 deixa o rei preto com a casa a8. Depois de 2. Kb6 ele volta para b8, e 3. Qd8 é mate."]]
+
+<h2 id="uma-torre">Uma torre: a caixa e a oposição</h2>
+<p>O mate com uma torre é o que mais exige do seu rei, porque a torre sozinha só consegue cortar o tabuleiro em linhas retas. O método usado em quase todos os livros tem três peças:</p>
+<ol>
+<li><strong>A caixa.</strong> Use a torre para prender o rei adversário num retângulo, cortando uma fileira e uma coluna. A cada oportunidade, empurre a torre uma linha para dentro e diminua a caixa.</li>
+<li><strong>O seu rei protege a torre.</strong> Quando o rei adversário se aproximar dela para atacá-la, coloque o seu rei ao lado da torre, ou afaste a torre para a outra ponta da mesma linha, como nas duas torres.</li>
+<li><strong>A oposição no fim.</strong> Com o rei adversário na borda, o mate sai quando os dois reis ficam frente a frente, separados por uma casa, e a torre dá xeque na borda.</li>
+</ol>
+<p>A posição final é sempre esta, em qualquer borda do tabuleiro:</p>
+[[tab fen="3k4/8/3K4/8/8/8/8/7R w - -" lances="1. Rh8#" leg="Reis frente a frente em d8 e d6. O rei branco cobre c7, d7 e e7, e a torre fecha a oitava fileira: mate."]]
+<p>Na prática, o rei adversário foge da oposição andando para o lado. O recurso para isso é o <strong>lance de espera</strong>: um lance de torre que não muda nada, só passa a vez. Veja como funciona quando o rei preto está em c8 e o branco em d6, ainda sem estarem frente a frente:</p>
+[[tab fen="2k5/7R/3K4/8/8/8/8/8 w - -" lances="1. Rg7 Kb8 2. Kc6 Ka8 3. Kb6 Kb8 4. Rg8#" mostra="antes" leg="1. Rg7 só passa a vez. O rei preto anda para b8, o branco o segue, e no canto a oposição aparece sozinha."]]
+<p>Se as pretas tivessem respondido 1...Kd8, ficando de frente para o rei branco, o mate seria imediato com 2. Rg8#. Indo para b8, elas só adiam: o rei branco acompanha pelo lado, o preto chega ao canto, e o mate na oitava fileira vem do mesmo jeito.</p>
+<p>Repare que a torre não fica na sétima fileira por acaso: ela tranca o rei na oitava enquanto o seu rei se aproxima. O lance de espera tem de ser feito <strong>na mesma fileira</strong>, para a sétima continuar fechada.</p>
+
+<h2 id="na-pratica">Como treinar e o que vigiar na partida</h2>
+<ul>
+<li><strong>Jogue as posições até o fim.</strong> Monte as posições deste guia no tabuleiro livre do analisador e jogue os dois lados, mudando a casa de partida do rei sozinho. A defesa mais difícil é a que volta sempre para o centro.</li>
+<li><strong>Conte as casas do rei adversário antes de cada lance.</strong> É o único hábito que evita o afogamento. Zero casas sem xeque é empate.</li>
+<li><strong>Não tenha pressa de dar xeque.</strong> Na dama e na torre sozinha, os lances que mais ajudam são silenciosos: eles tiram casas. Xeques em sequência costumam só empurrar o rei de um lado para o outro.</li>
+<li><strong>Fique de olho na regra dos 50 lances.</strong> Sem captura e sem lance de peão por 50 lances de cada lado, qualquer jogador pode pedir empate. Com jogo perfeito, a dama dá mate em no máximo 10 lances e a torre em no máximo 16, a partir de qualquer posição. Com o método deste guia leva um pouco mais, mas sobra folga.</li>
+<li><strong>Com peões no tabuleiro, prefira promover a dama.</strong> Mate com dama é mais rápido e mais fácil de executar. Promover a torre só faz sentido quando a dama daria afogamento na hora.</li>
+</ul>
+<p>Nas partidas analisadas pelo Gambyte, um final ganho que termina em empate costuma aparecer como uma avaliação de mate que some em um único lance, sem nenhuma captura. Quando isso acontecer, volte ao lance e confira: quase sempre o rei adversário ficou sem casas e sem xeque. Para os mates que aparecem com mais peças no tabuleiro, veja os <a href="/aprender/padroes-de-mate">padrões de mate</a>, e para o passo anterior, quando ainda há peões para promover, os <a href="/aprender/finais-de-rei-e-peao">finais de rei e peão</a>.</p>
