@@ -1562,7 +1562,27 @@ body.pos-ed-aberto{overflow:hidden}
   .pc-stats>.pc-stat:first-child .player-rating-display{font-size:17px}
   .pc-acc-val{font-size:20px}
 }
-@media(max-width:480px){.pc-stats>.pc-stat:nth-child(2){display:none}}
+@media(max-width:760px){.pc-stats>.pc-stat:nth-child(2){display:none}}
+/* Tablet e notebook pequeno (761-1180px): os dois cartões lado a lado não
+   cabem com os números grandes, e o nome do jogador sumia (largura 0) com o
+   selo "Você" por cima da precisão. Usa a versão compacta do celular. */
+@media(min-width:761px) and (max-width:1180px){
+  .player-card{gap:10px;padding:10px 12px}
+  .pc-id{gap:8px}
+  .player-card .player-name{font-size:14.5px}
+  .player-card .player-color-badge{font-size:10px}
+  .pc-acc{padding:5px 9px 4px}
+  .pc-acc-val{font-size:20px;min-width:48px}
+  .pc-stats{gap:8px}
+  .pc-stat{min-width:30px}
+  .player-card .player-rating-display,.player-card .player-stat-value{font-size:14px}
+  .pc-lbl{font-size:9px;letter-spacing:.4px}
+  .pc-lbl[data-curto]{font-size:0}
+  .pc-lbl[data-curto]::after{content:attr(data-curto);font-size:9px}
+  .player-card.is-you .player-color-badge::after{display:block;width:fit-content;margin:3px 0 1px}
+  .pc-stats>.pc-stat:first-child{padding:5px 8px 4px;min-width:52px}
+  .pc-stats>.pc-stat:first-child .player-rating-display{font-size:17px}
+}
 /* Abas "Buscar por usuário / Colar PGN / Foto": cada uma é um botão
    visível; a escolhida fica em dourado. */
 .trazer-tabs{gap:4px}
