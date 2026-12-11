@@ -504,7 +504,7 @@ const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=11'], ce
 <link rel="icon" href="/favicon.ico?v=3" sizes="48x48"><link rel="icon" href="/icone-v3-192.png" type="image/png" sizes="192x192">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/site-info.css?v=45"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#07090b"><link rel="apple-touch-icon" href="/apple-touch-icon-v3.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
+<link rel="stylesheet" href="/site-info.css?v=46"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#07090b"><link rel="apple-touch-icon" href="/apple-touch-icon-v3.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
 <link rel="stylesheet" href="/aprender.css?v=42">${css ? `<link rel="stylesheet" href="${css}">` : ''}${cedo ? `<script src="${cedo}"></script>` : ''}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 
