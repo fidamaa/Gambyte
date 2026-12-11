@@ -100,7 +100,7 @@
     gravarEndereco();
     desenharControles();
     const faltam = (tudo ? lista.meses.map(m => m.mes) : [lista.meses[0].mes]).some(m => !meses.has(m));
-    if (faltam) $('bp-estado').textContent = 'Carregando as partidas…';
+    if (faltam) $('bp-estado').innerHTML = CARREGADOR + 'Carregando as partidas…';
     let todas;
     try { todas = await partidas(); }
     catch (e) { if (meu === pedido) $('bp-estado').textContent = 'Não consegui carregar o banco. Confira a internet e tente de novo.'; return; }

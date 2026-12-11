@@ -128,12 +128,12 @@
         </span>
       </label>
             <div id="phase-indicator" class="phase-indicator hidden">
-        <div class="phase-dot"></div>
+        <span class="carregador" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><i></i></span>
         <span id="phase-text">Fase 1</span>
       </div>
             <div id="motor-status" class="motor-status" role="status" aria-live="polite">
-              <span class="motor-linha" data-motor="lite"><span class="motor-ponto"></span><span class="motor-txt">Carregando o motor rápido (7 MB)…</span></span>
-              <span class="motor-linha" data-motor="full"><span class="motor-ponto"></span><span class="motor-txt">Motor completo: aguardando</span></span>
+              <span class="motor-linha" data-motor="lite" data-estado="carregando"><span class="motor-ponto"></span><span class="carregador" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><i></i></span><span class="motor-txt">Carregando o motor rápido (7 MB)…</span></span>
+              <span class="motor-linha" data-motor="full"><span class="motor-ponto"></span><span class="carregador" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><i></i></span><span class="motor-txt">Motor completo: aguardando</span></span>
             </div>
     </div>
   </section>
@@ -144,7 +144,7 @@
   <!-- Progress -->
   <div id="progress-container" class="progress-container">
     <div class="progress-header">
-      <span class="cavalo-carregando" aria-hidden="true"><i></i></span>
+      <span class="carregador" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><i></i></span>
       <span class="progress-title" id="progress-title">Iniciando análise…</span>
       <span class="progress-phase" id="progress-depth">depth 0</span>
     </div>
@@ -345,7 +345,7 @@
       <div class="side-pane pane-aula" id="side-aula" role="tabpanel" aria-labelledby="side-tab-aula" data-side-pane="aula" hidden>
         <div class="av-corpo" id="av-corpo">
           <div class="av-cab">
-            <p class="av-estado" id="av-vivo" data-estado="conectando"><span id="av-vivo-txt">Conectando…</span></p>
+            <p class="av-estado" id="av-vivo" data-estado="conectando"><span class="carregador" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><i></i></span><span id="av-vivo-txt">Conectando…</span></p>
             <button type="button" class="av-fechar" id="av-fechar">Fechar sala</button>
           </div>
           <div class="av-link"><input id="av-link" type="text" readonly aria-label="Link da sala"><button type="button" class="btn-board" id="av-copiar">Copiar link</button></div>
@@ -464,7 +464,7 @@
 
           <!-- Análise Profunda ainda rodando: os números abaixo são preliminares -->
           <div id="insights-partial-banner" class="ins-partial" hidden>
-            <span class="ins-partial-dot" aria-hidden="true"></span>
+            <span class="carregador" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><i></i></span>
             <span><strong>Análise Profunda em andamento.</strong> Os valores são preliminares e serão atualizados quando a profundidade 22 terminar.</span>
           </div>
 
@@ -668,7 +668,7 @@
 <script src="js/modules/rating-model.js?v=2"></script>
 <script src="js/modules/move-classifier.js?v=2"></script>
 <script src="js/pages/index-5.js?v=2"></script>
-<script src="js/modules/stockfish-manager.js?v=6"></script>
+<script src="js/modules/stockfish-manager.js?v=7"></script>
 <script src="js/modules/analysis-engine.js?v=6"></script>
 
 <!-- Renderização auxiliar -->

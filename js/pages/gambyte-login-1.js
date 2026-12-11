@@ -64,7 +64,7 @@ async function doLogin() {
   const pw    = document.getElementById('login-password').value;
   if (!email || !pw) { showErr('login-error','Preencha todos os campos.'); return; }
   const btn = document.getElementById('btn-login');
-  btn.disabled = true; btn.textContent = 'Entrando…';
+  btn.disabled = true; btn.innerHTML = CARREGADOR + 'Entrando…';
   const res = await AuthSystem.login(email, pw);
   btn.disabled = false; btn.textContent = 'Entrar na conta';
   if (res.ok) {
@@ -271,7 +271,7 @@ function portal(fluxo) {
   return async btn => {
     const nota = document.getElementById('plano-nota');
     const original = btn.textContent;
-    btn.disabled = true; btn.textContent = 'Abrindo…';
+    btn.disabled = true; btn.innerHTML = CARREGADOR + 'Abrindo…';
     const r = await AuthSystem.abrirStripe('portal', fluxo);
     if (!r.ok) {
       btn.disabled = false; btn.textContent = original;

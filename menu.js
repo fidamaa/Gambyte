@@ -1,3 +1,6 @@
+// Indicador de carregamento do site (o mesmo do "Preparando a análise"); CSS em site-info.css.
+window.CARREGADOR = '<span class="carregador" aria-hidden="true">' + '<b></b>'.repeat(8) + '<i></i></span>';
+
 /* Barra de cima, em todas as páginas.
    - Computador: "Como usar", "Sobre" e "Contato" ficam no menu "Mais".
    - Celular: o ☰ abre uma gaveta lateral com todas as páginas, o Pro e a

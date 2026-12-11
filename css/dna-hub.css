@@ -139,25 +139,6 @@ body.dna-sem-conta .dna-hub,body.dna-sem-conta .dna-vazio,body.dna-sem-conta .dn
 .dna-semconta{padding:22px 22px}
 .dna-semconta strong{font-size:18px}
 
-/* ── Carregando: o cavalo anda em L e dá a volta ────────────────
-   Quatro saltos de cavalo num tabuleirinho 4x4: (b1)→(d2)→(c4)→(a3)→(b1).
-   Cada salto é um L de verdade (duas casas numa direção, uma na outra),
-   com um pulinho no ar e uma assentada ao pousar. */
-.cavalo-carregando{position:relative; display:inline-block; flex:none; width:32px; height:32px; vertical-align:middle; margin-right:8px;}
-.cavalo-carregando i{position:absolute; left:0; top:0; width:40%; height:40%; display:block; background:var(--accent);
-  -webkit-mask:url(/pieces/knight-b.svg) center/contain no-repeat; mask:url(/pieces/knight-b.svg) center/contain no-repeat;
-  animation:cavalo-L 2.4s cubic-bezier(.45,0,.25,1) infinite, cavalo-pulo .6s ease-in-out infinite;
-  filter:drop-shadow(0 0 3px rgba(63,214,154,.6))}
-@keyframes cavalo-L{
-  0%,5%{translate:50% 0}       14%{translate:150% 0}       19%,30%{translate:150% 50%}
-  39%{translate:150% 150%}     44%,55%{translate:100% 150%}
-  64%{translate:0 150%}        69%,80%{translate:0 100%}
-  89%{translate:0 0}           94%,100%{translate:50% 0}}
-@keyframes cavalo-pulo{0%,18%{scale:1} 48%{scale:1.22} 76%{scale:1.12 .84} 90%,100%{scale:1}}
-.hero-btn .cavalo-carregando{width:26px; height:26px}
-.hero-btn .cavalo-carregando i{filter:none}
-.board-carregando .cavalo-carregando{width:96px; height:96px; margin:0}
-@media (prefers-reduced-motion:reduce){.cavalo-carregando i{animation-duration:4.8s,1.2s}}
 
 /* Histórico: o gráfico, comparar períodos e padrões na mesma tela.
    Computador largo: os três numa linha. Menor: gráfico em cima e os

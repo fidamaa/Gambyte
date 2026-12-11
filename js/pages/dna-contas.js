@@ -78,7 +78,7 @@
       exemplo = true; aplicar(); scrollTo({ top: 0, behavior: 'smooth' });
     };
     if (window.DNA_EXEMPLO) return abrir();
-    b.disabled = true; b.textContent = 'Carregando…';
+    b.disabled = true; b.innerHTML = CARREGADOR + 'Carregando…';
     const sc = document.createElement('script');
     sc.src = '/js/data/dna-exemplo.js?v=1';
     sc.onload = () => { b.disabled = false; b.textContent = 'Ver um DNA de exemplo'; abrir(); };

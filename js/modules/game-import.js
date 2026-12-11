@@ -223,7 +223,7 @@ const GameImport = (() => {
 
   /* ── Lista de partidas ─────────────────────────────────────── */
   function scanHTML(j, cor) {
-    if (!j.scan) return `<span class="imp-scan pending" aria-hidden="true"></span>`;
+    if (!j.scan) return `<span class="imp-scan pending" aria-hidden="true">${CARREGADOR}</span>`;
     const acc = cor === 'white' ? j.scan.accB : j.scan.accP;
     const niv = cor === 'white' ? j.scan.nivB : j.scan.nivP;
     return `<span class="imp-scan" title="Prévia: precisão e nível estimado nesta partida"><b>${pct(acc)}</b><small><span class="imp-lbl">nível </span>${niv}</small></span>`;

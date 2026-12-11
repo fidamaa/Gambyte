@@ -85,10 +85,7 @@ html.abertura-rodando body{overflow:hidden}
 .hero-btn:hover svg{transform:translateX(3px)}
 .hero-btn:active{transform:translateY(1px)}
 .hero-btn:focus-visible{outline:2px solid #b5f5d8; outline-offset:3px}
-.hero-btn .cavalo-carregando{display:none; margin:0}
-.hero-btn.carregando .cavalo-carregando{display:inline-block}
 .hero-btn.carregando svg{display:none}
-.hero-btn .cavalo-carregando i{background:var(--accent-ink)}
 
 /* dica curta, só quando há algo digitado */
 .hero-dica{margin:6px 4px 0; min-height:0; font-size:12.5px; color:var(--text3); text-align:center}
@@ -107,26 +104,7 @@ html.abertura-rodando body{overflow:hidden}
 /* antes de abrir uma partida, nada entre a barra e o tabuleiro */
 body:not(.em-analise) .game-strip{display:none}
 
-/* ── Carregando: o cavalo anda em L e dá a volta ────────────────
-   Quatro saltos de cavalo num tabuleirinho 4x4: (b1)→(d2)→(c4)→(a3)→(b1).
-   Cada salto é um L de verdade (duas casas numa direção, uma na outra),
-   com um pulinho no ar e uma assentada ao pousar. */
-.cavalo-carregando{position:relative; display:inline-block; flex:none; width:32px; height:32px; vertical-align:middle; margin-right:8px;}
-.cavalo-carregando i{position:absolute; left:0; top:0; width:40%; height:40%; display:block; background:var(--accent);
-  -webkit-mask:url(/pieces/knight-b.svg) center/contain no-repeat; mask:url(/pieces/knight-b.svg) center/contain no-repeat;
-  animation:cavalo-L 2.4s cubic-bezier(.45,0,.25,1) infinite, cavalo-pulo .6s ease-in-out infinite;
-  filter:drop-shadow(0 0 3px rgba(63,214,154,.6))}
-@keyframes cavalo-L{
-  0%,5%{translate:50% 0}       14%{translate:150% 0}       19%,30%{translate:150% 50%}
-  39%{translate:150% 150%}     44%,55%{translate:100% 150%}
-  64%{translate:0 150%}        69%,80%{translate:0 100%}
-  89%{translate:0 0}           94%,100%{translate:50% 0}}
-@keyframes cavalo-pulo{0%,18%{scale:1} 48%{scale:1.22} 76%{scale:1.12 .84} 90%,100%{scale:1}}
-.progress-header .cavalo-carregando{width:26px; height:26px}
-.hero-btn .cavalo-carregando{width:26px; height:26px}
-.hero-btn .cavalo-carregando i{filter:none}
-.board-carregando .cavalo-carregando{width:96px; height:96px; margin:0}
-@media (prefers-reduced-motion:reduce){.cavalo-carregando i{animation-duration:4.8s,1.2s}}
+.progress-header .carregador{--s:26px; margin:0}
 
 .progress-header{display:flex; align-items:center}
 .progress-header .progress-title{flex:1}
@@ -134,7 +112,7 @@ body:not(.em-analise) .game-strip{display:none}
    tamanho da caixa; título, barra e números ao lado. Nada fica para fora. */
 .game-strip>.progress-container.visible{display:grid; grid-template-columns:auto 1fr auto auto; grid-template-rows:auto auto auto; column-gap:10px; align-content:center; padding-top:5px; padding-bottom:5px}
 .game-strip .progress-header{display:contents}
-.game-strip .progress-header .cavalo-carregando{grid-row:1/4; grid-column:1; width:36px; height:36px; margin:0; align-self:center}
+.game-strip .progress-header .carregador{grid-row:1/4; grid-column:1; --s:36px; margin:0; align-self:center}
 .game-strip .progress-title{grid-column:2; grid-row:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .game-strip .progress-phase{grid-column:4; grid-row:1}
 .game-strip .etapas{grid-column:3; grid-row:1; margin:0; gap:4px; font-size:10.5px}
@@ -667,7 +645,7 @@ body.em-analise .lances-vazio{display:none}
 .etapa.agora{box-shadow:none; font-weight:600}
 .etapa.agora b{background:#04140d; color:var(--accent)}
 .game-strip>.progress-container.visible{grid-template-rows:auto auto auto auto; padding-top:8px; padding-bottom:8px}
-.game-strip .progress-header .cavalo-carregando{grid-row:1/5}
+.game-strip .progress-header .carregador{grid-row:1/5}
 .game-strip .progress-title{font-weight:600}
 .game-strip .etapas{grid-column:2/5; grid-row:2; margin:7px 0 2px; gap:6px; font-size:12px}
 .game-strip .etapa{padding:3px 9px 3px 3px}
@@ -676,7 +654,7 @@ body.em-analise .lances-vazio{display:none}
 .game-strip .progress-stats{grid-row:4}
 @media (min-width:761px){
   .game-strip>.progress-container.visible{display:grid; grid-template-rows:auto auto auto; padding-top:5px; padding-bottom:5px}
-  .game-strip .progress-header .cavalo-carregando{grid-row:1/4}
+  .game-strip .progress-header .carregador{grid-row:1/4}
   .game-strip .etapas{grid-column:3/5; grid-row:1; margin:0; justify-content:flex-end; flex-wrap:nowrap}
   .game-strip .etapa{padding:2px 8px 2px 2px}
   .game-strip .progress-bar-track{grid-row:2}

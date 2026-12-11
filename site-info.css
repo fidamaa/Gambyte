@@ -323,9 +323,14 @@ html.pg-saindo body>:is(main,.container,.auth-container,.info-footer){animation:
 .jg-pensa .carregador{--s:16px;margin:0 2px 0 0}
 .imp-status.carregando{display:flex;align-items:center}
 .imp-status .carregador{--s:18px}
+.jg-motor .carregador,.bp-estado .carregador,.plano-status .carregador{--s:18px}
+:is(.btn-auth,.plano-btn,.btn-primary,.bp-sec,button) .carregador{--s:18px;margin:0 8px 0 0}
+/* "Conectando…" da sala de aula: o carregador só enquanto conecta */
+:is(.av-estado,.au-vivo) .carregador{display:none;--s:16px}
+:is(.av-estado,.au-vivo)[data-estado="conectando"] .carregador{display:inline-grid}
 /* No botão verde: casas e rastro escuros, para aparecer */
-.hero-btn .carregador b{animation-name:car-rastro-escuro}
-.hero-btn .carregador i{background:#04140d;filter:none}
+:is(.hero-btn,.btn-auth,.plano-btn.principal) .carregador b{animation-name:car-rastro-escuro}
+:is(.hero-btn,.btn-auth,.plano-btn.principal) .carregador i{background:#04140d;filter:none}
 @keyframes car-rastro-escuro{0%{background:rgba(10,40,110,.75)}14%{background:rgba(10,40,110,.4)}50%,100%{background:rgba(4,20,13,.14)}}
 
 /* A barra chega simples no HTML e o menu.js monta a versão final (ícones,

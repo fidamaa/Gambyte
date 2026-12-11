@@ -84,7 +84,7 @@
 
   async function comBotao(btn, texto, fn) {
     const original = btn.innerHTML;
-    btn.disabled = true; btn.textContent = texto;
+    btn.disabled = true; btn.innerHTML = CARREGADOR + texto;
     try { return await fn(); } finally { btn.disabled = false; btn.innerHTML = original; }
   }
 

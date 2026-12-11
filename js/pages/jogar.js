@@ -53,7 +53,7 @@
 
   function mostrarMotor() {
     const el = $('jg-motor');
-    if (el) el.textContent = motorPronto ? 'Motor pronto: Stockfish 18 no seu aparelho.' : 'Carregando o motor (7 MB)…';
+    if (el) el.innerHTML = motorPronto ? 'Motor pronto: Stockfish 18 no seu aparelho.' : CARREGADOR + 'Carregando o motor (7 MB)…';
   }
 
   // ── Tabuleiro ─────────────────────────────────────────────────

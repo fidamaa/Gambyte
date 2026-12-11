@@ -16,7 +16,7 @@
       <div class="jg-jogador" id="jg-topo">
         <span id="jg-av-bot"><span class="jg-av jg-av-bot" aria-hidden="true"><img src="logo.png?v=3" alt="" width="26" height="26"></span></span>
         <span class="jg-quem"><span class="jg-nome-linha"><strong id="jg-nome-bot">Bot do Gambyte</strong><span class="jg-chip" id="jg-nivel-bot"></span></span><span class="jg-capt" id="jg-capt-bot"></span></span>
-        <span class="jg-pensa" id="jg-pensa" hidden><i></i><i></i><i></i><span>pensando</span></span>
+        <span class="jg-pensa" id="jg-pensa" hidden><span class="carregador" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><i></i></span><span>pensando</span></span>
         <div class="jg-fala" id="jg-fala" role="status" aria-live="polite" hidden></div>
       </div>
       <div class="jg-tab">
@@ -51,7 +51,7 @@
           </div>
         </div>
         <button type="button" class="btn-primary jg-comecar" id="jg-comecar">Começar partida</button>
-        <p class="jg-motor" id="jg-motor" role="status">Carregando o motor (7 MB)…</p>
+        <p class="jg-motor" id="jg-motor" role="status"><span class="carregador" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><i></i></span>Carregando o motor (7 MB)…</p>
       </div>
 
       <!-- Partidas salvas (automático, neste aparelho) -->
@@ -149,7 +149,7 @@
 <script src="js/modules/tabuleiro-cores.js?v=6" defer></script>
 <script src="js/modules/arrow-system.js?v=5"></script>
 <script src="js/pages/index-5.js?v=2"></script>
-<script src="js/modules/stockfish-manager.js?v=6"></script>
+<script src="js/modules/stockfish-manager.js?v=7"></script>
 <script src="js/modules/free-play.js?v=7"></script>
 <script src="js/modules/bot-engine.js?v=3"></script>
 <script src="js/modules/bot-personagens.js?v=2"></script>

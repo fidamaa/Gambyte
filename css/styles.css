@@ -104,7 +104,7 @@ textarea#pgn-input::placeholder { color:var(--text3); }
   background:rgba(63,214,154,0.1); color:var(--accent); border:1px solid rgba(63,214,154,0.2);
   margin-left:auto;
 }
-.phase-dot { width:6px; height:6px; border-radius:50%; background:var(--accent); animation:pulse 1.5s infinite; }
+.phase-indicator .carregador { --s:16px; margin:0; }
 @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
 
 /* ── Toggle PRO ── */
@@ -984,7 +984,7 @@ textarea#pgn-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(63
 .ins-partial{display:flex;align-items:flex-start;gap:10px;background:rgba(63,214,154,.07);border:1px solid rgba(63,214,154,.25);border-radius:10px;padding:10px 13px;margin-bottom:14px;font-size:12.5px;line-height:1.5;color:var(--text2)}
 .ins-partial[hidden]{display:none}
 .ins-partial strong{color:var(--accent);font-weight:600}
-.ins-partial-dot{width:8px;height:8px;margin-top:5px;border-radius:50%;background:var(--accent);flex:none;animation:pulse 1.5s infinite}
+.ins-partial .carregador{--s:16px;margin:1px 0 0}
 
 /* Texto de abertura e números gratuitos */
 .ins-lead{font-size:14.5px;line-height:1.6;color:var(--text);margin-bottom:12px}
@@ -1109,7 +1109,7 @@ textarea#pgn-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(63
 .legend-col-labels,.legend-counts{grid-template-columns:72px 62px;column-gap:6px}
 .legend-col-label{font-size:11px!important;letter-spacing:.6px;white-space:nowrap}
 .legend-header{gap:10px}
-@media (prefers-reduced-motion:reduce){.ins-partial-dot{animation:none}.ins-bar-fill{transition:none}}
+@media (prefers-reduced-motion:reduce){.ins-bar-fill{transition:none}}
 
 /* Lista de lances: sem a bolinha; só a faixa colorida, fina e arredondada */
 .move-item .move-class-icon{display:none}
@@ -1179,12 +1179,12 @@ textarea#pgn-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(63
 .imp-scan b{color:var(--text);font-weight:600}
 .imp-scan small{color:var(--text3);font-size:11px}
 .imp-scan.pending{width:72px;height:10px;border-radius:99px;background:linear-gradient(90deg,#151e22 0%,#2b3248 50%,#151e22 100%);background-size:200% 100%;opacity:.55}
-.imp-game.scanning .imp-scan.pending{opacity:1;animation:impShimmer 1.1s linear infinite}
-@keyframes impShimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+.imp-scan.pending .carregador{display:none;--s:16px;margin:0}
+.imp-game.scanning .imp-scan.pending{width:auto;height:auto;background:none;opacity:1}
+.imp-game.scanning .imp-scan.pending .carregador{display:inline-grid}
 .imp-game{grid-template-columns:62px minmax(0,1fr) 72px}
 .imp-g-res{text-align:right}
 @media (max-width:560px){.imp-lbl{display:none}.imp-scan{gap:4px;font-size:11.5px}.imp-scan.pending{width:44px}.imp-game{grid-template-columns:48px minmax(0,1fr) 58px}}
-@media (prefers-reduced-motion:reduce){.imp-game.scanning .imp-scan.pending{animation:none}}
 
 .imp-note{margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(91,143,224,.06);border:1px solid rgba(91,143,224,.22);font-size:12.5px;line-height:1.55;color:var(--text2)}
 .imp-note strong{color:var(--text);font-weight:600}
@@ -1389,9 +1389,8 @@ canvas#chart{height:150px}
 .foto-lock span{font-size:13px;color:var(--text2);line-height:1.5}
 .foto-status{margin:10px 0 0;font-size:13px;color:var(--text2);min-height:1em}
 .foto-status:empty{display:none}
-.foto-status.lendo::before{content:"";display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:50%;border:2px solid var(--accent);border-right-color:transparent;animation:fotoGira .8s linear infinite;vertical-align:-1px}
+.foto-status .carregador{--s:18px}
 .foto-status.erro{color:var(--red)}
-@keyframes fotoGira{to{transform:rotate(360deg)}}
 .se-foto{display:flex;gap:12px;align-items:center;margin-top:12px;padding:12px 14px;border-radius:10px;border:1px solid rgba(63,214,154,.4);background:linear-gradient(135deg,rgba(63,214,154,.13),rgba(63,214,154,.03));color:var(--text2);text-decoration:none;font-size:13px;line-height:1.45}
 .se-foto:hover{border-color:var(--accent)}
 .se-foto strong{display:block;color:var(--accent);font-size:14px;margin-bottom:2px}
@@ -1611,14 +1610,14 @@ body.pos-ed-aberto{overflow:hidden}
 .motor-status { display:flex; flex-direction:column; gap:2px; flex-basis:100%; font-size:12px; color:var(--text2); }
 .motor-linha { display:flex; align-items:center; gap:6px; }
 .motor-ponto { width:7px; height:7px; border-radius:50%; background:var(--text3); flex:none; }
-.motor-linha[data-estado="carregando"] .motor-ponto { background:var(--accent); animation:motor-pisca 1s ease-in-out infinite; }
+.motor-linha .carregador { display:none; --s:16px; margin:0; }
+.motor-linha[data-estado="carregando"] .carregador { display:inline-grid; }
+.motor-linha[data-estado="carregando"] .motor-ponto { display:none; }
 .motor-linha[data-estado="pronto"] .motor-ponto { background:var(--green); }
 .motor-linha[data-estado="ativo"] .motor-ponto { background:var(--green); box-shadow:0 0 0 3px rgba(91,201,122,.22); }
 .motor-linha[data-estado="off"] { opacity:.65; }
 .motor-linha.com-barra { position:relative; padding-bottom:4px; }
 .motor-linha.com-barra::after { content:''; position:absolute; left:13px; right:0; bottom:0; height:2px; border-radius:2px; background:linear-gradient(90deg, var(--accent) var(--motor-p,0%), rgba(255,255,255,.08) var(--motor-p,0%)); }
-@keyframes motor-pisca { 50% { opacity:.35; } }
-@media (prefers-reduced-motion: reduce) { .motor-linha[data-estado="carregando"] .motor-ponto { animation:none; } }
 /* Entrada do "Jogar contra o bot" na página inicial */
 .btn-bot{text-decoration:none;padding-left:10px}
 .btn-bot-ico{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#3fd69a26;color:var(--accent);flex:none}

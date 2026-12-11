@@ -27,6 +27,7 @@ const PhotoPosition = (() => {
     const el = $('foto-status');
     if (!el) return;
     el.textContent = msg || '';
+    if (tipo === 'lendo' && msg) el.insertAdjacentHTML('afterbegin', CARREGADOR);
     el.className = 'foto-status' + (tipo ? ' ' + tipo : '');
   }
 
