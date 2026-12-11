@@ -31,7 +31,7 @@ const GameHistory = (() => {
       brancas: h.White || 'Brancas',
       pretas: h.Black || 'Pretas',
       resultado: h.Result || '*',
-      abertura: ((document.getElementById('opening-name') || {}).textContent || '').replace(/Detectando.*|Fora de livro/, '').trim(),
+      abertura: (((document.getElementById('opening-name') || {}).dataset || {}).original || (document.getElementById('opening-name') || {}).textContent || '').replace(/Detectando.*|Fora de livro/, '').trim(),
       accB: InsightsEngine.calcAccuracy(movesData, 'white'),
       accP: InsightsEngine.calcAccuracy(movesData, 'black'),
       gafes: movesData.filter(m => m.classification === 'blunder').length,

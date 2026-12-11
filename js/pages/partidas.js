@@ -22,6 +22,8 @@
   // ── Estado da busca ───────────────────────────────────────────
   const VAZIO = { j: [], cor: '', q: '', eco: '', ab: '', ev: '', res: '', elo: '', mes: '', dur: '', ord: 'rec' };
   let F = { ...VAZIO, j: [] };
+  // Nome da abertura em português só na tela; filtros e PGN usam o original.
+  const PT = n => (typeof AberturaPT !== 'undefined' ? AberturaPT.nome(n) : n);
   const algumFiltro = () => F.j.length || F.q || F.eco || F.ab || F.ev || F.res || F.elo || F.mes || F.dur || F.ord !== 'rec';
 
   // ── Dados ─────────────────────────────────────────────────────
@@ -34,7 +36,7 @@
       const p = fetch(`/banco/${mes}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(ix =>
         ix.p.map((l, i) => {
           const g = { mes, i, b: ix.jogadores[l[0]], p: ix.jogadores[l[1]], r: l[2], eco: l[3], d: l[4], eb: l[5], ep: l[6], ev: ix.eventos[l[7]], ab: ix.aberturas[l[8]] || '', n: l[9] || 0 };
-          g.s = sem(`${g.b}|${g.p}|${g.ev}|${g.ab}|${g.eco}`);
+          g.s = sem(`${g.b}|${g.p}|${g.ev}|${g.ab}|${PT(g.ab)}|${g.eco}`);
           return g;
         }));
       meses.set(mes, p);
@@ -135,7 +137,7 @@
     F.j.forEach((j, k) => chips.push([k === 0 ? 'Jogador' : 'Contra', j, () => { F.j.splice(k, 1); if (!F.j.length) F.cor = ''; }]));
     if (F.q) chips.push(['Texto', F.q, () => { F.q = ''; }]);
     if (F.eco) chips.push(['ECO', F.eco, () => { F.eco = ''; }]);
-    if (F.ab) chips.push(['Abertura', F.ab, () => { F.ab = ''; }]);
+    if (F.ab) chips.push(['Abertura', PT(F.ab), () => { F.ab = ''; }]);
     if (F.ev) chips.push(['Torneio', F.ev, () => { F.ev = ''; }]);
     $('bp-chips').innerHTML = chips.map(([rot, val], k) => `<button type="button" class="bp-chip" data-chip="${k}" aria-label="Tirar o filtro ${esc(rot)}: ${esc(val)}"><span>${esc(rot)}</span><b>${esc(val)}</b>${ICX}</button>`).join('');
     $('bp-chips').onclick = e => { const b = e.target.closest('[data-chip]'); if (b) { chips[+b.dataset.chip][2](); filtrar(); $('bp-q').focus(); } };
@@ -162,7 +164,7 @@
       `<li><button type="button" data-k="${k}"${g === atual ? ' aria-current="true"' : ''} aria-label="${esc(g.b)} contra ${esc(g.p)}, ${RES_TXT[g.r]}, ${dataTxt(g.d)}">` +
       `<span class="bp-data">${dataTxt(g.d)}</span>` +
       jog(g.b, g.eb, g.r === 0, 'bp-b', 'br') + `<span class="bp-res">${RES_TXT[g.r]}</span>` + jog(g.p, g.ep, g.r === 1, 'bp-p', 'pr') +
-      `<span class="bp-ev">${g.eco ? `<span class="bp-eco">${esc(g.eco)}</span>` : ''}${esc(g.ab || '')}${g.ab ? ' · ' : ''}${esc(g.ev)}${g.n ? ` · ${Math.ceil(g.n / 2)} lances` : ''}</span></button></li>`).join('');
+      `<span class="bp-ev">${g.eco ? `<span class="bp-eco">${esc(g.eco)}</span>` : ''}${esc(PT(g.ab) || '')}${g.ab ? ' · ' : ''}${esc(g.ev)}${g.n ? ` · ${Math.ceil(g.n / 2)} lances` : ''}</span></button></li>`).join('');
     $('bp-mais').hidden = achadas.length <= mostrando;
   }
 
@@ -183,7 +185,7 @@
         .map(([k, t]) => `<button type="button" class="bp-atalho" data-atalho="${k}">${t}</button>`).join('')}</div>` +
       `<div class="bp-exp-grupo"><h3>Jogadores mais fortes de ${nomeMes(mes).toLowerCase()}</h3><div>${fortes.map(([n, e]) => tag('data-j', n, n, e)).join('')}</div></div>` +
       `<div class="bp-exp-grupo"><h3>Torneios do mês</h3><div>${evs.map(([n, k]) => tag('data-ev', n, n, k)).join('')}</div></div>` +
-      `<div class="bp-exp-grupo"><h3>Aberturas mais jogadas</h3><div>${abs.map(([n, k]) => tag('data-ab', n, n, k)).join('')}</div></div>`;
+      `<div class="bp-exp-grupo"><h3>Aberturas mais jogadas</h3><div>${abs.map(([n, k]) => tag('data-ab', n, PT(n), k)).join('')}</div></div>`;
     caixa.hidden = false;
   }
   $('bp-explorar').addEventListener('click', e => {
@@ -231,7 +233,7 @@
     ficha.innerHTML = `<h2>${esc(j0)}${j1 ? ` <span style="color:#7f958d">contra</span> ${esc(j1)}` : ''}</h2>` +
       `<p>${j1 ? `${num(tot)} ${tot === 1 ? 'partida' : 'partidas'} entre os dois.` : `De brancas em ${num(br)}, de pretas em ${num(tot - br)}.`} Toque num item para filtrar.</p>` +
       `<div class="bp-placar">${placar}</div>` +
-      `<div class="bp-ficha-lin">Aberturas: ${top(abs, 5).map(([k, n]) => { const [eco, ab] = k.split('|'); return `<button type="button" class="bp-tag" data-ab="${esc(ab)}" data-eco="${esc(eco)}"><em>${esc(eco)}</em>${esc(ab || 'sem nome')}<small>${n}</small></button>`; }).join('')}</div>` +
+      `<div class="bp-ficha-lin">Aberturas: ${top(abs, 5).map(([k, n]) => { const [eco, ab] = k.split('|'); return `<button type="button" class="bp-tag" data-ab="${esc(ab)}" data-eco="${esc(eco)}"><em>${esc(eco)}</em>${esc(PT(ab) || 'sem nome')}<small>${n}</small></button>`; }).join('')}</div>` +
       `<div class="bp-ficha-lin">Torneios: ${top(evs, 4).map(([ev, n]) => `<button type="button" class="bp-tag" data-ev="${esc(ev)}">${esc(ev)}<small>${n}</small></button>`).join('')}</div>`;
     ficha.hidden = false;
   }
@@ -251,7 +253,7 @@
     const txt = q.value.trim(), t = sem(txt);
     const c = await contar();
     if (sem(q.value.trim()) !== t) return; // a pessoa já digitou outra coisa
-    const achar = (m, k) => [...m].filter(([nome]) => !t || sem(nome).includes(t)).sort((a, b) => b[1] - a[1]).slice(0, k);
+    const achar = (m, k) => [...m].filter(([nome]) => !t || sem(nome).includes(t) || (m === c.ab && sem(PT(nome)).includes(t))).sort((a, b) => b[1] - a[1]).slice(0, k);
     const grupos = [];
     const jogs = achar(c.jog, t ? 6 : 8).filter(([n]) => !F.j.includes(n));
     if (jogs.length) grupos.push([t ? 'Jogadores' : 'Jogadores com mais partidas', jogs.map(([n, k]) => ({ tipo: 'j', val: n, txt: n, n: k }))]);
@@ -262,7 +264,7 @@
         if (k) grupos.push(['Código ECO', [{ tipo: 'eco', val: eco, txt: `Aberturas ${eco}${eco.length < 3 ? '…' : ''}`, n: k }]]);
       }
       const abs = achar(c.ab, 4);
-      if (abs.length) grupos.push(['Aberturas', abs.map(([n, k]) => ({ tipo: 'ab', val: n, txt: n, n: k }))]);
+      if (abs.length) grupos.push(['Aberturas', abs.map(([n, k]) => ({ tipo: 'ab', val: n, txt: PT(n), n: k }))]);
       const evs = achar(c.ev, 4);
       if (evs.length) grupos.push(['Torneios', evs.map(([n, k]) => ({ tipo: 'ev', val: n, txt: n, n: k }))]);
       grupos.push(['', [{ tipo: 'q', val: txt, txt: `Buscar “${txt}” em tudo` }]]);
@@ -362,7 +364,7 @@
     const jogador = (nome, elo, cor) => `<div class="bp-v-jog"><span style="min-width:0;display:flex;align-items:center"><i class="bp-cor ${cor}" aria-hidden="true"></i><button type="button" data-filtra-j="${esc(nome)}" title="Ver as partidas de ${esc(nome)}">${esc(nome)}</button><span class="bp-elo">${elo || ''}</span></span>`;
     const r = RES_TXT[g.r].split('-');
     $('bp-v-cab').innerHTML = jogador(g.b, g.eb, 'br') + `<strong>${g.r === 2 ? '½' : r[0]}</strong></div>` + jogador(g.p, g.ep, 'pr') + `<strong>${g.r === 2 ? '½' : r[1]}</strong></div>` +
-      `<div class="bp-v-info">${g.eco || g.ab ? `<button type="button" class="bp-tag" data-filtra-ab="${esc(g.ab)}" data-filtra-eco="${esc(g.eco)}"><em>${esc(g.eco)}</em>${esc(g.ab || '')}</button>` : ''}<button type="button" class="bp-tag" data-filtra-ev="${esc(g.ev)}">${esc(g.ev)}<small>${dataTxt(g.d)}</small></button></div>`;
+      `<div class="bp-v-info">${g.eco || g.ab ? `<button type="button" class="bp-tag" data-filtra-ab="${esc(g.ab)}" data-filtra-eco="${esc(g.eco)}"><em>${esc(g.eco)}</em>${esc(PT(g.ab) || '')}</button>` : ''}<button type="button" class="bp-tag" data-filtra-ev="${esc(g.ev)}">${esc(g.ev)}<small>${dataTxt(g.d)}</small></button></div>`;
     let html = '';
     for (let i = 0; i < jogo.sans.length; i += 2) {
       html += `<span>${i / 2 + 1}.</span><button type="button" data-pos="${i + 1}">${esc(jogo.sans[i])}</button>` + (jogo.sans[i + 1] ? `<button type="button" data-pos="${i + 2}">${esc(jogo.sans[i + 1])}</button>` : '<i></i>');

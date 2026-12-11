@@ -650,6 +650,8 @@ const UIController = (() => {
   // ── Opening banner ──────────────────────────────────────────
   function updateOpeningBanner(moves) {
     els.openingBanner.classList.add('visible');
+    // nome original da base ECO, para o que fica guardado (DNA, histórico)
+    els.openingName.dataset.original = '';
     if (parsedGameRef && parsedGameRef.startFEN) {
       els.openingEco.textContent      = '—';
       els.openingName.textContent     = 'Posição montada';
@@ -663,7 +665,8 @@ const UIController = (() => {
       els.openingVariation.textContent = 'Jogue no tabuleiro ou traga uma partida logo abaixo.';
     } else if (result) {
       els.openingEco.textContent      = result.eco;
-      els.openingName.textContent     = result.name;
+      els.openingName.dataset.original = result.name;
+      els.openingName.textContent     = typeof AberturaPT !== 'undefined' ? AberturaPT.nome(result.name) : result.name;
       els.openingVariation.textContent = result.variation || '';
     } else {
       els.openingEco.textContent      = '—';

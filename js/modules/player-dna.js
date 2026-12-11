@@ -169,7 +169,7 @@ const PlayerDNA = (() => {
       .filter(k => h[k]).map(k => `[${k} "${String(h[k]).replace(/"/g, "'")}"]`).join(String.fromCharCode(10));
     const corpo = parsedGame.moves.map((m, i) => (i % 2 === 0 ? `${i / 2 + 1}. ` : '') + m).join(' ');
     const pgnCurto = parsedGame.startFEN ? '' : cab + String.fromCharCode(10, 10) + corpo + ' ' + (h.Result || '*');
-    const abertura = ((document.getElementById('opening-name') || {}).textContent || '').replace(/Detectando.*|Fora de livro|Posição inicial/, '').trim();
+    const abertura = (((document.getElementById('opening-name') || {}).dataset || {}).original || (document.getElementById('opening-name') || {}).textContent || '').replace(/Detectando.*|Fora de livro|Posição inicial/, '').trim();
     const item = {
       v: 1, nv: 2, id: Date.now(), quando: new Date().toISOString(),
       fonte: (meta && meta.fonte) || undefined, gameId: (meta && meta.gameId) || undefined,
@@ -288,11 +288,12 @@ const PlayerDNA = (() => {
       // pretas, a defesa do livro). deles: a do adversário.
       const livro = x.abNome || x.abertura || '';
       const brancas = aberturaBrancas(x.inicio);
-      const minha = cor === 'w' ? (brancas || livro) : livro;
+      const pt = n => (n && typeof AberturaPT !== 'undefined' ? AberturaPT.nome(n) : n);
+      const minha = cor === 'w' ? (brancas || pt(livro)) : pt(livro);
       // Nomes do livro que já são dos dois lados ("Four Knights Game") não
       // repetem no "contra"; os de defesa ("Philidor Defense") aparecem.
       const defesa = /Defen[cs]e|Declined|Counter|Gambit Accepted/i.test(livro);
-      const deles = !defesa ? '' : cor === 'w' ? livro : brancas;
+      const deles = !defesa ? '' : cor === 'w' ? pt(livro) : brancas;
       const est = (eu && eu.est && eu.est.forc != null) ? eu.est : Object.assign({}, tracosSan(sansDoPgn(x.pgn), cor) || {}, { accPior: eu && eu.est ? eu.est.accPior : null });
       out.push({ id: x.id, gid: x.gameId || hashChave(x.chave), quando, cor, eu, adv, pontos, est, abertura: livro, minha, deles, variante: x.abVar || '', eco: x.eco || '',
         ritmo: x.ritmo, plies: x.plies, inicio: x.inicio || null, saida: x.saida || null, temPgn: !!x.pgn, res: x.res });

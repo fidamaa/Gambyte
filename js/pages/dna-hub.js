@@ -504,7 +504,7 @@
       if (typeof OpeningDetector !== 'undefined' && exCaminho.length) {
         const dentro = OpeningDetector.isBookPosition(PGNParser.boardToFen(st));
         const nome = OpeningDetector.detect(exCaminho);
-        livro = `<span class="ex-selo ${dentro ? 'dentro' : 'fora'}">${dentro ? 'Teoria' : 'Fora da teoria'}</span>${nome ? `<span class="ex-var">${esc(nome.name)}${nome.variation ? ': ' + esc(nome.variation) : ''}</span>` : ''}`;
+        livro = `<span class="ex-selo ${dentro ? 'dentro' : 'fora'}">${dentro ? 'Teoria' : 'Fora da teoria'}</span>${nome ? `<span class="ex-var">${esc(typeof AberturaPT !== 'undefined' ? AberturaPT.nome(nome.name) : nome.name)}${nome.variation ? ': ' + esc(nome.variation) : ''}</span>` : ''}`;
       }
     } catch (e) { /* sem livro */ }
     if (principal.length) livro += `<p class="ex-princ"><span class="dna-rot">Linha principal</span> ${principal.map((m, i) => `${i % 2 === 0 ? (i / 2 + 1) + '.' : ''}<button type="button" data-linha="${i + 1}">${esc(m)}</button>`).join(' ')}</p>`;
