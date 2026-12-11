@@ -729,7 +729,7 @@ ${dadosJS({ guias: guiasJSON })}
       { '@type': 'ListItem', position: 2, name: 'Puzzles', item: url }] }];
   const faixas = Object.keys(faixasPz).map(Number).sort((a, b) => a - b);
   const temas = Object.keys(TEMAS_TREINO).filter(t => Object.values(faixasPz).some(l => l.some(p => p[4].split(' ').includes(t))));
-  fs.writeFileSync(path.join(ROOT, 'puzzles.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=19', '/js/pages/puzzles.js?v=16', '/js/modules/puzzles-nuvem.js?v=1', '/js/modules/player-dna.js?v=10', '/js/modules/dna-treino.js?v=3', '/js/pages/puzzles-posicoes.js?v=2'], cedo: '/js/pz-cedo.js' })}
+  fs.writeFileSync(path.join(ROOT, 'puzzles.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=19', '/js/pages/puzzles.js?v=16', '/js/modules/puzzles-nuvem.js?v=1', '/js/modules/player-dna.js?v=11', '/js/modules/dna-treino.js?v=3', '/js/pages/puzzles-posicoes.js?v=2'], cedo: '/js/pz-cedo.js' })}
 <body class="info-page ap-page pzp-page" data-site="gambyte">
 ${NAV('')}
 <main class="info-content ap-content pzp">
