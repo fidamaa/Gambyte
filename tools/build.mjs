@@ -557,7 +557,7 @@ for (const art of artigos) {
     .filter(a => a && a !== art).slice(0, 3);
   const ld = [{
     '@context': 'https://schema.org', '@type': 'Article', headline: meta.titulo, description: meta.descricao,
-    inLanguage: 'pt-BR', datePublished: meta.publicado, dateModified: meta.atualizado, mainEntityOfPage: url,
+    inLanguage: 'pt-BR', datePublished: meta.publicado, dateModified: meta.atualizado, mainEntityOfPage: url, image: `${SITE}/og-image.png`,
     author: { '@type': 'Person', name: 'Rampini', url: `${SITE}/sobre` },
     publisher: { '@type': 'Organization', name: 'Gambyte', logo: { '@type': 'ImageObject', url: `${SITE}/logo.png` } },
     articleSection: nomeCat(meta.categoria), wordCount: meta.palavras,
@@ -627,7 +627,7 @@ const B5 = 'xadrez-em-5-minutos', B5_CSS = '/basico.css?v=6';
   const data = ultimaData('tools/' + ARQ);
   const ld = [{
     '@context': 'https://schema.org', '@type': 'Article', headline: titulo, description: descricao, inLanguage: 'pt-BR',
-    datePublished: '2026-12-07', dateModified: data < '2026-12-07' ? '2026-12-07' : data, mainEntityOfPage: url,
+    datePublished: '2026-12-07', dateModified: data < '2026-12-07' ? '2026-12-07' : data, mainEntityOfPage: url, image: `${SITE}/og-image.png`,
     author: { '@type': 'Person', name: 'Rampini', url: `${SITE}/sobre` },
     publisher: { '@type': 'Organization', name: 'Gambyte', logo: { '@type': 'ImageObject', url: `${SITE}/logo.png` } },
   }, {
