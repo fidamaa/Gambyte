@@ -89,6 +89,13 @@ const RatingModel = (() => {
   // precisão num bullet entre jogadores de ~900 dava só 1450). Os dois
   // lados sobem 125 pontos, depois de todo o resto do cálculo.
   const NIV_BONUS = 125;
+  // 2026-12-11, pedido do dono: 98,4% num PGN com rating ~1000 dava só
+  // ~1900, porque o rating do PGN levava metade do resultado. Como no Game
+  // Review do Chess.com (nível da partida pela qualidade dos lances), uma
+  // atuação muito acima do rating deve aparecer: o peso do rating cai de
+  // 0,5 (precisão até 90%) para 0,25 (98% ou mais). Abaixo de 90% nada muda.
+  const NIV_ELO_ALTA = 0.25;
+  const _pesoElo = acc => NIV_ELO - (NIV_ELO - NIV_ELO_ALTA) * Math.max(0, Math.min(1, (acc - 90) / 8));
 
   function _base(lado) {
     const c = _curva(Math.max(0, Math.min(100, lado.accuracy)));
@@ -99,7 +106,8 @@ const RatingModel = (() => {
   function _um(eu, adv, eloConhecido) {
     const anc = _base(adv) + Math.max(-400, Math.min(400, NIV_DIF * (eu.accuracy - adv.accuracy)));
     let r = _base(eu) * (1 - NIV_ADV) + anc * NIV_ADV;
-    if (eloConhecido > 0) r = r * (1 - NIV_ELO) + eloConhecido * NIV_ELO;
+    const p = _pesoElo(eu.accuracy);
+    if (eloConhecido > 0) r = r * (1 - p) + eloConhecido * p;
     return r + NIV_BONUS;
   }
 
