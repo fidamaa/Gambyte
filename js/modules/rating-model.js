@@ -72,7 +72,8 @@ const RatingModel = (() => {
   //   3. Adversário: o nível de cada um é puxado para o do outro, somado
   //      à diferença de precisão (jogou melhor que um 2000 → acima dele).
   //   4. Rating conhecido (WhiteElo/BlackElo do PGN, ex.: partidas
-  //      importadas do Chess.com/Lichess): metade do resultado.
+  //      importadas do Chess.com/Lichess): 45% do resultado (menos com
+  //      precisão acima de 90%, ver _pesoElo).
   //   Quem jogou pior nunca fica acima de quem jogou melhor.
   //   Piso: o nível nunca fica mais de 100 abaixo da curva da precisão
   //   (pedido do dono: 95% x 74% numa partida curta ≈ 1875 x 1150).
@@ -84,7 +85,7 @@ const RatingModel = (() => {
   // ctx  = cabeçalhos do PGN (opcional).
   // ══════════════════════════════════════════════════════════════
   const NIV_A = -1890, NIV_PREC = 0.347, NIV_EQ = 819, NIV_PISO = 100;
-  const NIV_ADV = 0.2, NIV_DIF = 20, NIV_ELO = 0.5;
+  const NIV_ADV = 0.2, NIV_DIF = 20, NIV_ELO = 0.45;
   // 2026-12-03, pedido do dono: os níveis estavam um pouco baixos (94% de
   // precisão num bullet entre jogadores de ~900 dava só 1450). Os dois
   // lados sobem 125 pontos, depois de todo o resto do cálculo.
@@ -94,7 +95,12 @@ const RatingModel = (() => {
   // Review do Chess.com (nível da partida pela qualidade dos lances), uma
   // atuação muito acima do rating deve aparecer: o peso do rating cai de
   // 0,5 (precisão até 90%) para 0,25 (98% ou mais). Abaixo de 90% nada muda.
-  const NIV_ELO_ALTA = 0.25;
+  // Mesmo dia, pedido do dono ("diminui um pouquinho esse viés": um 2850
+  // com 92% contra um 1000 saía 2400 só pelo próprio rating): meio-termo
+  // 0,45 até 90% e 0,2 com 98% ou mais. Bateria por faixa: 47 de 60 a até
+  // 500 do rating real (48 com 0,5/0,25; 44 com 0,35/0,15, que pesava
+  // demais nos GMs).
+  const NIV_ELO_ALTA = 0.2;
   const _pesoElo = acc => NIV_ELO - (NIV_ELO - NIV_ELO_ALTA) * Math.max(0, Math.min(1, (acc - 90) / 8));
 
   function _base(lado) {
