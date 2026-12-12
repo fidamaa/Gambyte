@@ -320,6 +320,9 @@ header {
   font-size: 11px; color: var(--text3); margin-top: 12px;
 }
 
+.pay-security.aceite{display:block;text-align:center;font-size:12.5px;line-height:1.5;color:var(--text2);margin-top:8px}
+.aceite a{color:var(--accent)}
+
 /* Success step */
 .success-step {
   text-align: center; padding: 20px 0;
@@ -388,17 +391,6 @@ header {
 @keyframes toastIn {
   from { opacity: 0; transform: translateX(10px); }
   to   { opacity: 1; transform: translateX(0); }
-}
-
-/* ── User status bar ── */
-.user-status-bar {
-  display: flex; align-items: center; gap: 10px; justify-content: flex-end;
-}
-.ubar-name { font-size: 13px; color: var(--text2); }
-.ubar-badge {
-  font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 4px;
-  background: rgba(63,214,154,.15); color: var(--gold);
-  border: 1px solid rgba(63,214,154,.35); letter-spacing: .5px;
 }
 
 /* Pix QR placeholder */
@@ -520,11 +512,11 @@ body::before{display:none}
 .cmp-cab{font-size:14px}
 .hero-logo-pro{display:block;width:132px;height:132px;margin:0 auto 18px;filter:drop-shadow(0 10px 28px rgba(63,214,154,.25))}
 </style>
-<link rel="stylesheet" href="site-info.css?v=46"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#07090b"><link rel="apple-touch-icon" href="/apple-touch-icon-v3.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
+<link rel="stylesheet" href="site-info.css?v=47"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#07090b"><link rel="apple-touch-icon" href="/apple-touch-icon-v3.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
 
 <link rel="expect" href="#menu-pronto" blocking="render"></head>
 <body data-site="gambyte">
-<nav class="info-nav" aria-label="Navegação do Gambyte"><a class="info-brand marca-pro" href="/" aria-label="Gambyte Pro: página inicial"><img src="/logo-pro.svg?v=3" alt="" width="32" height="32"><span>Gambyte Pro</span></a><div class="info-links"><a href="/">Analisar partida</a><a href="aprender/">Biblioteca</a><a href="como-usar">Guia de análise</a><a href="sobre">Sobre</a><a href="contato">Contato</a><a class="nav-loja" href="gambyte-premium" aria-current="page">Gambyte Pro</a></div><div class="info-nav-side user-status-bar" id="user-status-bar"></div></nav><script src="/menu.js"></script><i id="menu-pronto" hidden></i>
+<nav class="info-nav" aria-label="Navegação do Gambyte"><a class="info-brand" href="/" aria-label="Gambyte: página inicial"><img src="/logo.png?v=3" alt="" width="32" height="32"><span>Gambyte</span></a><div class="info-links"><a href="/">Analisar partida</a><a href="aprender/">Biblioteca</a><a href="como-usar">Guia de análise</a><a href="sobre">Sobre</a><a href="contato">Contato</a><a class="nav-loja" href="gambyte-premium" aria-current="page">Gambyte Pro</a></div><div class="info-nav-side"></div></nav><script src="/menu.js"></script><i id="menu-pronto" hidden></i>
 
 <div class="container">
 
@@ -678,6 +670,7 @@ body::before{display:none}
         <div class="pay-cartao" id="pay-cartao">
           <button class="btn-pay" type="button" data-action="cartao">Pagar com cartão</button>
           <div class="pay-security">Pagamento seguro pelo Stripe · renova todo mês · cancele sem multa</div>
+          <div class="pay-security aceite">Ao assinar, você concorda com os <a href="termos">Termos de Uso</a>. Desistiu em até 7 dias? Devolvemos tudo.</div>
         </div>
 
         <div class="form-error" id="payment-error"></div>
@@ -703,7 +696,7 @@ body::before{display:none}
 <script src="js/vendor/supabase-2.118.0.js"></script>
 <script src="js/modules/supabase-config.js"></script>
 <script src="js/modules/auth-system.js?v=12"></script>
-<script src="js/pages/gambyte-premium-1.js?v=pro-11"></script>
+<script src="js/pages/gambyte-premium-1.js?v=pro-12"></script>
 <script src="js/pages/gambyte-premium-events.js?v=pro-6"></script>
 <footer class="info-footer"><div><strong>Gambyte</strong><p>Projeto independente de Rampini. Aprender com a prática.</p></div><nav aria-label="Informações institucionais"><a href="sobre">Sobre</a><a href="novidades">Novidades</a><a href="aprender/">Biblioteca</a><a href="como-usar">Guia de análise</a><a href="gambyte-premium">Gambyte Pro</a><a href="contato">Contato</a><a href="privacidade">Privacidade</a><a href="termos">Termos de Uso</a><a href="licencas">Créditos e licença</a></nav><small>© 2026 Rampini</small></footer>
 </body>

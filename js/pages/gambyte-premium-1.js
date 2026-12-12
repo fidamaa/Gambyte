@@ -89,16 +89,8 @@ function showPayErr(msg) {
   el.style.display = 'block';
 }
 
-/* ── Estado da conta no topo e no botão de assinatura ── */
-function renderUserBar(sess) {
-  const bar = document.getElementById('user-status-bar');
-  if (bar) {
-    const nome = sess ? (sess.name || sess.email.split('@')[0]) : '';
-    bar.innerHTML = sess
-      ? `<a class="perfil-chip" href="gambyte-login.html" title="Minha conta"><span class="perfil-ini">${AuthSystem.escapeHTML(nome.charAt(0).toUpperCase())}</span><span class="perfil-nome">${AuthSystem.escapeHTML(nome)}</span>${sess.premium ? '<span class="perfil-pro" title="Gambyte Pro">' + (window.GambyteLogoPro || '<img src="/logo-pro.svg?v=3" alt="Gambyte Pro" width="20" height="20">') + '</span>' : ''}</a>`
-      : '<a class="nav-entrar" href="gambyte-login.html">Entrar</a>';
-  }
-
+/* ── Estado do plano e botão de assinatura (o canto da conta é do menu.js) ── */
+function renderPlano(sess) {
   const status = document.getElementById('pro-status');
   const cta = document.getElementById('btn-subscribe');
   if (!status || !cta) return;
@@ -152,7 +144,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let redirectChecked = false;
   let eraPro = null;
   AuthSystem.onChange(sess => {
-    renderUserBar(sess);
+    renderPlano(sess);
     if (!redirectChecked && AuthSystem.isReady()) {
       redirectChecked = true;
       checkRedirect(sess);

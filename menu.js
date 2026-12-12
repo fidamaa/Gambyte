@@ -17,6 +17,7 @@ window.CARREGADOR = '<span class="carregador" aria-hidden="true">' + '<b></b>'.r
     sobre: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
     dna: '<path d="M12 2.5 21 9l-3.4 10.5H6.4L3 9z"/><path d="M12 8.2 15.6 10.8 14.2 15H9.8L8.4 10.8z"/>',
     contato: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+    pro: '<path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7z"/><path d="M3.5 7 12 11.7 20.5 7"/><path d="M12 11.7v9.8"/>',
     fechar: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
     seta: '<path d="m6 9 6 6 6-6"/>',
     conta: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
@@ -37,6 +38,7 @@ window.CARREGADOR = '<span class="carregador" aria-hidden="true">' + '<b></b>'.r
     { id: 'como-usar', href: '/como-usar', nome: 'Guia de análise', mais: true },
     { id: 'sobre', href: '/sobre', nome: 'Sobre', mais: true },
     { id: 'contato', href: '/contato', nome: 'Contato', mais: true },
+    { id: 'pro', href: '/gambyte-premium', nome: 'Gambyte Pro', mais: true },
   ];
   // Página de um endereço: "/", "aprender/x", "como-usar.html" → id da lista.
   function idDe(caminho) {
@@ -133,7 +135,8 @@ window.CARREGADOR = '<span class="carregador" aria-hidden="true">' + '<b></b>'.r
   }
   function preencherGaveta() {
     const c = lerConta();
-    const links = PAGINAS.map(p => `<a href="${p.href}"${p.id === atual ? ' aria-current="page"' : ''}>${svg(p.id)}${p.nome}</a>`).join('');
+    // O Pro tem o cartão próprio no fim da gaveta.
+    const links = PAGINAS.filter(p => p.id !== 'pro').map(p => `<a href="${p.href}"${p.id === atual ? ' aria-current="page"' : ''}>${svg(p.id)}${p.nome}</a>`).join('');
     const pro = c.pro ? '' :
       `<div class="nav-gaveta-pro"><strong>Gambyte Pro</strong><p>Análise profunda, foto do tabuleiro e nenhum anúncio.</p><a class="nav-pro" href="/gambyte-premium">Conhecer o Pro</a></div>`;
     const conta = c.logado
@@ -361,7 +364,7 @@ window.CARREGADOR = '<span class="carregador" aria-hidden="true">' + '<b></b>'.r
     // Rodapé: mais um lugar para achar o app.
     const rodape = document.querySelector('.info-footer nav');
     if (celular() && rodape && !rodape.querySelector('[data-instalar]')) rodape.insertAdjacentHTML('beforeend', '<button type="button" class="rodape-app" data-instalar>Baixar o app</button>');
-    // PC: botão de baixar ao lado do Pro, na barra de cima.
+    // PC: botão de baixar ao lado da conta, na barra de cima.
     const nav = document.querySelector('body > .info-nav'), lado = nav && nav.querySelector('.info-nav-side');
     if (celular() && lado && !nav.querySelector('.nav-app-btn')) lado.insertAdjacentHTML('beforebegin', `<button type="button" class="nav-app-btn" data-instalar title="Baixar o app do Gambyte">${svg('baixar')}<span>Baixar app</span></button>`);
     agendarFaixa();
@@ -436,21 +439,17 @@ window.CARREGADOR = '<span class="carregador" aria-hidden="true">' + '<b></b>'.r
   const LOGO_PRO = "<svg width=\"20\" height=\"20\" role=\"img\" aria-label=\"Gambyte Pro\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><defs><filter id=\"gpro-n\" x=\"-40%\" y=\"-40%\" width=\"180%\" height=\"180%\" color-interpolation-filters=\"sRGB\"><feGaussianBlur in=\"SourceAlpha\" stdDeviation=\"2.6\" result=\"b\"/><feFlood flood-color=\"#2dffa6\" flood-opacity=\".75\"/><feComposite in2=\"b\" operator=\"in\" result=\"g\"/><feMerge><feMergeNode in=\"g\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter></defs><g transform=\"translate(32.0 31.7) scale(0.84) translate(-32.0 -31.7)\" filter=\"url(#gpro-n)\"><polygon points=\"32.00,30.84 42.55,24.75 32.00,18.66 21.45,24.75\" fill=\"#b4ffdf\"/><polygon points=\"19.44,23.59 29.99,17.50 19.44,11.41 8.90,17.50\" fill=\"#b4ffdf\"/><polygon points=\"44.56,23.59 55.10,17.50 44.56,11.41 34.01,17.50\" fill=\"#b4ffdf\"/><polygon points=\"32.00,16.34 42.55,10.25 32.00,4.16 21.45,10.25\" fill=\"#b4ffdf\"/><polygon points=\"31.00,32.58 20.45,26.49 20.45,38.67 31.00,44.76\" fill=\"#3cf5a8\"/><polygon points=\"31.00,47.08 20.45,40.99 20.45,53.17 31.00,59.26\" fill=\"#3cf5a8\"/><polygon points=\"18.44,25.33 7.89,19.24 7.89,31.42 18.44,37.51\" fill=\"#3cf5a8\"/><polygon points=\"18.44,39.83 7.89,33.74 7.89,45.92 18.44,52.01\" fill=\"#3cf5a8\"/><polygon points=\"33.00,32.58 43.55,26.49 43.55,38.67 33.00,44.76\" fill=\"#10c07e\"/><polygon points=\"33.00,47.08 43.55,40.99 43.55,53.17 33.00,59.26\" fill=\"#10c07e\"/><polygon points=\"45.56,25.33 56.11,19.24 56.11,31.42 45.56,37.51\" fill=\"#10c07e\"/><polygon points=\"45.56,39.83 56.11,33.74 56.11,45.92 45.56,52.01\" fill=\"#10c07e\"/><g fill=\"none\" stroke=\"#eafff5\" stroke-opacity=\".55\" stroke-width=\".45\" stroke-linejoin=\"round\"><polygon points=\"32.00,30.84 42.55,24.75 32.00,18.66 21.45,24.75\"/><polygon points=\"19.44,23.59 29.99,17.50 19.44,11.41 8.90,17.50\"/><polygon points=\"44.56,23.59 55.10,17.50 44.56,11.41 34.01,17.50\"/><polygon points=\"32.00,16.34 42.55,10.25 32.00,4.16 21.45,10.25\"/><polygon points=\"31.00,32.58 20.45,26.49 20.45,38.67 31.00,44.76\"/><polygon points=\"31.00,47.08 20.45,40.99 20.45,53.17 31.00,59.26\"/><polygon points=\"18.44,25.33 7.89,19.24 7.89,31.42 18.44,37.51\"/><polygon points=\"18.44,39.83 7.89,33.74 7.89,45.92 18.44,52.01\"/><polygon points=\"33.00,32.58 43.55,26.49 43.55,38.67 33.00,44.76\"/><polygon points=\"33.00,47.08 43.55,40.99 43.55,53.17 33.00,59.26\"/><polygon points=\"45.56,25.33 56.11,19.24 56.11,31.42 45.56,37.51\"/><polygon points=\"45.56,39.83 56.11,33.74 56.11,45.92 45.56,52.01\"/></g></g></svg>";
   window.GambyteLogoPro = LOGO_PRO;
 
-  // Perfil no canto do cabeçalho: quem está logado vê o próprio perfil (e,
-  // se não for Pro, o botão do Pro ao lado); quem não está vê "Entrar" e o
-  // Pro. Páginas que montam o próprio canto (analisador e página do Pro)
-  // não usam isto.
+  // Perfil no canto do cabeçalho, igual em todas as páginas: quem está logado
+  // vê o próprio perfil; quem não está, "Entrar". O Pro fica no "Mais".
   function perfil() {
     const lado = document.querySelector('body > .info-nav > .info-nav-side');
-    if (!lado || (lado.id && lado.id !== 'header-auth-area')) return;
+    if (!lado) return;
     const c = lerConta();
-    const pro = `<a class="nav-pro so-logo" href="/gambyte-premium" aria-label="Gambyte Pro" title="Gambyte Pro"></a>`;
     if (!c.logado) {
-      lado.innerHTML = `<a class="nav-entrar" href="/gambyte-login.html">Entrar</a>` + pro;
+      lado.innerHTML = `<a class="nav-entrar" href="/gambyte-login.html">Entrar</a>`;
       return;
     }
-    lado.innerHTML = (c.pro ? '' : pro) +
-      `<a class="perfil-chip" href="/gambyte-login.html" title="Minha conta">` +
+    lado.innerHTML = `<a class="perfil-chip" href="/gambyte-login.html" title="Minha conta">` +
       ini(c) +
       `<span class="perfil-nome">${esc(c.nome)}</span>` +
       (c.pro ? '<span class="perfil-pro" title="Gambyte Pro">' + LOGO_PRO + '</span>' : '') + '</a>';

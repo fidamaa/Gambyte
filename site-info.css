@@ -22,12 +22,10 @@ html:not(.nav-recolhida) .summary-panel{top:86px}
 body[data-site="gambyte"]>.info-nav>.info-links{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:2px;flex:1 1 auto;min-width:0}
 .info-links a,.nav-mais-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;min-height:40px;border-radius:10px;color:#b7c5c0;font:inherit;font-weight:500;font-size:14.5px;line-height:1.3;white-space:nowrap;text-decoration:none!important;background:none;border:0;cursor:pointer;transition:background .18s,color .18s}
 .info-links a:hover,.nav-mais-btn:hover,.nav-mais.aberta .nav-mais-btn{background:#ffffff0d;color:#fff}
-.info-links a[aria-current="page"],.nav-mais.tem-atual .nav-mais-btn{color:#fff;font-weight:600}
+.info-links a[aria-current="page"],.nav-mais.tem-atual .nav-mais-btn{color:#fff}
 .info-links>a[aria-current="page"]::after,.nav-mais.tem-atual .nav-mais-btn::after{content:"";position:absolute;left:14px;right:14px;bottom:3px;height:2px;border-radius:2px;background:linear-gradient(90deg,#6ee7b4,#14a372)}
 .info-links a:focus-visible,.nav-mais-btn:focus-visible{outline:2px solid #8ff0c4;outline-offset:2px}
-.info-links a.nav-loja{color:#3fd69a}
 @media(max-width:1279px){.info-links .nav-longo{display:none}}
-.info-links a.nav-loja:not([aria-current]){display:none}
 .nav-mais{position:relative}
 .nav-mais-btn svg{width:15px;height:15px;transition:transform .2s}
 .nav-mais.aberta .nav-mais-btn svg{transform:rotate(180deg)}
@@ -42,9 +40,9 @@ body[data-site="gambyte"]>.info-nav>.info-links{display:flex;flex-wrap:nowrap;al
 @media(prefers-reduced-motion:reduce){.info-links>a>svg{transition:none}.info-links>a:hover>svg{transform:none}}
 body[data-site="gambyte"]>.info-nav>.info-nav-side{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:0 0 auto;min-height:40px;min-width:0}
 /* Pro: um botão dourado só, com coroa */
-.nav-pro,body[data-site="gambyte"] .info-nav-side .btn-premium-header{display:inline-flex;align-items:center;gap:0;min-height:38px;padding:8px 15px;border-radius:10px;border:1px solid #8ff0c466;background:linear-gradient(135deg,#6ee7b4,#14a372);color:#04140d!important;font:inherit;font-weight:650;font-size:13.5px;line-height:1;text-decoration:none!important;white-space:nowrap;cursor:pointer;box-shadow:0 3px 14px #14a37233;transition:filter .18s,transform .18s}
-.nav-pro:hover,body[data-site="gambyte"] .info-nav-side .btn-premium-header:hover{filter:brightness(1.07);transform:translateY(-1px);opacity:1}
-.nav-pro::before,body[data-site="gambyte"] .info-nav-side .btn-premium-header::before{content:"";width:18px;height:18px;flex:none;margin-right:7px;background:url(/logo-pro.svg?v=3) center/contain no-repeat}
+.nav-pro{display:inline-flex;align-items:center;gap:0;min-height:38px;padding:8px 15px;border-radius:10px;border:1px solid #8ff0c466;background:linear-gradient(135deg,#6ee7b4,#14a372);color:#04140d!important;font:inherit;font-weight:650;font-size:13.5px;line-height:1;text-decoration:none!important;white-space:nowrap;cursor:pointer;box-shadow:0 3px 14px #14a37233;transition:filter .18s,transform .18s}
+.nav-pro:hover{filter:brightness(1.07);transform:translateY(-1px);opacity:1}
+.nav-pro::before{content:"";width:18px;height:18px;flex:none;margin-right:7px;background:url(/logo-pro.svg?v=3) center/contain no-repeat}
 .nav-pro:focus-visible,.nav-entrar:focus-visible,.info-nav-side .btn-login-header:focus-visible,.perfil-chip:focus-visible{outline:2px solid #8ff0c4;outline-offset:3px}
 .nav-entrar,body[data-site="gambyte"] .info-nav-side .btn-login-header{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:8px 14px;border-radius:10px;border:1px solid #2b3a42;background:#ffffff08;color:#d6dce8!important;font:inherit;font-weight:500;font-size:13.5px;line-height:1;text-decoration:none!important;white-space:nowrap;cursor:pointer;transition:border-color .18s,color .18s}
 .nav-entrar:hover,body[data-site="gambyte"] .info-nav-side .btn-login-header:hover{border-color:#3fd69a;color:#3fd69a!important}
@@ -59,11 +57,6 @@ body[data-site="gambyte"]{--ic-coroa:url("data:image/svg+xml,%3Csvg xmlns='http:
 .perfil-ini{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#6ee7b4,#14a372);color:#07090b;font-weight:700;font-size:13px}
 .perfil-nome{font-size:13.5px;color:#e9efed;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:120px}
 .perfil-pro{display:inline-flex;flex:none}.perfil-pro img,.user-premium-badge img{display:block;width:20px;height:20px}
-/* Botão do Pro no topo: só a logo dourada (o byte cheio) */
-.nav-pro.so-logo,body[data-site="gambyte"] .info-nav-side .btn-premium-header.so-logo{width:38px;min-height:38px;height:38px;padding:0;justify-content:center;border:0;background:none;box-shadow:none}
-.nav-pro.so-logo::before,body[data-site="gambyte"] .info-nav-side .btn-premium-header.so-logo::before{width:32px;height:32px;margin:0;transition:filter .18s}
-.nav-pro.so-logo:hover::before,body[data-site="gambyte"] .info-nav-side .btn-premium-header.so-logo:hover::before{filter:drop-shadow(0 0 8px #3fd69a88)}
-body[data-site="gambyte"] .info-nav .info-brand.marca-pro span{color:#e9efed}
 /* Botão ☰ (só no celular) */
 .info-menu-btn{display:none}
 .info-menu-btn span{display:block;height:2px;border-radius:2px;background:#e9efed}
@@ -80,7 +73,7 @@ body[data-site="gambyte"] .info-nav .info-brand.marca-pro span{color:#e9efed}
   body[data-site="gambyte"]>.info-nav .info-brand span{font-size:19px}
   body[data-site="gambyte"]>.info-nav>.info-nav-side{margin-left:auto;gap:6px;min-height:40px;flex:0 1 auto}
   .info-nav-side .so-pc{display:none}
-  .nav-pro,body[data-site="gambyte"] .info-nav-side .btn-premium-header{min-height:40px;padding:8px 12px;font-size:13px}
+  .nav-pro{min-height:40px;padding:8px 12px;font-size:13px}
   .nav-entrar,body[data-site="gambyte"] .info-nav-side .btn-login-header{min-height:40px;padding:8px 12px;font-size:13px}
   .perfil-chip{padding:3px;gap:0;border-radius:50%}
   .perfil-chip .perfil-nome,.perfil-chip .perfil-pro{display:none}
@@ -430,7 +423,7 @@ html body[data-site="gambyte"]::before{background:none!important}
 /* Acabamento: botões principais lisos e sem brilho, como o Analisar; sem negrito falso; rótulos sem caixa alta */
 body[data-site] .btn-primary,body[data-site] .btn-ap-solid,body[data-site] .dna-btn:not(.dna-btn-sec),body[data-site] .btn-plan.premium-cta,body[data-site] .btn-pay,body[data-site] .btn-go-analyze,body[data-site] .app-secao-btn,body[data-site] .app-faixa-btn,body[data-site] .fp-principal{background:#3fd69a;border-color:transparent;box-shadow:none;color:#04140d;font-weight:600;letter-spacing:0}
 body[data-site] .btn-primary:hover:not(:disabled),body[data-site] .btn-ap-solid:hover,body[data-site] .dna-btn:not(.dna-btn-sec):hover,body[data-site] .btn-plan.premium-cta:hover,body[data-site] .btn-pay:hover:not(:disabled),body[data-site] .btn-go-analyze:hover,body[data-site] .app-secao-btn:hover,body[data-site] .app-faixa-btn:hover{background:#5ae0aa;box-shadow:none;transform:none;opacity:1}
-body[data-site] .hero-logo-pro,body[data-site] .rd-area,body[data-site] .ev-linha,body[data-site] .nav-pro.so-logo:hover::before{filter:none}
+body[data-site] .hero-logo-pro,body[data-site] .rd-area,body[data-site] .ev-linha{filter:none}
 body[data-site] .progress-bar-fill,body[data-site] .ap-barra span{box-shadow:none}
 body[data-site] .info-links>a[aria-current="page"]::after,body[data-site] .nav-mais.tem-atual .nav-mais-btn::after{background:#3fd69a}
 body[data-site] .hero-title{font-weight:400;letter-spacing:-.5px}

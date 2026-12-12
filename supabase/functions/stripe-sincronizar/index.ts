@@ -18,9 +18,6 @@ Deno.serve(async (req: Request) => {
     return json({ ok: true, assinatura: depois?.stripe_status ?? null, premium: !!depois?.premium, vence: depois?.proximo_vencimento ?? null });
   } catch (err) {
     console.error("[stripe-sincronizar] Erro:", err);
-    // deno-lint-ignore no-explicit-any
-    const e = err as any;
-    const detalhe = e?.type?.startsWith?.("Stripe") ? ` (Stripe: ${e.code || e.type})` : "";
-    return json({ error: "Não consegui conferir a assinatura agora." + detalhe }, 500);
+    return json({ error: "Não consegui conferir a assinatura agora." }, 500);
   }
 });

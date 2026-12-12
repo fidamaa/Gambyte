@@ -73,7 +73,8 @@ Deno.serve(async (req: Request) => {
     const { data: b } = await admin.storage.getBucket(BUCKET);
     if (!b) await admin.storage.createBucket(BUCKET, { public: false, fileSizeLimit: 3_000_000 });
 
-    const id = `${dia}/${crypto.randomUUID()}`;
+    // Uma pasta por conta: apagar-conta remove a pasta inteira.
+    const id = `${user.id}/${dia}-${crypto.randomUUID()}`;
     const bytes = Uint8Array.from(atob(imagem), (c) => c.charCodeAt(0));
     if (bytes.length < 2000 || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) return json({ error: "Imagem inválida." }, 400);
     const up1 = await admin.storage.from(BUCKET).upload(`${id}.jpg`, bytes, { contentType: "image/jpeg" });
