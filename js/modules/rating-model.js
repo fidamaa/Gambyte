@@ -89,7 +89,10 @@ const RatingModel = (() => {
   // 2026-12-03, pedido do dono: os níveis estavam um pouco baixos (94% de
   // precisão num bullet entre jogadores de ~900 dava só 1450). Os dois
   // lados sobem 125 pontos, depois de todo o resto do cálculo.
+  // 2026-12-12, pedido do dono: partida ruim não ganha o bônus (um 200 com
+  // 50% saía 625). Inteiro a partir de 70% de precisão, zero em 50% ou menos.
   const NIV_BONUS = 125;
+  const _bonus = acc => NIV_BONUS * Math.max(0, Math.min(1, (acc - 50) / 20));
   // 2026-12-11, pedido do dono: 98,4% num PGN com rating ~1000 dava só
   // ~1900, porque o rating do PGN levava metade do resultado. Como no Game
   // Review do Chess.com (nível da partida pela qualidade dos lances), uma
@@ -114,7 +117,7 @@ const RatingModel = (() => {
     let r = _base(eu) * (1 - NIV_ADV) + anc * NIV_ADV;
     const p = _pesoElo(eu.accuracy);
     if (eloConhecido > 0) r = r * (1 - p) + eloConhecido * p;
-    return r + NIV_BONUS;
+    return r + _bonus(eu.accuracy);
   }
 
   function estimarPartida(w, b, ctx) {
