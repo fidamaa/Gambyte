@@ -15,9 +15,9 @@ window.TelaApp = (function () {
      as peças ali dentro) · folha: [título, peças, aberta?] · fecha: botões da
      folha que levam de volta ao tabuleiro */
   const TELAS = [
-    { quando: () => $('.av .pz'), raiz: '.av .pz', titulo: 'Xadrez em 5 minutos', voltar: '/aprender/',
+    { quando: () => $('.av .pz'), raiz: '.av .pz', titulo: ($('.av h1') || {}).textContent, voltar: ($('.av') || { dataset: {} }).dataset.voltar,
       fala: ['.av-fala'], tab: '.pz-tab', info: ['.av-passos'], acoes: ['.av-bts'], fecha: '.av-lista button',
-      folha: [['Aulas', ['.av-lista'], true], ['Som', ['.av-som']], ['Resumo por escrito', ['.av-extra']], SOBRE] },
+      folha: [['Aulas', ['.av-lista'], true], ['Som', ['.av-som']], [$('.b5-resumo') ? 'Resumo por escrito' : 'Quer ir além?', ['.av-extra']], SOBRE] },
     { ...PUZZLE, quando: () => $('.abp .pz'), raiz: '.abp .pz', titulo: 'Aberturas', voltar: '/aprender/',
       info: ['.pz-kicker'], fecha: '.ab-lista button',
       folha: [['Escolher a abertura', ['.ab-escolha'], true], ['Variantes desta abertura', ['.ab-linhas'], true], ['Digitar o lance', ['.pz-digitar']],
@@ -32,6 +32,17 @@ window.TelaApp = (function () {
     { quando: () => $('body.jg-jogando'), raiz: '.jg', titulo: 'Jogar', voltar: () => $('#jg-mudar').click(),
       fala: ['#jg-status', '#jg-topo'], tab: '.jg-tab', info: ['#jg-baixo', '#jg-fim'], acoes: ['#jg-acoes', '.jg-nav'],
       folha: [['Lances', ['.jg-lances-caixa'], true], ['Digitar o lance', ['#jg-digitar']], ['Como o bot joga', ['.jg-sobre']], SOBRE] },
+    // Antes da partida: só a escolha, inteira numa tela (so: sem fala nem botões).
+    { quando: () => $('body.jogar-page:not(.jg-jogando)'), raiz: '.jg', titulo: 'Nova partida', voltar: '/', so: true,
+      fala: [], tab: '#jg-config', info: [], acoes: [],
+      folha: [['Suas partidas', ['#jg-hist'], true], ['Como o bot joga', ['.jg-sobre']], SOBRE] },
+    // Análise (página inicial): js/pages/index-celular.js decide quando abre.
+    // painel: aqui a tela rola. O tabuleiro vem primeiro; as abas da análise e
+    // as caixas ficam logo abaixo, e os três pontinhos abrem o menu do site.
+    { quando: () => $('body.an-tabuleiro'), raiz: '.container', titulo: 'Tabuleiro', voltar: () => dispatchEvent(new Event('gambyte:tela-voltar')),
+      fala: ['#progress-container', '#lance-info', '#opening-banner'], tab: '.board-panel-inner', info: ['#fant', '#free-play-bar', '.chart-section'], acoes: ['.nav-controls'],
+      painel: '.side-panel', resumo: ['.players-row', '.veredito', '.rating-nota'], fecha: '.move-item,[data-ir-lance]',
+      folha: [['Digitar um lance', ['#lance-digitado']], ['Motor da análise', ['.hero-rodape']], ['Sala de aula ao vivo', ['#sala-aula']], ['Análises guardadas', ['#history-panel']], SOBRE] },
   ];
   const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 
@@ -40,7 +51,7 @@ window.TelaApp = (function () {
   // Muda a peça de lugar e deixa uma marca para ela voltar depois.
   function mover(sels, destino, raiz) {
     for (const s of sels) for (const el of (raiz.querySelector(s) ? raiz : document).querySelectorAll(s)) {
-      if (caixa.contains(el)) continue;
+      if (lugares.some(x => x[2] === el)) continue;
       const marca = document.createComment('');
       el.replaceWith(marca);
       lugares.push([marca, destino, el]);
@@ -51,11 +62,13 @@ window.TelaApp = (function () {
     atual = t; raizAtual = raiz;
     caixa = document.createElement('div');
     caixa.className = 'ta';
-    caixa.innerHTML = `<div class="ta-topo"><a class="ta-ic" href="${typeof t.voltar === 'string' ? t.voltar : '#'}" aria-label="Voltar">${svg('<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>')}</a><strong>${t.titulo}</strong><button type="button" class="ta-ic" data-ta="abrir" aria-haspopup="dialog" aria-label="Opções">${svg('<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>')}</button></div>`
-      + '<div class="ta-fala"><div></div></div><div class="ta-tab"></div><div class="ta-info"></div><div class="ta-acoes"></div>'
-      + `<dialog class="ta-folha" aria-label="Opções"><div class="ta-folha-topo"><strong>Opções</strong><button type="button" class="ta-ic" data-ta="fechar" aria-label="Fechar">${svg('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>')}</button></div><div class="ta-folha-corpo">`
-      + t.folha.map(([nome, , aberta]) => `<details${aberta ? ' open' : ''}><summary>${nome}</summary><div class="pz-lado ta-cx"></div></details>`).join('')
-      + '<button type="button" class="ta-menu" data-ta="menu">Menu do site</button></div></dialog>';
+    const caixas = t.folha.map(([nome, , aberta]) => `<details${aberta ? ' open' : ''}><summary>${nome}</summary><div class="pz-lado ta-cx"></div></details>`).join('');
+    const meio = '<div class="ta-fala"><div></div></div><div class="ta-tab"></div><div class="ta-info"></div>';
+    if (t.painel) caixa.classList.add('ta-com-painel');
+    if (t.so) caixa.classList.add('ta-so');
+    caixa.innerHTML = `<div class="ta-topo"><a class="ta-ic" href="${typeof t.voltar === 'string' ? t.voltar : '#'}" aria-label="Voltar">${svg('<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>')}</a><strong>${t.titulo}</strong><button type="button" class="ta-ic" data-ta="${t.painel ? 'menu' : 'abrir'}" aria-haspopup="dialog" aria-label="${t.painel ? 'Menu do site' : 'Opções'}">${svg('<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>')}</button></div>`
+      + (t.painel ? `<div class="ta-rolo"><div class="ta-dobra">${meio}</div><div class="ta-painel"></div><div class="ta-caixas">${caixas}</div></div><div class="ta-acoes"></div>`
+        : `${meio}<div class="ta-acoes"></div><dialog class="ta-folha" aria-label="Opções"><div class="ta-folha-topo"><strong>Opções</strong><button type="button" class="ta-ic" data-ta="fechar" aria-label="Fechar">${svg('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>')}</button></div><div class="ta-folha-corpo ta-caixas">${caixas}<button type="button" class="ta-menu" data-ta="menu">Menu do site</button></div></dialog>`);
     const z = c => caixa.querySelector(c);
     raiz.append(caixa);
     mover(t.fala, z('.ta-fala>div'), raiz);
@@ -63,16 +76,22 @@ window.TelaApp = (function () {
     mover(t.info, z('.ta-info'), raiz);
     mover(t.acoes, z('.ta-acoes'), raiz);
     t.folha.forEach(([, sels], i) => mover(sels, caixa.querySelectorAll('.ta-cx')[i], raiz));
-    const folha = z('.ta-folha');
+    if (t.painel) { mover([t.painel], z('.ta-painel'), raiz); mover(t.resumo, z('[data-side-pane="resumo"]'), raiz); }
+    const folha = z('.ta-folha'), rolo = z('.ta-rolo');
     caixa.addEventListener('click', e => {
       const b = e.target.closest('[data-ta]'), acao = b && b.dataset.ta;
       if (acao === 'abrir') folha.showModal();
+      const voltarAoTabuleiro = t.fecha && e.target.closest(t.fecha);
       // toque fora da folha (no fundo escuro) também fecha
-      if (acao === 'fechar' || acao === 'menu' || e.target === folha || (t.fecha && e.target.closest(t.fecha))) folha.close();
+      if (folha && (acao === 'fechar' || acao === 'menu' || e.target === folha || voltarAoTabuleiro)) folha.close();
+      if (rolo && voltarAoTabuleiro) rolo.scrollTo({ top: 0, behavior: 'smooth' });
+      // aba da análise: sobe até ela ocupar a tela
+      if (rolo && e.target.closest('[data-side]')) rolo.scrollTo({ top: z('.ta-painel').offsetTop, behavior: 'smooth' });
       if (acao === 'menu') $('.info-menu-btn').click();
       if (typeof t.voltar === 'function' && e.target.closest('.ta-topo a')) { e.preventDefault(); t.voltar(); }
     });
     document.documentElement.classList.add('ta-on');
+    dispatchEvent(new Event('gambyte:tela'));
   }
   function desligar() {
     if (!atual) return;
@@ -84,6 +103,7 @@ window.TelaApp = (function () {
     caixa.remove();
     lugares = []; atual = caixa = raizAtual = null;
     document.documentElement.classList.remove('ta-on');
+    dispatchEvent(new Event('gambyte:tela'));
   }
   function atualizar() {
     // deitado não: o tabuleiro ficaria minúsculo (screen não muda com o teclado aberto)

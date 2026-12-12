@@ -1,13 +1,17 @@
 /* Tela de app no celular (js/tela-app.js): uma tela só, sem rolar. */
 html.ta-on,html.ta-on body{overflow:hidden;overscroll-behavior:none}
-html.ta-on body>:is(.info-nav,.nav-abas),html.ta-on body .fb-botao,html.ta-on .app-faixa{display:none!important}
+html.ta-on body>.info-nav,html.ta-on body .fb-botao,html.ta-on .app-faixa{display:none!important}
 /* transform na animação de entrada prenderia a tela fixa dentro do main */
 html.ta-on:not(.pz-montando) body:not(.jogar-page:not(.jg-pronto))>main{animation:ta-entra .2s ease-out}
 @keyframes ta-entra{from{opacity:0}}
 html.ta-on.pg-saindo:not(.pz-montando) body:not(.jogar-page:not(.jg-pronto))>main{animation:ta-sai .15s ease-in forwards}
 @keyframes ta-sai{to{opacity:0}}
 .ta,.ta *{box-sizing:border-box}
-.ta{position:fixed;inset:0;z-index:40;height:100dvh;display:flex;flex-direction:column;background:var(--info-bg,#07090b);color:#e9efed;font-family:'Outfit',system-ui,sans-serif}
+/* a barra do site (Analisar, Puzzles, Jogar, DNA, Biblioteca) fica sempre embaixo */
+html.ta-on{--abas:calc(59px + env(safe-area-inset-bottom));--alt:calc(100dvh - var(--abas))}
+html.ta-on body .nav-abas{z-index:41;padding-top:3px;padding-bottom:calc(3px + env(safe-area-inset-bottom));background:#11151e}
+html.ta-on .nav-abas a[aria-current="page"]::before{top:-3px}
+.ta{position:fixed;inset:0 0 auto;z-index:40;height:var(--alt);display:flex;flex-direction:column;background:var(--info-bg,#07090b);color:#e9efed;font-family:'Outfit',system-ui,sans-serif}
 .ta-topo{flex:none;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;min-height:52px;padding:env(safe-area-inset-top) 4px 0}
 .ta-topo strong{text-align:center;font-size:18px;font-weight:600}
 .ta-ic{width:48px;height:48px;display:grid;place-items:center;padding:0;border:0;border-radius:12px;background:none;color:#c8d4cf!important;cursor:pointer}
@@ -18,11 +22,11 @@ html.ta-on.pg-saindo:not(.pz-montando) body:not(.jogar-page:not(.jg-pronto))>mai
 /* a fala fica colada no tabuleiro; se for longa, rola só ela */
 .ta-fala{flex:1 1 0;min-height:84px;display:flex;overflow-y:auto;padding:4px 10px 10px}
 .ta-fala>div{width:100%;margin-top:auto;padding:13px 15px;border:1px solid #24323a;border-radius:14px;background:#111a1d;display:flex;flex-direction:column;gap:5px}
-.ta-tab{flex:none;width:min(100%,calc(100dvh - 250px));margin:0 auto}
+.ta-tab{flex:none;width:min(100%,calc(var(--alt) - 250px));margin:0 auto}
 .ta .pz-tab{width:100%!important;max-width:none!important;margin:0}
 .ta .tab{border-radius:0!important;box-shadow:none!important}
 .ta-info{flex:.55 1 auto;min-height:40px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px}
-.ta-acoes{flex:none;display:flex;gap:4px;padding:4px 8px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #1a2428}
+.ta-acoes{flex:none;display:flex;gap:4px;padding:4px 8px;border-top:1px solid #1a2428}
 
 /* botões: ícone em cima, nome embaixo */
 .ta-acoes>:is(.pz-bts,.av-bts){flex:1;display:flex;flex-wrap:nowrap;gap:4px}
@@ -39,11 +43,11 @@ html.ta-on.pg-saindo:not(.pz-montando) body:not(.jogar-page:not(.jg-pronto))>mai
 @keyframes ta-sobe{from{transform:translateY(40%);opacity:0}}
 .ta-folha-topo{flex:none;display:flex;align-items:center;justify-content:space-between;padding:6px 6px 4px 18px;font-size:18px}
 .ta-folha-corpo{overflow-y:auto;overscroll-behavior:contain;padding:0 14px calc(18px + env(safe-area-inset-bottom))}
-.ta-folha details{margin:0 0 8px;border:1px solid #24323a;border-radius:14px;background:#0b1013}
-.ta-folha-corpo>details>summary{display:flex;align-items:center;justify-content:space-between;min-height:50px;padding:8px 15px;font-size:16px;font-weight:600;cursor:pointer;list-style:none}
-.ta-folha-corpo>details>summary::-webkit-details-marker{display:none}
-.ta-folha-corpo>details>summary::after{content:"";width:9px;height:9px;margin-right:3px;border:solid #8a9a96;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .18s}
-.ta-folha-corpo>details[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+.ta-caixas>details{margin:0 0 8px;border:1px solid #24323a;border-radius:14px;background:#0b1013}
+.ta-caixas>details>summary{display:flex;align-items:center;justify-content:space-between;min-height:50px;padding:8px 15px;font-size:16px;font-weight:600;cursor:pointer;list-style:none}
+.ta-caixas>details>summary::-webkit-details-marker{display:none}
+.ta-caixas>details>summary::after{content:"";width:9px;height:9px;margin-right:3px;border:solid #8a9a96;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .18s}
+.ta-caixas>details[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
 .ta .ta-cx.ta-cx{display:block;padding:2px 15px 15px;border:0;background:none;border-radius:0}
 .ta-cx>*{margin-top:0!important}
 .ta-cx>*+*{margin-top:12px!important}
@@ -55,7 +59,7 @@ html.ta-on.pg-saindo:not(.pz-montando) body:not(.jogar-page:not(.jg-pronto))>mai
 
 .pz .ta-cx .pzp-pe.pzp-pe{display:grid;grid-template-columns:1fr;width:100%;max-width:none;gap:12px;padding:0;border:0}
 .pz .ta-cx .pzp-placar.pzp-placar{margin:0!important;border-radius:14px}
-.ta-folha details:has(.pzp-hist:empty){display:none}
+.ta-caixas>details:has(.pzp-hist:empty){display:none}
 
 /* Puzzles, Suas posições e Aberturas */
 .ta-fala :is(.pz-obj,.pz-msg,.pz-dica,.ab-porque,.pz-expl,.pzp-seguinte){margin:0!important}
@@ -97,13 +101,17 @@ html.ta-on.pg-saindo:not(.pz-montando) body:not(.jogar-page:not(.jg-pronto))>mai
 @media(prefers-reduced-motion:reduce){.ta-folha[open],html.ta-on body>main.main,html.ta-on body>main{animation:none!important}}
 /* telefone baixo: tudo mais justo, para a fala caber sem rolar */
 @media(max-height:680px){
-  .ta-topo{min-height:44px}.ta-topo .ta-ic{height:44px}
-  .ta-fala{min-height:136px;padding:0 8px 6px}
+  .ta-topo{min-height:40px}.ta-topo .ta-ic{height:40px}
+  .ta-fala{min-height:118px;padding:0 8px 6px}
   .ta-fala>div{padding:9px 13px;gap:3px}
-  .ta-tab{width:min(100%,calc(100dvh - 270px))}
-  .ta-info{min-height:20px;padding:2px 14px}
-  .ta-acoes{padding-top:2px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}
-  .ta-acoes .pz-bt{min-height:52px;padding:4px}
+  .ta-tab{width:min(100%,calc(var(--alt) - 232px))}
+  .ta-info{min-height:14px;padding:2px 14px}
+  .ta-acoes{padding-top:2px;padding-bottom:2px}
+  .ta-acoes .pz-bt{min-height:46px;padding:3px;font-size:12px}
+  .ta-acoes .pz-bt svg{width:20px;height:20px}
+  .ta .jg-acoes .btn-board,.ta .jg-nav button{min-height:48px;height:48px}
+  .ta .jg-acoes .btn-board{padding:2px;gap:1px;font-size:11.5px;line-height:1.05}
+  .ta .jg-acoes .btn-board svg{width:17px;height:17px}
   .ta .av-t{font-size:15.5px!important;line-height:1.35!important}
 }
 @media(max-height:680px){
@@ -114,3 +122,102 @@ html.ta-on.pg-saindo:not(.pz-montando) body:not(.jogar-page:not(.jg-pronto))>mai
   .jg .ta-info{flex-grow:0}
   .jg .ta:has(.jg-fim:not([hidden])) .ta-fala{visibility:hidden}
 }
+
+/* ── Análise (página inicial) ─────────────────────────────────────
+   Entrada: a barra de busca e o tabuleiro, que é o botão para abri-lo.
+   O resto da análise só aparece na tela de app. */
+.an-abrir{display:none}
+html.an-entrada :is(.players-row,.veredito,.rating-nota,.game-strip,.side-panel,.eval-bar-wrapper,.tab-ferr,#results-section .ad-slot,.hero-rodape){display:none!important}
+html.an-entrada .board-panel>:not(.board-panel-inner){display:none!important}
+html.an-entrada .board-panel-inner{display:flex!important;justify-content:center}
+html.an-entrada .board-coords-ranks{display:none}
+html.an-entrada .an-abrir{position:absolute;inset:0;z-index:6;display:grid;place-items:center;padding:0;border:0;border-radius:6px;background:#07090b8c;cursor:pointer}
+html.an-entrada .an-abrir span{padding:15px 22px;border-radius:14px;background:#3fd69a;color:#04140d;font:600 17px 'Outfit',sans-serif}
+html.an-entrada .an-abrir:focus-visible{outline:3px solid #8ff0c4;outline-offset:3px}
+
+/* a tela rola; a primeira dobra mostra o geral e deixa as abas aparecendo no pé */
+.ta-rolo{flex:1;min-height:0;position:relative;overflow-y:auto;overscroll-behavior:contain}
+.ta-dobra{min-height:calc(100% - 56px);display:flex;flex-direction:column}
+.ta-com-painel .ta-fala{flex:none;height:90px;min-height:0;padding:0 10px 8px}
+.ta-com-painel .ta-fala>div{height:100%;margin:0;overflow-y:auto;padding:9px 13px}
+body:not(.em-analise) .ta-fala:has(>div>.progress-container){display:none}
+.ta-com-painel .ta-tab{width:min(100%,max(290px,calc(var(--alt) - 432px)))}
+.ta-com-painel .board-panel-inner{display:flex!important;flex-direction:column;gap:0;width:100%}
+.ta-com-painel .board-wrapper{width:100%}
+/* barra de avaliação deitada, logo abaixo do tabuleiro: quem está embaixo no tabuleiro fica à esquerda */
+.ta .eval-bar-wrapper{order:2;flex-direction:row-reverse;gap:8px;width:100%;height:28px;padding:6px 10px 0}
+.ta .eval-bar-track{flex:1;width:auto;height:14px;min-height:0;max-height:none}
+.ta .eval-bar-white{top:0;right:auto;width:var(--pct,50%);height:100%!important;transition:width .5s cubic-bezier(.4,0,.2,1);border-radius:0}
+.ta .virada .eval-bar-white{left:auto;right:0}
+.ta .eval-bar-label{width:auto;min-width:0;font-size:13px;line-height:16px;color:#e9efed!important}
+.ta .eval-bar-label:empty{display:none}
+/* ferramentas numa fileira só */
+.ta-com-painel .tab-ferr{order:3;display:flex;flex-direction:row!important;justify-content:space-between;gap:6px;width:100%;margin:0;padding:6px 10px 2px}
+.ta-com-painel .tab-ferr>*{flex:1 1 0;min-width:0}
+.ta-com-painel .tab-ferr .tab-cores-btn{width:100%!important;height:42px!important;margin:0!important;border-color:transparent;background:#ffffff0a}
+.ta-com-painel .tab-ferr-grupo{position:static}
+/* menus das ferramentas: logo acima da navegação, sempre inteiros na tela */
+.ta-com-painel .tab-ferr-pop,html.ta-on .an-tabuleiro>.tab-cores-pop{position:fixed!important;inset:auto 10px calc(var(--abas) + 60px)!important;width:auto;min-width:0;max-height:62dvh;overflow-y:auto;transform:none;margin:0}
+.ta-com-painel .ta-info{flex:none;flex-direction:column;align-items:stretch;min-height:0;gap:2px;padding:2px 10px 6px}
+.ta .live-bar{flex:none;height:28px;padding:0 2px;border:0;background:none}
+.ta .live-eval{display:none}
+.ta .chart-section{order:-1;flex:none;height:62px;padding:0!important}
+.ta .chart-head{display:none}
+.ta .chart-section canvas#chart{height:100%!important}
+body:not(.em-analise) .ta .chart-section{display:none}
+
+/* lance mostrado e progresso */
+.ta .lance-info{min-height:0;padding:0;gap:6px 8px;font-size:15px}
+.ta .lance-info:not(:empty)~.opening-banner{display:none}
+.ta .li-porque{margin:0;font-size:14.5px;line-height:1.35}
+.ta .progress-container{margin:0;padding:0;border:0;background:none}
+.ta .progress-container:not(.visible){display:none}
+.ta :is(.progress-stats,.etapas,.progress-phase){display:none}
+.ta .progress-header{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+.ta .progress-title{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ta .opening-banner{margin:0;padding:0;border:0;background:none}
+.ta .fant{margin:4px 0;padding:8px 10px;border-radius:12px}
+
+/* navegação fixa embaixo */
+.ta-com-painel .ta-acoes{padding:5px 10px}
+.ta .nav-controls{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0}
+.ta .nav-btn{height:44px;min-height:0;border-color:transparent;background:#ffffff0a}
+.ta .nav-btn svg{width:25px;height:25px}
+
+/* abas da análise e caixas */
+.ta .side-panel{position:static!important;height:auto!important;overflow:visible;border:0;border-top:1px solid #24323a;border-radius:0;background:none}
+.ta .side-tabs{position:sticky;top:0;z-index:5;height:56px;background:#0b1013}
+.ta .side-pane{overflow:visible}
+.ta .side-pane .moves-list{max-height:none!important}
+.ta .pane-resumo:not([hidden]){display:flex;flex-direction:column;gap:12px}
+.ta .pane-resumo>:is(.players-row,.veredito,.rating-nota){order:-1;margin:0}
+.ta .vd-mais{display:none}
+.ta-rolo .ta-caixas{padding:14px 10px 18px}
+.ta-caixas>details:has(>.ta-cx:empty),.ta-caixas>details:has(:is(#history-panel,#jg-hist)[hidden]){display:none}
+/* sem partida, a aba Lances mostra só o aviso */
+body:not(.em-analise) .ta .lances-vazio~:not(:has(.move-item)){display:none!important}
+/* na entrada o tabuleiro é só a prévia: sem os selos do último lance */
+html.an-entrada #board-wrapper>:not(canvas,.an-abrir,.board-coords-ranks,.board-coords-files){display:none!important}
+
+/* ── Jogar: nova partida, inteira numa tela ── */
+.ta-so .ta-fala,.ta-so .ta-info,.ta-so .ta-acoes{display:none}
+.ta-so .ta-tab{flex:1;min-height:0;width:100%;display:flex;overflow-y:auto;padding:4px 16px 14px}
+.ta-so .jg-card{flex:1;margin:auto 0;max-width:460px;margin-inline:auto;padding:0;border:0;border-radius:0;background:none;gap:clamp(10px,2.6dvh,24px)}
+.ta-so .jg-card h2{display:none}
+.ta-so .jg-niveis{display:none}
+.ta-so .jg-comecar{min-height:54px}
+.ta-so .jg-motor{margin:0}
+.jg-barra{display:none}
+.ta-so .jg-barra{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:10px}
+.jg-barra button{height:48px;border:1px solid var(--border2);border-radius:12px;background:var(--bg3);color:var(--text);font:500 26px/1 'Outfit',sans-serif;cursor:pointer}
+.jg-barra button:disabled{opacity:.35}
+.jg-barra input{width:100%;height:44px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer;touch-action:pan-y}
+.jg-barra input::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,#3fd69a var(--p,0%),#24323a var(--p,0%))}
+.jg-barra input::-moz-range-track{height:10px;border-radius:5px;background:linear-gradient(90deg,#3fd69a var(--p,0%),#24323a var(--p,0%))}
+.jg-barra input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-10px;border:4px solid #07090b;border-radius:50%;background:#8ff0c4}
+.jg-barra input::-moz-range-thumb{width:24px;height:24px;border:4px solid #07090b;border-radius:50%;background:#8ff0c4}
+.jg-barra :is(input,button):focus-visible{outline:2px solid #8ff0c4;outline-offset:2px;border-radius:12px}
+/* o número do nível em destaque; a descrição tem sempre a mesma altura */
+.ta-so .jg-escolhido{min-height:104px;align-items:center}
+.ta-so .jg-escolhido .jg-chip{font-size:20px;padding:3px 10px}
+.ta-so .jg-campo:has(.jg-niveis) .jg-rot{display:block;margin-bottom:8px}

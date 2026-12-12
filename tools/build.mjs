@@ -24,6 +24,7 @@ import { execFileSync } from 'node:child_process';
 import { legais, ehMate, lancesDeMate, acharSan, completarFen } from './regras.mjs';
 import { ABERTURAS } from './aberturas.mjs';
 import { AULAS } from './aula-basica.mjs';
+import { RAPIDAS } from './aulas-rapidas.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC  = path.join(ROOT, 'tools', 'artigos');
@@ -486,7 +487,7 @@ const NAV = atual => `<nav class="info-nav" aria-label="Navegação do Gambyte">
   + `<a class="nav-loja" href="/gambyte-premium">Gambyte Pro</a>`
   + `</div><div class="info-nav-side"><a class="nav-pro so-logo" href="/gambyte-premium" aria-label="Gambyte Pro" title="Gambyte Pro"></a></div></nav><script src="/menu.js"></script><i id="menu-pronto" hidden></i>`;
 const FOOTER = `<footer class="info-footer"><div><strong>Gambyte</strong><p>Projeto independente de Rampini. Aprender com a prática.</p></div><nav aria-label="Informações institucionais"><a href="/sobre">Sobre</a><a href="/novidades">Novidades</a><a href="/aprender/">Biblioteca</a><a href="/como-usar">Guia de análise</a><a href="/gambyte-premium">Gambyte Pro</a><a href="/contato">Contato</a><a href="/privacidade">Privacidade</a><a href="/termos">Termos de Uso</a><a href="/licencas">Créditos e licença</a></nav><small>© 2026 Rampini</small></footer>`;
-const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=11'], cedo = '', css = '' }) => `<!doctype html>
+const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=11'], cedo = '', css = '', robots = 'index,follow' }) => `<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
@@ -494,7 +495,7 @@ const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=11'], ce
 <title>${esc(titulo)} | Gambyte</title>
 <meta name="description" content="${esc(descricao)}">
 <meta name="author" content="Rampini">
-<meta name="robots" content="index,follow">
+<meta name="robots" content="${robots}">
 <link rel="canonical" href="${url}">
 <meta property="og:type" content="${tipo}"><meta property="og:image" content="https://gambyte.com.br/og-image.png?v=3"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Gambyte: análise de partidas de xadrez grátis, em português"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://gambyte.com.br/og-image.png?v=3">
 <meta property="og:title" content="${esc(titulo)} | Gambyte">
@@ -507,7 +508,7 @@ const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=11'], ce
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site-info.css?v=46"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#07090b"><link rel="apple-touch-icon" href="/apple-touch-icon-v3.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
-<link rel="stylesheet" href="/aprender.css?v=43">${css ? `<link rel="stylesheet" href="${css}">` : ''}${js.some(j => j.startsWith('/js/tela-app.js')) ? '<link rel="stylesheet" href="/css/tela-app.css?v=1">' : ''}${cedo ? `<script src="${cedo}"></script>` : ''}
+<link rel="stylesheet" href="/aprender.css?v=43">${css ? `<link rel="stylesheet" href="${css}">` : ''}${js.some(j => j.startsWith('/js/tela-app.js')) ? '<link rel="stylesheet" href="/css/tela-app.css?v=2">' : ''}${cedo ? `<script src="${cedo}"></script>` : ''}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 
 ${js.map(j => `<script src="${j}" defer></script>`).join('')}
@@ -580,7 +581,8 @@ for (const art of artigos) {
     + (prox ? `<a class="ap-seq-a ap-seq-prox" href="/aprender/${prox.meta.slug}"><span>Próximo${ic('dir')}</span><strong>${esc(prox.meta.titulo)}</strong></a>`
       : `<a class="ap-seq-a ap-seq-prox" href="/aprender/"><span>Fim da trilha${ic('dir')}</span><strong>Ver todos os guias</strong></a>`)
     + `</nav>`;
-  const chips = `<div class="ap-chips"><a class="ap-chip ap-chip-link" href="/aprender/#trilha-${nv[0]}">${ic('trilha')}${nv[0] === 'consulta' ? 'Consulta' : `${nv[1]} · guia ${doNivel} de ${nv[3].length}`}</a><span class="ap-chip">${ic(meta.categoria)}${nomeCat(meta.categoria)}</span><span class="ap-chip">${ic('relogio')}${meta.minutos} min</span>`
+  const rapida = RAPIDAS.find(r => r.guia === meta.slug);
+  const chips = `<div class="ap-chips">${rapida ? `<a class="ap-chip ap-chip-link" href="/aprender/aula-${rapida.guia}">${ic('tabuleiro')}Aula rápida: ${rapida.etapas.length} passos no tabuleiro</a>` : ''}<a class="ap-chip ap-chip-link" href="/aprender/#trilha-${nv[0]}">${ic('trilha')}${nv[0] === 'consulta' ? 'Consulta' : `${nv[1]} · guia ${doNivel} de ${nv[3].length}`}</a><span class="ap-chip">${ic(meta.categoria)}${nomeCat(meta.categoria)}</span><span class="ap-chip">${ic('relogio')}${meta.minutos} min</span>`
     + (pzs.length ? `<a class="ap-chip ap-chip-link" href="#pratique">${ic('alvo')}${pzs.length} ${pzs.length > 1 ? 'exercícios' : 'exercício'}</a>` : '')
     + (art.diagramas ? `<span class="ap-chip">${ic('tabuleiro')}${art.diagramas} ${art.diagramas > 1 ? 'diagramas' : 'diagrama'}</span>` : '')
     + `</div>`;
@@ -618,7 +620,7 @@ ${dadosJS({ guias: guiasJSON, pz: Object.fromEntries(pzs.map(p => [p.id, p.dados
    Aula ao vivo: o tabuleiro joga sozinho as etapas de tools/aula-basica.mjs
    (js/pages/aula-basica.js mostra). O resumo por escrito, em cartões com
    diagrama, vem de tools/basico.html. */
-const B5 = 'xadrez-em-5-minutos', B5_CSS = '/basico.css?v=7';
+const B5 = 'xadrez-em-5-minutos', B5_CSS = '/basico.css?v=8';
 const B5_DATA = [ultimaData('tools/basico.html'), ultimaData('tools/aula-basica.mjs')].sort().pop();
 
 /* Uma etapa da aula → os quadros que a página mostra, um por lance:
@@ -648,8 +650,52 @@ function quadrosDaEtapa(nome, e) {
   if (e.fim) Object.assign(quadros[quadros.length - 1], marcado(fen, e.fim));
   return quadros;
 }
+// Voz: sons/aula/<id da aula>-<etapa>.mp3 (ou m4a, ogg, wav). Sem o arquivo, a etapa fica só com o texto.
+const DIR_VOZ = path.join(ROOT, 'sons/aula'), vozes = fs.existsSync(DIR_VOZ) ? fs.readdirSync(DIR_VOZ) : [];
+const montarAula = (arq, id, a) => ({ id, n: a.nome, e: a.etapas.map((e, i) => {
+  const voz = vozes.find(f => f.replace(/\.(mp3|m4a|ogg|wav)$/i, '') === `${id}-${i + 1}`);
+  return { t: e.fala, q: quadrosDaEtapa(`${arq} (${id}, etapa ${i + 1})`, e), ...(voz && { v: `/sons/aula/${voz}` }) };
+}) });
+const rapidas = RAPIDAS.map(a => {
+  if (!porSlug[a.guia]) falha('aulas-rapidas.mjs', `guia desconhecido: ${a.guia}`);
+  return { ...montarAula('aulas-rapidas.mjs', `aula-${a.guia}`, a), guia: a.guia };
+});
+
+/* A tela da aula: tabuleiro, fala, passos, botões e a lista. */
+function paginaAula({ cabeca, aulas, h1, sub, voltar, rotulo, fim, lista, extra }) {
+  const a0 = aulas[0];
+  return `${head({ ...cabeca, css: B5_CSS, cedo: '/js/pz-cedo.js', js: ['/js/puzzles-motor.js?v=21', '/js/tela-app.js?v=2', '/js/pages/aula-basica.js?v=3'] })}
+<body class="info-page ap-page b5-page" data-site="gambyte">
+${NAV('/aprender/')}
+<main class="info-content ap-content pzp av" data-voltar="${voltar}">
+<section class="pzp-palco" aria-label="Aula">
+<div class="pz pzp-pz"><div class="pz-tab">${tabPuzzle(a0.e[0].q[0].f + ' w - - 0 1', false)}</div><div class="pz-lado">
+<div class="pzp-topo"><h1>${esc(h1)}</h1><p class="pzp-sub">${sub}</p></div>
+<div class="av-fala" role="status" aria-live="polite"><p class="av-k">${rotulo}</p><p class="av-t">${a0.e[0].t}</p></div>
+<div class="av-passos" aria-hidden="true">${a0.e.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>
+<noscript><p>A aula precisa do JavaScript ligado. O conteúdo por escrito está logo abaixo.</p></noscript>
+<div class="av-bts"><button type="button" class="pz-bt" data-av="ant" disabled>${ic('esq')}<span>Voltar</span></button><button type="button" class="pz-bt" data-av="rever" disabled>${ic('refazer')}<span>Ver de novo</span></button><button type="button" class="pz-bt pz-bt-prox" data-av="prox"><span>Próxima</span>${ic('dir')}</button><a class="pz-bt pz-bt-prox" href="${fim[0]}" hidden><span>${fim[1]}</span>${ic('dir')}</a></div>
+${lista}
+<div class="av-som"></div>
+</div></div>
+</section>
+${extra}
+</main>
+${FOOTER}
+<script type="application/json" id="av-dados">${JSON.stringify(aulas.map(({ id, n, e }) => ({ id, n, e }))).replace(/</g, '\\u003c')}</script>
+</body>
+</html>
+`;
+}
 {
-  const aulas = AULAS.map(a => ({ id: a.id, n: a.nome, e: a.etapas.map((e, i) => ({ t: e.fala, q: quadrosDaEtapa(`aula-basica.mjs (${a.id}, etapa ${i + 1})`, e) })) }));
+  const aulas = AULAS.map(a => montarAula('aula-basica.mjs', a.id, a));
+  // roteiro para gravar, sempre igual ao texto da aula
+  fs.writeFileSync(path.join(ROOT, 'tools/roteiro-da-aula.md'), `# Roteiro das falas das aulas
+
+Gerado pelo tools/build.mjs; não edite aqui, o texto vem de tools/aula-basica.mjs e tools/aulas-rapidas.mjs.
+
+Como gravar: um arquivo por fala, com o nome indicado, na pasta \`sons/aula\`. Serve mp3, m4a (gravador do celular), ogg ou wav. Dá para gravar aos poucos: o que faltar continua só com o texto. Se uma fala mudar, grave o arquivo dela de novo.
+${[...aulas.map((a, i) => ({ ...a, n: `Xadrez em 5 minutos, ${i + 1}: ${a.n}` })), ...rapidas.map(a => ({ ...a, n: `Aula rápida: ${a.n}` }))].map(a => `\n## ${a.n}\n\n${a.e.map((e, j) => `- [${e.v ? 'x' : ' '}] **${a.id}-${j + 1}** — ${e.t.replace(/<[^>]+>/g, '')}`).join('\n')}\n`).join('')}`);
   const totalEtapas = aulas.reduce((n, a) => n + a.e.length, 0);
   const ARQ = 'basico.html';
   let corpo = fs.readFileSync(path.join(ROOT, 'tools', ARQ), 'utf8').replace(/\r\n/g, '\n').replace(/^<!--[\s\S]*?-->\n/, '');
@@ -673,35 +719,37 @@ function quadrosDaEtapa(nome, e) {
   // "Pronto. E agora?" fica à vista; o resto do resumo abre ao toque
   const corte = corpo.indexOf('<section class="b5-agora"');
   if (corte < 0) falha(ARQ, 'faltou a seção b5-agora');
-  const a0 = aulas[0];
-  fs.writeFileSync(path.join(OUT, B5 + '.html'), `${head({ titulo, descricao, url, tipo: 'article', ld, css: B5_CSS, cedo: '/js/pz-cedo.js', js: ['/js/puzzles-motor.js?v=21', '/js/tela-app.js?v=1', '/js/pages/aula-basica.js?v=1'] })}
-<body class="info-page ap-page b5-page" data-site="gambyte">
-${NAV('/aprender/')}
-<main class="info-content ap-content pzp av">
-<section class="pzp-palco" aria-label="Aula">
-<div class="pz pzp-pz"><div class="pz-tab">${tabPuzzle(a0.e[0].q[0].f + ' w - - 0 1', false)}</div><div class="pz-lado">
-<div class="pzp-topo"><h1>Xadrez em 5 minutos</h1><p class="pzp-sub">O tabuleiro joga e explica. Você passa quando entender.</p></div>
-<div class="av-fala" role="status" aria-live="polite"><p class="av-k">Aula 1 de ${aulas.length} · ${esc(a0.n)}</p><p class="av-t">${a0.e[0].t}</p></div>
-<div class="av-passos" aria-hidden="true">${a0.e.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>
-<noscript><p>A aula precisa do JavaScript ligado. O resumo por escrito está logo abaixo.</p></noscript>
-<div class="av-bts"><button type="button" class="pz-bt" data-av="ant" disabled>${ic('esq')}<span>Voltar</span></button><button type="button" class="pz-bt" data-av="rever" disabled>${ic('refazer')}<span>Ver de novo</span></button><button type="button" class="pz-bt pz-bt-prox" data-av="prox"><span>Próxima</span>${ic('dir')}</button><a class="pz-bt pz-bt-prox" href="/jogar" hidden><span>Jogar agora</span>${ic('dir')}</a></div>
-<ol class="av-lista" aria-label="Aulas">${aulas.map((a, i) => `<li><button type="button" data-aula="${i}"${i ? '' : ' aria-current="step"'}><span>${i + 1}</span>${esc(a.n)}</button></li>`).join('')}</ol>
-<div class="av-som"></div>
-</div></div>
-</section>
-<div class="av-extra b5">
+  fs.writeFileSync(path.join(OUT, B5 + '.html'), paginaAula({
+    cabeca: { titulo, descricao, url, tipo: 'article', ld }, aulas, voltar: '/aprender/',
+    h1: 'Xadrez em 5 minutos', sub: 'O tabuleiro joga e explica. Você passa quando entender.',
+    rotulo: `Aula 1 de ${aulas.length} · ${esc(aulas[0].n)}`, fim: ['/jogar', 'Jogar agora'],
+    lista: `<ol class="av-lista" aria-label="Aulas">${aulas.map((a, i) => `<li><button type="button" data-aula="${i}"${i ? '' : ' aria-current="step"'}><span>${i + 1}</span>${esc(a.n)}</button></li>`).join('')}</ol>`,
+    extra: `<div class="av-extra b5">
 <details class="b5-resumo"><summary><strong>Resumo por escrito</strong><small>Todas as regras em cartões, para consultar depois.</small></summary>
 ${corpo.slice(0, corte).trim()}
 </details>
 ${corpo.slice(corte).trim()}
-</div>
-</main>
-${FOOTER}
-<script type="application/json" id="av-dados">${JSON.stringify(aulas).replace(/</g, '\\u003c')}</script>
-</body>
-</html>
-`);
+</div>`,
+  }));
   console.log(`Aula ao vivo: ${aulas.length} aulas, ${totalEtapas} etapas.`);
+}
+
+/* Aulas rápidas: cada guia principal tem também uma aula curta no tabuleiro.
+   noindex: o conteúdo completo, que o buscador deve mostrar, é o artigo. */
+for (const a of rapidas) {
+  const art = porSlug[a.guia], prox = rapidas[(rapidas.indexOf(a) + 1) % rapidas.length];
+  const url = `${SITE}/aprender/${a.id}`;
+  fs.writeFileSync(path.join(OUT, a.id + '.html'), paginaAula({
+    cabeca: { titulo: `${a.n}: aula rápida no tabuleiro`, descricao: `Aula rápida de ${a.e.length} passos: o tabuleiro joga e explica. ${art.meta.descricao}`, url, tipo: 'article', robots: 'noindex,follow',
+      ld: [{ '@context': 'https://schema.org', '@type': 'LearningResource', name: `${a.n}: aula rápida`, inLanguage: 'pt-BR', url, isPartOf: `${SITE}/aprender/${a.guia}` }] },
+    aulas: [a], voltar: '/aprender/' + a.guia, h1: a.n, sub: 'O tabuleiro joga e explica. Você passa quando entender.',
+    rotulo: `Passo 1 de ${a.e.length}`, fim: ['/aprender/' + prox.id, 'Outra aula'],
+    lista: `<ol class="av-lista" aria-label="Aulas rápidas">${rapidas.map((r, i) => `<li><a href="/aprender/${r.id}"${r === a ? ' aria-current="page"' : ''}><span>${i + 1}</span>${esc(r.n)}</a></li>`).join('')}</ol>`,
+    extra: `<div class="av-extra b5"><section class="b5-agora" aria-labelledby="g-agora"><h2 id="g-agora">Quer ir além?</h2><div class="b5-links">
+<a class="b5-link" href="/aprender/${a.guia}"><strong>Leia o guia completo</strong><small>${art.meta.minutos} min, com mais exemplos e diagramas.</small></a>
+<a class="b5-link" href="/puzzles"><strong>Resolva puzzles</strong><small>Posições curtas, no seu nível.</small></a>
+</div></section></div>`,
+  }));
 }
 
 /* ── Índice ────────────────────────────────────────────────────── */
@@ -743,6 +791,8 @@ ${NAV('/aprender/')}
   `<a href="${href}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONES[i]}</svg><span><strong>${nome}</strong><small>${sub}</small></span></a>`).join('')}</nav></div>
 <section class="bb-trilha" id="trilha" aria-labelledby="trilha-t"><h2 id="trilha-t">Por onde começar</h2>
 <div class="bb-portas">${portas}</div><p class="bb-h2p">Cada nível é uma trilha curta, em ordem. O que você lê fica marcado neste aparelho.</p></section></div>
+<section id="aulas" aria-labelledby="aulas-t"><h2 id="aulas-t">Aulas rápidas</h2><p class="bb-h2p">O tabuleiro joga e explica, passo a passo. Um minuto ou dois cada.</p>
+<div class="bb-tb">${rapidas.map(a => `<a href="/aprender/${a.id}"><strong>${esc(a.n)}</strong><small>${a.e.length} passos</small></a>`).join('')}</div></section>
 <section aria-labelledby="dest-t"><h2 id="dest-t">Para ler agora</h2><p class="bb-h2p">Três bons primeiros guias para quem já sabe mexer as peças.</p>
 <div class="bb-dest">${DESTAQUES.map(a => destaque(a)).join('')}</div></section>
 <section id="todos" aria-labelledby="todos-t"><h2 id="todos-t">Todos os guias</h2><p class="bb-h2p">Por assunto. Toque no título para abrir.</p>
@@ -777,7 +827,7 @@ ${dadosJS({ guias: guiasJSON })}
       { '@type': 'ListItem', position: 2, name: 'Puzzles', item: url }] }];
   const faixas = Object.keys(faixasPz).map(Number).sort((a, b) => a - b);
   const temas = Object.keys(TEMAS_TREINO).filter(t => Object.values(faixasPz).some(l => l.some(p => p[4].split(' ').includes(t))));
-  fs.writeFileSync(path.join(ROOT, 'puzzles.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=19', '/js/tela-app.js?v=1', '/js/pages/puzzles.js?v=16', '/js/modules/puzzles-nuvem.js?v=1', '/js/modules/player-dna.js?v=11', '/js/modules/dna-treino.js?v=3', '/js/pages/puzzles-posicoes.js?v=3'], cedo: '/js/pz-cedo.js' })}
+  fs.writeFileSync(path.join(ROOT, 'puzzles.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=19', '/js/tela-app.js?v=2', '/js/pages/puzzles.js?v=16', '/js/modules/puzzles-nuvem.js?v=1', '/js/modules/player-dna.js?v=11', '/js/modules/dna-treino.js?v=3', '/js/pages/puzzles-posicoes.js?v=3'], cedo: '/js/pz-cedo.js' })}
 <body class="info-page ap-page pzp-page" data-site="gambyte">
 ${NAV('')}
 <main class="info-content ap-content pzp">
@@ -879,7 +929,7 @@ ${FOOTER}
     `<a href="${href}"${href === atual ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICONES[ic]}</svg><span><strong>${nome}</strong><small>${sub}</small></span></a>`).join('')}</nav>`;
   const semAcento = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const itemLinha = (l, i) => `<li><button type="button" data-i="${i}"${i ? '' : ' aria-current="true"'}><span>${esc(l.nome)}</span><small class="ab-st nova">Nova</small></button></li>`;
-  fs.writeFileSync(path.join(ROOT, 'aberturas.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/aberturas.css?v=4', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=20', '/js/tela-app.js?v=1', '/js/pages/aberturas.js?v=3', '/js/modules/aberturas-nuvem.js?v=1'], cedo: '/js/pz-cedo.js' })}
+  fs.writeFileSync(path.join(ROOT, 'aberturas.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/aberturas.css?v=4', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=20', '/js/tela-app.js?v=2', '/js/pages/aberturas.js?v=3', '/js/modules/aberturas-nuvem.js?v=1'], cedo: '/js/pz-cedo.js' })}
 <body class="info-page ap-page pzp-page abp-page" data-site="gambyte">
 ${NAV('')}
 <main class="info-content ap-content pzp abp">

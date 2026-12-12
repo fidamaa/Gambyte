@@ -209,12 +209,12 @@
 .av .av-lista{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:2px 6px;margin:4px 0 0!important;padding:14px 0 0!important;border-top:1px solid var(--info-line)}
 .ta .av-lista.av-lista{grid-template-columns:1fr;margin:0!important;padding:0!important;border:0}
 .av .av-lista li{margin:0!important}
-.av-lista button{display:flex;align-items:center;gap:9px;width:100%;min-height:38px;padding:5px 8px;border:0;border-radius:9px;background:none;color:#c8d4cf;font:500 14px/1.25 'Outfit',sans-serif;text-align:left;cursor:pointer}
-.ta .av-lista button{min-height:46px;font-size:16px}
-.av-lista button span{flex:none;width:22px;color:#8a9a96;font-variant-numeric:tabular-nums;text-align:right}
-.av-lista button:hover{background:#ffffff0a}
-.av-lista button[aria-current]{background:#3fd69a1a;color:#fff}
-.av-lista button:focus-visible{outline:2px solid #8ff0c4;outline-offset:-2px}
+.av-lista :is(button,a){display:flex;align-items:center;gap:9px;width:100%;min-height:38px;padding:5px 8px;border:0;border-radius:9px;background:none;color:#c8d4cf;font:500 14px/1.25 'Outfit',sans-serif;text-align:left;cursor:pointer}
+.ta .av-lista :is(button,a){min-height:46px;font-size:16px}
+.av-lista :is(button,a) span{flex:none;width:22px;color:#8a9a96;font-variant-numeric:tabular-nums;text-align:right}
+.av-lista :is(button,a):hover{background:#ffffff0a}
+.av-lista :is(button,a)[aria-current]{background:#3fd69a1a;color:#fff}
+.av-lista :is(button,a):focus-visible{outline:2px solid #8ff0c4;outline-offset:-2px}
 .av .tab{cursor:pointer}
 .av .tab img{cursor:inherit}
 .av-extra{margin-top:34px}
@@ -226,3 +226,10 @@
 .b5-resumo[open]{padding-bottom:20px}
 .b5-resumo>section{margin-left:20px!important;margin-right:20px!important}
 .b5 .b5-resumo .b5-grupo{margin-top:24px}
+.av .av-lista a{color:#c8d4cf!important;text-decoration:none!important}
+.av .av-lista a[aria-current]{color:#fff!important}
+/* Biblioteca: aulas rápidas */
+#aulas{margin-bottom:44px}
+#aulas .bb-tb{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media (max-width:1100px){#aulas .bb-tb{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){#aulas .bb-tb{grid-template-columns:1fr 1fr;gap:10px}}

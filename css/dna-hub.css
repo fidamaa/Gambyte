@@ -247,3 +247,65 @@ html.nav-recolhida .dna-hub{top:10px}
 .dc-bt:focus-visible{outline:2px solid #8ff0c4;outline-offset:2px}
 .dc-nota{margin:0;font-size:13px;color:#9fb0aa;text-align:center}
 .dc-x{position:absolute;top:8px;right:8px;width:40px;height:40px;border:0;border-radius:10px;background:rgba(0,0,0,.45);color:#fff;font-size:24px;line-height:1;cursor:pointer}
+
+/* ── Celular: blocos em caixas (js/pages/dna-celular.js) ── */
+.dp-mais{display:none}
+.cx{display:contents}
+.cx-bt{display:none; align-items:center; justify-content:space-between; gap:12px; width:100%; min-height:54px; padding:8px 16px; border:0; background:none; color:#f3f7f5; font:600 16.5px/1.25 'Outfit',sans-serif; text-align:left; cursor:pointer}
+.cx-bt:focus-visible{outline:2px solid #8ff0c4; outline-offset:-3px; border-radius:16px}
+.cx-bt svg{flex:none; width:20px; height:20px; fill:none; stroke:#8a9a96; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; transition:transform .2s}
+.cx.aberta>.cx-bt svg{transform:rotate(180deg)}
+.cx-dentro{display:contents}
+/* aviso do DNA de exemplo: uma linha que abre, em qualquer tela */
+.dna-exemplo.dna-semconta:not([hidden]){display:block; max-width:520px; margin-top:0; padding:0; border:0; background:none}
+.dna-exemplo .cx{display:block; margin-bottom:8px; border:1px solid rgba(240,190,90,.35); border-radius:16px; background:rgba(12,16,19,.6); overflow:hidden}
+.dna-exemplo .cx-bt{display:flex}
+.dna-exemplo .cx-dentro{display:block; height:0; overflow:hidden; visibility:hidden}
+.dna-exemplo .cx.aberta>.cx-dentro{height:auto; visibility:visible}
+.dna-exemplo .cx-dentro>div{padding:0 16px 14px}
+.dna-exemplo .cx-dentro strong{display:none}
+.dna-exemplo .dsc-acoes{flex-wrap:nowrap}
+.dna-exemplo .dsc-acoes .dna-btn{flex:1 1 auto; justify-content:center; min-height:44px; padding:8px 10px; font-size:14.5px; white-space:nowrap}
+@media (max-width:760px){
+  .dna-corpo .cx{display:block; min-width:0; margin:0 0 10px!important; border:1px solid var(--linha); border-radius:16px; background:rgba(12,16,19,.6); overflow:hidden}
+  .cx-bt{display:flex}
+  /* fechada, a caixa continua com a largura certa: os gráficos são medidos nela */
+  .cx-dentro{display:block; height:0; overflow:hidden; visibility:hidden}
+  .cx.aberta>.cx-dentro{height:auto; visibility:visible}
+  .cx .dna-bloco.dna-bloco{margin:0!important; padding:2px 16px 16px!important; border:0; border-radius:0; background:none}
+  /* o título já está no botão da caixa */
+  .cx h2{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
+  .cx .dna-bloco-topo,.cx .dna-radar-topo{margin-top:0}
+  .st-grade,.dna-coluna,.h-topo,.h-baixo{display:block!important; margin-top:0!important}
+  .st-grupo{margin-top:0}
+  .st-grupo+.st-grupo{margin-top:20px}
+  .st-tit.st-tit{font-size:21px; margin:0 0 10px!important}
+
+  /* topo: aviso curto e as abas logo à vista */
+  .dna-page .dna{padding-top:8px}
+  .dna-page .dna-topo{margin-bottom:10px}
+  .dna-hub{box-sizing:border-box; margin-bottom:12px}
+  .dna-hub button{flex:1 0 auto; padding:13px 8px}
+
+  /* Visão geral curta: números, três linhas que abrem e os três pontos que mais pesam */
+  .dna-page .dna-sintese{padding:14px; margin-bottom:12px}
+  .dna-page .dna-plano{margin-top:0; padding:16px 14px}
+  .rs-frase.rs-frase{margin:14px 2px 4px; font-size:23px}
+  .rs-desc.rs-desc{margin:0 2px 12px; font-size:14px}
+  .rs-cards.rs-cards{display:flex; flex-direction:column; gap:8px}
+  details.rs-card.rs-card{display:block; padding:0}
+  .rs-card>summary{display:grid; grid-template-columns:104px minmax(0,1fr) 18px; gap:8px; align-items:center; min-height:50px; padding:6px 12px; cursor:pointer; list-style:none}
+  .rs-card>summary::-webkit-details-marker{display:none}
+  .rs-card>summary::after{content:""; width:8px; height:8px; border:solid #8a9a96; border-width:0 2px 2px 0; transform:rotate(45deg) translate(-2px,-2px)}
+  .rs-card[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+  .rs-card>summary:focus-visible{outline:2px solid #8ff0c4; outline-offset:-2px; border-radius:12px}
+  .rs-card>summary span{font:500 13.5px/1.2 'Outfit',sans-serif; color:var(--text2)}
+  .rs-bom>summary span{color:#8ff0c4} .rs-fraco>summary span{color:#f0a48d}
+  .rs-card>summary b{font:600 16px/1.25 'Outfit',sans-serif; color:#f3f7f5}
+  .rs-card>:not(summary){display:block; max-width:calc(100% - 24px); margin:0 12px 12px}
+  .dna-plano:not(.tudo) :is(.dp-topo p,.dp-base,.dp-extra,.dp-v:nth-child(n+4),.dp-irpz small){display:none}
+  .dna-plano:not(.tudo) .dp-irpz{flex-direction:row; align-items:center; margin-top:10px; padding:12px}
+  .dna-plano:not(.tudo) .dp-vaz{margin-top:10px}
+  .dp-mais{display:block; width:100%; min-height:46px; margin-top:12px; border:1px solid var(--border2); border-radius:12px; background:none; color:#e9efed; font:500 15px 'Outfit',sans-serif; cursor:pointer}
+  .dp-mais:focus-visible{outline:2px solid #8ff0c4; outline-offset:2px}
+}

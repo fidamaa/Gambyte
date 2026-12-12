@@ -60,6 +60,8 @@ const EvalBar = (() => {
     }
 
     _whiteEl.style.height = pct + '%';
+    _whiteEl.style.setProperty('--pct', pct + '%');   // no celular a barra é deitada (css/tela-app.css)
+    _whiteEl.parentElement.parentElement.classList.toggle('virada', _flipped);
     _topLabel.textContent = labelTop;
     _botLabel.textContent = labelBot;
     _topLabel.className   = 'eval-bar-label ' + (_flipped ? labelClass : (labelClass === 'positive' ? 'negative' : labelClass === 'negative' ? 'positive' : ''));

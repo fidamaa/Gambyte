@@ -19,7 +19,8 @@ const DNAPlano = (() => {
   const dec = v => (Math.round(v * 10) / 10).toString().replace('.', ',');
   const fmtCurta = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' });   // um só: criar um por data pesava na carga
   const dataCurta = ts => fmtCurta.format(new Date(ts));
-  let pf = null, aberto; // aberto: undefined = o nº 1; "" = nenhum
+  // aberto: undefined = o nº 1; "" = nenhum (no celular começa fechado, com os pontos à vista)
+  let pf = null, aberto = matchMedia('(max-width: 760px)').matches ? '' : undefined;
   const exemplo = () => !!(PlayerDNA.emExemplo && PlayerDNA.emExemplo());
   const foraEx = new Set();
   // Treino com as suas posições, nos Puzzles (com o foco no ponto, se houver)
@@ -209,7 +210,7 @@ const DNAPlano = (() => {
       ${irTreinoHTML(foco, estTxt)}
       <ol class="dp-vaz" id="dp-vaz" aria-label="Seus pontos, do que mais custa para o que menos custa"></ol>
       ${quando || fortes ? `<div class="dp-extra">${quando ? `<div><h3>Quando acontece</h3><ul>${quando}</ul></div>` : ''}${fortes ? `<div><h3>O que já funciona</h3><ul>${fortes}</ul></div>` : ''}</div>` : ''}
-`;
+      <button type="button" class="dp-mais" aria-expanded="${box.classList.contains('tudo')}">${box.classList.contains('tudo') ? 'Ver menos' : 'Ver tudo: outros pontos e detalhes'}</button>`;
     renderPontos();
     // os Puzzles usam as mesmas partidas (as das contas vinculadas)
     if (!exemplo()) { try { localStorage.setItem('gambyte_treino_ctx_v1', JSON.stringify({ sites: PlayerDNA.sitesAtivos() || [], nomes: PlayerDNA.meusNomes() })); } catch (e) { /* ok */ } }
@@ -240,6 +241,8 @@ const DNAPlano = (() => {
     const box = $('dna-plano');
     if (!box) return;
     box.addEventListener('click', e => {
+      // celular: a lista começa com os três primeiros pontos
+      if (e.target.closest('.dp-mais')) { box.classList.toggle('tudo'); render(); return; }
       const n = e.target.closest('[data-nao]');
       if (n) {
         if (!exemplo()) DNATreino.descartar(n.dataset.nao); else foraEx.add(n.dataset.nao);

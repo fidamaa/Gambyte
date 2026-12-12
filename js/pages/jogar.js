@@ -834,12 +834,19 @@
     for (const b of document.querySelectorAll('[data-cor]')) b.setAttribute('aria-checked', String(b.dataset.cor === corPedida));
     const box = $('jg-escolhido');
     const f = faixaDe(nivel);
+    // barra do celular: cada parada é um dos níveis dos botões
+    const i = NIVEIS_BOTOES.indexOf(nivel), fim = NIVEIS_BOTOES.length - 1;
+    $('jg-faixa').value = i;
+    $('jg-faixa').style.setProperty('--p', i / fim * 100 + '%');
+    $('jg-faixa').setAttribute('aria-valuetext', `${nivel}, ${f.nome}`);
+    $('jg-menos').disabled = i === 0; $('jg-mais').disabled = i === fim;
     box.innerHTML = `${P.avatar(null, 'jg-av-grande')}<div><strong>Bot do Gambyte <span class="jg-chip">${nivel}</span></strong><p><b>${f.nome}.</b> ${f.desc}</p></div>`;
     if (!jogo) previa();
   }
   function guardarPref() { try { localStorage.setItem(CHAVE_PREF, JSON.stringify({ nivel, cor: corPedida })); } catch (e) { /* ok */ } }
 
   function montarEscolhas() {
+    $('jg-faixa').max = NIVEIS_BOTOES.length - 1;
     $('jg-niveis').innerHTML = NIVEIS_BOTOES.map(n =>
       `<button type="button" role="radio" data-nivel="${n}" aria-label="${n}, ${faixaDe(n).nome}"><b>${n}</b></button>`).join('');
   }
@@ -921,6 +928,10 @@
     const porNivel = b => { nivel = +b.dataset.nivel; mudou(); };
     $('jg-niveis').addEventListener('click', e => { const b = e.target.closest('[data-nivel]'); if (b) porNivel(b); });
     teclasGrupo($('jg-niveis'), 'data-nivel', porNivel);
+    const porFaixa = i => { nivel = NIVEIS_BOTOES[i]; mudou(); };
+    $('jg-faixa').addEventListener('input', e => porFaixa(+e.target.value));
+    $('jg-menos').addEventListener('click', () => porFaixa(NIVEIS_BOTOES.indexOf(nivel) - 1));
+    $('jg-mais').addEventListener('click', () => porFaixa(NIVEIS_BOTOES.indexOf(nivel) + 1));
     const cores = document.querySelector('.jg-cores');
     const porCor = b => { corPedida = b.dataset.cor; guardarPref(); limparFinal(); marcarEscolhas(); if (!jogo) { BoardUI.setFlipped(corPedida === 'b'); desenhar(); } };
     cores.addEventListener('click', e => { const b = e.target.closest('[data-cor]'); if (b) porCor(b); });
@@ -941,7 +952,7 @@
     $('jg-lances').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) irPara(+b.dataset.i); });
     // Setas do teclado: rever a partida (fora dos grupos de escolha e campos).
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && !$('jg-res').hidden) { fecharResultado(); return; }
+      if (e.key === 'Escape' && !$('jg-res').hidden) { $('jg-res-fechar').click(); return; }
       if (!jogo || e.altKey || e.ctrlKey || e.metaKey || !$('jg-res').hidden) return;
       if (e.target && e.target.closest && e.target.closest('[role="radiogroup"], [role="tablist"], input, textarea, select, [contenteditable]')) return;
       const ir = { ArrowLeft: () => irPara(vistaI() - 1), ArrowRight: () => irPara(vistaI() + 1), Home: () => irPara(0), End: () => irPara(null) }[e.key];
@@ -959,8 +970,14 @@
     $('jg-res-analisar').addEventListener('click', () => analisar(resJogo));
     $('jg-res-pgn').addEventListener('click', () => copiarPGN(resJogo));
     $('jg-res-compartilhar').addEventListener('click', () => compartilhar(resJogo));
-    $('jg-res-fechar').addEventListener('click', () => fecharResultado());
-    $('jg-res').addEventListener('click', e => { if (e.target === e.currentTarget) fecharResultado(); });
+    // Fechou depois de desistir: volta para a escolha. Nos outros fins, a posição final fica na tela.
+    const fecharCaixa = () => {
+      const desistiu = jogo && resJogo === jogo && jogo.fim && jogo.fim.motivo === 'Você desistiu';
+      fecharResultado();
+      if (desistiu) voltarParaConfig(false);
+    };
+    $('jg-res-fechar').addEventListener('click', fecharCaixa);
+    $('jg-res').addEventListener('click', e => { if (e.target === e.currentTarget) fecharCaixa(); });
     $('jg-res-revanche').addEventListener('click', () => {
       const j = resJogo;
       if (NIVEIS_BOTOES.includes(j.nivel)) nivel = j.nivel;

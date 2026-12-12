@@ -68,6 +68,9 @@ const UIController = (() => {
   function getBoardSize() {
     // Tabuleiro como peça central da tela — proporcional à largura mas com
     // teto generoso, não um selo pequeno perdido ao lado dos outros painéis.
+    // Celular com a tela de app: tabuleiro de ponta a ponta (js/tela-app.js)
+    const app = document.querySelector('html.ta-on .ta-tab');
+    if (app) return Math.floor(app.clientWidth);
     const panel = document.querySelector('.board-panel');
     const width = panel && panel.clientWidth ? panel.clientWidth : Math.min(window.innerWidth - 32, 560);
     // 48 = barra de avaliação; mais a coluna de ferramentas, quando ela fica
@@ -88,8 +91,14 @@ const UIController = (() => {
   function resizeBoard() {
     const board = document.getElementById("board-canvas");
     if (!board) return;
+    const antes = BoardUI.sqSize();
     BoardUI.init(board, getBoardSize());
     ArrowSystem.init(document.getElementById("arrow-canvas"), board, BoardUI.sqSize);
+    // selos do lance e do fim de partida acompanham o novo tamanho
+    if (antes) for (const s of board.parentElement.querySelectorAll('div[style*="left:"]')) for (const lado of ['left', 'top']) {
+      const v = parseFloat(s.style[lado]);
+      if (v) s.style[lado] = v * BoardUI.sqSize() / antes + 'px';
+    }
     BoardUI._forceRedraw();
   }
 

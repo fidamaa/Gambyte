@@ -157,10 +157,13 @@
           ? `<b>${esc(NOME_LONGO[fraco.k] || fraco.nome)}</b><small>${esc(PORQUE[fraco.k] || '')} ${esc(passo[0])}</small><a href="${passo[1]}">Guia: ${esc(passo[2])}</a>`
           : `<b>Nenhuma clara</b><small>Nenhum ponto fraco se destaca. Jogue contra adversários mais fortes.</small>`;
       const tend = tendencia(d);
+      // no celular cada cartão é uma linha que abre ao toque
+      const cel = matchMedia('(max-width: 760px)').matches;
+      const card = (cls, rot, h) => cel ? `<details class="rs-card ${cls}"><summary><span>${rot}</span>${h.replace('</b>', '</b></summary>')}</details>` : `<div class="rs-card ${cls}"><span>${rot}</span>${h}</div>`;
       cards = `<div class="rs-cards">
-        <div class="rs-card rs-bom"><span>Ponto forte</span><b>${esc(NOME_LONGO[forte.k] || forte.nome)}</b><small>${esc(forte.o || '')} ${esc(forte.info || '')} Nota ${forte.v} de 100, a mais alta das suas notas.</small></div>
-        <div class="rs-card rs-fraco"><span>Principal deficiência</span>${treinar}</div>
-        <div class="rs-card rs-${tend ? tend[2] : 'medio'}"><span>Evolução</span>${tend ? `<b>${tend[0]}</b><small>${esc(tend[1])}</small>${miniEvo(d)}<a href="#estatisticas">Ver a evolução</a>` : `<b>Ainda sem tendência</b><small>A comparação aparece com 8 partidas (agora são ${d.n}).</small>`}</div>
+        ${card('rs-bom', 'Ponto forte', `<b>${esc(NOME_LONGO[forte.k] || forte.nome)}</b><small>${esc(forte.o || '')} ${esc(forte.info || '')} Nota ${forte.v} de 100, a mais alta das suas notas.</small>`)}
+        ${card('rs-fraco', cel ? 'O que treinar' : 'Principal deficiência', treinar)}
+        ${card('rs-' + (tend ? tend[2] : 'medio'), 'Evolução', tend ? `<b>${tend[0]}</b><small>${esc(tend[1])}</small>${miniEvo(d)}<a href="#estatisticas">Ver a evolução</a>` : `<b>Ainda sem tendência</b><small>A comparação aparece com 8 partidas (agora são ${d.n}).</small>`)}
       </div>`;
     } else {
       const f = MIN_ESTILO - d.n;

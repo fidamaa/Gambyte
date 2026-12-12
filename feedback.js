@@ -23,7 +23,6 @@
 @media(max-width:900px){
   .fb-botao{bottom:calc(76px + env(safe-area-inset-bottom));right:10px;padding:9px;opacity:.7}
   .fb-botao span{display:none}
-  html.nav-recolhida .fb-botao{transform:translateY(calc(68px + env(safe-area-inset-bottom)))}
 }
 /* No celular o botão cobria botões da página; fica o link "Enviar feedback" do rodapé */
 @media(max-width:600px){.fb-botao{display:none!important}}

@@ -229,7 +229,6 @@ html.ap-folha-aberta .ap-folha{opacity:1;visibility:visible;transform:none;trans
 @media(max-width:900px){
   /* acima das abas fixas de baixo; desce quando elas se escondem */
   body.ap-page.tem-abas[data-site]>.ap-sum-btn{bottom:calc(68px + 14px + env(safe-area-inset-bottom))}
-  html.nav-recolhida body.ap-page.tem-abas[data-site]>.ap-sum-btn{bottom:calc(16px + env(safe-area-inset-bottom))}
   .ap-folha{left:0;right:0;bottom:0;width:100%;max-height:78vh;border-radius:22px 22px 0 0;border-bottom:0;padding-bottom:env(safe-area-inset-bottom);transform:translateY(100%);opacity:1;transition:transform .28s ease,visibility 0s .28s}
   html.ap-folha-aberta .ap-folha{transition:transform .28s ease}
   html.ap-folha-aberta{overflow:hidden}

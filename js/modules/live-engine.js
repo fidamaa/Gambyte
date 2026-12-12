@@ -193,7 +193,7 @@ const LiveEngine = (() => {
 
   // Xeque-mate: selo com o rei de quem perdeu tombado, no canto de cima da
   // casa dele (como o selo de classificação). Some na próxima posição.
-  // shortcut: não se reposiciona se o tabuleiro mudar de tamanho ou virar com o mate na tela.
+  // shortcut: não se reposiciona se o tabuleiro virar com o mate na tela.
   function aviso(vencedor, fen) {
     const ref = $('move-class-overlay');
     const pai = ref && ref.parentElement;
