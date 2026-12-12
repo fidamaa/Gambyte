@@ -60,7 +60,8 @@
   function tamanho() {
     const caixa = document.querySelector('.jg-tab');
     const largura = caixa && caixa.clientWidth ? caixa.clientWidth : Math.min(innerWidth - 32, 560);
-    const disp = Math.max(200, largura - (innerWidth > 760 ? 20 : 14));
+    const app = document.documentElement.classList.contains('ta-on');   // celular em jogo: tabuleiro de ponta a ponta
+    const disp = Math.max(200, largura - (app ? 0 : innerWidth > 760 ? 20 : 14));
     // No computador, o tabuleiro inteiro (com a faixa de baixo) cabe na tela
     // durante a partida; antes dela, o texto de cima pode empurrar um pouco.
     let altura = 9999;
@@ -69,7 +70,7 @@
       altura = Math.max(360, innerHeight - Math.min(topo, 120) - 68);
     }
     // No computador, até 1000 px, limitado pela altura da tela
-    return Math.floor(Math.min(1000, disp, altura) / 8) * 8;
+    return app ? Math.floor(disp) : Math.floor(Math.min(1000, disp, altura) / 8) * 8;
   }
   function montarTabuleiro() {
     const cv = $('board-canvas');
@@ -143,6 +144,7 @@
     mostrarAdversario(jogo);
     $('jg-cor-voce').textContent = jogo.cor === 'w' ? 'Brancas' : 'Pretas';
     document.body.classList.add('jg-jogando');
+    TelaApp.atualizar();
     montarTabuleiro();
     atualizar();
     if (jogo.fim) mostrarFim();
@@ -801,6 +803,7 @@
     pre = null; ver = null; selecionada = null; alvos = [];
     try { sessionStorage.removeItem(CHAVE_PARTIDA); } catch (e) { /* ok */ }
     document.body.classList.remove('jg-jogando');
+    TelaApp.atualizar();
     $('jg-config').hidden = false;
     $('jg-partida').hidden = true;
     $('jg-pensa').hidden = true;
@@ -810,7 +813,7 @@
       $('jg-cor-voce').textContent = '';
       BoardUI.setFlipped(corPedida === 'b');
       montarTabuleiro();
-    } else desenhar();
+    } else montarTabuleiro();   // a largura muda quando a tela de app do celular sai
     marcarEscolhas();
     mostrarHist();
   }

@@ -1,0 +1,99 @@
+/* Tela de app no celular: uma tela só, sem rolar. Em cima a seta de voltar, o
+   título e os três pontinhos; no meio a fala e o tabuleiro de ponta a ponta;
+   embaixo os botões. O resto da página vai para as caixas que abrem nos três
+   pontinhos. Usada na aula, nos Puzzles, nas Aberturas e no Jogar.
+   As peças da página são só mudadas de lugar (os scripts delas continuam
+   valendo) e voltam para onde estavam quando a tela sai. CSS: css/tela-app.css.
+   A página chama TelaApp.atualizar() quando muda de estado e
+   TelaApp.desligar() antes de refazer o próprio HTML. */
+window.TelaApp = (function () {
+  const $ = s => document.querySelector(s);
+  const mq = matchMedia('(max-width: 760px)');
+  const SOBRE = ['Sobre o Gambyte', ['.info-footer']];
+  const PUZZLE = { fala: ['.pz-obj', '.pz-msg', '.pz-dica', '.ab-porque', '.pz-expl', '.pzp-seguinte'], tab: '.pz-tab', acoes: ['.pz-bts'] };
+  /* quando: a tela vale agora? · raiz: onde ela é montada (os scripts procuram
+     as peças ali dentro) · folha: [título, peças, aberta?] · fecha: botões da
+     folha que levam de volta ao tabuleiro */
+  const TELAS = [
+    { quando: () => $('.av .pz'), raiz: '.av .pz', titulo: 'Xadrez em 5 minutos', voltar: '/aprender/',
+      fala: ['.av-fala'], tab: '.pz-tab', info: ['.av-passos'], acoes: ['.av-bts'], fecha: '.av-lista button',
+      folha: [['Aulas', ['.av-lista'], true], ['Som', ['.av-som']], ['Resumo por escrito', ['.av-extra']], SOBRE] },
+    { ...PUZZLE, quando: () => $('.abp .pz'), raiz: '.abp .pz', titulo: 'Aberturas', voltar: '/aprender/',
+      info: ['.pz-kicker'], fecha: '.ab-lista button',
+      folha: [['Escolher a abertura', ['.ab-escolha'], true], ['Variantes desta abertura', ['.ab-linhas'], true], ['Digitar o lance', ['.pz-digitar']],
+        ['Como funciona', ['.ap-sobre', '.ap-cta']], SOBRE] },
+    { ...PUZZLE, quando: () => $('.pzp-palco:not([hidden]) #seus-temas'), raiz: '.pzp-palco .pz', titulo: 'Puzzles', voltar: '/',
+      info: ['.pz-kicker', '.pzp-rating'], fecha: '.pzp-hist button,.pzp-rd-treinar',
+      folha: [['O que treinar', ['.pzp-modos', '.som-btn', '.pre-btn', '.pzp-pe'], true], ['Últimos puzzles', ['.pzp-hist-tit', '.pzp-hist'], true],
+        ['Seus temas', ['.pzp-radar']], ['Digitar o lance', ['.pz-digitar']], ['Como funciona', ['.ap-sobre', '.ap-cta']], SOBRE] },
+    { ...PUZZLE, quando: () => $('#pzp-pos:not([hidden]) .pz'), raiz: '#pzp-pos .pz', titulo: 'Suas posições', voltar: '/puzzles',
+      info: ['.pz-kicker', '.pzp-rating'],
+      folha: [['O que treinar', ['.pzp-modos', '.som-btn', '.pre-btn', '.pzp-pe', '.pp-nota'], true], ['Como funciona', ['.ap-sobre', '.ap-cta']], SOBRE] },
+    { quando: () => $('body.jg-jogando'), raiz: '.jg', titulo: 'Jogar', voltar: () => $('#jg-mudar').click(),
+      fala: ['#jg-status', '#jg-topo'], tab: '.jg-tab', info: ['#jg-baixo', '#jg-fim'], acoes: ['#jg-acoes', '.jg-nav'],
+      folha: [['Lances', ['.jg-lances-caixa'], true], ['Digitar o lance', ['#jg-digitar']], ['Como o bot joga', ['.jg-sobre']], SOBRE] },
+  ];
+  const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+
+  let atual = null, caixa = null, raizAtual = null, lugares = [];
+
+  // Muda a peça de lugar e deixa uma marca para ela voltar depois.
+  function mover(sels, destino, raiz) {
+    for (const s of sels) for (const el of (raiz.querySelector(s) ? raiz : document).querySelectorAll(s)) {
+      if (caixa.contains(el)) continue;
+      const marca = document.createComment('');
+      el.replaceWith(marca);
+      lugares.push([marca, destino, el]);
+      destino.append(el);
+    }
+  }
+  function ligar(t, raiz) {
+    atual = t; raizAtual = raiz;
+    caixa = document.createElement('div');
+    caixa.className = 'ta';
+    caixa.innerHTML = `<div class="ta-topo"><a class="ta-ic" href="${typeof t.voltar === 'string' ? t.voltar : '#'}" aria-label="Voltar">${svg('<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>')}</a><strong>${t.titulo}</strong><button type="button" class="ta-ic" data-ta="abrir" aria-haspopup="dialog" aria-label="Opções">${svg('<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>')}</button></div>`
+      + '<div class="ta-fala"><div></div></div><div class="ta-tab"></div><div class="ta-info"></div><div class="ta-acoes"></div>'
+      + `<dialog class="ta-folha" aria-label="Opções"><div class="ta-folha-topo"><strong>Opções</strong><button type="button" class="ta-ic" data-ta="fechar" aria-label="Fechar">${svg('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>')}</button></div><div class="ta-folha-corpo">`
+      + t.folha.map(([nome, , aberta]) => `<details${aberta ? ' open' : ''}><summary>${nome}</summary><div class="pz-lado ta-cx"></div></details>`).join('')
+      + '<button type="button" class="ta-menu" data-ta="menu">Menu do site</button></div></dialog>';
+    const z = c => caixa.querySelector(c);
+    raiz.append(caixa);
+    mover(t.fala, z('.ta-fala>div'), raiz);
+    mover([t.tab], z('.ta-tab'), raiz);
+    mover(t.info, z('.ta-info'), raiz);
+    mover(t.acoes, z('.ta-acoes'), raiz);
+    t.folha.forEach(([, sels], i) => mover(sels, caixa.querySelectorAll('.ta-cx')[i], raiz));
+    const folha = z('.ta-folha');
+    caixa.addEventListener('click', e => {
+      const b = e.target.closest('[data-ta]'), acao = b && b.dataset.ta;
+      if (acao === 'abrir') folha.showModal();
+      // toque fora da folha (no fundo escuro) também fecha
+      if (acao === 'fechar' || acao === 'menu' || e.target === folha || (t.fecha && e.target.closest(t.fecha))) folha.close();
+      if (acao === 'menu') $('.info-menu-btn').click();
+      if (typeof t.voltar === 'function' && e.target.closest('.ta-topo a')) { e.preventDefault(); t.voltar(); }
+    });
+    document.documentElement.classList.add('ta-on');
+  }
+  function desligar() {
+    if (!atual) return;
+    // de trás para a frente; o que a página refez no lugar (os botões) volta no lugar do antigo
+    for (const [marca, destino, el] of lugares.reverse()) {
+      const vivo = el.isConnected ? el : [...destino.children].find(x => x.className === el.className);
+      if (vivo) marca.replaceWith(vivo); else marca.remove();
+    }
+    caixa.remove();
+    lugares = []; atual = caixa = raizAtual = null;
+    document.documentElement.classList.remove('ta-on');
+  }
+  function atualizar() {
+    // deitado não: o tabuleiro ficaria minúsculo (screen não muda com o teclado aberto)
+    const t = mq.matches && innerWidth < screen.height ? TELAS.find(x => x.quando()) : null;
+    const raiz = t && $(t.raiz);
+    if ((t || null) === atual && (raiz || null) === raizAtual) return;
+    desligar();
+    if (t) ligar(t, raiz);
+  }
+  addEventListener('resize', atualizar);
+  atualizar();
+  return { atualizar, desligar };
+})();

@@ -89,7 +89,7 @@
     });
     return antes;
   }
-  function animar(cel, de, para, imgsAntes) {
+  function animar(cel, de, para, imgsAntes, tempo = 240) {
     if (!cel[0].animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const sairam = [], chegaram = [];
     for (let k = 0; k < 64; k++) {
@@ -99,7 +99,7 @@
     if (!chegaram.length || chegaram.length > 16) return;
     const pos = k => cel[k].getBoundingClientRect();
     const dist = (a, b) => Math.abs(a % 8 - b % 8) + Math.abs((a >> 3) - (b >> 3));
-    const livres = sairam.slice(), tempo = 240, curva = 'cubic-bezier(.2,.75,.2,1)';
+    const livres = sairam.slice(), curva = 'cubic-bezier(.2,.75,.2,1)';
     chegaram.forEach(k => {
       const p = para[k];
       const iguais = livres.filter(x => de[x] === p);
@@ -527,5 +527,5 @@
     return s.r - antes;
   }
 
-  window.GambytePuzzle = { chave, Puzzle, tabuleiroHTML, pecaSrc, legais, ehMate, jogar, lerRating, gravarRating, registrar };
+  window.GambytePuzzle = { chave, Puzzle, tabuleiroHTML, pecaSrc, legais, ehMate, jogar, lerRating, gravarRating, registrar, casasDe, pintar, animar };
 })();

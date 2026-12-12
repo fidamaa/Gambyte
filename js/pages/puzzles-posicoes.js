@@ -118,6 +118,7 @@
 
   function proxima() {
     if (puzzle && puzzle.parar) puzzle.parar();
+    if (window.TelaApp) TelaApp.desligar();   // o HTML daqui vai ser refeito
     const h = hoje();
     const est = estadoTxt(), prog = progTxt();   // est: só na tela de "treino feito"
     const rodape = `<div class="pzp-pe">${pontosHTML(h)}<p class="pzp-placar">${placarHTML(h)}</p></div>
@@ -182,6 +183,7 @@
         if (hj) hj.textContent = `${hh.feitos} de ${Math.min(hh.limite, hh.feitos + hh.lista.length) || hh.limite}`;
       },
     });
+    if (window.TelaApp) TelaApp.atualizar();
   }
 
   box.addEventListener('click', e => {
@@ -200,6 +202,7 @@
   function modo(m, gravar) {
     const pos = m === 'posicoes';
     palco.hidden = pos; box.hidden = !pos;
+    if (window.TelaApp) TelaApp.atualizar();
     document.querySelectorAll('[data-modo]').forEach(b => { if (b.closest('.pzp-modos')) b.setAttribute('aria-pressed', String(b.dataset.modo === m)); });
     if (gravar) {
       const u = new URL(location.href);

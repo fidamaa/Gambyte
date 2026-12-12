@@ -139,7 +139,7 @@ window.Sons = (function () {
     b.title = on ? 'Som ligado (clique para desligar)' : 'Som desligado (clique para ligar)';
   }
   function botao() {
-    const lugares = [['#btn-flip', 'tab-cores-btn', 'after'], ['#jg-baixo', 'som-btn', 'append'], ['.pzp-modos', 'som-btn', 'after']];
+    const lugares = [['#btn-flip', 'tab-cores-btn', 'after'], ['#jg-baixo', 'som-btn', 'append'], ['.pzp-modos', 'som-btn', 'after'], ['.av-som', 'som-btn', 'append']];
     for (const [sel, cls, onde] of lugares) {
       const el = document.querySelector(sel);
       if (!el || document.querySelector('.som-toggle')) continue;

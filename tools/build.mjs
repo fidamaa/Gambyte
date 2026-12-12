@@ -23,6 +23,7 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { legais, ehMate, lancesDeMate, acharSan, completarFen } from './regras.mjs';
 import { ABERTURAS } from './aberturas.mjs';
+import { AULAS } from './aula-basica.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC  = path.join(ROOT, 'tools', 'artigos');
@@ -243,6 +244,7 @@ const ICONES = {
   banco: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
   livro: '<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
+  refazer: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
   esq: '<path d="m15 18-6-6 6-6"/>',
   fechar: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   dir: '<path d="m9 18 6-6-6-6"/>',
@@ -505,7 +507,7 @@ const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=11'], ce
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site-info.css?v=46"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#07090b"><link rel="apple-touch-icon" href="/apple-touch-icon-v3.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
-<link rel="stylesheet" href="/aprender.css?v=42">${css ? `<link rel="stylesheet" href="${css}">` : ''}${cedo ? `<script src="${cedo}"></script>` : ''}
+<link rel="stylesheet" href="/aprender.css?v=43">${css ? `<link rel="stylesheet" href="${css}">` : ''}${js.some(j => j.startsWith('/js/tela-app.js')) ? '<link rel="stylesheet" href="/css/tela-app.css?v=1">' : ''}${cedo ? `<script src="${cedo}"></script>` : ''}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 
 ${js.map(j => `<script src="${j}" defer></script>`).join('')}
@@ -613,18 +615,50 @@ ${dadosJS({ guias: guiasJSON, pz: Object.fromEntries(pzs.map(p => [p.id, p.dados
 }
 
 /* ── Xadrez em 5 minutos: o básico para quem nunca jogou ───────────
-   Cartões curtos com diagrama, separados dos guias. O corpo vem de
-   tools/basico.html, com os diagramas conferidos como os dos artigos. */
-const B5 = 'xadrez-em-5-minutos', B5_CSS = '/basico.css?v=6';
+   Aula ao vivo: o tabuleiro joga sozinho as etapas de tools/aula-basica.mjs
+   (js/pages/aula-basica.js mostra). O resumo por escrito, em cartões com
+   diagrama, vem de tools/basico.html. */
+const B5 = 'xadrez-em-5-minutos', B5_CSS = '/basico.css?v=7';
+const B5_DATA = [ultimaData('tools/basico.html'), ultimaData('tools/aula-basica.mjs')].sort().pop();
+
+/* Uma etapa da aula → os quadros que a página mostra, um por lance:
+   { f: peças, u: casas do lance, s: som, m/x: casas marcadas, a: setas (SVG) } */
+function quadrosDaEtapa(nome, e) {
+  const ini = completarFen(e.fen || PGNParser.INITIAL_FEN);
+  const marcado = (fen, o) => {
+    // diagrama() confere o FEN, as marcas e as setas como nos artigos
+    diagrama(nome, { fen, livre: e.livre, marca: o.marca, x: o.x, setas: o.setas });
+    const q = { f: fen.split(' ')[0] };
+    if (o.marca) q.m = o.marca.split(' ');
+    if (o.x) q.x = o.x.split(' ');
+    if (o.setas) q.a = setas(nome, o.setas);
+    return q;
+  };
+  const quadros = [marcado(ini, e)];
+  let fen = ini;
+  for (const san of (e.lances || '').split(' ').filter(Boolean)) {
+    if (san === '|') { quadros.push(quadros[0]); fen = ini; continue; }
+    const l = acharSan(fen, san);
+    if (!l) { falha(nome, `lance ilegal "${san}" (FEN ${fen})`); return quadros; }
+    if (l.san !== san) falha(nome, `"${san}" anotado errado: o certo é "${l.san}"`);
+    fen = e.livre ? l.fen.split(' ')[0] + ' w - - 0 1' : l.fen;
+    quadros.push({ f: fen.split(' ')[0], u: [l.uci.slice(0, 2), l.uci.slice(2, 4)],
+      s: san.endsWith('#') ? 'mate' : san.endsWith('+') ? 'xeque' : san.includes('=') ? 'promocao' : san.startsWith('O-O') ? 'roque' : san.includes('x') ? 'captura' : 'lance' });
+  }
+  if (e.fim) Object.assign(quadros[quadros.length - 1], marcado(fen, e.fim));
+  return quadros;
+}
 {
+  const aulas = AULAS.map(a => ({ id: a.id, n: a.nome, e: a.etapas.map((e, i) => ({ t: e.fala, q: quadrosDaEtapa(`aula-basica.mjs (${a.id}, etapa ${i + 1})`, e) })) }));
+  const totalEtapas = aulas.reduce((n, a) => n + a.e.length, 0);
   const ARQ = 'basico.html';
   let corpo = fs.readFileSync(path.join(ROOT, 'tools', ARQ), 'utf8').replace(/\r\n/g, '\n').replace(/^<!--[\s\S]*?-->\n/, '');
   corpo = corpo.replace(/\[\[tab ([^\]]*)\]\]/g, (_, at) => diagrama(ARQ, attrs(at)));
   if (/\[\[/.test(corpo)) falha(ARQ, 'sobrou marcação [[...]] não reconhecida');
   const url = `${SITE}/aprender/${B5}`;
   const titulo = 'Xadrez em 5 minutos: o básico para quem nunca jogou';
-  const descricao = 'As regras do xadrez em cartões curtos e com desenho: como cada peça anda, xeque e xeque-mate, roque, en passant, promoção, empate e os primeiros lances.';
-  const data = ultimaData('tools/' + ARQ);
+  const descricao = 'Aprenda xadrez num tabuleiro que joga sozinho e explica cada passo: como as peças andam, capturas, xeque-mate, promoção, roque, empate, garfo e cravada.';
+  const data = B5_DATA;
   const ld = [{
     '@context': 'https://schema.org', '@type': 'Article', headline: titulo, description: descricao, inLanguage: 'pt-BR',
     datePublished: '2026-12-07', dateModified: data < '2026-12-07' ? '2026-12-07' : data, mainEntityOfPage: url, image: `${SITE}/og-image.png`,
@@ -636,24 +670,38 @@ const B5 = 'xadrez-em-5-minutos', B5_CSS = '/basico.css?v=6';
       { '@type': 'ListItem', position: 2, name: 'Biblioteca', item: SITE + '/aprender/' },
       { '@type': 'ListItem', position: 3, name: 'Xadrez em 5 minutos', item: url }],
   }];
-  const grupos = [...corpo.matchAll(/<section class="b5-grupo" id="([^"]+)"[^>]*>\s*<h2[^>]*><span>\d+<\/span>([^<]+)<\/h2>/g)];
-  fs.writeFileSync(path.join(OUT, B5 + '.html'), `${head({ titulo, descricao, url, tipo: 'article', ld, css: B5_CSS })}
+  // "Pronto. E agora?" fica à vista; o resto do resumo abre ao toque
+  const corte = corpo.indexOf('<section class="b5-agora"');
+  if (corte < 0) falha(ARQ, 'faltou a seção b5-agora');
+  const a0 = aulas[0];
+  fs.writeFileSync(path.join(OUT, B5 + '.html'), `${head({ titulo, descricao, url, tipo: 'article', ld, css: B5_CSS, cedo: '/js/pz-cedo.js', js: ['/js/puzzles-motor.js?v=21', '/js/tela-app.js?v=1', '/js/pages/aula-basica.js?v=1'] })}
 <body class="info-page ap-page b5-page" data-site="gambyte">
 ${NAV('/aprender/')}
-<main class="info-content ap-content ap-hub b5">
-<header class="b5-topo">
-<p class="info-kicker"><a href="/aprender/">Biblioteca</a> / Para quem nunca jogou</p>
-<h1>Xadrez em 5 minutos</h1>
-<p class="info-summary">O básico, sem enrolação: cada regra num cartão curto, com desenho. Leia em ordem ou pule para o que quiser.</p>
-<nav class="b5-nav" aria-label="Nesta página">${grupos.map(g => `<a href="#${g[1]}">${g[2]}</a>`).join('')}</nav>
-</header>
-${corpo.trim()}
+<main class="info-content ap-content pzp av">
+<section class="pzp-palco" aria-label="Aula">
+<div class="pz pzp-pz"><div class="pz-tab">${tabPuzzle(a0.e[0].q[0].f + ' w - - 0 1', false)}</div><div class="pz-lado">
+<div class="pzp-topo"><h1>Xadrez em 5 minutos</h1><p class="pzp-sub">O tabuleiro joga e explica. Você passa quando entender.</p></div>
+<div class="av-fala" role="status" aria-live="polite"><p class="av-k">Aula 1 de ${aulas.length} · ${esc(a0.n)}</p><p class="av-t">${a0.e[0].t}</p></div>
+<div class="av-passos" aria-hidden="true">${a0.e.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>
+<noscript><p>A aula precisa do JavaScript ligado. O resumo por escrito está logo abaixo.</p></noscript>
+<div class="av-bts"><button type="button" class="pz-bt" data-av="ant" disabled>${ic('esq')}<span>Voltar</span></button><button type="button" class="pz-bt" data-av="rever" disabled>${ic('refazer')}<span>Ver de novo</span></button><button type="button" class="pz-bt pz-bt-prox" data-av="prox"><span>Próxima</span>${ic('dir')}</button><a class="pz-bt pz-bt-prox" href="/jogar" hidden><span>Jogar agora</span>${ic('dir')}</a></div>
+<ol class="av-lista" aria-label="Aulas">${aulas.map((a, i) => `<li><button type="button" data-aula="${i}"${i ? '' : ' aria-current="step"'}><span>${i + 1}</span>${esc(a.n)}</button></li>`).join('')}</ol>
+<div class="av-som"></div>
+</div></div>
+</section>
+<div class="av-extra b5">
+<details class="b5-resumo"><summary><strong>Resumo por escrito</strong><small>Todas as regras em cartões, para consultar depois.</small></summary>
+${corpo.slice(0, corte).trim()}
+</details>
+${corpo.slice(corte).trim()}
+</div>
 </main>
 ${FOOTER}
-${dadosJS({ guias: guiasJSON })}
+<script type="application/json" id="av-dados">${JSON.stringify(aulas).replace(/</g, '\\u003c')}</script>
 </body>
 </html>
 `);
+  console.log(`Aula ao vivo: ${aulas.length} aulas, ${totalEtapas} etapas.`);
 }
 
 /* ── Índice ────────────────────────────────────────────────────── */
@@ -668,7 +716,7 @@ ${dadosJS({ guias: guiasJSON })}
   const curto = t => t.split(':')[0];
   const PORTA_TXT = { iniciante: 'Notação, valor das peças e as primeiras táticas.', intermediario: 'Cravada, finais de peão e aberturas com plano.', avancado: 'Finais de torre, estrutura de peões e como estudar.' };
   const niveisTrilha = NIVEIS.filter(n => n[0] !== 'consulta');
-  const portas = `<a class="bb-porta bb-porta-um" href="/aprender/${B5}"><strong>Nunca jogou</strong><p>As regras em cartões curtos, com desenho.</p><span class="bb-porta-pe">Começar <small>5 min</small></span></a>`
+  const portas = `<a class="bb-porta bb-porta-um" href="/aprender/${B5}"><strong>Nunca jogou</strong><p>Uma aula ao vivo: o tabuleiro joga e explica.</p><span class="bb-porta-pe">Começar <small>5 min</small></span></a>`
     + niveisTrilha.map(([id, nome, , lista]) => `<a class="bb-porta" id="trilha-${id}" href="/aprender/${lista[0]}" data-nivel="${id}" data-guias="${lista.join(' ')}"><span class="bb-nv" data-n="${NIVEL_N[id]}" aria-hidden="true"><i></i><i></i><i></i></span><strong>${nome}</strong><p>${PORTA_TXT[id]}</p><span class="bb-porta-pe"><span class="bb-porta-ir">Começar</span> <small>${lista.length} guias</small></span></a>`).join('');
   const DESTAQUES = ['garfo', 'padroes-de-mate', 'partida-da-opera'].map(s => porSlug[s]).filter(Boolean);
   const destaque = a => `<a class="bb-card" href="/aprender/${a.meta.slug}" data-slug="${a.meta.slug}">${miniatura(a.miniatura)}<span><span class="bb-card-k">${nomeCat(a.meta.categoria)}</span><strong>${esc(curto(a.meta.titulo))}</strong><span class="bb-card-d">${esc(a.meta.descricao)}</span>${metaDe(a)}</span></a>`;
@@ -710,7 +758,7 @@ ${NAV('/aprender/')}
 <aside class="ap-cta"><div><strong>Do estudo para a prática</strong><p>Depois de ler, cole o PGN de uma partida sua e veja onde esses temas apareceram. A análise é gratuita e roda no seu navegador.</p></div><a class="btn-ap btn-ap-solid" href="/">Analisar uma partida</a></aside>
 </main>
 <dialog class="bb-pop" aria-labelledby="pop-t"><button type="button" class="bb-pop-x" data-resp="fechar" aria-label="Fechar">${ic('fechar')}</button>${miniatura(PGNParser.INITIAL_FEN)}<div class="bb-pop-txt"><p class="bb-pop-k">Bem-vindo à Biblioteca</p><h2 id="pop-t">Você já jogou xadrez antes?</h2><p class="bb-pop-p">Assim a gente mostra por onde começar.</p>
-<div class="bb-pop-bts"><a class="bb-pop-bt bb-pop-sim" href="/aprender/${B5}" data-resp="leigo" autofocus><strong>Não, quero aprender</strong><small>Comece pelo Xadrez em 5 minutos: as regras em cartões curtos, com desenho.</small></a><button type="button" class="bb-pop-bt" data-resp="sabe"><strong>Sim, já sei jogar</strong><small>Ver os guias por nível e por assunto.</small></button></div></div></dialog>
+<div class="bb-pop-bts"><a class="bb-pop-bt bb-pop-sim" href="/aprender/${B5}" data-resp="leigo" autofocus><strong>Não, quero aprender</strong><small>Comece pelo Xadrez em 5 minutos: o tabuleiro joga sozinho e explica cada passo.</small></a><button type="button" class="bb-pop-bt" data-resp="sabe"><strong>Sim, já sei jogar</strong><small>Ver os guias por nível e por assunto.</small></button></div></div></dialog>
 ${FOOTER}
 ${dadosJS({ guias: guiasJSON })}
 </body>
@@ -729,7 +777,7 @@ ${dadosJS({ guias: guiasJSON })}
       { '@type': 'ListItem', position: 2, name: 'Puzzles', item: url }] }];
   const faixas = Object.keys(faixasPz).map(Number).sort((a, b) => a - b);
   const temas = Object.keys(TEMAS_TREINO).filter(t => Object.values(faixasPz).some(l => l.some(p => p[4].split(' ').includes(t))));
-  fs.writeFileSync(path.join(ROOT, 'puzzles.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=19', '/js/pages/puzzles.js?v=16', '/js/modules/puzzles-nuvem.js?v=1', '/js/modules/player-dna.js?v=11', '/js/modules/dna-treino.js?v=3', '/js/pages/puzzles-posicoes.js?v=2'], cedo: '/js/pz-cedo.js' })}
+  fs.writeFileSync(path.join(ROOT, 'puzzles.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=19', '/js/tela-app.js?v=1', '/js/pages/puzzles.js?v=16', '/js/modules/puzzles-nuvem.js?v=1', '/js/modules/player-dna.js?v=11', '/js/modules/dna-treino.js?v=3', '/js/pages/puzzles-posicoes.js?v=3'], cedo: '/js/pz-cedo.js' })}
 <body class="info-page ap-page pzp-page" data-site="gambyte">
 ${NAV('')}
 <main class="info-content ap-content pzp">
@@ -831,7 +879,7 @@ ${FOOTER}
     `<a href="${href}"${href === atual ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICONES[ic]}</svg><span><strong>${nome}</strong><small>${sub}</small></span></a>`).join('')}</nav>`;
   const semAcento = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const itemLinha = (l, i) => `<li><button type="button" data-i="${i}"${i ? '' : ' aria-current="true"'}><span>${esc(l.nome)}</span><small class="ab-st nova">Nova</small></button></li>`;
-  fs.writeFileSync(path.join(ROOT, 'aberturas.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/aberturas.css?v=4', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=20', '/js/pages/aberturas.js?v=3', '/js/modules/aberturas-nuvem.js?v=1'], cedo: '/js/pz-cedo.js' })}
+  fs.writeFileSync(path.join(ROOT, 'aberturas.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/aberturas.css?v=4', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=20', '/js/tela-app.js?v=1', '/js/pages/aberturas.js?v=3', '/js/modules/aberturas-nuvem.js?v=1'], cedo: '/js/pz-cedo.js' })}
 <body class="info-page ap-page pzp-page abp-page" data-site="gambyte">
 ${NAV('')}
 <main class="info-content ap-content pzp abp">
@@ -891,7 +939,7 @@ fs.writeFileSync(path.join(ROOT, 'js/data/sample-games.js'),
   // lastmod de cada página = último commit do arquivo dela (o índice do Aprender usa o artigo mais recente)
   const recente = artigos.map(a => a.meta.atualizado).sort().pop();
   const dataDe = u => u === 'aprender/' ? recente : ultimaData(u === '' ? 'index.html' : u + '.html');
-  const urls = [...fixas.map(u => [u, dataDe(u)]), [`aprender/${B5}`, ultimaData('tools/basico.html')], ...artigos.map(a => [`aprender/${a.meta.slug}`, a.meta.atualizado])];
+  const urls = [...fixas.map(u => [u, dataDe(u)]), [`aprender/${B5}`, B5_DATA], ...artigos.map(a => [`aprender/${a.meta.slug}`, a.meta.atualizado])];
   fs.writeFileSync(path.join(ROOT, 'sitemap.xml'),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`
     + urls.map(([u, d]) => `  <url><loc>${SITE}/${u}</loc><lastmod>${d}</lastmod></url>`).join('\n') + `\n</urlset>\n`);

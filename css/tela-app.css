@@ -1,0 +1,116 @@
+/* Tela de app no celular (js/tela-app.js): uma tela só, sem rolar. */
+html.ta-on,html.ta-on body{overflow:hidden;overscroll-behavior:none}
+html.ta-on body>:is(.info-nav,.nav-abas),html.ta-on body .fb-botao,html.ta-on .app-faixa{display:none!important}
+/* transform na animação de entrada prenderia a tela fixa dentro do main */
+html.ta-on:not(.pz-montando) body:not(.jogar-page:not(.jg-pronto))>main{animation:ta-entra .2s ease-out}
+@keyframes ta-entra{from{opacity:0}}
+html.ta-on.pg-saindo:not(.pz-montando) body:not(.jogar-page:not(.jg-pronto))>main{animation:ta-sai .15s ease-in forwards}
+@keyframes ta-sai{to{opacity:0}}
+.ta,.ta *{box-sizing:border-box}
+.ta{position:fixed;inset:0;z-index:40;height:100dvh;display:flex;flex-direction:column;background:var(--info-bg,#07090b);color:#e9efed;font-family:'Outfit',system-ui,sans-serif}
+.ta-topo{flex:none;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;min-height:52px;padding:env(safe-area-inset-top) 4px 0}
+.ta-topo strong{text-align:center;font-size:18px;font-weight:600}
+.ta-ic{width:48px;height:48px;display:grid;place-items:center;padding:0;border:0;border-radius:12px;background:none;color:#c8d4cf!important;cursor:pointer}
+.ta-ic svg{width:24px;height:24px}
+.ta-ic:active{background:#ffffff12}
+.ta :is(.ta-ic,.ta-menu,summary):focus-visible{outline:2px solid #8ff0c4;outline-offset:-2px}
+
+/* a fala fica colada no tabuleiro; se for longa, rola só ela */
+.ta-fala{flex:1 1 0;min-height:84px;display:flex;overflow-y:auto;padding:4px 10px 10px}
+.ta-fala>div{width:100%;margin-top:auto;padding:13px 15px;border:1px solid #24323a;border-radius:14px;background:#111a1d;display:flex;flex-direction:column;gap:5px}
+.ta-tab{flex:none;width:min(100%,calc(100dvh - 250px));margin:0 auto}
+.ta .pz-tab{width:100%!important;max-width:none!important;margin:0}
+.ta .tab{border-radius:0!important;box-shadow:none!important}
+.ta-info{flex:.55 1 auto;min-height:40px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px}
+.ta-acoes{flex:none;display:flex;gap:4px;padding:4px 8px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #1a2428}
+
+/* botões: ícone em cima, nome embaixo */
+.ta-acoes>:is(.pz-bts,.av-bts){flex:1;display:flex;flex-wrap:nowrap;gap:4px}
+.ta-acoes .pz-bt{flex:1 1 0!important;flex-direction:column;gap:3px;min-width:0;min-height:56px;padding:6px 4px;border-color:transparent;background:none;font-size:13px;line-height:1.15;text-align:center;color:#c8d4cf}
+.ta-acoes .pz-bt[hidden]{display:none}
+.ta-acoes .pz-bt svg{order:-1;width:23px;height:23px}
+.ta-acoes .pz-bt:disabled{opacity:.35}
+.ta-acoes .pz-bt-prox{order:9;background:#3fd69a;color:#04140d!important;text-decoration:none}
+
+/* folha dos três pontinhos: caixas que abrem */
+.ta-folha{position:fixed;inset:auto 0 0;width:100%;max-width:none;max-height:86dvh;margin:0;padding:0;border:0;border-radius:20px 20px 0 0;background:#0f1518;color:#e9efed;overflow:hidden}
+.ta-folha[open]{display:flex;flex-direction:column;animation:ta-sobe .22s cubic-bezier(.2,.75,.2,1)}
+.ta-folha::backdrop{background:#000a}
+@keyframes ta-sobe{from{transform:translateY(40%);opacity:0}}
+.ta-folha-topo{flex:none;display:flex;align-items:center;justify-content:space-between;padding:6px 6px 4px 18px;font-size:18px}
+.ta-folha-corpo{overflow-y:auto;overscroll-behavior:contain;padding:0 14px calc(18px + env(safe-area-inset-bottom))}
+.ta-folha details{margin:0 0 8px;border:1px solid #24323a;border-radius:14px;background:#0b1013}
+.ta-folha-corpo>details>summary{display:flex;align-items:center;justify-content:space-between;min-height:50px;padding:8px 15px;font-size:16px;font-weight:600;cursor:pointer;list-style:none}
+.ta-folha-corpo>details>summary::-webkit-details-marker{display:none}
+.ta-folha-corpo>details>summary::after{content:"";width:9px;height:9px;margin-right:3px;border:solid #8a9a96;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .18s}
+.ta-folha-corpo>details[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+.ta .ta-cx.ta-cx{display:block;padding:2px 15px 15px;border:0;background:none;border-radius:0}
+.ta-cx>*{margin-top:0!important}
+.ta-cx>*+*{margin-top:12px!important}
+.ta-menu{width:100%;min-height:50px;border:1px solid #24323a;border-radius:14px;background:none;color:#e9efed;font:600 16px 'Outfit',sans-serif;cursor:pointer}
+/* som e pré-lance: com o nome escrito ao lado do ícone */
+.ta-cx .som-btn{display:inline-flex;align-items:center;gap:8px;width:auto;margin-left:0!important;margin-right:8px;padding:0 14px;font:500 14.5px 'Outfit',sans-serif}
+.ta-cx .som-btn::after{content:attr(aria-label)}
+.ta .ta-cx .info-footer{display:block;padding:0;margin:0;border:0;background:none}
+
+.pz .ta-cx .pzp-pe.pzp-pe{display:grid;grid-template-columns:1fr;width:100%;max-width:none;gap:12px;padding:0;border:0}
+.pz .ta-cx .pzp-placar.pzp-placar{margin:0!important;border-radius:14px}
+.ta-folha details:has(.pzp-hist:empty){display:none}
+
+/* Puzzles, Suas posições e Aberturas */
+.ta-fala :is(.pz-obj,.pz-msg,.pz-dica,.ab-porque,.pz-expl,.pzp-seguinte){margin:0!important}
+.ta-fala .pz-msg{min-height:0;padding:0;border:0;background:none;font-size:16.5px!important;font-weight:500;line-height:1.35!important;color:#e9efed!important}
+.ta-fala .pz-msg.ok{color:#7fe3b2!important}.ta-fala .pz-msg.erro{color:#f3a6a0!important}.ta-fala .pz-msg.info{color:#b9dbe8!important}
+.ta-fala .pz-obj .tab-vez{margin:0}
+.ta-fala:has(.pz-expl:not([hidden],:empty)) .pz-obj{display:none}
+.ta-fala .pz-expl{padding:0;border:0;background:none;font-size:14.5px;line-height:1.4}
+.ta-info .pz-kicker{min-width:0;margin:0!important;padding:0!important;border:0!important;font-size:14px!important;font-weight:500;color:#9fb0aa!important}
+.ta-info .pzp-rating{flex:none;display:flex;flex-direction:row;align-items:baseline;gap:7px;margin:0;padding:0;border:0;background:none;pointer-events:none}
+.ta-info .pzp-rating b{font-size:22px}
+
+/* Aula */
+.ta .av-passos{flex:1;margin:0}
+
+/* Jogar */
+.ta .board-coords-files{position:absolute;left:0;right:0;bottom:2px;margin:0;padding:0;text-align:right;pointer-events:none}
+.ta .board-coords-files>*{padding-right:3px}
+.ta .board-coords-ranks{left:3px;display:grid;grid-template-rows:repeat(8,1fr);justify-content:start;pointer-events:none}
+.ta .board-coords-files,.ta .board-coords-ranks{font-size:10px;font-weight:700;color:#e6ebe6}
+.ta .board-coords-files>:nth-child(even),.ta .board-coords-ranks>:nth-child(odd){color:#6b8a7c}
+.jg .ta-info{flex-shrink:0;min-height:44px}
+.ta .jg-lances-topo{display:none}
+.ta .jg-tab{display:block;padding:0}
+.ta .board-wrapper{margin:0 auto;border-radius:0!important;box-shadow:none!important}
+.ta .jg-jogador{width:100%;min-height:0;margin:0;padding:0;border:0;background:none}
+.ta .jg-status{font-size:15px}
+.ta .jg-fim{width:100%;padding:0;border:0;background:none;gap:6px}
+.ta-info:has(.jg-fim:not([hidden])) .jg-jogador,.ta .jg-fim>:is(strong,span){display:none}
+.ta .jg-fim .btn-primary{min-height:44px;margin:0}
+.ta .jg-fim-mais .btn-secondary{min-height:40px;padding:4px}
+.ta .jg-acoes{flex:3;gap:4px}
+.ta .jg-acoes .btn-board{flex:1 1 0;min-width:0;white-space:normal;line-height:1.15;min-height:56px;border:1px solid transparent;background:none;padding:6px 2px;font-size:12.5px}
+.ta .jg-acoes .btn-board.confirmar{border-color:var(--red);background:#e05c5c22}
+.ta .jg-nav{flex:2;gap:4px;justify-content:center}
+.ta .jg-nav button{flex:1;width:auto;max-width:76px;height:56px;border:0;background:none}
+.ta .jg-nav button svg{width:26px;height:26px}
+.ta .jg-nav :is(#jg-ini,#jg-ult){display:none}
+@media(prefers-reduced-motion:reduce){.ta-folha[open],html.ta-on body>main.main,html.ta-on body>main{animation:none!important}}
+/* telefone baixo: tudo mais justo, para a fala caber sem rolar */
+@media(max-height:680px){
+  .ta-topo{min-height:44px}.ta-topo .ta-ic{height:44px}
+  .ta-fala{min-height:136px;padding:0 8px 6px}
+  .ta-fala>div{padding:9px 13px;gap:3px}
+  .ta-tab{width:min(100%,calc(100dvh - 270px))}
+  .ta-info{min-height:20px;padding:2px 14px}
+  .ta-acoes{padding-top:2px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}
+  .ta-acoes .pz-bt{min-height:52px;padding:4px}
+  .ta .av-t{font-size:15.5px!important;line-height:1.35!important}
+}
+@media(max-height:680px){
+  .jg .ta-fala{min-height:0}
+  .jg .ta:has(.jg-fim:not([hidden])) #jg-topo{display:none}
+}
+@media(max-height:680px){
+  .jg .ta-info{flex-grow:0}
+  .jg .ta:has(.jg-fim:not([hidden])) .ta-fala{visibility:hidden}
+}

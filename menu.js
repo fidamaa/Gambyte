@@ -462,7 +462,7 @@ window.CARREGADOR = '<span class="carregador" aria-hidden="true">' + '<b></b>'.r
   function carregarSons() {
     if (window.Sons || document.querySelector('script[src^="/js/modules/sons.js"]')) return;
     if (!document.querySelector('script[src*="board-ui.js"],script[src*="puzzles-motor.js"]')) return;
-    for (const src of ['/js/modules/sons.js?v=12', '/js/modules/promocao.js?v=2']) { const sc = document.createElement('script'); sc.src = src; document.head.appendChild(sc); }
+    for (const src of ['/js/modules/sons.js?v=13', '/js/modules/promocao.js?v=2']) { const sc = document.createElement('script'); sc.src = src; document.head.appendChild(sc); }
   }
 
   function carregarFeedback() {
