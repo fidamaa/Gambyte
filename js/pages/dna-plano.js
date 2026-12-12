@@ -1,7 +1,8 @@
 /* Página /dna: o diagnóstico e o plano de evolução (js/modules/dna-treino.js),
    na Visão geral, logo abaixo do resumo.
-   Os vazamentos da pessoa em ordem de custo, numa lista que abre no lugar:
-   o nº 1 já vem aberto. Cada ponto separa o erro observado, as causas
+   Os vazamentos da pessoa em ordem de custo, numa lista que abre no lugar.
+   Começa resumido: um lance da pessoa no tabuleiro e os três pontos que mais
+   custam; o resto vem em "Ver tudo". Cada ponto separa o erro observado, as causas
    prováveis (hipóteses, com a evidência medida quando há) e a habilidade;
    traz exemplos das próprias partidas, o hábito, o guia da Biblioteca que
    ensina a corrigir (js/data/dna-biblioteca.js) e os exercícios. O treino
@@ -19,8 +20,7 @@ const DNAPlano = (() => {
   const dec = v => (Math.round(v * 10) / 10).toString().replace('.', ',');
   const fmtCurta = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' });   // um só: criar um por data pesava na carga
   const dataCurta = ts => fmtCurta.format(new Date(ts));
-  // aberto: undefined = o nº 1; "" = nenhum (no celular começa fechado, com os pontos à vista)
-  let pf = null, aberto = matchMedia('(max-width: 760px)').matches ? '' : undefined;
+  let pf = null, aberto = '';   // ponto aberto; "" = nenhum
   const exemplo = () => !!(PlayerDNA.emExemplo && PlayerDNA.emExemplo());
   const foraEx = new Set();
   // Treino com as suas posições, nos Puzzles (com o foco no ponto, se houver)
@@ -164,6 +164,7 @@ const DNAPlano = (() => {
   function renderPontos() {
     const lista = $('dp-vaz');
     if (!lista || !ctx) return;
+    $('dna-plano').classList.toggle('lendo', !!aberto);   // ponto aberto usa a largura toda
     lista.innerHTML = pf.vazamentos.slice(0, 6).map((v, j) => itemHTML(v, j, ctx.foco)).join('');
   }
 
@@ -187,7 +188,7 @@ const DNAPlano = (() => {
     pf = DNATreino.perfil(ps, exemplo() ? { descartados: foraEx } : undefined);
     if (!ps.length) { box.hidden = true; return; }
     box.hidden = false;
-    const topo = `<header class="dp-topo"><h2>Diagnóstico e plano</h2>
+    const topo = `<header class="dp-topo"><h2>Onde você mais perde</h2>
       <p>Cada erro das suas partidas foi conferido no tabuleiro: o que aconteceu, em que fase e com quanto tempo no relógio. Aqui estão os que mais custam, em ordem, cada um com o caminho para corrigir.</p></header>`;
     if (pf.n < MIN) {
       const f = MIN - pf.n;
@@ -196,7 +197,8 @@ const DNAPlano = (() => {
     }
     const livre = liberado();
     const foco = DNATreino.foco(pf);
-    if (aberto === undefined || (aberto && !pf.vazamentos.slice(0, 6).some(v => v.k === aberto))) aberto = pf.vazamentos[0] ? pf.vazamentos[0].k : null;
+    if (!pf.vazamentos.slice(0, 6).some(v => v.k === aberto)) aberto = '';
+    const gancho = pf.vazamentos[0] && DNATreino.exemplos(pf, pf.vazamentos[0].k, 1)[0];
     const fila = DNATreino.fila(pf, foco && foco.k);
     const idsPorK = {};
     fila.todas.forEach(d => { const k = DNATreino.chaveVaz(d.t[0], d.t[1]); (idsPorK[k] = idsPorK[k] || []).push(d.id); });
@@ -206,11 +208,12 @@ const DNAPlano = (() => {
     const est = DNATreino.estado(pf);
     const estTxt = [est.seq >= 2 ? `<b>${est.seq} dias seguidos</b> treinando` : '', est.rev ? `nas posições que voltaram, ${est.revOk} de ${est.rev} certas de primeira` : ''].filter(Boolean).join(' · ');
     box.innerHTML = `${topo}
+      ${gancho ? `<div class="dp-gancho">${exemploHTML(gancho)}</div>` : ''}
       <p class="dp-base">Base: ${ps.length > pf.n ? `as ${pf.n} partidas mais recentes analisadas com o diagnóstico (de ${dataCurta(pf.desde)} até hoje); o resumo acima considera todas as ${ps.length}` : `${pf.n} partidas, de ${dataCurta(pf.desde)} até hoje`}. A porcentagem de cada ponto é quanto daquele erro pesa em toda a chance de vitória que você deixou escapar nessas partidas.</p>
       ${irTreinoHTML(foco, estTxt)}
       <ol class="dp-vaz" id="dp-vaz" aria-label="Seus pontos, do que mais custa para o que menos custa"></ol>
       ${quando || fortes ? `<div class="dp-extra">${quando ? `<div><h3>Quando acontece</h3><ul>${quando}</ul></div>` : ''}${fortes ? `<div><h3>O que já funciona</h3><ul>${fortes}</ul></div>` : ''}</div>` : ''}
-      <button type="button" class="dp-mais" aria-expanded="${box.classList.contains('tudo')}">${box.classList.contains('tudo') ? 'Ver menos' : 'Ver tudo: outros pontos e detalhes'}</button>`;
+      <button type="button" class="dp-tudo" aria-expanded="${box.classList.contains('tudo')}">${box.classList.contains('tudo') ? 'Ver menos' : 'Ver tudo: outros pontos e detalhes'}</button>`;
     renderPontos();
     // os Puzzles usam as mesmas partidas (as das contas vinculadas)
     if (!exemplo()) { try { localStorage.setItem('gambyte_treino_ctx_v1', JSON.stringify({ sites: PlayerDNA.sitesAtivos() || [], nomes: PlayerDNA.meusNomes() })); } catch (e) { /* ok */ } }
@@ -241,8 +244,8 @@ const DNAPlano = (() => {
     const box = $('dna-plano');
     if (!box) return;
     box.addEventListener('click', e => {
-      // celular: a lista começa com os três primeiros pontos
-      if (e.target.closest('.dp-mais')) { box.classList.toggle('tudo'); render(); return; }
+      // a lista começa com os três primeiros pontos
+      if (e.target.closest('.dp-tudo')) { box.classList.toggle('tudo'); render(); return; }
       const n = e.target.closest('[data-nao]');
       if (n) {
         if (!exemplo()) DNATreino.descartar(n.dataset.nao); else foraEx.add(n.dataset.nao);

@@ -116,11 +116,11 @@
     if (ev.length < 8) return null;
     const m = l => l.reduce((a, p) => a + p.acc, 0) / l.length;
     const dif = m(ev.slice(-5)) - m(ev.slice(0, -5));
-    // 5 partidas são pouco: o texto diz como foi medido e não trata a diferença como regra
-    const como = `Precisão média das 5 partidas mais recentes comparada com a das ${ev.length - 5} anteriores`;
-    return dif >= 2 ? ['Acima da sua média', `${como}: ${Math.round(dif)} pontos a mais. Com 5 partidas pode ser só uma fase boa; as próximas confirmam.`, 'bom']
-      : dif <= -2 ? ['Abaixo da sua média', `${como}: ${Math.round(-dif)} pontos a menos. Com 5 partidas pode ser só uma fase ruim; as próximas confirmam.`, 'fraco']
-      : ['Estável', `${como}: quase igual.`, 'medio'];
+    // 5 partidas são pouco: o texto diz o que foi medido e não trata a diferença como regra
+    const como = q => `Precisão das últimas 5 partidas: ${q} das ${ev.length - 5} anteriores.`;
+    return dif >= 2 ? ['Acima da sua média', como(`${Math.round(dif)} pontos acima`), 'bom']
+      : dif <= -2 ? ['Abaixo da sua média', como(`${Math.round(-dif)} pontos abaixo`), 'fraco']
+      : ['Estável', como('quase igual à'), 'medio'];
   }
   // Linha pequena da precisão das últimas partidas (o gráfico completo fica em Estatísticas)
   function miniEvo(d) {
@@ -134,25 +134,24 @@
     const box = $('dna-identidade');
     if (!box) return;
     const r = d.rating, pl = (n, um, v) => `${n} ${n === 1 ? um : v}`;
-    const nivel = `${r.preliminar ? 'por enquanto, ' : ''}nível perto de <b>${milhar(r.valor)}</b>`;
     // Ponto forte e o que treinar só saem de notas com base firme (firme: 5+ partidas; tática: 8+ momentos)
     const ax = d.radar.filter(e => e.v != null && e.firme !== false).sort((a, b) => b.v - a.v);
     const E = d.estilo;
     const temPerfil = d.n >= MIN_ESTILO && ax.length >= 2;
     const estilo = temPerfil && E ? sem(E.estilo.nome) : '';
-    const frase = estilo ? `Você é um jogador <b>${esc(estilo)}</b>, com ${nivel}.` : `Você está com ${nivel}.`;
-    const desc = temPerfil && E ? esc(E.estilo.desc) + ' ' : '';
-    const faixa = `Provavelmente entre ${milhar(r.min)} e ${milhar(r.max)}. Não é o seu Elo oficial.`;
+    const frase = estilo ? `Você é um jogador <b>${esc(estilo)}</b>.` : `Seu nível está perto de <b>${milhar(r.valor)}</b>${r.preliminar ? ', por enquanto' : ''}.`;
+    const desc = temPerfil && E ? esc(E.estilo.desc) : '';
     let cards = '';
     if (temPerfil) {
       const forte = ax[0], fraco = ax[ax.length - 1];
+      const barra = v => `<i class="rs-barra" aria-hidden="true"><i style="width:${Math.round(v)}%"></i></i>`;
       // "Treinar primeiro" = o vazamento nº 1 do plano de treino (o que mais custa)
       let v1 = null;
       try { if (typeof DNATreino !== 'undefined') { const pf = DNATreino.perfil(d.partidas || PlayerDNA.partidasDe(PlayerDNA.meusNomes())); if (pf.n >= 5) v1 = pf.vazamentos[0]; } } catch (e) { v1 = null; }
       const passo = PASSO[fraco.k];
       // Principal deficiência: o ponto nº 1 do diagnóstico (o que mais custa); sem ele, a nota mais baixa
       const treinar = v1
-        ? `<b>${esc(v1.nome)}</b><small>${Math.round(v1.parte * 100)}% do que você deixa escapar nas partidas vem daqui.</small><a href="#dna-plano" data-ir-diag>Ver o diagnóstico e como corrigir</a>`
+        ? `<b>${esc(v1.nome)}</b><small>${Math.round(v1.parte * 100)}% do que você deixa escapar nas partidas vem daqui.</small>${barra(v1.parte * 100)}<a href="#dna-plano" data-ir-diag>Ver como corrigir</a>`
         : fraco.v < 75 && passo
           ? `<b>${esc(NOME_LONGO[fraco.k] || fraco.nome)}</b><small>${esc(PORQUE[fraco.k] || '')} ${esc(passo[0])}</small><a href="${passo[1]}">Guia: ${esc(passo[2])}</a>`
           : `<b>Nenhuma clara</b><small>Nenhum ponto fraco se destaca. Jogue contra adversários mais fortes.</small>`;
@@ -161,8 +160,8 @@
       const cel = matchMedia('(max-width: 760px)').matches;
       const card = (cls, rot, h) => cel ? `<details class="rs-card ${cls}"><summary><span>${rot}</span>${h.replace('</b>', '</b></summary>')}</details>` : `<div class="rs-card ${cls}"><span>${rot}</span>${h}</div>`;
       cards = `<div class="rs-cards">
-        ${card('rs-bom', 'Ponto forte', `<b>${esc(NOME_LONGO[forte.k] || forte.nome)}</b><small>${esc(forte.o || '')} ${esc(forte.info || '')} Nota ${forte.v} de 100, a mais alta das suas notas.</small>`)}
-        ${card('rs-fraco', cel ? 'O que treinar' : 'Principal deficiência', treinar)}
+        ${card('rs-bom', 'Ponto forte', `<b>${esc(NOME_LONGO[forte.k] || forte.nome)}</b><small>Nota ${forte.v} de 100, a mais alta das suas.</small>${barra(forte.v)}`)}
+        ${card('rs-fraco', cel ? 'O que treinar' : 'O que mais custa', treinar)}
         ${card('rs-' + (tend ? tend[2] : 'medio'), 'Evolução', tend ? `<b>${tend[0]}</b><small>${esc(tend[1])}</small>${miniEvo(d)}<a href="#estatisticas">Ver a evolução</a>` : `<b>Ainda sem tendência</b><small>A comparação aparece com 8 partidas (agora são ${d.n}).</small>`)}
       </div>`;
     } else {
@@ -177,12 +176,12 @@
     if (d.pontos != null) nums += tile('Resultados', `${Math.round(d.pontos * 100)}%`, `${pl(d.vde.v, 'vitória', 'vitórias')}, ${pl(d.vde.e, 'empate', 'empates')}, ${pl(d.vde.d, 'derrota', 'derrotas')}`);
     if (d.precisao != null) nums += tile('Precisão média', pct(d.precisao));
     nums += tile('Partidas', d.n, 'analisadas');
-    box.innerHTML = `<div class="dna-stats">${nums}</div>
-      <h2 class="rs-frase">${frase}</h2>
-      <p class="rs-desc">${desc}${faixa}</p>
+    box.innerHTML = `<h2 class="rs-frase">${frase}</h2>
+      ${desc ? `<p class="rs-desc">${desc}</p>` : ''}
+      <div class="dna-stats">${nums}</div>
       ${cards}
       ${typeof DNACartao !== 'undefined' && !PlayerDNA.emExemplo() ? '<button type="button" class="dc-abrir" id="dna-cartao-bt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg>Compartilhar meu DNA</button>' : ''}`;
-    box.querySelector('[data-ir-diag]')?.addEventListener('click', e => { e.preventDefault(); const p = $('dna-plano'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    box.querySelector('[data-ir-diag]')?.addEventListener('click', e => { e.preventDefault(); const p = $('dna-plano'); if (!p) return; p.querySelector('[data-vaz][aria-expanded="false"]')?.click(); p.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     // Cartão para o story: os mesmos números e frases do resumo
     $('dna-cartao-bt')?.addEventListener('click', e => {
       const forte = temPerfil ? ax[0] : null, fraco = temPerfil ? ax[ax.length - 1] : null;
