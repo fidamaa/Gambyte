@@ -233,3 +233,12 @@
 #aulas .bb-tb{grid-template-columns:repeat(6,minmax(0,1fr))}
 @media (max-width:1100px){#aulas .bb-tb{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:640px){#aulas .bb-tb{grid-template-columns:1fr 1fr;gap:10px}}
+/* antes de começar: com ou sem narração */
+.av .pz-tab{position:relative}
+.av-inicio{position:absolute;inset:0;z-index:8;display:grid;place-items:center;padding:14px;background:#07090bb8}
+.av-inicio>div{display:flex;flex-direction:column;gap:10px;width:min(100%,320px);padding:18px;border:1px solid #24323a;border-radius:16px;background:#111a1d;text-align:center;font-family:'Outfit',system-ui,sans-serif}
+.av-inicio strong{font-size:19px;font-weight:600;color:#e9efed}
+.av .av-inicio p{margin:0 0 4px;font-size:15px;line-height:1.4;color:#b7c6c0}
+.av-inicio button{min-height:48px;border:1px solid #2b3a42;border-radius:12px;background:none;color:#e9efed;font:600 16px 'Outfit',sans-serif;cursor:pointer}
+.av-inicio button.av-sim{border-color:#3fd69a;background:#3fd69a;color:#04140d}
+.av-inicio button:focus-visible{outline:2px solid #8ff0c4;outline-offset:2px}

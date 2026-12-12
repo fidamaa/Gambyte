@@ -22,19 +22,52 @@
   let i = 0, k = 0, casas = [], timer = 0, pausado = false, repetindo = false;
   const quadros = () => ETAPAS[i].q;
 
-  // Voz gravada da etapa, quando existe; obedece ao botão de som. Antes do
+  // Voz gravada da etapa, quando existe; tem botão próprio, separado do som das peças. Antes do
   // primeiro toque o navegador pode barrar: aí o botão do meio vira "Ouvir".
   const voz = new Audio();
-  let barrada = false;
+  const TEM_VOZ = ETAPAS.some(e => e.v), CHAVE_VOZ = 'gambyte_narracao_v1';
+  let barrada = false, narra = true;
+  try { narra = localStorage.getItem(CHAVE_VOZ) !== '0'; } catch (e) { /* sem armazenamento */ }
   function falar() {
     voz.pause();
     barrada = false;
-    if (!ETAPAS[i].v || (window.Sons && !Sons.ligado())) return;
+    if (!ETAPAS[i].v || !narra || abertura) return;
     voz.src = ETAPAS[i].v;
     const n = i;
     voz.play().catch(e => { if (e.name === 'NotAllowedError' && n === i) { barrada = true; botaoDoMeio(); } });
   }
-  document.addEventListener('click', e => { if (e.target.closest('.som-toggle') && !Sons.ligado()) voz.pause(); });
+  const btVoz = document.createElement('button');
+  function narrar(sim) {
+    narra = sim;
+    try { localStorage.setItem(CHAVE_VOZ, sim ? '1' : '0'); } catch (e) { /* sem armazenamento */ }
+    btVoz.setAttribute('aria-pressed', sim);
+    btVoz.title = sim ? 'Narração ligada (clique para desligar)' : 'Narração desligada (clique para ligar)';
+  }
+  // Antes de começar: avisa que há narração e deixa escolher. O toque aqui também libera o som no navegador.
+  let abertura = null;
+  if (TEM_VOZ) {
+    btVoz.type = 'button'; btVoz.className = 'som-btn'; btVoz.setAttribute('aria-label', 'Narração');
+    btVoz.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/></svg>';
+    narrar(narra);
+    btVoz.addEventListener('click', () => { narrar(!narra); if (narra) falar(); else voz.pause(); botaoDoMeio(); });
+    $('.av-som').append(btVoz);
+    abertura = document.createElement('div');
+    abertura.className = 'av-inicio';
+    abertura.setAttribute('role', 'group');
+    abertura.setAttribute('aria-label', 'Antes de começar');
+    abertura.innerHTML = `<div><strong>Esta aula tem narração</strong><p>Quer ouvir a explicação em voz? Dá para mudar depois ${matchMedia('(max-width: 760px)').matches ? 'nos três pontinhos' : 'no botão do microfone'}.</p>
+      <button type="button" data-voz="1"${narra ? ' class="av-sim"' : ''}>Começar com voz</button><button type="button" data-voz="0"${narra ? '' : ' class="av-sim"'}>Começar sem voz</button></div>`;
+    abertura.addEventListener('click', e => {
+      e.stopPropagation();
+      const b = e.target.closest('[data-voz]');
+      if (!b) return;
+      narrar(b.dataset.voz === '1');
+      abertura.remove(); abertura = null;
+      ir(i);
+      bt.prox.focus({ preventScroll: true });
+    });
+    $('.pz-tab').append(abertura);
+  }
 
   function quadro(n, lance) {
     k = n;
@@ -50,13 +83,14 @@
   }
   function botaoDoMeio() {
     const fim = k === quadros().length - 1, e = barrada ? ['seguir', 'Ouvir'] : fim ? ['rever', 'Ver de novo'] : pausado ? ['seguir', 'Continuar'] : ['pausar', 'Pausar'];
-    bt.rever.disabled = quadros().length < 2 && !ETAPAS[i].v;
+    bt.ant.disabled = !i || !!abertura; bt.prox.disabled = !!abertura;
+    bt.rever.disabled = !!abertura || quadros().length < 2 && !(narra && ETAPAS[i].v);
     bt.rever.querySelector('svg').innerHTML = IC[e[0]];
     bt.rever.querySelector('span').textContent = e[1];
   }
   function agendar(ms) {
     clearTimeout(timer);
-    if (!pausado && k < quadros().length - 1) timer = setTimeout(() => { quadro(k + 1, true); agendar(ENTRE); }, ms);
+    if (!pausado && !abertura && k < quadros().length - 1) timer = setTimeout(() => { quadro(k + 1, true); agendar(ENTRE); }, ms);
     botaoDoMeio();
   }
   function ir(n) {
@@ -68,7 +102,6 @@
     tab.setAttribute('aria-label', `Tabuleiro da aula: ${a.n}`);
     $('.av-passos').innerHTML = a.e.map((_, j) => `<i${j <= e.j ? ' class="on"' : ''}></i>`).join('');
     if (!UMA) raiz.querySelectorAll('.av-lista button').forEach((b, j) => { if (j === e.aula) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
-    bt.ant.disabled = !i;
     bt.prox.hidden = ultima; bt.jogar.hidden = !ultima;
     // terminou: da próxima vez, começa do começo
     try { localStorage.setItem(CHAVE, ultima ? 0 : i); } catch (er) { /* sem armazenamento */ }
@@ -83,7 +116,7 @@
     if (barrada) { ir(i); return; }
     if (k === quadros().length - 1) { pausado = false; repetindo = true; quadro(0); falar(); agendar(600); return; }
     pausado = !pausado;
-    if (pausado) voz.pause(); else if (ETAPAS[i].v && !voz.ended && Sons.ligado()) voz.play().catch(() => {});
+    if (pausado) voz.pause(); else if (ETAPAS[i].v && narra && !voz.ended) voz.play().catch(() => {});
     agendar(250);
   });
   raiz.addEventListener('click', e => {
@@ -93,7 +126,7 @@
   // toque no tabuleiro também passa
   tab.addEventListener('click', () => ir(i + 1));
   document.addEventListener('keydown', e => {
-    if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]') || e.target.closest('input,textarea,select')) return;
+    if (abertura || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]') || e.target.closest('input,textarea,select')) return;
     if (e.key === 'ArrowRight') ir(i + 1);
     else if (e.key === 'ArrowLeft') ir(i - 1);
     else return;
