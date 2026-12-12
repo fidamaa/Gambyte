@@ -7,7 +7,8 @@
      marca / x / setas   antes do primeiro lance (casas verdes, vermelhas, setas)
      fim     { marca, x, setas } depois do último lance
      livre   peças soltas, sem rei: as brancas jogam várias vezes seguidas */
-const CANTO = '6k1/8/6K1/8/8/8/P7/8 w - - 0 1';
+// o bispo tira f8 do rei preto: ele só tem g8 e h8
+const CANTO = '7k/8/6K1/8/P7/B7/8/8 w - - 0 1';
 const PERTO = '7k/8/5K2/6Q1/8/8/8/8 w - - 0 1';
 
 export const AULAS = [
@@ -32,7 +33,7 @@ export const AULAS = [
     { fala: 'O peão é diferente: ele anda para a frente, mas <b>captura na diagonal</b>.', livre: 1, fen: '8/8/3n4/2P5/8/8/8/8 w - - 0 1', x: 'd6', setas: 'c5d6', lances: 'cxd6' },
     { fala: 'Com uma peça bem na frente, o peão <b>fica parado</b>. Ele não captura para a frente.', livre: 1, fen: '8/8/8/4p3/4P3/8/8/8 w - - 0 1', x: 'e5' },
     { fala: 'Cada peça tem um valor: peão <b>1</b>, cavalo <b>3</b>, bispo <b>3</b>, torre <b>5</b> e dama <b>9</b>. O rei não tem preço.', livre: 1, fen: '8/8/8/8/1P1N1B2/8/2R2Q2/8 w - - 0 1' },
-    { fala: 'Use isso nas trocas. O cavalo captura a torre e o peão captura o cavalo: você ganhou <b>5</b> e entregou <b>3</b>. Bom negócio.', fen: '6k1/5p2/6r1/4N3/8/8/8/7K w - - 0 1', setas: 'e5g6', lances: 'Nxg6 fxg6' },
+    { fala: 'Use isso nas trocas. O cavalo captura a torre e o peão captura o cavalo: você ganhou <b>5</b> e entregou <b>3</b>. Bom negócio.', fen: '6k1/5p2/6r1/4N3/8/8/7Q/7K w - - 0 1', setas: 'e5g6', lances: 'Nxg6 fxg6' },
   ] },
   { id: 'xeque', nome: 'Xeque', etapas: [
     { fala: 'Quando uma peça ataca o rei, é <b>xeque</b>. Quem leva xeque é obrigado a sair dele.', fen: 'r5k1/8/8/8/8/8/3P1P2/4K3 b - - 0 1', lances: 'Re8+', fim: { x: 'e1', setas: 'e8e1' } },
@@ -46,11 +47,11 @@ export const AULAS = [
     { fala: 'Mate com duas torres: uma fecha a fileira, a outra dá xeque. Elas sobem como numa <b>escada</b> até a borda.', fen: '8/8/8/5k2/R7/1R6/8/6K1 w - - 0 1', lances: 'Rb5+ Kf6 Ra6+ Kf7 Rb7+ Kf8 Ra8#', fim: { x: 'f8', setas: 'a8f8' } },
   ] },
   { id: 'promocao', nome: 'Promoção', etapas: [
-    { fala: 'Para promover, o peão precisa avançar até a <b>última fileira</b>. Aqui o rei preto está preso no canto e só vai e volta, enquanto o peão sobe.', fen: CANTO, marca: 'a8', lances: 'a4 Kh8 a5 Kg8 a6 Kh8 a7 Kg8', fim: { marca: 'a8', setas: 'a7a8' } },
-    { fala: 'Chegou! O peão sai e entra uma <b>dama</b> no lugar dele, na hora. Neste caso já é xeque-mate.', fen: '6k1/P7/6K1/8/8/8/8/8 w - - 0 1', marca: 'a8', lances: 'a8=Q#', fim: { x: 'g8', setas: 'a8g8' } },
+    { fala: 'Para promover, o peão precisa avançar até a <b>última fileira</b>. Aqui o rei preto está preso no canto e só vai e volta, enquanto o peão sobe.', fen: CANTO, marca: 'a8', lances: 'a5 Kg8 a6 Kh8 a7 Kg8', fim: { marca: 'a8', setas: 'a7a8' } },
+    { fala: 'Chegou! O peão sai e entra uma <b>dama</b> no lugar dele, na hora. Neste caso já é xeque-mate.', fen: '6k1/P7/6K1/8/8/B7/8/8 w - - 0 1', marca: 'a8', lances: 'a8=Q#', fim: { x: 'g8', setas: 'a8g8' } },
     { fala: 'Quem promove <b>escolhe a peça</b>: dama, torre, bispo ou cavalo. Só não pode virar rei nem continuar peão.', livre: 1, fen: '8/1P6/8/8/8/8/8/8 w - - 0 1', marca: 'b8', lances: 'b8=Q | b8=R | b8=B | b8=N' },
     { fala: 'Quase sempre é a <b>dama</b>, a mais forte. O peão também pode promover <b>capturando</b> na diagonal.', fen: '1r4k1/P4ppp/8/8/8/8/5PPP/6K1 w - - 0 1', x: 'b8', setas: 'a7b8', lances: 'axb8=Q#', fim: { x: 'g8', setas: 'b8g8' } },
-    { fala: 'Às vezes o <b>cavalo</b> é melhor. Ele nasce dando xeque e atacando a dama ao mesmo tempo. O rei sai, e a dama cai.', fen: '8/3q1P1k/8/8/8/8/8/6K1 w - - 0 1', setas: 'f7f8', lances: 'f8=N+ Kg7 Nxd7' },
+    { fala: 'Às vezes o <b>cavalo</b> é melhor. Ele nasce dando xeque e atacando a dama ao mesmo tempo. O rei sai, e a dama cai.', fen: '8/3q1P1k/8/8/8/8/6P1/6K1 w - - 0 1', setas: 'f7f8', lances: 'f8=N+ Kg7 Nxd7' },
     { fala: 'E a <b>torre</b>? Com a dama, o rei preto ficaria sem nenhum lance, e isso é empate. Com a torre ele ainda anda, e leva o mate.', fen: '8/5P1k/5K2/8/8/8/8/8 w - - 0 1', lances: 'f8=Q | f8=R Kh6 Rh8#', fim: { x: 'h6', setas: 'h8h6' } },
   ] },
   { id: 'roque', nome: 'Roque', etapas: [
@@ -70,7 +71,7 @@ export const AULAS = [
   { id: 'garfo', nome: 'Garfo', etapas: [
     { fala: 'Agora, os golpes que ganham peças. No <b>garfo</b>, uma peça ataca duas ao mesmo tempo.', fen: 'r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1', setas: 'b5c7', lances: 'Nc7+', fim: { x: 'a8 e8', setas: 'c7a8 c7e8' } },
     { fala: 'O rei é obrigado a sair do xeque, e o cavalo <b>captura a torre</b>.', fen: 'r3k3/2N5/8/8/8/8/8/4K3 b - - 0 1', lances: 'Kd7 Nxa8' },
-    { fala: 'Qualquer peça faz garfo, até o <b>peão</b>. Ele ataca as duas diagonais: uma peça foge, a outra cai.', fen: '6k1/8/8/2n1r3/8/8/3P2K1/8 w - - 0 1', lances: 'd4 Re7 dxc5' },
+    { fala: 'Qualquer peça faz garfo, até o <b>peão</b>. Ele ataca as duas diagonais: uma peça foge, a outra cai.', fen: '6k1/8/8/2r1r3/8/8/3P1PPP/5RK1 w - - 0 1', lances: 'd4 Re7 dxc5' },
   ] },
   { id: 'cravada', nome: 'Cravada e espeto', etapas: [
     { fala: 'Na <b>cravada</b>, a peça não pode sair porque atrás dela está algo mais importante. Se este cavalo sair, o rei fica em xeque.', fen: '4k3/8/2n5/8/3P4/8/8/4KB2 w - - 0 1', lances: 'Bb5', fim: { x: 'c6', setas: 'b5e8' } },
