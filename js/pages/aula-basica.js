@@ -23,13 +23,16 @@
   const quadros = () => ETAPAS[i].q;
 
   // Voz gravada da etapa, quando existe; obedece ao botão de som. Antes do
-  // primeiro toque o navegador pode barrar: "Ver de novo" toca do começo.
+  // primeiro toque o navegador pode barrar: aí o botão do meio vira "Ouvir".
   const voz = new Audio();
+  let barrada = false;
   function falar() {
     voz.pause();
+    barrada = false;
     if (!ETAPAS[i].v || (window.Sons && !Sons.ligado())) return;
     voz.src = ETAPAS[i].v;
-    voz.play().catch(() => {});
+    const n = i;
+    voz.play().catch(e => { if (e.name === 'NotAllowedError' && n === i) { barrada = true; botaoDoMeio(); } });
   }
   document.addEventListener('click', e => { if (e.target.closest('.som-toggle') && !Sons.ligado()) voz.pause(); });
 
@@ -46,7 +49,7 @@
     if (lance && q.s && !repetindo && window.Sons) Sons.tocar(q.s);
   }
   function botaoDoMeio() {
-    const fim = k === quadros().length - 1, e = fim ? ['rever', 'Ver de novo'] : pausado ? ['seguir', 'Continuar'] : ['pausar', 'Pausar'];
+    const fim = k === quadros().length - 1, e = barrada ? ['seguir', 'Ouvir'] : fim ? ['rever', 'Ver de novo'] : pausado ? ['seguir', 'Continuar'] : ['pausar', 'Pausar'];
     bt.rever.disabled = quadros().length < 2 && !ETAPAS[i].v;
     bt.rever.querySelector('svg').innerHTML = IC[e[0]];
     bt.rever.querySelector('span').textContent = e[1];
@@ -77,9 +80,10 @@
   bt.ant.addEventListener('click', () => ir(i - 1));
   bt.prox.addEventListener('click', () => ir(i + 1));
   bt.rever.addEventListener('click', () => {
+    if (barrada) { ir(i); return; }
     if (k === quadros().length - 1) { pausado = false; repetindo = true; quadro(0); falar(); agendar(600); return; }
     pausado = !pausado;
-    if (pausado) voz.pause(); else if (voz.src && !voz.ended && Sons.ligado()) voz.play().catch(() => {});
+    if (pausado) voz.pause(); else if (ETAPAS[i].v && !voz.ended && Sons.ligado()) voz.play().catch(() => {});
     agendar(250);
   });
   raiz.addEventListener('click', e => {

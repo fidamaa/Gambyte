@@ -664,7 +664,7 @@ const rapidas = RAPIDAS.map(a => {
 /* A tela da aula: tabuleiro, fala, passos, botões e a lista. */
 function paginaAula({ cabeca, aulas, h1, sub, voltar, rotulo, fim, lista, extra }) {
   const a0 = aulas[0];
-  return `${head({ ...cabeca, css: B5_CSS, cedo: '/js/pz-cedo.js', js: ['/js/puzzles-motor.js?v=21', '/js/tela-app.js?v=2', '/js/pages/aula-basica.js?v=3'] })}
+  return `${head({ ...cabeca, css: B5_CSS, cedo: '/js/pz-cedo.js', js: ['/js/puzzles-motor.js?v=21', '/js/tela-app.js?v=2', '/js/pages/aula-basica.js?v=4'] })}
 <body class="info-page ap-page b5-page" data-site="gambyte">
 ${NAV('/aprender/')}
 <main class="info-content ap-content pzp av" data-voltar="${voltar}">
