@@ -12,12 +12,12 @@
   const botComeca = () => inicioDe(jogo).split(' ')[1] !== jogo.cor;
   // Faixas da barra de nível (o número escolhido vai de 100 a 2600, de 50 em 50).
   const FAIXAS = [
-    { ate: 400,  nome: 'Iniciante',      desc: 'Erra muito, entrega peças e muitas vezes nem vê a sua ameaça. Para quem está aprendendo a mexer as peças.' },
-    { ate: 800,  nome: 'Iniciante+',     desc: 'Já desenvolve as peças, mas ainda deixa material solto e não vê muitas ameaças.' },
-    { ate: 1200, nome: 'Intermediário',  desc: 'Joga lances razoáveis, mas comete erros táticos de vez em quando.' },
+    { ate: 400,  nome: 'Iniciante',      desc: 'Erra bastante, mas erros pequenos: quase nunca acha o melhor lance e às vezes entrega uma peça. Para quem está aprendendo.' },
+    { ate: 800,  nome: 'Iniciante+',     desc: 'Já desenvolve as peças e raramente entrega uma, mas erra aos poucos e a posição dele vai piorando.' },
+    { ate: 1200, nome: 'Intermediário',  desc: 'Joga lances razoáveis e comete erros simples com frequência. Quase não entrega peça.' },
     { ate: 1500, nome: 'Intermediário+', desc: 'Sólido na maior parte da partida; os erros ficam mais raros e mais sutis.' },
-    { ate: 1800, nome: 'Avançado',       desc: 'Bom cálculo e poucos erros graves. Exige plano para ganhar.' },
-    { ate: 2200, nome: 'Mestre',         desc: 'Nível de mestre: pune quase toda imprecisão.' },
+    { ate: 1800, nome: 'Avançado',       desc: 'Bom cálculo e só imprecisões: não espere uma peça de graça. Exige plano para ganhar.' },
+    { ate: 2200, nome: 'Mestre',         desc: 'Nível de mestre: quase não comete gafes e pune quase toda imprecisão.' },
     { ate: 2450, nome: 'Grande mestre',  desc: 'Joga como um grande mestre: quase não erra e transforma qualquer vantagem em vitória.' },
     { ate: 2600, nome: 'Grande mestre',  desc: 'O motor sem limite de força. Ganhar é para muito poucos.' }
   ];

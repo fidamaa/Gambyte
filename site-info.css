@@ -57,6 +57,10 @@ body[data-site="gambyte"]{--ic-coroa:url("data:image/svg+xml,%3Csvg xmlns='http:
 .perfil-ini{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#6ee7b4,#14a372);color:#07090b;font-weight:700;font-size:13px}
 .perfil-nome{font-size:13.5px;color:#e9efed;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:120px}
 .perfil-pro{display:inline-flex;flex:none}.perfil-pro img,.user-premium-badge img{display:block;width:20px;height:20px}
+/* Cubo neon no canto, para quem ainda não é Pro */
+.nav-pro.so-logo{width:38px;min-height:38px;height:38px;padding:0;justify-content:center;border:0;background:none;box-shadow:none}
+.nav-pro.so-logo::before{content:none}
+.nav-pro.so-logo svg{width:32px;height:32px}
 /* Botão ☰ (só no celular) */
 .info-menu-btn{display:none}
 .info-menu-btn span{display:block;height:2px;border-radius:2px;background:#e9efed}

@@ -1,6 +1,6 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jogar xadrez contra o bot, do 100 ao 2600 | Gambyte</title><meta name="description" content="Jogue xadrez contra o bot do Gambyte, de graça e sem cadastro: escolha o nível (de 100 a 2600, de 50 em 50) e a cor, e no fim analise a partida com o Stockfish 18."><meta name="author" content="Rampini"><meta name="robots" content="index,follow"><link rel="canonical" href="https://gambyte.com.br/jogar"><meta property="og:type" content="website"><meta property="og:image" content="https://gambyte.com.br/og-image.png?v=3"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Gambyte: jogue contra o bot e analise a partida"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://gambyte.com.br/og-image.png?v=3"><meta property="og:title" content="Jogar xadrez contra o bot, do 100 ao 2600 | Gambyte"><meta property="og:description" content="Escolha o nível e a cor, jogue no tabuleiro e depois analise a partida com o Stockfish 18."><meta property="og:url" content="https://gambyte.com.br/jogar"><meta property="og:locale" content="pt_BR">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=JetBrains+Mono:wght@400;600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=28"><link rel="stylesheet" href="site-info.css?v=47"><link rel="stylesheet" href="css/jogar.css?v=15"><link rel="stylesheet" href="css/tela-app.css?v=3">
+<link rel="stylesheet" href="css/styles.css?v=28"><link rel="stylesheet" href="site-info.css?v=48"><link rel="stylesheet" href="css/jogar.css?v=15"><link rel="stylesheet" href="css/tela-app.css?v=3">
 <link rel="preload" as="image" href="/pieces/king-w.svg"><link rel="preload" as="image" href="/pieces/king-b.svg"><link rel="preload" as="image" href="/pieces/queen-w.svg"><link rel="preload" as="image" href="/pieces/queen-b.svg"><link rel="preload" as="image" href="/pieces/rook-w.svg"><link rel="preload" as="image" href="/pieces/rook-b.svg"><link rel="preload" as="image" href="/pieces/bishop-w.svg"><link rel="preload" as="image" href="/pieces/bishop-b.svg"><link rel="preload" as="image" href="/pieces/knight-w.svg"><link rel="preload" as="image" href="/pieces/knight-b.svg"><link rel="preload" as="image" href="/pieces/pawn-w.svg"><link rel="preload" as="image" href="/pieces/pawn-b.svg">
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#07090b"><link rel="apple-touch-icon" href="/apple-touch-icon-v3.png"><meta name="apple-mobile-web-app-title" content="Gambyte"><link rel="icon" href="favicon.ico?v=3" sizes="48x48"><link rel="icon" href="icone-v3-192.png" type="image/png" sizes="192x192">
 <meta name="google-adsense-account" content="ca-pub-7858747311725137"><script src="/js/anuncios.js"></script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7858747311725137" crossorigin="anonymous"></script>
@@ -101,11 +101,12 @@
     <h1 class="jg-sobre-tit">Jogar contra o bot</h1>
     <p class="jg-sobre-txt">Escolha o nível e a cor e jogue no tabuleiro. Sem barra de avaliação nem dica do motor durante a partida: só você e o bot. No fim, o Gambyte analisa a partida lance a lance.</p>
     <h2 id="jg-como">Como o bot joga em cada nível</h2>
-    <p>O bot usa o mesmo motor da análise, o Stockfish 18, rodando no seu aparelho. O que muda de um nível para outro é quanto ele erra, e o jeito de errar foi pensado para parecer o de uma pessoa daquele nível, não o de um computador que sorteia lances.</p>
-    <p>Você escolhe qualquer nível de 100 a 2600, de 50 em 50. Cada nível ajusta o anterior aos poucos: o 650 joga entre o 600 e o 700, e assim por diante. São três jeitos de jogar:</p>
+    <p>O bot usa o mesmo motor da análise, o Stockfish 18, rodando no seu aparelho. O que muda de um nível para outro é quanto ele erra, e o jeito de errar foi pensado para parecer o de uma pessoa: muitos deslizes pequenos, poucos desastres.</p>
+    <p>São 14 níveis, de 100 a 2600, e cada um erra um pouco menos que o anterior. São três jeitos de jogar:</p>
     <div class="info-grid">
-      <div><h3>100 a 1300</h3><p>Aqui o bot não é um motor que às vezes erra: ele joga como gente desse nível. Raramente acha o melhor lance, quase sempre faz um lance médio, que não muda muito a partida, e muitas vezes nem vê a peça que você deixou solta ou a ameaça contra ele. Subindo o nível, ele defende melhor, cuida do rei e pega mais o que está solto.</p></div><div><h3>1350 a 2450</h3><p>Aqui o próprio Stockfish joga com a força limitada pelo nível escolhido. Perto do 1350 ele ainda deixa escapar táticas simples; perto do 2450 joga como um grande mestre. Os erros ficam mais raros e mais sutis: posições que pioram aos poucos, em vez de peças entregues. Para ganhar, é preciso plano e cálculo.</p></div>
-      <div><h3>2500 e 2600</h3><p>O motor sem limite de força, com pouco tempo por lance (o 2600 pensa um pouco mais). Ganhar é muito difícil; o objetivo realista é sobreviver à abertura, defender bem e chegar a um final.</p></div>
+      <div><h3>100 a 1800</h3><p>O bot avalia os lances possíveis e separa cada um em melhor, bom, imprecisão, erro ou gafe. O nível decide de que grupo ele prefere jogar. No 100 quase tudo é imprecisão e erro pequeno; subindo, os lances bons tomam conta. Gafe é incomum até nos primeiros níveis e rara a partir do 1000: para ganhar, junte pequenas vantagens em vez de esperar uma peça de graça.</p></div>
+      <div><h3>2000 a 2400</h3><p>O mesmo jeito de jogar, mas quase sem gafes. Sobram imprecisões leves e quase nenhum erro, e o bot confere cada lance mais a fundo antes de jogar. Para ganhar, é preciso plano e cálculo.</p></div>
+      <div><h3>2600</h3><p>O Stockfish direto, com pouco tempo por lance. Ganhar é muito difícil; o objetivo realista é sobreviver à abertura, defender bem e chegar a um final.</p></div>
     </div>
     <h2>Depois da partida</h2>
     <p>Ao terminar, toque em <strong>Analisar esta partida</strong>. A partida abre no analisador já com os nomes, o resultado e o nível do bot, e você vê a precisão de cada lado, o gráfico de vantagem e onde o jogo virou. Uma boa rotina é anotar o primeiro lance em que a avaliação caiu e refazer a posição sem o motor antes de olhar a resposta. O <a href="aprender/como-estudar-suas-partidas">método de estudo em cinco etapas</a> mostra como.</p>
@@ -116,7 +117,7 @@
       <details><summary>Dá para fazer pré-lance?</summary><p>Dá. Enquanto o bot pensa, arraste ou toque na sua peça e na casa de destino: as casas ficam marcadas em vermelho e o lance sai assim que o bot jogar, se ainda for legal. Para desmarcar, toque numa casa vazia ou use o botão direito do mouse.</p></details>
       <details><summary>O bot aceita empate?</summary><p>Aceita quando a posição está igual ou pior para ele. Se ele estiver na frente, recusa e a partida continua. Empates pelas regras (afogamento, repetição tripla, regra dos 50 lances e material insuficiente) acontecem sozinhos.</p></details>
       <details><summary>Preciso de internet para jogar?</summary><p>Só para abrir a página. O motor (7 MB) roda no seu aparelho, então a partida não depende de servidor e nenhum lance seu é enviado a lugar nenhum.</p></details>
-      <details><summary>O nível é igual ao rating do Chess.com ou do Lichess?</summary><p>É uma referência aproximada. Os níveis foram ajustados pela própria análise do Gambyte, jogando bot contra bot, para que a precisão e o nível estimado das partidas do bot fiquem perto do número escolhido.</p></details>
+      <details><summary>O nível é igual ao rating do Chess.com ou do Lichess?</summary><p>É uma referência aproximada. Os níveis foram ajustados pela própria análise do Gambyte, jogando bot contra bot, para que a precisão suba junto com o número e cada nível ganhe do anterior na maioria das partidas.</p></details>
     </div>
   </section>
 </main>
@@ -152,10 +153,10 @@
 <script src="js/pages/index-5.js?v=2"></script>
 <script src="js/modules/stockfish-manager.js?v=7"></script>
 <script src="js/modules/free-play.js?v=7"></script>
-<script src="js/modules/bot-engine.js?v=3"></script>
+<script src="js/modules/bot-engine.js?v=6"></script>
 <script src="js/modules/bot-personagens.js?v=2"></script>
 <script src="js/tela-app.js?v=3"></script>
-<script src="js/pages/jogar.js?v=22"></script>
+<script src="js/pages/jogar.js?v=23"></script>
 <footer class="info-footer"><div><strong>Gambyte</strong><p>Projeto independente de Rampini. Aprender com a prática.</p></div><nav aria-label="Informações institucionais"><a href="sobre">Sobre</a><a href="novidades">Novidades</a><a href="jogar">Jogar contra o bot</a><a href="aprender/">Biblioteca</a><a href="como-usar">Guia de análise</a><a href="gambyte-premium">Gambyte Pro</a><a href="contato">Contato</a><a href="privacidade">Privacidade</a><a href="termos">Termos de Uso</a><a href="licencas">Créditos e licença</a></nav><small>© 2026 Rampini</small></footer>
 </body>
 </html>

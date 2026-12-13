@@ -440,16 +440,18 @@ window.CARREGADOR = '<span class="carregador" aria-hidden="true">' + '<b></b>'.r
   window.GambyteLogoPro = LOGO_PRO;
 
   // Perfil no canto do cabeçalho, igual em todas as páginas: quem está logado
-  // vê o próprio perfil; quem não está, "Entrar". O Pro fica no "Mais".
+  // vê o próprio perfil; quem não está, "Entrar". Quem não é Pro vê também o
+  // cubo neon, desenhado aqui mesmo: como imagem à parte, piscava a cada página.
   function perfil() {
     const lado = document.querySelector('body > .info-nav > .info-nav-side');
     if (!lado) return;
     const c = lerConta();
+    const pro = `<a class="nav-pro so-logo" href="/gambyte-premium" title="Gambyte Pro">${LOGO_PRO}</a>`;
     if (!c.logado) {
-      lado.innerHTML = `<a class="nav-entrar" href="/gambyte-login.html">Entrar</a>`;
+      lado.innerHTML = `<a class="nav-entrar" href="/gambyte-login.html">Entrar</a>` + pro;
       return;
     }
-    lado.innerHTML = `<a class="perfil-chip" href="/gambyte-login.html" title="Minha conta">` +
+    lado.innerHTML = (c.pro ? '' : pro) + `<a class="perfil-chip" href="/gambyte-login.html" title="Minha conta">` +
       ini(c) +
       `<span class="perfil-nome">${esc(c.nome)}</span>` +
       (c.pro ? '<span class="perfil-pro" title="Gambyte Pro">' + LOGO_PRO + '</span>' : '') + '</a>';
