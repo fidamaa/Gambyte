@@ -152,5 +152,7 @@ window.Sons = (function () {
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', botao); else botao();
 
-  return { tocar, doLance, tipoDoLance, ligado, ligar, CONJUNTOS, estilo, escolher };
+  // Cria o áudio antes do primeiro lance (no meio da animação, ele a fazia engasgar).
+  const preparar = () => { if (ligado()) audio(); };
+  return { preparar, tocar, doLance, tipoDoLance, ligado, ligar, CONJUNTOS, estilo, escolher };
 })();

@@ -989,7 +989,7 @@ const UIController = (() => {
     if (!data.completo) _barraBase = 0;
     else if (phase === 1 && !done) _barraBase = _barra;
     _barra = pct = _barraBase + (100 - _barraBase) * pct / 100;
-    els.progressFill.style.width = pct.toFixed(1) + '%';
+    els.progressFill.style.transform = `translateX(${(pct - 100).toFixed(1)}%)`;   // animar a largura repintava a página inteira
     _avisar('gambyte:progresso', { phase, depth, deep: !!deep });
     // "Etapa N de M" com o nome da etapa: a leitura rápida e uma por passada.
     const nEtapas = data.etapas || 1;

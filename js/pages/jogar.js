@@ -937,6 +937,7 @@
     cores.addEventListener('click', e => { const b = e.target.closest('[data-cor]'); if (b) porCor(b); });
     teclasGrupo(cores, 'data-cor', porCor);
     $('jg-comecar').addEventListener('click', () => {
+      if (window.Sons) setTimeout(Sons.preparar, 0);
       inicioPedido = null;
       novaPartida();
       if (innerWidth <= 760) document.querySelector('.jg-mesa').scrollIntoView({ behavior: 'smooth', block: 'start' });

@@ -25,16 +25,17 @@ const OpeningDetector = (() => {
   function _buildBookPositions() {
     const set = new Set();
     set.add(_normKey(PGNParser.INITIAL_FEN));
-    for (const [movesStr] of ECO_RAW) {
-      const sanList = movesStr.split(' ');
-      let state = PGNParser.fenToBoard(PGNParser.INITIAL_FEN);
-      for (const san of sanList) {
+    if (!root) montarTrie();
+    // Pela árvore, cada sequência é jogada uma vez só (as linhas repetem muito o começo).
+    const andar = (no, state) => {
+      for (const [san, filho] of no.children) {
         const next = PGNParser.applyMove(state, san);
-        if (!next) break; // linha de dados inconsistente — para aqui, não quebra o resto
-        state = next;
-        set.add(_normKey(PGNParser.boardToFen(state)));
+        if (!next) continue; // linha de dados inconsistente — para aqui, não quebra o resto
+        set.add(_normKey(PGNParser.boardToFen(next)));
+        andar(filho, next);
       }
-    }
+    };
+    andar(root, PGNParser.fenToBoard(PGNParser.INITIAL_FEN));
     return set;
   }
 

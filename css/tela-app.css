@@ -142,6 +142,10 @@ html.an-entrada .an-abrir:focus-visible{outline:3px solid #8ff0c4;outline-offset
 .ta-dobra{min-height:calc(100% - 56px);display:flex;flex-direction:column}
 .ta-com-painel .ta-fala{flex:none;height:90px;min-height:0;padding:0 10px 8px}
 .ta-com-painel .ta-fala>div{height:100%;margin:0;overflow-y:auto;padding:9px 13px}
+/* analisando: o carregador andando numa caixa que rola repintava a tela a cada quadro */
+.ta-com-painel .ta-fala>div:has(>.progress-container.visible){overflow:clip}
+/* o lance marcado troca na hora: a transição refazia o layout a cada quadro ao navegar */
+.ta .move-item,.ta .move-item::before{transition:none}
 body:not(.em-analise) .ta-fala:has(>div>.progress-container){display:none}
 .ta-com-painel .ta-tab{width:min(100%,max(290px,calc(var(--alt) - 432px)))}
 .ta-com-painel .board-panel-inner{display:flex!important;flex-direction:column;gap:0;width:100%}
@@ -149,8 +153,8 @@ body:not(.em-analise) .ta-fala:has(>div>.progress-container){display:none}
 /* barra de avaliação deitada, logo abaixo do tabuleiro: quem está embaixo no tabuleiro fica à esquerda */
 .ta .eval-bar-wrapper{order:2;flex-direction:row-reverse;gap:8px;width:100%;height:28px;padding:6px 10px 0}
 .ta .eval-bar-track{flex:1;width:auto;height:14px;min-height:0;max-height:none}
-.ta .eval-bar-white{top:0;right:auto;width:var(--pct,50%);height:100%!important;transition:width .5s cubic-bezier(.4,0,.2,1);border-radius:0}
-.ta .virada .eval-bar-white{left:auto;right:0}
+.ta .eval-bar-white{top:0;right:auto;width:100%;height:100%!important;transform:translateX(calc(var(--pct,50%) - 100%));transition:transform .5s cubic-bezier(.4,0,.2,1);border-radius:0}
+.ta .virada .eval-bar-white{transform:translateX(calc(100% - var(--pct,50%)))}
 .ta .eval-bar-label{width:auto;min-width:0;font-size:13px;line-height:16px;color:#e9efed!important}
 .ta .eval-bar-label:empty{display:none}
 /* ferramentas numa fileira só */

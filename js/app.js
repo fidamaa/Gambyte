@@ -254,8 +254,7 @@ const App = (() => {
         UIController.updateProgress(data);
         if (data.movesData) {
           currentMovesData = data.movesData;
-          UIController.updateChart(data.movesData);
-          UIController.updatePlayerStats(data.movesData);
+          refazerPaineis();
         }
         // ── INSIGHTS PROGRESSIVOS (Gambyte Pro) ──────────────────────
         // depthComplete=true garante que dispara exatamente uma vez por depth,
@@ -270,8 +269,7 @@ const App = (() => {
       onMoveUpdate(moveData, allMoves) {
         currentMovesData = allMoves;
         UIController.updateMoveElement(moveData);
-        UIController.updatePlayerStats(allMoves);
-        UIController.updateChart(allMoves);
+        refazerPaineis();
       },
       onComplete(allMoves) {
         marcar('fim', allMoves.length + ' lances');
@@ -290,6 +288,19 @@ const App = (() => {
     }
   }
 
+  // Números e gráfico durante a análise: no máximo 4 vezes por segundo (o
+  // motor avisa bem mais que isso, e refazer tudo travava o celular).
+  let paineis = 0;
+  function refazerPaineis() {
+    if (paineis) return;
+    paineis = setTimeout(() => {
+      paineis = 0;
+      if (!analyzing || !currentMovesData.length) return;   // acabou ou trocou de partida
+      UIController.updateChart(currentMovesData);
+      UIController.updatePlayerStats(currentMovesData);
+    }, 250);
+  }
+
   // Fim da análise, feita agora ou guardada: mostra o resultado completo.
   function concluir(parsedGame, allMoves, pgn, deepMode, daGuarda) {
     diag.ultimaEtapa = 'concluída';
@@ -301,7 +312,7 @@ const App = (() => {
     UIController.setAnalyzing(false);
     analyzing = false;
     for (const m of allMoves) UIController.updateMoveElement(m);
-    document.getElementById('progress-fill').style.width = '100%';
+    document.getElementById('progress-fill').style.transform = 'none';
     document.getElementById('progress-title').textContent = 'Análise concluída';
     document.getElementById('progress-container').classList.remove('visible');
     UIController.refreshLive();

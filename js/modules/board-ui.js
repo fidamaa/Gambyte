@@ -92,6 +92,7 @@ const BoardUI = (() => {
     canvas.style.height = size + 'px';
     ctx = canvas.getContext('2d');
     ctx.scale(dpr, dpr);
+    _sprites = {}; if (_anim) _anim.fundo = false;
 
     const arrowCanvas = document.getElementById('arrow-canvas');
     arrowCanvas.width  = size * dpr;
@@ -155,6 +156,7 @@ const BoardUI = (() => {
   function setSelection(sq, dots) {
     selectedSq = sq;
     legalDots  = dots || [];
+    if (_anim) _anim.fundo = false;
   }
 
   // ── Drawing ────────────────────────────────────────────────────
@@ -252,18 +254,7 @@ const BoardUI = (() => {
         const sq = String.fromCharCode(97 + boardCol) + (8 - boardRow);
         if (sq === _dragSq) continue;   // está "na mão" do jogador
         const { x, y } = sqToCanvas(sq);
-        const img = _getPieceImg(piece);
-        // Sem isso, um SVG ainda não decodificado pode desenhar em branco
-        // no primeiro frame (a peça "pisca"/some até o onload disparar).
-        if (!img || !img.complete || img.naturalWidth === 0) continue;
-        const pad = sqSize * 0.04; // pequena margem interna
-        ctx.save();
-        ctx.shadowColor   = 'rgba(0,0,0,0.30)';
-        ctx.shadowBlur    = sqSize * 0.08;
-        ctx.shadowOffsetX = sqSize * 0.02;
-        ctx.shadowOffsetY = sqSize * 0.04;
-        ctx.drawImage(img, x + pad, y + pad, sqSize - pad*2, sqSize - pad*2);
-        ctx.restore();
+        _desenharPeca(piece, x, y, 1, 1, false);
       }
     }
   }
@@ -337,19 +328,37 @@ const BoardUI = (() => {
     return { moves, fades, exceptSqs };
   }
 
-  function _desenharPeca(piece, x, y, alpha, escala, sombraForte) {
+  // Peça já com a sombra, desenhada uma vez e copiada depois: o desfoque da
+  // sombra, refeito para 32 peças a cada quadro, travava a animação no celular.
+  let _sprites = {}, _fundo = null;
+  function _sprite(piece, sombraForte) {
+    const chave = piece + (sombraForte ? '+' : '');
+    if (_sprites[chave]) return _sprites[chave];
     const img = _getPieceImg(piece);
-    if (!img || !img.complete || img.naturalWidth === 0) return;
-    const pad = sqSize * 0.04;
-    const tam = (sqSize - pad * 2) * escala;
-    const off = (sqSize - tam) / 2;
+    // SVG ainda não decodificado desenharia em branco: espera o onload.
+    if (!img || !img.complete || img.naturalWidth === 0) return null;
+    const casa = sqSize * canvas.width / size, tam = casa * 0.92, sobra = Math.ceil(casa * 0.2);
+    const sp = document.createElement('canvas');
+    sp.width = sp.height = Math.round(casa) + sobra * 2;
+    const c = sp.getContext('2d'), off = (sp.width - tam) / 2;
+    c.shadowColor   = sombraForte ? 'rgba(0,0,0,0.40)' : 'rgba(0,0,0,0.30)';
+    c.shadowBlur    = sqSize * (sombraForte ? 0.14 : 0.08);
+    c.shadowOffsetX = sqSize * (sombraForte ? 0.03 : 0.02);
+    c.shadowOffsetY = sqSize * (sombraForte ? 0.06 : 0.04);
+    c.drawImage(img, off, off, tam, tam);
+    return (_sprites[chave] = sp);
+  }
+
+  function _desenharPeca(piece, x, y, alpha, escala, sombraForte) {
+    const sp = _sprite(piece, sombraForte);
+    if (!sp) return;
+    // Em pixels da tela e na posição inteira: a cópia sai nítida.
+    const k = canvas.width / size, cheio = sqSize * k;
+    const tam = sp.width * escala;
     ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalAlpha = alpha;
-    ctx.shadowColor   = sombraForte ? 'rgba(0,0,0,0.40)' : 'rgba(0,0,0,0.30)';
-    ctx.shadowBlur    = sqSize * (sombraForte ? 0.14 : 0.08);
-    ctx.shadowOffsetX = sqSize * (sombraForte ? 0.03 : 0.02);
-    ctx.shadowOffsetY = sqSize * (sombraForte ? 0.06 : 0.04);
-    ctx.drawImage(img, x + off, y + off, tam, tam);
+    ctx.drawImage(sp, Math.round(x * k + (cheio - tam) / 2), Math.round(y * k + (cheio - tam) / 2), tam, tam);
     ctx.restore();
   }
 
@@ -373,8 +382,24 @@ const BoardUI = (() => {
     const prog = Math.min(1, (performance.now() - _anim.startTime) / _anim.duration);
     const t    = 1 - Math.pow(1 - prog, 3);  // ease-out cúbico: sai rápido, pousa macio
 
-    drawSquares(_anim.hl);
-    drawPiecesExcept(_anim.board, _anim.exceptSqs);
+    // O que não se mexe é desenhado uma vez e copiado nos outros quadros.
+    if (!_anim.fundo) {
+      drawSquares(_anim.hl);
+      drawPiecesExcept(_anim.board, _anim.exceptSqs);
+      ArrowSystem.redraw();
+      if (!_fundo) _fundo = document.createElement('canvas');
+      if (_fundo.width !== canvas.width || _fundo.height !== canvas.height) { _fundo.width = canvas.width; _fundo.height = canvas.height; }
+      const f = _fundo.getContext('2d');
+      f.globalCompositeOperation = 'copy';
+      f.drawImage(canvas, 0, 0);
+      _anim.fundo = true;
+    } else {
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalCompositeOperation = 'copy';
+      ctx.drawImage(_fundo, 0, 0);
+      ctx.restore();
+    }
 
     // Capturada: some quando o atacante está chegando (encolhe um pouco);
     // ao desfazer o lance, reaparece do mesmo jeito.
@@ -389,7 +414,6 @@ const BoardUI = (() => {
       const a = sqToCanvas(m.de), b = sqToCanvas(m.para);
       _desenharPeca(m.piece, a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, 1, 1, true);
     }
-    ArrowSystem.redraw();
 
     if (prog < 1) {
       _anim.raf = requestAnimationFrame(_runAnim);
@@ -420,16 +444,7 @@ const BoardUI = (() => {
         const sq = String.fromCharCode(97 + boardCol) + (8 - boardRow);
         if (skip.includes(sq)) continue;  // skip peça(s) animada(s)
         const { x, y } = sqToCanvas(sq);
-        const img = _getPieceImg(piece);
-        if (!img || !img.complete || img.naturalWidth === 0) continue;
-        const pad = sqSize * 0.04;
-        ctx.save();
-        ctx.shadowColor   = 'rgba(0,0,0,0.30)';
-        ctx.shadowBlur    = sqSize * 0.08;
-        ctx.shadowOffsetX = sqSize * 0.02;
-        ctx.shadowOffsetY = sqSize * 0.04;
-        ctx.drawImage(img, x + pad, y + pad, sqSize - pad*2, sqSize - pad*2);
-        ctx.restore();
+        _desenharPeca(piece, x, y, 1, 1, false);
       }
     }
   }
@@ -482,7 +497,7 @@ const BoardUI = (() => {
   // Se animação em curso, não interfere. Caso contrário, redesenha estaticamente.
   function _forceRedraw() {
     if (!ctx || !canvas) return;
-    if (_anim) return;  // animação em curso — não interfere
+    if (_anim) { _anim.fundo = false; return; }  // animação em curso: só refaz o fundo no próximo quadro
     const hl = [];
     if (_lastFrom) hl.push({ sq: _lastFrom, color: THEME.hlFrom });
     if (_lastTo)   hl.push({ sq: _lastTo,   color: THEME.hlTo });
@@ -492,7 +507,7 @@ const BoardUI = (() => {
     ArrowSystem.redraw();
   }
 
-  function setPremove(sqs) { _preSqs = sqs || []; }
+  function setPremove(sqs) { _preSqs = sqs || []; if (_anim) _anim.fundo = false; }
   function setDrag(sq)  { _dragSq = sq || null; _forceRedraw(); }
   function setHover(sq) { if (sq === _hoverSq) return; _hoverSq = sq || null; _forceRedraw(); }
   function pieceSrc(piece) { return piece ? `${_dirPecas(_estilo)}${PIECE_NAME[piece]}-${PIECE_COLOR[piece]}.svg` : ''; }
@@ -511,6 +526,7 @@ const BoardUI = (() => {
     Promise.all(esperas).then(() => {
       _estilo = est;
       _pieceImgCache = novo;
+      _sprites = {};
       _forceRedraw();
       window.dispatchEvent(new CustomEvent('gambyte:pecas', { detail: est }));
     });
