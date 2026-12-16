@@ -12,8 +12,8 @@
   const botComeca = () => inicioDe(jogo).split(' ')[1] !== jogo.cor;
   // Faixas da barra de nível (o número escolhido vai de 100 a 2600, de 50 em 50).
   const FAIXAS = [
-    { ate: 400,  nome: 'Iniciante',      desc: 'Erra bastante, mas erros pequenos: quase nunca acha o melhor lance e às vezes entrega uma peça. Para quem está aprendendo.' },
-    { ate: 800,  nome: 'Iniciante+',     desc: 'Já desenvolve as peças e raramente entrega uma, mas erra aos poucos e a posição dele vai piorando.' },
+    { ate: 400,  nome: 'Iniciante',      desc: 'Joga como quem está começando: deixa peças soltas, não vê a peça que você largou e quase nunca acha o melhor lance.' },
+    { ate: 800,  nome: 'Iniciante+',     desc: 'Já desenvolve as peças, mas às vezes ainda entrega uma e erra aos poucos, deixando a posição piorar.' },
     { ate: 1200, nome: 'Intermediário',  desc: 'Joga lances razoáveis e comete erros simples com frequência. Quase não entrega peça.' },
     { ate: 1500, nome: 'Intermediário+', desc: 'Sólido na maior parte da partida; os erros ficam mais raros e mais sutis.' },
     { ate: 1800, nome: 'Avançado',       desc: 'Bom cálculo e só imprecisões: não espere uma peça de graça. Exige plano para ganhar.' },

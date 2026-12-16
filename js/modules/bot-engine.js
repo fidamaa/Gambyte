@@ -46,11 +46,12 @@ const BotEngine = (() => {
   // Preferência por categoria (%) em cada nível; entre dois níveis, mistura.
   //                melhor  bom  imprecisão  erro  gafe
   const PREFERENCIAS = [
-    [100,  [2,    16,   46,   34.5, 1.5]],
-    [800,  [18,   34,   34,   13.3, .7]],
+    [100,  [2,    12,   40,   36,   10]],
+    [400,  [8,    24,   38,   25,   5]],
+    [800,  [16,   32,   36,   14.5, 1.5]],
     [1200, [42,   36,   18,   3.7,  .3]],
     [1500, [60,   30,   9,    .9,   .1]],
-    [1800, [76,   20,   4,    0,    0]],
+    [1800, [73,   22,   5,    0,    0]],
     [2000, [83,   15,   2,    0,    0]],
     [2400, [91,   8,    1,    0,    0]]
   ];
@@ -67,10 +68,13 @@ const BotEngine = (() => {
       pref: a.map((v, i) => v + (b[i] - v) * t),
       depth: Math.round(6 + 6 * x),          // quanto ele calcula para avaliar os lances
       // Conferência: perda máxima aceita e quanto o motor calcula para conferir.
-      limite: nivel < 1500 ? FAIXAS.gafe[0] : nivel < 1800 ? FAIXAS.erro[0] : 7,
+      limite: nivel < 1000 ? Infinity : nivel < 1500 ? FAIXAS.gafe[0] : nivel < 2000 ? 8.5 : 7,
       conferir: nivel < 1800 ? { depth: 14, movetime: 600 } : { depth: 18, movetime: 1200 },
-      // Deixar passar uma captura óbvia: erro nos níveis baixos, gafe do 1000 em diante.
-      deixou: nivel < 1000 ? FAIXAS.erro[0] : FAIXAS.gafe[0],
+      // Deixar passar uma captura óbvia: normal até o 500, erro até o 950, gafe do 1000 em diante.
+      deixou: nivel <= 500 ? 0 : nivel < 1000 ? FAIXAS.erro[0] : FAIXAS.gafe[0],
+      // Chance de largar uma peça de graça (ver ingenuo): toda hora no 100, some no 800.
+      // Os níveis baixos eram firmes demais (pedido do dono, 2026-12-16).
+      solto: Math.max(0, (800 - nivel) / 700),
       linhas: Math.round(40 - 28 * x)        // quantos lances entram na avaliação
     };
   }
@@ -233,7 +237,7 @@ const BotEngine = (() => {
       if (pegar && !obvias.has(c.uci) && c.perda < p.deixou) c.perda = p.deixou;
       c.k = TIPOS.indexOf(tipoDe(c.perda));
       // O mínimo (ver ingenuo): não leva a peça para onde ela é tomada de graça.
-      if (i === 0 || c.k < 2 || !ingenuo(fen, c.uci)) grupos[c.k].push(c);
+      if (i === 0 || c.k < 2 || Math.random() < p.solto || !ingenuo(fen, c.uci)) grupos[c.k].push(c);
     });
     let r = Math.random() * p.pref.reduce((a, b) => a + b, 0), k = 0;
     while (k < TIPOS.length - 1 && (r -= p.pref[k]) > 0) k++;
@@ -244,7 +248,7 @@ const BotEngine = (() => {
     let q = Math.random() * pesos.reduce((a, b) => a + b, 0), i = 0;
     while (i < lista.length - 1 && (q -= pesos[i]) > 0) i++;
     const escolha = { uci: lista[i].uci, melhor, tipo: TIPOS[k], perda: lista[i].perda };
-    if (escolha.tipo === 'gafe') return escolha;
+    if (escolha.tipo === 'gafe' || p.limite === Infinity) return escolha;
     // Conferência: força total, todos os lances contra o escolhido.
     const [topo, meu] = [
       linhas(await StockfishManager.analyzePosition(inicio, p.conferir.depth, 1, lances, null, { movetime: p.conferir.movetime, searchMoves: permitidos }), permitidos)[0],
