@@ -389,14 +389,32 @@
     return opcoes.length ? opcoes[Math.floor(Math.random() * opcoes.length)] : null;
   }
   async function montarAberturas() {
-    const sel = $('jg-abertura');
+    const caixa = $('jg-abertura');
+    caixa.dataset.montada = '1';
     const lista = await carregarAberturas();
-    if (!lista.length) { sel.innerHTML = '<option value="">Não foi possível carregar as aberturas</option>'; return; }
-    const grupo = (lado, rot) => `<optgroup label="${rot}">${lista.filter(a => a.lado === lado)
-      .map(a => `<option value="${a.id}">${a.nome.replace(/[&<>"]/g, '')}</option>`).join('')}</optgroup>`;
-    sel.innerHTML = grupo('w', 'De brancas') + grupo('b', 'De pretas');
+    if (!lista.length) { caixa.innerHTML = '<p class="jg-ab-vazio">Não foi possível carregar as aberturas.</p>'; delete caixa.dataset.montada; return; }
+    const grupo = (lado, rot) => `<p class="jg-ab-grupo" data-lado="${lado}">${rot}</p>` + lista.filter(a => a.lado === lado)
+      .map(a => `<button type="button" role="radio" data-ab="${a.id}" data-lado="${a.lado}">${a.nome.replace(/[&<>"]/g, '')}</button>`).join('');
+    caixa.innerHTML = grupo('w', 'De brancas') + grupo('b', 'De pretas');
     if (!lista.some(a => a.id === aberturaId)) aberturaId = lista[0].id;
-    sel.value = aberturaId;
+    marcarAbertura(true);
+  }
+  // Abertura marcada na lista; com `rolar`, a lista desce até ela.
+  function marcarAbertura(rolar) {
+    const bs = [...$('jg-abertura').querySelectorAll('[data-ab]')], vis = bs.filter(b => !b.hidden);
+    const foco = vis.find(b => b.dataset.ab === aberturaId) || vis[0];
+    for (const b of bs) { b.setAttribute('aria-checked', String(b.dataset.ab === aberturaId)); b.tabIndex = b === foco ? 0 : -1; }
+    const m = bs.find(b => b.dataset.ab === aberturaId);
+    if (rolar && m) m.parentNode.scrollTop = m.offsetTop - m.parentNode.offsetTop - 40;
+  }
+  // Busca da lista de aberturas: sem acento e sem maiúscula.
+  const semAcento = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  function filtrarAberturas() {
+    const q = semAcento($('jg-abertura-busca').value.trim());
+    const caixa = $('jg-abertura');
+    for (const b of caixa.querySelectorAll('[data-ab]')) b.hidden = !!q && !semAcento(b.textContent).includes(q);
+    for (const g of caixa.querySelectorAll('.jg-ab-grupo')) g.hidden = !caixa.querySelector(`[data-ab][data-lado="${g.dataset.lado}"]:not([hidden])`);
+    marcarAbertura(false);
   }
 
   // ── Pré-lance ─────────────────────────────────────────────────
@@ -875,9 +893,10 @@
   function marcarEscolhas() {
     for (const b of document.querySelectorAll('[data-nivel]')) { const s = +b.dataset.nivel === nivel; b.setAttribute('aria-checked', String(s)); b.tabIndex = s ? 0 : -1; }
     for (const b of document.querySelectorAll('[data-cor]')) b.setAttribute('aria-checked', String(b.dataset.cor === corPedida));
-    $('jg-estilo').value = estilo;
+    for (const b of document.querySelectorAll('[data-estilo]')) { const s = b.dataset.estilo === estilo; b.setAttribute('aria-checked', String(s)); b.tabIndex = s ? 0 : -1; }
+    $('jg-estilo-desc').textContent = ESTILO_DESC[estilo] || ESTILO_DESC[''];
     $('jg-abertura-campo').hidden = estilo !== 'abertura';
-    if (estilo === 'abertura' && !$('jg-abertura').options.length) montarAberturas();
+    if (estilo === 'abertura' && !$('jg-abertura').dataset.montada) montarAberturas();
     const box = $('jg-escolhido');
     const f = faixaDe(nivel);
     // barra do celular: cada parada é um dos níveis dos botões
@@ -889,6 +908,12 @@
     box.innerHTML = `${P.avatar(null, 'jg-av-grande')}<div><strong>Bot do Gambyte <span class="jg-chip">${nivel}</span></strong><p><b>${f.nome}.</b> ${f.desc}</p></div>`;
     if (!jogo) previa();
   }
+  const ESTILO_DESC = {
+    '': 'Joga no nível escolhido, sem preferência de lance.',
+    agressivo: 'Prefere capturas, xeques e ataque ao rei.',
+    solido: 'Prefere lances quietos e seguros.',
+    abertura: 'Começa pela abertura escolhida e depois joga no nível normal.'
+  };
   function guardarPref() { try { localStorage.setItem(CHAVE_PREF, JSON.stringify({ nivel, cor: corPedida, estilo, abertura: aberturaId })); } catch (e) { /* ok */ } }
 
   function montarEscolhas() {
@@ -956,7 +981,7 @@
   // Setas do teclado nos grupos de escolha (radiogroup).
   function teclasGrupo(grupo, attr, aoEscolher) {
     grupo.addEventListener('keydown', e => {
-      const bs = [...grupo.querySelectorAll(`[${attr}]`)];
+      const bs = [...grupo.querySelectorAll(`[${attr}]`)].filter(b => !b.hidden);
       const i = bs.indexOf(document.activeElement);
       if (i < 0) return;
       const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
@@ -982,8 +1007,19 @@
     const porCor = b => { corPedida = b.dataset.cor; guardarPref(); limparFinal(); marcarEscolhas(); if (!jogo) { BoardUI.setFlipped(corPedida === 'b'); desenhar(); } };
     cores.addEventListener('click', e => { const b = e.target.closest('[data-cor]'); if (b) porCor(b); });
     teclasGrupo(cores, 'data-cor', porCor);
-    $('jg-estilo').addEventListener('change', e => { estilo = e.target.value; mudou(); });
-    $('jg-abertura').addEventListener('change', e => { aberturaId = e.target.value; guardarPref(); limparFinal(); });
+    const porEstilo = b => { estilo = b.dataset.estilo; mudou(); };
+    $('jg-estilos').addEventListener('click', e => { const b = e.target.closest('[data-estilo]'); if (b) porEstilo(b); });
+    teclasGrupo($('jg-estilos'), 'data-estilo', porEstilo);
+    const porAbertura = b => { aberturaId = b.dataset.ab; marcarAbertura(false); guardarPref(); limparFinal(); };
+    $('jg-abertura').addEventListener('click', e => { const b = e.target.closest('[data-ab]'); if (b) porAbertura(b); });
+    teclasGrupo($('jg-abertura'), 'data-ab', porAbertura);
+    $('jg-abertura-busca').addEventListener('input', filtrarAberturas);
+    $('jg-abertura-busca').addEventListener('keydown', e => {
+      const b = $('jg-abertura').querySelector('[data-ab]:not([hidden])');
+      if (!b) return;
+      if (e.key === 'Enter') { e.preventDefault(); porAbertura(b); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); b.focus(); }
+    });
     $('jg-comecar').addEventListener('click', () => {
       if (window.Sons) setTimeout(Sons.preparar, 0);
       inicioPedido = null;

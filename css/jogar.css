@@ -265,8 +265,34 @@ body.jg-jogando .jg-intro{display:none}
 /* Tela larga (2026-12-07) */
 @media (min-width:1600px){.jg{width:min(1800px,calc(100% - 40px))}}
 
-/* Estilo do bot e abertura do treino */
-.jg-estilo select{width:100%;min-height:44px;padding:0 12px;font:inherit;font-size:15px;color:var(--text);background:var(--bg3);border:1px solid var(--border2);border-radius:11px;cursor:pointer}
-.jg-estilo select:focus-visible{outline:2px solid #f6d391;outline-offset:2px}
-.jg-estilo span{display:flex;flex-direction:column;gap:9px}
-.jg-estilo span[hidden]{display:none}
+/* Estilo do bot (chips) e abertura do treino (lista com busca) */
+.jg-estilos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.jg-estilos button{min-width:0;min-height:42px;padding:6px 4px;font:inherit;font-size:14px;color:var(--text);background:var(--bg3);border:1px solid var(--border2);border-radius:11px;cursor:pointer;transition:border-color .15s,background .15s}
+.jg-estilos button:hover{border-color:var(--text3)}
+.jg-estilos button[aria-checked="true"]{border-color:var(--accent);background:#3fd69a1c;box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent)}
+.jg-estilo-desc{margin:7px 0 0;min-height:2.8em;font-size:13px;line-height:1.4;color:var(--text2)}
+.jg-ab{display:flex;flex-direction:column;gap:6px}
+.jg-ab[hidden]{display:none}
+.jg-ab input{min-height:40px;padding:0 12px;font:inherit;font-size:14.5px;color:var(--text);background:var(--bg3);border:1px solid var(--border2);border-radius:10px}
+.jg-ab-lista{display:flex;flex-direction:column;gap:2px;height:176px;overflow-y:auto;padding:4px;border:1px solid var(--border);border-radius:11px;background:var(--bg)}
+.jg-ab-lista button{flex:none;text-align:left;padding:7px 10px;font:inherit;font-size:14px;color:var(--text);background:none;border:0;border-radius:8px;cursor:pointer}
+.jg-ab-lista button:hover{background:var(--bg3)}
+.jg-ab-lista button[aria-checked="true"]{background:#3fd69a1c;color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.jg-ab-lista button[hidden],.jg-ab-grupo[hidden]{display:none}
+.jg-ab-grupo{margin:6px 10px 2px;font-size:11.5px;font-weight:600;text-transform:none;color:var(--text3)}
+.jg-ab-grupo:first-child{margin-top:2px}
+.jg-ab-vazio{margin:8px 10px;font-size:13px;color:var(--text2)}
+.jg-estilos button:focus-visible,.jg-ab-lista button:focus-visible,.jg-ab input:focus-visible{outline:2px solid #8ff0c4;outline-offset:2px}
+
+/* PC (2026-12-17): nível na barra de arrastar como no celular, painel mais
+   largo, e os botões da partida com tamanho fixo (o texto quebra dentro). */
+@media (min-width:761px){
+  .jg-painel .jg-niveis{display:none}
+  .jg-painel .jg-barra{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:10px}
+  .jg-painel .jg-barra button{height:44px}
+  .jg-acoes{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .jg-acoes .btn-board{min-width:0;height:74px;min-height:0;overflow:hidden;white-space:normal;overflow-wrap:anywhere}
+}
+@media (min-width:1001px){
+  .jg-layout{grid-template-columns:minmax(0,1fr) minmax(340px,410px)}
+}
