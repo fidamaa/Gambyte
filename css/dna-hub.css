@@ -261,7 +261,7 @@ html.nav-recolhida .dna-hub{top:10px}
 .rs-barra i{display:block; height:100%; border-radius:3px; background:var(--accent)}
 .rs-fraco .rs-barra i{background:#f0a48d}
 @media (min-width:900px){
-  .dna-plano:not(.tudo,.lendo):has(.dp-gancho){display:grid; grid-template-columns:minmax(0,460px) minmax(0,1fr); grid-template-rows:auto auto auto 1fr; column-gap:32px; align-items:start}
+  .dna-plano:not(.tudo,.lendo):has(.dp-gancho){display:grid; grid-template-columns:auto minmax(0,1fr); grid-template-rows:auto auto auto 1fr; column-gap:32px; align-items:start}
   .dna-plano:not(.tudo,.lendo) .dp-topo{grid-column:1/-1}
   .dna-plano:not(.tudo,.lendo) .dp-gancho{grid-area:2/1/span 3}
   .dna-plano:not(.tudo,.lendo) .dp-vaz{grid-area:2/2; margin-top:14px}
@@ -269,8 +269,10 @@ html.nav-recolhida .dna-hub{top:10px}
   .dna-plano:not(.tudo,.lendo) .dp-tudo{grid-area:4/2}
   .dna-plano:not(.tudo,.lendo) .dp-prio-rot{display:none}
   .dna-plano:not(.tudo,.lendo) .dp-prio .dp-v-cab{grid-template-columns:28px minmax(0,1fr) minmax(90px,200px)}
-  .dp-gancho .dp-ex{grid-template-columns:210px minmax(0,1fr); gap:20px; padding:14px}
-  .dp-gancho .dp-ex p{font-size:16px}
+  /* tabuleiro maior, texto embaixo; 260 px cabe na altura da lista ao lado */
+  .dp-gancho .dp-ex{grid-template-columns:1fr; width:260px; gap:10px; padding:0; border:0; background:none}
+  .dp-gancho .dp-ex .tab{border-radius:8px}
+  .dp-gancho .dp-ex p{font-size:15px}
 }
 
 /* ── Celular: blocos em caixas (js/pages/dna-celular.js) ── */
