@@ -92,6 +92,11 @@ const BotEngine = (() => {
   const VALOR = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
   const pecaEm = (board, sq) => board[8 - +sq[1]][sq.charCodeAt(0) - 97];
   const valor = pc => (pc ? VALOR[pc.toLowerCase()] : 0);
+  // Lance de rei que não é roque.
+  function reiAnda(st, u) {
+    const peca = pecaEm(st.board, u.slice(0, 2));
+    return !!peca && peca.toLowerCase() === 'k' && Math.abs(u.charCodeAt(0) - u.charCodeAt(2)) < 2;
+  }
   function ingenuo(fen, u) {
     const st = PGNParser.fenToBoard(fen);
     const eu = fen.split(' ')[1];
@@ -258,7 +263,11 @@ const BotEngine = (() => {
       if (pegar && !obvias.has(c.uci) && c.perda < p.deixou) c.perda = p.deixou;
       c.k = TIPOS.indexOf(tipoDe(c.perda));
       // O mínimo (ver ingenuo): não leva a peça para onde ela é tomada de graça.
-      if (i === 0 || c.k < 2 || Math.random() < p.solto || !ingenuo(fen, c.uci)) grupos[c.k].push(c);
+      if (i !== 0 && c.k >= 2 && Math.random() >= p.solto && ingenuo(fen, c.uci)) return;
+      // Em nenhum nível o rei anda com erro ou gafe (pedido do dono,
+      // 2026-12-17); o roque vale. Sai um lance de outra peça da categoria.
+      if (i !== 0 && c.k >= 3 && reiAnda(st, c.uci)) return;
+      grupos[c.k].push(c);
     });
     let r = Math.random() * p.pref.reduce((a, b) => a + b, 0), k = 0;
     while (k < TIPOS.length - 1 && (r -= p.pref[k]) > 0) k++;
