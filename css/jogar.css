@@ -264,3 +264,9 @@ body.jg-jogando .jg-intro{display:none}
 
 /* Tela larga (2026-12-07) */
 @media (min-width:1600px){.jg{width:min(1800px,calc(100% - 40px))}}
+
+/* Estilo do bot e abertura do treino */
+.jg-estilo select{width:100%;min-height:44px;padding:0 12px;font:inherit;font-size:15px;color:var(--text);background:var(--bg3);border:1px solid var(--border2);border-radius:11px;cursor:pointer}
+.jg-estilo select:focus-visible{outline:2px solid #f6d391;outline-offset:2px}
+.jg-estilo span{display:flex;flex-direction:column;gap:9px}
+.jg-estilo span[hidden]{display:none}

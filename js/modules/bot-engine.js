@@ -180,9 +180,23 @@ const BotEngine = (() => {
       peca: t,
       avanco: frente > 0 && (eu === 'w' ? +para[1] >= 5 : +para[1] <= 4),
       recuo: frente < 0,
-      roque: t === 'k' && Math.abs(de.charCodeAt(0) - para.charCodeAt(0)) === 2
+      roque: t === 'k' && Math.abs(de.charCodeAt(0) - para.charCodeAt(0)) === 2,
+      rei: !!depois && pertoDoRei(depois.board, para, eu === 'w' ? 'k' : 'K')
     };
   }
+  // A casa de chegada fica a até 2 casas do rei adversário.
+  function pertoDoRei(board, sq, rei) {
+    const r = board.findIndex(l => l.includes(rei));
+    if (r < 0) return false;
+    const c = board[r].indexOf(rei);
+    return Math.max(Math.abs(8 - +sq[1] - r), Math.abs(sq.charCodeAt(0) - 97 - c)) <= 2;
+  }
+  // Estilos que o jogador escolhe no /jogar. Só pesam DENTRO da categoria que
+  // o nível sorteou (ver _porCategoria), então não mudam a força do nível.
+  const ESTILOS = {
+    agressivo: { captura: 1.8, xeque: 2.5, ataque: 1.8, rei: 2, recuo: .4, troca: .8 },
+    solido: { captura: .8, xeque: .6, ataque: .6, rei: .7, recuo: 1.4, troca: 1.6, roque: 3, dama: .6 }
+  };
   function pesoEstilo(estilo, f) {
     if (!estilo) return 1;
     let w = 1;
@@ -192,6 +206,7 @@ const BotEngine = (() => {
     if (f.avanco) w *= estilo.ataque || 1;
     if (f.recuo) w *= estilo.recuo || 1;
     if (f.roque) w *= estilo.roque || 1;
+    if (f.rei) w *= estilo.rei || 1;
     if (f.peca === 'p') w *= estilo.peao || 1;
     if (f.peca === 'q') w *= estilo.dama || 1;
     return w;
@@ -310,5 +325,5 @@ const BotEngine = (() => {
   }
 
   // perdaDe e feitio também servem às peças fantasmas (fantasmas.js).
-  return { NIVEIS, MIN, MAX, PASSO, valido, escolher, avaliar, contexto, perfil, ingenuo, deveDesistir, perdaDe, feitio };
+  return { NIVEIS, MIN, MAX, PASSO, ESTILOS, valido, escolher, avaliar, contexto, perfil, ingenuo, deveDesistir, perdaDe, feitio };
 })();

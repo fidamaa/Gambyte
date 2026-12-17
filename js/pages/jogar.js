@@ -38,6 +38,9 @@
   let pref = ler(CHAVE_PREF, localStorage) || {};
   let nivel = NIVEIS_BOTOES.includes(pref.nivel) ? pref.nivel : 1200;
   let corPedida = ['w', 'b', 'x'].includes(pref.cor) ? pref.cor : 'w';
+  // Estilo: '' (normal), 'agressivo', 'solido' ou 'abertura' (com a abertura escolhida).
+  let estilo = ['agressivo', 'solido', 'abertura'].includes(pref.estilo) ? pref.estilo : '';
+  let aberturaId = typeof pref.abertura === 'string' ? pref.abertura : '';
   const escolha = () => ({ nivel, bot: null });
 
   let jogo = null;      // { nivel, cor, lances: [uci], sans: [san], fens: [fen], fim, voltas }
@@ -135,6 +138,8 @@
       const cor = corForcada || (inicioPedido ? inicioPedido.split(' ')[1] : corPedida === 'x' ? (Math.random() < 0.5 ? 'w' : 'b') : corPedida);
       jogo = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), quando: Date.now(),
         nivel: e.nivel, bot: e.bot, cor, lances: [], sans: [], fens: [inicioPedido || INICIAL], fim: null, voltas: 0 };
+      if (estilo) jogo.estilo = estilo;
+      if (estilo === 'abertura' && aberturaId) jogo.abertura = aberturaId;
       if (inicioPedido) jogo.inicio = inicioPedido;
     }
     BoardUI.setFlipped(jogo.cor === 'b');
@@ -282,7 +287,7 @@
   }
 
   // ── Salvar: partida atual (sessão) e histórico (aparelho) ─────
-  const registro = j => ({ id: j.id, quando: j.quando, nivel: j.nivel, bot: j.bot || null, cor: j.cor, lances: j.lances, fim: j.fim, voltas: j.voltas, inicio: j.inicio || null });
+  const registro = j => ({ id: j.id, quando: j.quando, nivel: j.nivel, bot: j.bot || null, cor: j.cor, lances: j.lances, fim: j.fim, voltas: j.voltas, inicio: j.inicio || null, estilo: j.estilo || null, abertura: j.abertura || null });
   function lerHist() { const h = ler(CHAVE_HIST, localStorage); return Array.isArray(h) ? h : []; }
   function gravarHist(h) {
     try { localStorage.setItem(CHAVE_HIST, JSON.stringify(h.slice(0, MAX_HIST))); }
@@ -305,6 +310,8 @@
     const j = { id: s.id || Date.now().toString(36), quando: s.quando || Date.now(), nivel: s.nivel, bot: P.porId(s.bot) ? s.bot : null,
       cor: s.cor === 'b' ? 'b' : 'w', lances: [], sans: [], fens: [s.inicio || INICIAL], fim: s.fim || null, voltas: s.voltas || 0 };
     if (s.inicio) j.inicio = s.inicio;
+    if (s.estilo) j.estilo = s.estilo;
+    if (s.abertura) j.abertura = s.abertura;
     for (const u of s.lances) {
       const st = PGNParser.fenToBoard(j.fens[j.fens.length - 1]);
       const novo = st && PGNParser.applyMoveUCI(st, u);
@@ -334,7 +341,9 @@
     atualizar();
     let r = null;
     const bot = botDe(jogo);
-    try { r = await BotEngine.escolher({ inicio: inicioDe(jogo), lances: jogo.lances.slice(), nivel: jogo.nivel, estilo: bot ? bot.estilo : null }); } catch (e) { console.error('[Bot]', e); }
+    const livro = await lanceDeLivro(jogo);
+    if (livro) r = { uci: livro, melhor: null, tipo: 'livro' };
+    else try { r = await BotEngine.escolher({ inicio: inicioDe(jogo), lances: jogo.lances.slice(), nivel: jogo.nivel, estilo: BotEngine.ESTILOS[jogo.estilo] || (bot ? bot.estilo : null) }); } catch (e) { console.error('[Bot]', e); }
     if (minha !== vez || !jogo || jogo.fim) return;
     // "Pensar": de 0,5 a 2 s no total (lance único, mais rápido).
     const alvo = r && r.tipo === 'unico' ? 450 : 500 + Math.random() * 1500;
@@ -354,6 +363,40 @@
     atualizar();
     comentar(true, r ? r.melhor : null);
     executarPre();
+  }
+
+  // ── Treino de abertura ────────────────────────────────────────
+  // As linhas são as do Treino de aberturas (/aberturas, geradas por
+  // tools/build.mjs de tools/aberturas.mjs). shortcut: lidas do próprio
+  // HTML da página (~25 kB comprimido, só quando o treino é escolhido); se
+  // o /jogar passar a usar mais dados delas, gerar um arquivo no build.
+  let aberturas = null;
+  function carregarAberturas() {
+    if (!aberturas) aberturas = fetch('/aberturas').then(r => r.text()).then(t => {
+      const m = t.match(/<script type="application\/json" id="ab-dados">([\s\S]*?)<\/script>/);
+      return m ? JSON.parse(m[1]) : [];
+    }).catch(() => { aberturas = null; return []; });
+    return aberturas;
+  }
+  // Próximo lance do bot pela abertura escolhida, enquanto a partida segue
+  // uma das linhas dela; depois o bot joga no nível normal.
+  async function lanceDeLivro(j) {
+    if (!j.abertura || j.inicio) return null;
+    const a = (await carregarAberturas()).find(x => x.id === j.abertura);
+    if (!a) return null;
+    const n = j.lances.length, feitos = j.lances.join(' ');
+    const opcoes = [...new Set(a.linhas.filter(l => l.m.length > n && l.m.slice(0, n).join(' ') === feitos).map(l => l.m[n]))];
+    return opcoes.length ? opcoes[Math.floor(Math.random() * opcoes.length)] : null;
+  }
+  async function montarAberturas() {
+    const sel = $('jg-abertura');
+    const lista = await carregarAberturas();
+    if (!lista.length) { sel.innerHTML = '<option value="">Não foi possível carregar as aberturas</option>'; return; }
+    const grupo = (lado, rot) => `<optgroup label="${rot}">${lista.filter(a => a.lado === lado)
+      .map(a => `<option value="${a.id}">${a.nome.replace(/[&<>"]/g, '')}</option>`).join('')}</optgroup>`;
+    sel.innerHTML = grupo('w', 'De brancas') + grupo('b', 'De pretas');
+    if (!lista.some(a => a.id === aberturaId)) aberturaId = lista[0].id;
+    sel.value = aberturaId;
   }
 
   // ── Pré-lance ─────────────────────────────────────────────────
@@ -832,6 +875,9 @@
   function marcarEscolhas() {
     for (const b of document.querySelectorAll('[data-nivel]')) { const s = +b.dataset.nivel === nivel; b.setAttribute('aria-checked', String(s)); b.tabIndex = s ? 0 : -1; }
     for (const b of document.querySelectorAll('[data-cor]')) b.setAttribute('aria-checked', String(b.dataset.cor === corPedida));
+    $('jg-estilo').value = estilo;
+    $('jg-abertura-campo').hidden = estilo !== 'abertura';
+    if (estilo === 'abertura' && !$('jg-abertura').options.length) montarAberturas();
     const box = $('jg-escolhido');
     const f = faixaDe(nivel);
     // barra do celular: cada parada é um dos níveis dos botões
@@ -843,7 +889,7 @@
     box.innerHTML = `${P.avatar(null, 'jg-av-grande')}<div><strong>Bot do Gambyte <span class="jg-chip">${nivel}</span></strong><p><b>${f.nome}.</b> ${f.desc}</p></div>`;
     if (!jogo) previa();
   }
-  function guardarPref() { try { localStorage.setItem(CHAVE_PREF, JSON.stringify({ nivel, cor: corPedida })); } catch (e) { /* ok */ } }
+  function guardarPref() { try { localStorage.setItem(CHAVE_PREF, JSON.stringify({ nivel, cor: corPedida, estilo, abertura: aberturaId })); } catch (e) { /* ok */ } }
 
   function montarEscolhas() {
     $('jg-faixa').max = NIVEIS_BOTOES.length - 1;
@@ -936,6 +982,8 @@
     const porCor = b => { corPedida = b.dataset.cor; guardarPref(); limparFinal(); marcarEscolhas(); if (!jogo) { BoardUI.setFlipped(corPedida === 'b'); desenhar(); } };
     cores.addEventListener('click', e => { const b = e.target.closest('[data-cor]'); if (b) porCor(b); });
     teclasGrupo(cores, 'data-cor', porCor);
+    $('jg-estilo').addEventListener('change', e => { estilo = e.target.value; mudou(); });
+    $('jg-abertura').addEventListener('change', e => { aberturaId = e.target.value; guardarPref(); limparFinal(); });
     $('jg-comecar').addEventListener('click', () => {
       if (window.Sons) setTimeout(Sons.preparar, 0);
       inicioPedido = null;
@@ -982,6 +1030,8 @@
     $('jg-res-revanche').addEventListener('click', () => {
       const j = resJogo;
       if (NIVEIS_BOTOES.includes(j.nivel)) nivel = j.nivel;
+      estilo = j.estilo || '';
+      if (j.abertura) aberturaId = j.abertura;
       guardarPref(); marcarEscolhas();
       inicioPedido = j.inicio || null;
       novaPartida(null, j.inicio ? j.inicio.split(' ')[1] : null);
