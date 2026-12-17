@@ -721,23 +721,6 @@ body.em-analise .lances-vazio{display:none}
 .vd-tente{flex:none; border:0; background:var(--accent); color:#04140d; font:600 13.5px 'Outfit',sans-serif; padding:9px 14px; border-radius:10px; cursor:pointer}
 .vd-tente small{font-weight:500; opacity:.75; margin-left:4px; font-size:12.5px}
 .vd-tente:hover{filter:brightness(1.08)}
-.tdn{width:min(980px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); padding:0; border:0; border-radius:20px; background:transparent; color:inherit; overflow:auto}
-.tdn::backdrop{background:rgba(4,8,7,.72)}
-.tdn .pz{margin:0; background:#0b1012}
-.tdn-topo{display:flex; align-items:center; justify-content:space-between; gap:10px}
-.tdn-x{width:40px; height:40px; flex:none; border:1px solid #233036; border-radius:10px; background:none; color:#c9d4d0; font-size:22px; line-height:1; cursor:pointer}
-.tdn-x:hover{border-color:var(--accent); color:#fff}
-.tdn-fim{padding:24px; border-radius:20px; background:#0b1012; border:1px solid #1d272c}
-.tdn-fim p{margin:0 0 12px; font-size:15px; line-height:1.55}
-.tdn-placar{font:400 24px/1.25 'DM Serif Display',Georgia,serif; color:#f3f7f5}
-.tdn-fim a{color:var(--accent)}
-@media (max-width:900px){.tdn .pz-tab{max-width:min(520px,calc(100dvh - 330px))}}
-
-/* ── Tente de novo: os erros da partida no tabuleiro dos puzzles (js/modules/tente-de-novo.js) ── */
-.vd-bts{display:flex; flex-wrap:wrap; gap:8px}
-.vd-tente{flex:none; border:0; background:var(--accent); color:#04140d; font:600 13.5px 'Outfit',sans-serif; padding:9px 14px; border-radius:10px; cursor:pointer}
-.vd-tente small{font-weight:500; opacity:.75; margin-left:4px; font-size:12.5px}
-.vd-tente:hover{filter:brightness(1.08)}
 .tdn{margin:auto; inset:0; width:min(980px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); padding:0; border:0; border-radius:20px; background:transparent; color:inherit; overflow:auto}
 .tdn::backdrop{background:rgba(4,8,7,.72)}
 .tdn .pz{margin:0; background:#0b1012}
