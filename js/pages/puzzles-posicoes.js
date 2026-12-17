@@ -243,12 +243,27 @@
     let n = 0, total = 0;
     try { contexto(); pf = DNATreino.perfil(partidas()); if (pf.n < MIN) return; const h = hoje(); n = h.lista.length; total = h.total; } catch (e) { return; }
     if (!n) return;
+    if (!document.getElementById('ppa-css')) document.head.insertAdjacentHTML('beforeend', `<style id="ppa-css">
+.ppa,body.info-page[data-site]>.ppa{position:fixed;right:20px;bottom:16px;z-index:1200;display:flex;align-items:center;gap:14px;width:min(440px,calc(100% - 24px));padding:12px 12px 12px 14px;border:1px solid rgba(63,214,154,.28);border-radius:14px;background:#0d1412;box-shadow:0 14px 40px rgba(0,0,0,.55);font-family:'Outfit',system-ui,sans-serif;animation:ppa-entra .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes ppa-entra{from{opacity:0;transform:translateY(12px)}}
+.ppa-n{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:11px;background:rgba(63,214,154,.12);color:#8ff0c4;font:600 18px/1 'JetBrains Mono',monospace}
+.ppa-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ppa-txt b{font-weight:500;font-size:14.5px;line-height:1.3;color:#e9efed}
+.ppa-txt small{font-size:12.5px;line-height:1.3;color:#8a9b95}
+.ppa-ir{flex:none;padding:9px 14px;border:0;border-radius:10px;background:#3fd69a;color:#05130d;font:600 13.5px/1 'Outfit',sans-serif;cursor:pointer}
+.ppa-ir:hover{background:#5fe2ad}
+.ppa-x{flex:none;display:grid;place-items:center;width:30px;height:30px;margin-left:-6px;border:0;border-radius:8px;background:none;color:#7d8d88;cursor:pointer}
+.ppa-x:hover{background:rgba(255,255,255,.06);color:#e9efed}
+.ppa button:focus-visible{outline:2px solid #8ff0c4;outline-offset:2px}
+@media(max-width:700px){.ppa,body.info-page[data-site]>.ppa{left:12px;right:12px;width:auto;bottom:calc(84px + env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){.ppa{animation:none}}
+</style>`);
     const c = document.createElement('div');
-    c.className = 'pp-aviso'; c.setAttribute('role', 'dialog'); c.setAttribute('aria-labelledby', 'pp-aviso-tit');
-    c.innerHTML = `<p class="pp-aviso-kicker">Treino tático com as suas partidas</p>
-      <p id="pp-aviso-tit" class="pp-aviso-tit">Você tem <b>${n}</b> ${n === 1 ? 'posição' : 'posições'} das suas partidas para refazer hoje.</p>
-      <p class="pp-aviso-txt">São lances em que você errou${total > n ? ` (${total} no total, que voltam aos poucos)` : ''}. Refazer fixa o padrão para a próxima partida.</p>
-      <div class="pp-aviso-bts"><button type="button" class="btn-ap btn-ap-solid" data-modo="posicoes">Refazer agora</button><button type="button" class="btn-ap pp-aviso-fechar">Agora não</button></div>`;
+    c.className = 'ppa'; c.setAttribute('role', 'dialog'); c.setAttribute('aria-labelledby', 'pp-aviso-tit');
+    c.innerHTML = `<span class="ppa-n" aria-hidden="true">${n}</span>
+      <p class="ppa-txt" id="pp-aviso-tit" style="margin:0"><b>${n === 1 ? 'Posição das suas partidas' : 'Posições das suas partidas'} para refazer hoje</b><small>Lances em que você errou${total > n ? ` · ${total} no total` : ''}</small></p>
+      <button type="button" class="ppa-ir" data-modo="posicoes">Refazer</button>
+      <button type="button" class="ppa-x pp-aviso-fechar" aria-label="Agora não"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>`;
     const fechar = () => { try { localStorage.setItem(AVISO, dia); } catch (e) { /* ok */ } c.remove(); removeEventListener('keydown', esc1); };
     const esc1 = e => { if (e.key === 'Escape') fechar(); };
     c.addEventListener('click', e => { if (e.target.closest('.pp-aviso-fechar,[data-modo]')) fechar(); });

@@ -348,7 +348,8 @@ html.nav-recolhida .dna-hub{top:10px}
   .dna{padding-top:20px}
   .dna-topo{margin-bottom:12px}
   .dna-hub{margin-bottom:14px}
-  .st-grupo{margin-top:18px}
+  .st-grupo{margin-top:0}
+  .st-grupo+.st-grupo{margin-top:16px}
   .st-grade,.h-topo,.h-baixo{align-items:stretch}
   .st-grade>.dna-coluna>:last-child{flex:1}
 }
