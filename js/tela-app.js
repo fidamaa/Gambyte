@@ -22,8 +22,10 @@ window.TelaApp = (function () {
       info: ['.pz-kicker'], fecha: '.ab-lista button',
       folha: [['Escolher a abertura', ['.ab-escolha'], true], ['Variantes desta abertura', ['.ab-linhas'], true], ['Digitar o lance', ['.pz-digitar']],
         ['Como funciona', ['.ap-sobre', '.ap-cta']], SOBRE] },
+    // atalho: botão ao lado de Dica e Pular que abre a folha já na caixa da teia
     { ...PUZZLE, quando: () => $('.pzp-palco:not([hidden]) #seus-temas'), raiz: '.pzp-palco .pz', titulo: 'Puzzles', voltar: '/',
       info: ['.pz-kicker', '.pzp-rating'], fecha: '.pzp-hist button,.pzp-rd-treinar',
+      atalho: ['Temas', '<path d="M12 2.5 20.5 7.5v9L12 21.5l-8.5-5v-9z"/><path d="M12 7.5l4.3 2.5v4.9L12 17.4 7.7 14.9V10z"/><path d="M12 2.5v19M3.5 7.5l17 9M20.5 7.5l-17 9"/>', 'Seus temas'],
       folha: [['O que treinar', ['.pzp-modos', '.som-btn', '.pre-btn', '.pzp-pe'], true], ['Últimos puzzles', ['.pzp-hist-tit', '.pzp-hist'], true],
         ['Seus temas', ['.pzp-radar']], ['Digitar o lance', ['.pz-digitar']], ['Como funciona', ['.ap-sobre', '.ap-cta']], SOBRE] },
     { ...PUZZLE, quando: () => $('#pzp-pos:not([hidden]) .pz'), raiz: '#pzp-pos .pz', titulo: 'Suas posições', voltar: '/puzzles',
@@ -77,12 +79,20 @@ window.TelaApp = (function () {
     mover([t.tab], z('.ta-tab'), raiz);
     mover(t.info, z('.ta-info'), raiz);
     mover(t.acoes, z('.ta-acoes'), raiz);
+    // fora do .pz-bts, que o puzzles.js troca a cada puzzle
+    if (t.atalho) z('.ta-acoes').insertAdjacentHTML('beforeend', `<button type="button" class="pz-bt ta-atalho" data-ta="atalho" aria-haspopup="dialog">${svg(t.atalho[1])}${t.atalho[0]}</button>`);
     t.folha.forEach(([, sels], i) => mover(sels, caixa.querySelectorAll('.ta-cx')[i], raiz));
     if (t.painel) { mover([t.painel], z('.ta-painel'), raiz); mover(t.resumo, z('[data-side-pane="resumo"]'), raiz); }
     const folha = z('.ta-folha'), rolo = z('.ta-rolo');
     caixa.addEventListener('click', e => {
       const b = e.target.closest('[data-ta]'), acao = b && b.dataset.ta;
       if (acao === 'abrir') folha.showModal();
+      if (acao === 'atalho') {
+        const cx = [...caixa.querySelectorAll('.ta-folha details')].find(d => d.firstChild.textContent === t.atalho[2]);
+        cx.open = true;
+        folha.showModal();
+        cx.scrollIntoView({ block: 'start' });
+      }
       const voltarAoTabuleiro = t.fecha && e.target.closest(t.fecha);
       // toque fora da folha (no fundo escuro) também fecha
       if (folha && (acao === 'fechar' || acao === 'menu' || e.target === folha || voltarAoTabuleiro)) folha.close();

@@ -32,6 +32,8 @@ html.ta-on .nav-abas a[aria-current="page"]::before{top:-3px}
 
 /* botões: ícone em cima, nome embaixo */
 .ta-acoes>:is(.pz-bts,.av-bts){flex:1;display:flex;flex-wrap:nowrap;gap:4px}
+/* com o atalho (Temas, js/tela-app.js) os botões ficam lado a lado, todos da mesma largura */
+.ta-acoes:has(>.ta-atalho)>.pz-bts{display:contents}
 .ta-acoes .pz-bt{flex:1 1 0!important;flex-direction:column;gap:3px;min-width:0;min-height:56px;padding:6px 4px;border-color:transparent;background:none;font-size:13px;line-height:1.15;text-align:center;color:#c8d4cf}
 .ta-acoes .pz-bt[hidden]{display:none}
 .ta-acoes .pz-bt svg{order:-1;width:23px;height:23px}
