@@ -282,9 +282,9 @@
 
         <!-- Peças fantasmas (js/modules/fantasmas.js): o que deve vir a seguir, jogado no tabuleiro -->
         <div class="fant" id="fant" hidden>
-          <div class="fant-topo"><span id="fant-quem">Se ele jogar</span><button type="button" class="fant-rep" id="fant-rep" title="Repetir a animação" aria-label="Repetir a animação"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button></div>
+          <div class="fant-topo"><span id="fant-quem">Ele responde</span><button type="button" class="fant-rep" id="fant-rep" title="Repetir a animação" aria-label="Repetir a animação"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button></div>
           <div class="fant-ramos" id="fant-ramos" aria-live="polite"></div>
-          <p class="fant-nota">Só para estudo: usar durante uma partida em andamento é trapaça. Em partidas reais, a previsão acerta o lance jogado 42% das vezes (70% entre os 3 mais prováveis); com o perfil do jogador montado com 20 partidas ou mais, 56%.</p>
+          <p class="fant-nota" title="Em partidas reais, a previsão acerta o lance jogado 42% das vezes (70% entre os 3 mais prováveis); com o perfil do jogador montado com 20 partidas ou mais, 56%.">Só para estudo: usar numa partida em andamento é trapaça. Acerta o lance real 42% das vezes.</p>
         </div>
 
         <!-- O lance mostrado: etiqueta, avaliação e o que o motor preferia -->
@@ -705,7 +705,7 @@
 <script src="js/modules/ui-controller.js?v=22"></script>
 <script src="js/modules/bot-engine.js?v=8"></script>
 <script src="js/modules/perfis-jogador.js?v=1"></script>
-<script src="js/modules/fantasmas.js?v=6"></script>
+<script src="js/modules/fantasmas.js?v=7"></script>
 
 <!-- Celular: entrada e tabuleiro em tela de app (antes do app.js, que mede o tabuleiro) -->
 <script src="js/tela-app.js?v=3"></script>
@@ -720,6 +720,7 @@
 <script src="js/modules/tente-de-novo.js?v=1"></script>
 <script src="js/pages/index-redesign.js?v=20"></script>
 <script src="js/pages/foto-popup.js?v=2"></script>
+<script src="js/pages/partidas-novas.js?v=1" defer></script>
 <footer class="info-footer"><div><strong>Gambyte</strong><p>Projeto independente de Rampini. Aprender com a prática.</p></div><nav aria-label="Informações institucionais"><a href="sobre">Sobre</a><a href="novidades">Novidades</a><a href="jogar">Jogar contra o bot</a><a href="aprender/">Biblioteca</a><a href="como-usar">Guia de análise</a><a href="gambyte-premium">Gambyte Pro</a><a href="contato">Contato</a><a href="privacidade">Privacidade</a><a href="termos">Termos de Uso</a><a href="licencas">Créditos e licença</a></nav><small>© 2026 Rampini</small></footer>
 </body>
 </html>

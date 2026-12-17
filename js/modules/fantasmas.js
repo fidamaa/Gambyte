@@ -204,7 +204,7 @@ const Fantasmas = (() => {
   const $ = id => document.getElementById(id);
   let ligado = false;
   try { ligado = localStorage.getItem(CHAVE) === '1'; } catch (e) { /* ok */ }
-  let fenVista = null, token = 0, timer = null, ramos = [], ativo = -1;
+  let fenVista = null, token = 0, timer = null, ramos = [], ativo = -1, escolhido = 0, abertos = false;
   let cv = null, cx = null, raf = 0;
 
   // O que se sabe de cada lado: Elo da partida, ou o DNA (se o nome tem partidas suficientes).
@@ -258,28 +258,36 @@ const Fantasmas = (() => {
     if (b) b.setAttribute('aria-pressed', ligado ? 'true' : 'false');
   }
 
+  // Um caminho por vez (o escolhido, de início o mais provável); os outros
+  // só aparecem num toque em "Outros".
   function escreverRamos(msg) {
     const box = $('fant-ramos');
     if (!box) return;
     if (msg) { box.innerHTML = `<span class="fant-msg">${msg}</span>`; return; }
     box.innerHTML = '';
     ramos.forEach((r, i) => {
+      if (i !== escolhido && !abertos) return;
       const x = r.lances[r.ponto];
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'fant-ramo';
       b.dataset.i = i;
-      b.setAttribute('aria-pressed', i === ativo ? 'true' : 'false');
-      if (x) b.innerHTML = `<b>${x.san}</b> ${pct(x.p)}`;
-      else b.innerHTML = `<b>${r.lances[0].san}</b>`;
-      b.title = 'Linha: ' + r.lances.map(l => l.san).join(' ') + (pro() ? '. Toque para levar o tabuleiro para esta linha.' : '. Toque para ver de novo.');
+      b.setAttribute('aria-pressed', i === escolhido ? 'true' : 'false');
+      b.innerHTML = x ? `<b>${x.san}</b> ${pct(x.p)}` : `<b>${r.lances[0].san}</b>`;
+      b.title = 'Linha: ' + r.lances.map(l => l.san).join(' ') + (pro() && i === escolhido ? '. Toque para levar o tabuleiro para esta linha.' : '. Toque para ver.');
       box.appendChild(b);
     });
-    if (!pro()) {
+    if (pro() && ramos.length > 1 && !abertos) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'fant-outros';
+      b.textContent = `Outros (${ramos.length - 1})`;
+      box.appendChild(b);
+    } else if (!pro()) {
       const a = document.createElement('a');
       a.className = 'fant-pro';
       a.href = '/gambyte-premium';
-      a.innerHTML = 'Mais ramos e ir para a linha <span class="menu-pro">Pro</span>';
+      a.innerHTML = 'Outros caminhos <span class="menu-pro">Pro</span>';
       box.appendChild(a);
     }
   }
@@ -290,13 +298,14 @@ const Fantasmas = (() => {
     const ele = ld[voce === 'w' ? 'b' : 'w'];
     const pf = !ele.k ? '' : ele.montando ? ', montando o perfil…' : ele.pf && ele.pf.n ? `, perfil de ${ele.pf.n} ${ele.pf.n === 1 ? 'partida' : 'partidas'}${ele.pf.n < 5 ? ', ainda fraco' : ''}` : ', sem perfil ainda';
     const nivel = `(${ele.informado ? '≈' + Math.round(ele.rating) : 'nível 1500, não informado'}${pf})`;
-    el.textContent = seu ? `Seu lance: ${seu}. Se ele responder ${nivel}` : `Se ele jogar ${nivel}`;
+    el.textContent = (seu ? `Você: ${seu}, ele responde` : 'Ele responde') + (ele.informado ? ` (≈${Math.round(ele.rating)})` : '');
+    el.title = `Nível do adversário ${nivel}`;
   }
 
   async function recalcular() {
     const tok = ++token;
     parar();
-    ramos = []; ativo = -1;
+    ramos = []; ativo = -1; escolhido = 0; abertos = false;
     const fen = UIController.fenAtual();
     fenVista = fen;
     if (!fen) return;
@@ -320,7 +329,7 @@ const Fantasmas = (() => {
     if (!ramos.length) { escreverRamos('Sem previsão para esta posição.'); return; }
     if (ramos[0].ponto === 1) escreverQuem(ld, voce, ramos[0].lances[0].san);
     escreverRamos();
-    tocar(ramos.map((r, i) => i), tok);
+    tocar([0], tok);
   }
 
   // Lida um instante depois da mudança: na hora do desenho, o lance
@@ -367,7 +376,6 @@ const Fantasmas = (() => {
   function parar() { cancelAnimationFrame(raf); raf = 0; limpar(); marcar(-1); }
   function marcar(i) {
     ativo = i;
-    document.querySelectorAll('#fant-ramos .fant-ramo').forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === i ? 'true' : 'false'));
   }
 
   // Desenha a posição prevista por cima da real: as peças reais ficam onde
@@ -477,16 +485,16 @@ const Fantasmas = (() => {
     if (!$('fant') || typeof BoardUI === 'undefined' || typeof UIController === 'undefined') return;
     faixa();
     $('btn-fantasmas').addEventListener('click', () => ligar(!ligado));
-    $('fant-rep').addEventListener('click', () => { if (ramos.length) { token++; tocar(ramos.map((r, i) => i), token); } });
+    $('fant-rep').addEventListener('click', () => { if (ramos.length) { token++; tocar([escolhido], token); } });
     const box = $('fant-ramos');
     box.addEventListener('click', e => {
+      if (e.target.closest('.fant-outros')) { abertos = true; escreverRamos(); return; }
       const b = e.target.closest('.fant-ramo');
       if (!b) return;
-      if (pro()) irPara(+b.dataset.i); else { token++; tocar([+b.dataset.i], token); }
-    });
-    box.addEventListener('mouseover', e => {
-      const b = e.target.closest('.fant-ramo');
-      if (b && pro() && +b.dataset.i !== ativo && matchMedia('(hover:hover)').matches) { token++; tocar([+b.dataset.i], token); }
+      const i = +b.dataset.i;
+      if (i === escolhido && pro() && ativo < 0) { irPara(i); return; }
+      escolhido = i; escreverRamos();
+      token++; tocar([i], token);
     });
     // Toda vez que o tabuleiro muda de posição (ou vira), a previsão recomeça.
     for (const nome of ['render', 'renderWithAnim', 'setFlipped']) {
