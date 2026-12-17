@@ -110,10 +110,18 @@ const GameImport = (() => {
 
   /* ── Lichess ───────────────────────────────────────────────── */
   async function buscarLichess(nome, max = 24, ritmos = 'ultraBullet,bullet,blitz,rapid,classical,correspondence') {
-    const r = await getResp(`https://lichess.org/api/games/user/${encodeURIComponent(nome)}?max=${max}&perfType=${ritmos}&pgnInJson=true&clocks=true&evals=false&opening=false`,
+    const q = 'pgnInJson=true&clocks=true&evals=false&opening=false';
+    // A lista do Lichess leva 30-60 s para incluir a partida que acabou de
+    // terminar; "current-game" (a em andamento ou a última) chega na hora.
+    const ultima = fetch(`https://lichess.org/api/user/${encodeURIComponent(nome)}/current-game?${q}`, { headers: { Accept: 'application/json' } })
+      .then(x => x.ok ? x.json() : null).catch(() => null);
+    const r = await getResp(`https://lichess.org/api/games/user/${encodeURIComponent(nome)}?max=${max}&perfType=${ritmos}&${q}`,
       { headers: { Accept: 'application/x-ndjson' } });
     const texto = await r.text();
-    return texto.split('\n').filter(Boolean).map(l => JSON.parse(l))
+    const jogos = texto.split('\n').filter(Boolean).map(l => JSON.parse(l));
+    const u = await ultima;
+    if (u && u.id && u.status !== 'started' && u.status !== 'created' && ritmos.split(',').includes(u.speed) && !jogos.some(g => g.id === u.id)) jogos.unshift(u);
+    return jogos
       .filter(g => g.variant === 'standard' && g.pgn)
       .map(g => ({
         id: 'lichess:' + g.id,
