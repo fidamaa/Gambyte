@@ -827,11 +827,11 @@ ${dadosJS({ guias: guiasJSON })}
       { '@type': 'ListItem', position: 2, name: 'Puzzles', item: url }] }];
   const faixas = Object.keys(faixasPz).map(Number).sort((a, b) => a - b);
   const temas = Object.keys(TEMAS_TREINO).filter(t => Object.values(faixasPz).some(l => l.some(p => p[4].split(' ').includes(t))));
-  fs.writeFileSync(path.join(ROOT, 'puzzles.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=19', '/js/tela-app.js?v=3', '/js/pages/puzzles.js?v=16', '/js/modules/puzzles-nuvem.js?v=1', '/js/modules/player-dna.js?v=11', '/js/modules/dna-treino.js?v=3', '/js/pages/puzzles-posicoes.js?v=3'], cedo: '/js/pz-cedo.js' })}
+  fs.writeFileSync(path.join(ROOT, 'puzzles.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=19', '/js/tela-app.js?v=3', '/js/pages/puzzles.js?v=17', '/js/modules/puzzles-nuvem.js?v=1', '/js/modules/player-dna.js?v=11', '/js/modules/dna-treino.js?v=3', '/js/pages/puzzles-posicoes.js?v=4'], cedo: '/js/pz-cedo.js' })}
 <body class="info-page ap-page pzp-page" data-site="gambyte">
 ${NAV('')}
 <main class="info-content ap-content pzp">
-<nav class="pzp-modos" aria-label="O que treinar"><button type="button" data-modo="puzzles" aria-pressed="true">Puzzles</button><button type="button" data-modo="posicoes" aria-pressed="false">Suas posições</button></nav>
+<nav class="pzp-modos" aria-label="O que treinar"><button type="button" data-modo="puzzles" aria-pressed="true">Puzzles</button><button type="button" data-modo="dia" aria-pressed="false">Do dia</button><button type="button" data-modo="posicoes" aria-pressed="false">Suas posições</button></nav>
 <section class="pzp-palco" aria-label="Puzzle">
 <div class="pz pzp-pz"><div class="pz-tab">${tabPuzzle(PGNParser.INITIAL_FEN, false)}</div><div class="pz-lado">
 <div class="pzp-topo">

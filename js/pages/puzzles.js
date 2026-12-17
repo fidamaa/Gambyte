@@ -43,6 +43,42 @@
   }
   let ultimoP = null, pendente = null;   // pendente: puzzle da vez deixado aberto para rever um anterior
 
+  /* Puzzle do dia: o mesmo para todo mundo, troca à meia-noite de Brasília.
+     Sai da data (dias desde 1970 em UTC-3): faixa 1400 a 1699 e posição fixa
+     na lista. Fica à parte do puzzle da vez (gambyte_pz_dia {d, contado, fim}). */
+  const CHAVE_DIA = G.chave('gambyte_pz_dia');
+  const hojeBR = () => new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10);
+  let dia = false;
+  function lerDia() {
+    try { const a = JSON.parse(localStorage.getItem(CHAVE_DIA) || 'null'); return a && a.d === hojeBR() ? a : {}; } catch (e) { return {}; }
+  }
+  function gravarDia(extra) {
+    try { localStorage.setItem(CHAVE_DIA, JSON.stringify(Object.assign(lerDia(), extra, { d: hojeBR() }))); } catch (e) { /* sem armazenamento */ }
+  }
+  async function puzzleDoDia() {
+    const n = Math.floor((Date.now() - 3 * 36e5) / 864e5);
+    const fxs = [14, 15, 16].filter(f => faixas.includes(f));
+    const l = fxs.length ? await carregar(fxs[n % fxs.length]) : [];
+    return l.length ? l[(n * 7919) % l.length] : null;
+  }
+  function volteAmanha() {
+    const n = window.GambyteSeq ? GambyteSeq.viva() : 0;
+    return 'Volte amanhã para um novo puzzle do dia.' + (n ? ` Sequência: ${n} ${n === 1 ? 'dia' : 'dias'} de treino.` : '');
+  }
+  async function mostrarDia() {
+    const meu = ++pedido;
+    pendente = null;
+    const p = await puzzleDoDia();
+    if (meu !== pedido) return;
+    if (!p) { voltarDoDia(); return; }
+    const g = lerDia();
+    mostrar(p, g.contado, g.fim, true);
+  }
+  function voltarDoDia() {
+    const g = lerAtual();
+    if (g && !g.fim) mostrar(g.p, g.contado); else proximo();
+  }
+
   // A página aparece de uma vez, já com o puzzle e as peças (ver js/pz-cedo.js)
   let revelado = false;
   function revelar() {
@@ -164,7 +200,8 @@
   function contar(acertou) {
     if (contado || !atual) return;
     contado = true;
-    if (ultimoP && !terminado) gravarAtual(ultimoP, { contado: true });
+    if (dia) gravarDia({ contado: true });
+    else if (ultimoP && !terminado) gravarAtual(ultimoP, { contado: true });
     const d = G.registrar(s, atual, acertou);
     dispatchEvent(new Event('gambyte-puzzles-contou'));   // vai para a conta (puzzles-nuvem.js)
     el.delta.textContent = d > 0 ? `+${d}` : d < 0 ? `−${-d}` : '±0';
@@ -180,9 +217,9 @@
     return null;
   }
 
-  function mostrar(p, jaContado, rever) {
+  function mostrar(p, jaContado, rever, doDia) {
     const [id, fen, lances, rating, temas] = p;
-    ultimoP = p; terminado = false;
+    ultimoP = p; terminado = false; dia = !!doDia;
     clearTimeout(timerProx);
     const m = lances.split(' ');
     let f = fen;
@@ -194,7 +231,7 @@
     revendo = !!rever; refeito = false;
     s.vistos[id] = 1;
     G.gravarRating(s);
-    if (!rever) gravarAtual(p, { contado });   // revendo: o F5 volta no puzzle da vez, não no revisto
+    if (!rever && !dia) gravarAtual(p, { contado });   // revendo: o F5 volta no puzzle da vez, não no revisto
 
     if (jogo) jogo.parar();
     raiz.querySelector('.pz-tab').innerHTML = G.tabuleiroHTML(fen, meu === 'b');
@@ -205,9 +242,10 @@
     el.expl.hidden = true;
     el.seguinte.hidden = true;
     el.delta.textContent = '';
-    el.kicker.textContent = (revendo ? 'Revendo · ' : '') + `Dificuldade ${rating}`;
+    el.kicker.textContent = (dia ? 'Puzzle do dia · ' : revendo ? 'Revendo · ' : '') + `Dificuldade ${rating}`;
     el.obj.innerHTML = `<span class="tab-vez pzp-vez"><img src="${G.pecaSrc(meu === 'w' ? 'K' : 'k')}" alt="" width="22" height="22">Você joga de ${meu === 'w' ? 'brancas' : 'pretas'}</span>`;
-    if (revendo) { el.seguinte.textContent = 'Este puzzle já foi contado: aqui é só para rever.' + (pendente ? ' O Próximo volta para o puzzle que estava aberto.' : ''); el.seguinte.hidden = false; }
+    if (dia && rever) { el.seguinte.textContent = 'Você já fez o puzzle de hoje. ' + volteAmanha(); el.seguinte.hidden = false; }
+    else if (revendo) { el.seguinte.textContent = 'Este puzzle já foi contado: aqui é só para rever.' + (pendente ? ' O Próximo volta para o puzzle que estava aberto.' : ''); el.seguinte.hidden = false; }
     const obj = mate ? `Mate em ${n}.` : n > 1 ? 'Ache a sequência que ganha.' : 'Ache o melhor lance.';
     tt.textContent = atual.t.length ? 'Tema: ' + atual.t.map(t => TEMAS[t] || t).join(', ') : '';
 
@@ -225,14 +263,17 @@
         else if (!acertou) el.msg.textContent = 'Completo. Esta era a sequência.';
         raiz.classList.toggle('perdeu', !acertou);
         terminado = true;
-        if (!revendo) gravarAtual(p, { contado: true, fim: true });
+        if (dia) gravarDia({ contado: true, fim: true });
+        else if (!revendo) gravarAtual(p, { contado: true, fim: true });
         const bt = document.createElement('button');
-        bt.type = 'button'; bt.className = 'pz-bt pz-bt-prox'; bt.dataset.acao = 'proximo';
-        bt.innerHTML = '<span>Próximo puzzle</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
-        raiz.querySelector('.pz-bts [data-acao="proximo"]')?.remove();
+        bt.type = 'button'; bt.className = 'pz-bt pz-bt-prox';
+        if (dia) bt.dataset.modo = 'puzzles'; else bt.dataset.acao = 'proximo';   // do dia: segue para os puzzles com rating
+        bt.innerHTML = '<span>' + (dia ? 'Mais puzzles' : 'Próximo puzzle') + '</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+        raiz.querySelector('.pz-bts .pz-bt-prox')?.remove();
         raiz.querySelector('.pz-bts').prepend(bt);
         // De primeira: segue sozinho. Nos outros casos, a pessoa vê a solução e clica.
-        if (limpo && !rever) {
+        if (dia) { el.seguinte.textContent = volteAmanha(); el.seguinte.hidden = false; }
+        else if (limpo && !rever) {
           el.seguinte.textContent = 'Próximo puzzle em instantes…';
           el.seguinte.hidden = false;
           timerProx = setTimeout(proximo, 1600);
@@ -256,12 +297,19 @@
   }
 
   raiz.addEventListener('click', e => { if (e.target.closest('[data-acao="proximo"]')) proximo(); });
+  // Abas "Puzzles" e "Do dia" (a troca de aba em si fica em puzzles-posicoes.js)
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-modo]');
+    if (!b) return;
+    if (b.dataset.modo === 'dia' && !dia) mostrarDia();
+    else if (b.dataset.modo === 'puzzles' && dia) voltarDoDia();
+  });
   // Quadradinho do histórico: abre aquele puzzle de novo, sem mexer no rating.
   el.hist.addEventListener('click', async e => {
     const b = e.target.closest('button[data-id]');
     if (!b) return;
     // puzzle da vez ainda aberto: fica guardado e o Próximo volta nele
-    if (atual && !terminado && !revendo && ultimoP) pendente = { p: ultimoP, contado };
+    if (atual && !terminado && !revendo && !dia && ultimoP) pendente = { p: ultimoP, contado };
     const meu = ++pedido;
     const p = await acharPorId(b.dataset.id, +b.dataset.r);
     if (meu === pedido && p) mostrar(p, true, true);
@@ -277,6 +325,7 @@
   });
   // Trocar o tema não pula o puzzle da vez: vale a partir do próximo.
   el.tema.addEventListener('change', () => {
+    if (dia) { document.querySelector('.pzp-modos [data-modo="puzzles"]')?.click(); return; }
     if (!atual || terminado) { proximo(); return; }
     el.seguinte.textContent = 'O tema escolhido vale a partir do próximo puzzle.';
     el.seguinte.hidden = false;
@@ -307,7 +356,8 @@
   }
   // ?tema=garfo (vindo do plano de treino do DNA): já começa no tema
   const temaPedido = new URLSearchParams(location.search).get('tema');
-  if (temaPedido && TEMAS[temaPedido]) {
+  if (new URLSearchParams(location.search).get('dia') === '1') mostrarDia();
+  else if (temaPedido && TEMAS[temaPedido]) {
     el.tema.value = temaPedido;
     try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* ok */ }
     proximo();

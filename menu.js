@@ -25,6 +25,7 @@ window.CARREGADOR = '<span class="carregador" aria-hidden="true">' + '<b></b>'.r
     compartilhar: '<path d="M12 3v13"/><path d="m8 7 4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',
     somar: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8"/><path d="M8 12h8"/>',
     pontos: '<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',
+    chama: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
   };
   const LOGO = '<svg class="info-logo" viewBox="0 0 64 64" aria-hidden="true"><polygon points="32.00,30.84 42.55,24.75 32.00,18.66 21.45,24.75" fill="#8ff0c4"/><polygon points="19.44,23.59 29.99,17.50 19.44,11.41 8.90,17.50" fill="#8ff0c4"/><polygon points="44.56,23.59 55.10,17.50 44.56,11.41 34.01,17.50" fill="#8ff0c4"/><polygon points="32.00,16.34 42.55,10.25 32.00,4.16 21.45,10.25" fill="#8ff0c4"/><polygon points="31.00,32.58 20.45,26.49 20.45,38.67 31.00,44.76" fill="#3fd69a"/><polygon points="31.00,47.08 20.45,40.99 20.45,53.17 31.00,59.26" fill="#3fd69a"/><polygon points="18.44,25.33 7.89,19.24 7.89,31.42 18.44,37.51" fill="#3fd69a"/><polygon points="18.44,39.83 7.89,33.74 7.89,45.92 18.44,52.01" fill="#3fd69a"/><polygon points="33.00,32.58 43.55,26.49 43.55,38.67 33.00,44.76" fill="#14a372"/><polygon points="33.00,47.08 43.55,40.99 43.55,53.17 33.00,59.26" fill="#14a372"/><polygon points="45.56,25.33 56.11,19.24 56.11,31.42 45.56,37.51" fill="#14a372"/><polygon points="45.56,39.83 56.11,33.74 56.11,45.92 45.56,52.01" fill="#14a372"/></svg>';
   const svg = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
@@ -439,6 +440,54 @@ window.CARREGADOR = '<span class="carregador" aria-hidden="true">' + '<b></b>'.r
   const LOGO_PRO = "<svg width=\"20\" height=\"20\" role=\"img\" aria-label=\"Gambyte Pro\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><defs><filter id=\"gpro-n\" x=\"-40%\" y=\"-40%\" width=\"180%\" height=\"180%\" color-interpolation-filters=\"sRGB\"><feGaussianBlur in=\"SourceAlpha\" stdDeviation=\"2.6\" result=\"b\"/><feFlood flood-color=\"#2dffa6\" flood-opacity=\".75\"/><feComposite in2=\"b\" operator=\"in\" result=\"g\"/><feMerge><feMergeNode in=\"g\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter></defs><g transform=\"translate(32.0 31.7) scale(0.84) translate(-32.0 -31.7)\" filter=\"url(#gpro-n)\"><polygon points=\"32.00,30.84 42.55,24.75 32.00,18.66 21.45,24.75\" fill=\"#b4ffdf\"/><polygon points=\"19.44,23.59 29.99,17.50 19.44,11.41 8.90,17.50\" fill=\"#b4ffdf\"/><polygon points=\"44.56,23.59 55.10,17.50 44.56,11.41 34.01,17.50\" fill=\"#b4ffdf\"/><polygon points=\"32.00,16.34 42.55,10.25 32.00,4.16 21.45,10.25\" fill=\"#b4ffdf\"/><polygon points=\"31.00,32.58 20.45,26.49 20.45,38.67 31.00,44.76\" fill=\"#3cf5a8\"/><polygon points=\"31.00,47.08 20.45,40.99 20.45,53.17 31.00,59.26\" fill=\"#3cf5a8\"/><polygon points=\"18.44,25.33 7.89,19.24 7.89,31.42 18.44,37.51\" fill=\"#3cf5a8\"/><polygon points=\"18.44,39.83 7.89,33.74 7.89,45.92 18.44,52.01\" fill=\"#3cf5a8\"/><polygon points=\"33.00,32.58 43.55,26.49 43.55,38.67 33.00,44.76\" fill=\"#10c07e\"/><polygon points=\"33.00,47.08 43.55,40.99 43.55,53.17 33.00,59.26\" fill=\"#10c07e\"/><polygon points=\"45.56,25.33 56.11,19.24 56.11,31.42 45.56,37.51\" fill=\"#10c07e\"/><polygon points=\"45.56,39.83 56.11,33.74 56.11,45.92 45.56,52.01\" fill=\"#10c07e\"/><g fill=\"none\" stroke=\"#eafff5\" stroke-opacity=\".55\" stroke-width=\".45\" stroke-linejoin=\"round\"><polygon points=\"32.00,30.84 42.55,24.75 32.00,18.66 21.45,24.75\"/><polygon points=\"19.44,23.59 29.99,17.50 19.44,11.41 8.90,17.50\"/><polygon points=\"44.56,23.59 55.10,17.50 44.56,11.41 34.01,17.50\"/><polygon points=\"32.00,16.34 42.55,10.25 32.00,4.16 21.45,10.25\"/><polygon points=\"31.00,32.58 20.45,26.49 20.45,38.67 31.00,44.76\"/><polygon points=\"31.00,47.08 20.45,40.99 20.45,53.17 31.00,59.26\"/><polygon points=\"18.44,25.33 7.89,19.24 7.89,31.42 18.44,37.51\"/><polygon points=\"18.44,39.83 7.89,33.74 7.89,45.92 18.44,52.01\"/><polygon points=\"33.00,32.58 43.55,26.49 43.55,38.67 33.00,44.76\"/><polygon points=\"33.00,47.08 43.55,40.99 43.55,53.17 33.00,59.26\"/><polygon points=\"45.56,25.33 56.11,19.24 56.11,31.42 45.56,37.51\"/><polygon points=\"45.56,39.83 56.11,33.74 56.11,45.92 45.56,52.01\"/></g></g></svg>";
   window.GambyteLogoPro = LOGO_PRO;
 
+  /* Sequência de dias de treino: puzzle do dia, puzzles, Suas posições ou
+     aberturas contam o dia. No aparelho em gambyte_sequencia {u: último dia
+     'AAAA-MM-DD', n, rec}; com conta, também no Supabase
+     (js/modules/sequencia-nuvem.js). O dia vira à meia-noite de Brasília
+     (UTC-3, sem horário de verão). Na barra: chama + dias, que leva ao puzzle do dia. */
+  const SEQ = 'gambyte_sequencia';
+  const diaBR = (t = Date.now()) => new Date(t - 3 * 36e5).toISOString().slice(0, 10);
+  function lerSeq() {
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem(SEQ) || 'null'); } catch (e) { /* sem armazenamento */ }
+    return s && typeof s.n === 'number' && typeof s.u === 'string' ? s : { u: '', n: 0, rec: 0 };
+  }
+  const seqViva = s => (s.u === diaBR() || s.u === diaBR(Date.now() - 864e5) ? s.n : 0);
+  function gravarSeq(s) {
+    try { localStorage.setItem(SEQ, JSON.stringify(s)); } catch (e) { /* sem armazenamento */ }
+    pintarSeq();
+    dispatchEvent(new Event('gambyte-seq'));
+  }
+  function marcarSeq() {
+    const s = lerSeq(), hoje = diaBR();
+    if (s.u === hoje) return;
+    s.n = s.u === diaBR(Date.now() - 864e5) ? s.n + 1 : 1;
+    s.u = hoje; s.rec = Math.max(s.rec || 0, s.n);
+    gravarSeq(s);
+  }
+  function seqHTML() {
+    const s = lerSeq(), n = seqViva(s), dias = `${n} ${n === 1 ? 'dia' : 'dias'}`;
+    return `<a class="nav-seq${s.u === diaBR() ? ' feito' : ''}" href="/puzzles?dia=1" title="${n ? `${n === 1 ? '1 dia de treino' : dias + ' seguidos de treino'} · ` : ''}Puzzle do dia" aria-label="Puzzle do dia${n ? `. Sequência de ${dias}` : ''}">${svg('chama')}${n ? `<b>${n}</b>` : ''}</a>`;
+  }
+  function pintarSeq() { const a = document.querySelector('.info-nav-side .nav-seq'); if (a) a.outerHTML = seqHTML(); }
+  window.GambyteSeq = { ler: lerSeq, gravar: gravarSeq, marcar: marcarSeq, viva: () => seqViva(lerSeq()), dia: diaBR };
+  ['gambyte-puzzles-contou', 'gambyte-aberturas-contou', 'gambyte-treinou'].forEach(ev => addEventListener(ev, marcarSeq));
+  addEventListener('storage', e => { if (e.key === SEQ) pintarSeq(); });
+  // Estilo do selo aqui mesmo: pronto na primeira pintura, sem mexer na versão do site-info.css.
+  if (!document.getElementById('nav-seq-css')) {
+    const st = document.createElement('style');
+    st.id = 'nav-seq-css';
+    st.textContent = '.nav-seq{display:inline-flex;align-items:center;gap:4px;min-height:38px;padding:0 9px;border-radius:10px;color:#7d8a86!important;font:600 14px/1 Outfit,system-ui,sans-serif;text-decoration:none!important;transition:color .18s}'
+      + '.nav-seq svg{width:18px;height:18px}.nav-seq.feito{color:#3fd69a!important}.nav-seq.feito svg{fill:#3fd69a33}.nav-seq:hover{color:#8ff0c4!important}'
+      + '.nav-seq:focus-visible{outline:2px solid #8ff0c4;outline-offset:3px}@media(max-width:900px){.nav-seq{min-height:40px;padding:0 6px}}';
+    document.head.appendChild(st);
+  }
+  // Com conta: a sequência também vai para a conta, depois que a página está pronta.
+  function carregarSeqNuvem() {
+    if (!lerConta().logado || document.querySelector('script[src^="/js/modules/sequencia-nuvem.js"]')) return;
+    const sc = document.createElement('script'); sc.src = '/js/modules/sequencia-nuvem.js?v=1'; sc.defer = true; document.head.appendChild(sc);
+  }
+
   // Perfil no canto do cabeçalho, igual em todas as páginas: quem está logado
   // vê o próprio perfil; quem não está, "Entrar". Quem não é Pro vê também o
   // cubo neon, desenhado aqui mesmo: como imagem à parte, piscava a cada página.
@@ -448,10 +497,10 @@ window.CARREGADOR = '<span class="carregador" aria-hidden="true">' + '<b></b>'.r
     const c = lerConta();
     const pro = `<a class="nav-pro so-logo" href="/gambyte-premium" title="Gambyte Pro">${LOGO_PRO}</a>`;
     if (!c.logado) {
-      lado.innerHTML = `<a class="nav-entrar" href="/gambyte-login.html">Entrar</a>` + pro;
+      lado.innerHTML = seqHTML() + `<a class="nav-entrar" href="/gambyte-login.html">Entrar</a>` + pro;
       return;
     }
-    lado.innerHTML = (c.pro ? '' : pro) + `<a class="perfil-chip" href="/gambyte-login.html" title="Minha conta">` +
+    lado.innerHTML = seqHTML() + (c.pro ? '' : pro) + `<a class="perfil-chip" href="/gambyte-login.html" title="Minha conta">` +
       ini(c) +
       `<span class="perfil-nome">${esc(c.nome)}</span>` +
       (c.pro ? '<span class="perfil-pro" title="Gambyte Pro">' + LOGO_PRO + '</span>' : '') + '</a>';
@@ -547,7 +596,9 @@ window.CARREGADOR = '<span class="carregador" aria-hidden="true">' + '<b></b>'.r
     });
   }
 
-  function iniciar() { montarPular(); montar(); perfil(); seguirConta(); montarInstalar(); carregarFeedback(); carregarFundo(); trocaDePagina(); carregarSons(); }
+  function iniciar() { montarPular(); montar(); perfil(); seguirConta(); montarInstalar(); carregarFeedback(); carregarFundo(); trocaDePagina(); carregarSons();
+    if (document.readyState === 'complete') setTimeout(carregarSeqNuvem, 1500); else addEventListener('load', () => setTimeout(carregarSeqNuvem, 1500));
+  }
   // O menu.js vem logo depois do </nav>: a barra fica pronta antes da primeira pintura.
   if (document.querySelector('body > .info-nav')) { montar(); perfil(); }
   // Veio de um item à direita no menu: entra pela esquerda (antes da primeira pintura).

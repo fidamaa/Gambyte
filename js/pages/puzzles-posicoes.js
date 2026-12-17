@@ -114,7 +114,7 @@
     proxima();
   }
 
-  function contar(id, acertou) { if (exemplo) feitosEx.add(id); else DNATreino.responder(id, acertou); }
+  function contar(id, acertou) { if (exemplo) feitosEx.add(id); else { DNATreino.responder(id, acertou); dispatchEvent(new Event('gambyte-treinou')); } }   // treinou: conta o dia na sequência (menu.js)
 
   function proxima() {
     if (puzzle && puzzle.parar) puzzle.parar();
@@ -207,6 +207,7 @@
     if (gravar) {
       const u = new URL(location.href);
       if (pos) u.searchParams.set('posicoes', '1'); else { u.searchParams.delete('posicoes'); u.searchParams.delete('ponto'); }
+      if (m === 'dia') u.searchParams.set('dia', '1'); else u.searchParams.delete('dia');
       try { history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) { /* ok */ }
     }
     if (pos && !montado) iniciar();
@@ -231,7 +232,7 @@
     } else seguir();
   }
 
-  modo(q.get('posicoes') === '1' ? 'posicoes' : 'puzzles', false);
+  modo(q.get('posicoes') === '1' ? 'posicoes' : q.get('dia') === '1' ? 'dia' : 'puzzles', false);
 
   // Aviso nos puzzles: há posições das suas partidas para refazer hoje.
   // Uma vez por dia (fechou ou abriu, só volta amanhã); depois da página pronta.
