@@ -46,8 +46,8 @@ const BotEngine = (() => {
   // Preferência por categoria (%) em cada nível; entre dois níveis, mistura.
   //                melhor  bom  imprecisão  erro  gafe
   const PREFERENCIAS = [
-    [100,  [2,    12,   40,   36,   10]],
-    [400,  [8,    24,   38,   25,   5]],
+    [100,  [0,    14,   42,   34,   10]],   // o 100 nunca escolhe o melhor (pedido do dono, 2026-12-17)
+    [400,  [5,    25,   40,   25,   5]],
     [800,  [16,   32,   36,   14.5, 1.5]],
     [1200, [42,   36,   18,   3.7,  .3]],
     [1500, [60,   30,   9,    .9,   .1]],
@@ -75,6 +75,10 @@ const BotEngine = (() => {
       // Chance de largar uma peça de graça (ver ingenuo): toda hora no 100, some no 800.
       // Os níveis baixos eram firmes demais (pedido do dono, 2026-12-16).
       solto: Math.max(0, (800 - nivel) / 700),
+      // Categoria sorteada sem lance: chance de procurar um lance pior que não
+      // perca (deixar a peça solta passar) em vez de cair no melhor. Sempre no
+      // 100, some no 1000: era assim que o 100 acabava jogando o melhor.
+      desvia: Math.max(0, Math.min(1, (1000 - nivel) / 900)),
       linhas: Math.round(40 - 28 * x)        // quantos lances entram na avaliação
     };
   }
@@ -232,8 +236,10 @@ const BotEngine = (() => {
   // Até 2400: avalia os lances possíveis, separa por categoria e sorteia a
   // categoria pela preferência do nível. Categoria sem lance nesta posição
   // passa a vez para a mais leve ao lado, nunca para uma pior: assim a gafe
-  // só sai na frequência dela. Dentro da categoria, os lances que perdem
-  // menos e o gosto da personalidade pesam mais.
+  // só sai na frequência dela. Exceção nos níveis bem baixos (p.desvia): aí
+  // ele prefere um lance pior que não perca a partida a cair no melhor.
+  // Dentro da categoria, os lances que perdem menos e o gosto da
+  // personalidade pesam mais.
   async function _porCategoria(p, inicio, lances, permitidos, estilo) {
     const res = await StockfishManager.analyzePosition(inicio, p.depth, Math.min(permitidos.length, p.linhas), lances, null,
       { movetime: 1800, searchMoves: permitidos });
@@ -257,12 +263,26 @@ const BotEngine = (() => {
     let r = Math.random() * p.pref.reduce((a, b) => a + b, 0), k = 0;
     while (k < TIPOS.length - 1 && (r -= p.pref[k]) > 0) k++;
     if (comeco) k = Math.min(k, 1);
+    if (k > 0 && !grupos[k].length && Math.random() < p.desvia) {
+      // "Não perde": não deixa o bot pior do que -1,5 (ou 1,5 abaixo do melhor,
+      // se ele já está perdendo). Recapturar e fugir do mate seguem valendo,
+      // porque aí todo outro lance perde.
+      const naoPerde = c => c.cp > Math.min(-150, melhor - 150);
+      const ordem = [];
+      for (let j = k - 1; j >= 1; j--) ordem.push(j);
+      for (let j = k + 1; j <= (comeco ? 2 : TIPOS.length - 1); j++) ordem.push(j);
+      const j = ordem.find(x => grupos[x].some(naoPerde));
+      if (j != null) { k = j; grupos[k] = grupos[k].filter(naoPerde); }
+    }
     while (!grupos[k].length) k--;           // "melhor" nunca está vazio
+    // Ficou no grupo "melhor" (abertura, ou nada pior que não perca): os
+    // níveis bem baixos ainda trocam o lance do motor por outro do grupo.
+    if (k === 0 && grupos[0].length > 1 && Math.random() < p.desvia) grupos[0] = grupos[0].filter(c => c !== cands[0]);
     const lista = grupos[k], base = Math.min(...lista.map(c => c.perda));
     const pesos = lista.map(c => Math.exp(-(c.perda - base) / (1 + 2 * k)) * pesoEstilo(estilo, feitio(fen, st, c.uci)));
     let q = Math.random() * pesos.reduce((a, b) => a + b, 0), i = 0;
     while (i < lista.length - 1 && (q -= pesos[i]) > 0) i++;
-    const escolha = { uci: lista[i].uci, melhor, tipo: TIPOS[k], perda: lista[i].perda };
+    const escolha = { uci: lista[i].uci, melhor, tipo: TIPOS[k], perda: lista[i].perda, primeiro: lista[i] === cands[0] };
     if (escolha.tipo === 'gafe' || p.limite === Infinity) return escolha;
     // Conferência: força total, todos os lances contra o escolhido.
     const [topo, meu] = [
