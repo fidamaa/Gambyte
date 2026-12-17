@@ -353,3 +353,9 @@ html.nav-recolhida .dna-hub{top:10px}
   .st-grade,.h-topo,.h-baixo{align-items:stretch}
   .st-grade>.dna-coluna>:last-child{flex:1}
 }
+
+/* Celular: abas maiores, presas no alto sem deixar a página aparecer por cima delas */
+@media (max-width:640px){
+  .dna-hub.dna-hub{padding:5px; box-shadow:0 -12px 0 0 #07090b, 0 6px 18px rgba(0,0,0,.35)}
+  .dna-hub.dna-hub button{font-size:14px; padding:15px 4px; white-space:nowrap}
+}
