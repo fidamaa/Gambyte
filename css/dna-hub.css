@@ -342,3 +342,13 @@ html.nav-recolhida .dna-hub{top:10px}
   .dna-plano:not(.tudo) .dp-irpz{flex-direction:row; align-items:center; margin-top:10px; padding:12px}
   .dna-plano:not(.tudo) .dp-vaz{margin-top:10px}
 }
+
+/* PC: conteúdo mais alto na tela e caixas lado a lado terminando juntas */
+@media (min-width:901px){
+  .dna{padding-top:20px}
+  .dna-topo{margin-bottom:12px}
+  .dna-hub{margin-bottom:14px}
+  .st-grupo{margin-top:18px}
+  .st-grade,.h-topo,.h-baixo{align-items:stretch}
+  .st-grade>.dna-coluna>:last-child{flex:1}
+}
