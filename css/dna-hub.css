@@ -347,7 +347,7 @@ html.nav-recolhida .dna-hub{top:10px}
 @media (min-width:901px){
   .dna{padding-top:20px}
   .dna-topo{margin-bottom:12px}
-  .dna-hub{margin-bottom:14px}
+  .dna-hub{margin-bottom:14px; position:static; box-shadow:none}   /* abas presas no alto só no celular */
   .st-grupo{margin-top:0}
   .st-grupo+.st-grupo{margin-top:16px}
   .st-grade,.h-topo,.h-baixo{align-items:stretch}
