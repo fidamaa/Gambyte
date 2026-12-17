@@ -524,7 +524,7 @@
     $('ex-prox').innerHTML = lista.length ? lista.map(a => {
       const p = a.nPts ? Math.round(100 * a.pts / a.nPts) : null;
       return `<li><button type="button" data-prox="${esc(a.san)}"><b>${esc(a.san)}</b><span class="ex-quem">${a.meu ? 'você' : 'adversário'}</span>
-        <span class="ex-bar"><i style="width:${(100 * a.n / mx).toFixed(0)}%"></i></span><span class="ex-pn">${a.n}× · ${p == null ? '—' : p + '%'}</span></button></li>`;
+        <span class="ex-bar"><i style="width:${(100 * a.n / mx).toFixed(0)}%"></i></span><span class="ex-pn">${a.n}× · ${p == null ? '—' : p + '%'}</span><svg class="ex-ir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></li>`;
     }).join('') : `<li class="dna-sub">${comLances.length ? 'Nenhuma das suas partidas seguiu por aqui.' : 'As partidas desta abertura foram analisadas antes de o Gambyte guardar os lances. As próximas análises entram aqui.'}</li>`;
 
     // onde a partida saiu da teoria

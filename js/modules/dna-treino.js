@@ -798,7 +798,8 @@ const DNATreino = (() => {
     const novas = ps.filter(d => !s.cx[d.id]).sort((a, b) => ((chaveVaz(b.t[0], b.t[1]) === foco) - (chaveVaz(a.t[0], a.t[1]) === foco)) || (b.l - a.l));
     return { vencidas, novas, todas: ps, guardadas: ps.filter(d => s.cx[d.id]).length };
   }
-  function responder(id, acertou) {
+  // semContar: vem do "Tente de novo" da análise, não gasta as posições do dia
+  function responder(id, acertou, semContar) {
     const s = lerT();
     const c = s.cx[id] || [0, 0, 0, 0];
     c[0] = acertou ? Math.min(c[0] + 1, DIAS.length - 1) : 1;
@@ -806,7 +807,7 @@ const DNATreino = (() => {
     if (acertou) c[2]++; else c[3]++;
     s.cx[id] = c;
     if (s.dia !== hoje()) { s.dia = hoje(); s.feitosHoje = 0; }
-    s.feitosHoje++;
+    if (!semContar) s.feitosHoje++;
     s.hist.push([Date.now(), id, acertou ? 1 : 0]);
     if (s.hist.length > 500) s.hist = s.hist.slice(-500);
     gravarT(s);

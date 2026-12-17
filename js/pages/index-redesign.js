@@ -260,7 +260,9 @@
   function renderVeredito() {
     const box = $('veredito');
     if (!box) return;
-    const moves = lancesAtuais, p = parsedAtual;
+    // análise guardada (F5): o fim chega antes do evento dos lances; a partida aberta já tem tudo
+    const pa = typeof UIController !== 'undefined' && UIController.partida();
+    const p = pa && pa.movesData ? pa : parsedAtual, moves = pa && pa.movesData ? pa.movesData : lancesAtuais;
     if (!temPartida || !moves || !moves.some(m => m && m.classification) || typeof InsightsEngine === 'undefined') { box.hidden = true; return; }
     const h = (p && p.headers) || {};
     const nome = c => (c === 'white' ? h.White : h.Black) || (c === 'white' ? 'Brancas' : 'Pretas');
@@ -284,13 +286,15 @@
     } else linha2 = 'Nenhum lance isolado decidiu: não houve erro com perda relevante.';
     const bom = moves.find(m => m && (m.classification === 'brilliant' || m.classification === 'great'));
     const linha3 = bom ? `Melhor momento: ${lanceBtn(bom)}, ${esc((InsightsEngine.NOMES[bom.classification] || '').toLowerCase())} de ${esc(nome(bom.color))}.` : '';
+    const nTente = typeof TenteDeNovo !== 'undefined' ? TenteDeNovo.momentos().length : 0;
     box.innerHTML = `<div class="vd-texto"><strong class="vd-tit">${esc(titulo)}</strong><p>${linha1} ${linha2}${linha3 ? ' ' + linha3 : ''}</p></div>
-      <button type="button" class="vd-mais" data-vd-resumo>Ver o resumo completo</button>`;
+      <div class="vd-bts">${nTente ? `<button type="button" class="vd-tente" data-vd-tente>Tente de novo <small>${nTente} ${nTente === 1 ? 'momento' : 'momentos'}</small></button>` : ''}<button type="button" class="vd-mais" data-vd-resumo>Ver o resumo completo</button></div>`;
     box.hidden = false;
   }
   $('veredito')?.addEventListener('click', e => {
     const l = e.target.closest('[data-ir-lance]');
     if (l) { document.querySelector(`.move-item[data-index="${l.dataset.irLance}"]`)?.click(); $('board-wrapper')?.scrollIntoView({ behavior: reduzir ? 'auto' : 'smooth', block: 'center' }); return; }
+    if (e.target.closest('[data-vd-tente]')) { TenteDeNovo.abrir(); return; }
     if (e.target.closest('[data-vd-resumo]')) { mostrarAbaLateral('resumo', true); $('side-panel')?.scrollIntoView({ behavior: reduzir ? 'auto' : 'smooth', block: 'start' }); }
   });
   window.addEventListener('gambyte:analise-concluida', () => setTimeout(renderVeredito, 60));
@@ -352,12 +356,16 @@
     lista.sort((a, b) => a.index - b.index);
     const nErros = graves.length;
     box.hidden = false;
-    box.innerHTML = `<div class="momentos-tit"><b>Momentos-chave</b><span>${nErros ? `${nErros} ${nErros === 1 ? 'lance decidiu' : 'lances pesaram'}` : 'sem erros graves'}</span></div>` +
+    // celular: o veredito fica no fim do Resumo; o "Tente de novo" aparece aqui também (só com a análise pronta)
+    const pa = typeof TenteDeNovo !== 'undefined' && UIController.partida();
+    const nTente = pa && pa.movesData ? TenteDeNovo.momentos().length : 0;
+    box.innerHTML = `<div class="momentos-tit"><b>Momentos-chave</b><span>${nErros ? `${nErros} ${nErros === 1 ? 'lance decidiu' : 'lances pesaram'}` : 'sem erros graves'}</span>${nTente ? '<button type="button" class="momentos-tente" data-vd-tente>Tente de novo</button>' : ''}</div>` +
       (lista.length
         ? `<div class="momentos-lista" role="list">${lista.map(m => `<button type="button" role="listitem" class="momento${m.index === idx ? ' ativo' : ''}" data-ir-lance="${m.index}" style="--c:${COR[m.classification]}" title="${NOME[m.classification]}: ${rotulo(m)}"><i></i>${rotulo(m)}<small>${NOME[m.classification]}</small></button>`).join('')}</div>`
         : '<p class="momentos-vazio">Nenhum lance grave até aqui.</p>');
   }
   $('momentos')?.addEventListener('click', e => {
+    if (e.target.closest('[data-vd-tente]')) { TenteDeNovo.abrir(); return; }
     const b = e.target.closest('[data-ir-lance]');
     if (!b) return;
     document.querySelector(`.move-item[data-index="${b.dataset.irLance}"]`)?.click();

@@ -88,8 +88,11 @@
 .ex-princ .dna-rot{display:inline; margin-right:8px; font-family:'Outfit',sans-serif}
 .ex-info h3{margin:6px 0 0}
 .ex-prox{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px}
-.ex-prox button{width:100%; display:grid; grid-template-columns:64px 84px 1fr 78px; gap:10px; align-items:center; padding:9px 10px; border:1px solid var(--linha); border-radius:10px; background:none; color:var(--text); cursor:pointer; font:400 13.5px 'Outfit',sans-serif; text-align:left; transition:border-color .2s, background .2s}
-.ex-prox button:hover{border-color:rgba(63,214,154,.45); background:rgba(63,214,154,.05)}
+.ex-prox button{width:100%; display:grid; grid-template-columns:64px 84px 1fr 78px 16px; gap:10px; align-items:center; padding:12px 12px; border:1px solid rgba(63,214,154,.28); border-radius:10px; background:rgba(63,214,154,.04); color:var(--text); cursor:pointer; font:400 13.5px 'Outfit',sans-serif; text-align:left; transition:border-color .2s, background .2s}
+.ex-prox button:hover{border-color:rgba(63,214,154,.6); background:rgba(63,214,154,.1)}
+.ex-prox button:focus-visible{outline:2px solid #8ff0c4; outline-offset:2px}
+.ex-ir{width:16px; height:16px; color:#8ff0c4}
+.ex-dica{margin:2px 0 8px; font-size:13px; color:var(--text3)}
 .ex-prox b{font:600 14px 'JetBrains Mono',monospace}
 .ex-quem{font-size:12px; color:var(--text3)}
 .ex-bar{height:6px; border-radius:3px; background:rgba(255,255,255,.06); overflow:hidden}
@@ -107,7 +110,7 @@
   .hl-data,.hl-niv{display:none}
   .hl-det{padding-left:28px}
   .hc-cab,.hc-linha{grid-template-columns:1fr 70px 92px}
-  .ex-prox button{grid-template-columns:56px 1fr 70px}.ex-quem{display:none}
+  .ex-prox button{grid-template-columns:56px 1fr 70px 16px}.ex-quem{display:none}
   .ex-palco{padding:16px}
 }
 @media (prefers-reduced-motion:reduce){.hub-sec,.dna-corpo,.hl-det,.ex-c img{animation:none!important}}
