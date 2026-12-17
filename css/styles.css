@@ -23,7 +23,7 @@
   --great:     #8f7cf0;
   --excellent: #8fd36a;
   --best-move: #3fd69a;
-  --good:      #b9c6c1;
+  --good:      #95b08a;
   --inaccuracy:#f0c94a;
   --mistake:   #f08a4b;
   --miss:      #ea6fa6;
@@ -340,7 +340,7 @@ canvas#chart { width:100%; height:150px; display:block; border-radius:8px; }
 .move-item.active.great      { background:rgba(155,125,224,.18); border-left-width:4px; border-left-color:var(--great); }
 .move-item.active.excellent  { background:rgba(91,201,122,.18);  border-left-width:4px; border-left-color:var(--excellent); }
 .move-item.active.best-move  { background:rgba(89,184,224,.18);  border-left-width:4px; border-left-color:var(--best-move); }
-.move-item.active.good       { background:rgba(201,196,91,.18);  border-left-width:4px; border-left-color:var(--good); }
+.move-item.active.good       { background:rgba(149,176,138,.18);  border-left-width:4px; border-left-color:var(--good); }
 .move-item.active.inaccuracy { background:rgba(224,155,91,.18);  border-left-width:4px; border-left-color:var(--inaccuracy); }
 .move-item.active.mistake    { background:rgba(224,92,92,.18);   border-left-width:4px; border-left-color:var(--mistake); }
 .move-item.active.miss       { background:rgba(224,120,91,.18);  border-left-width:4px; border-left-color:var(--miss); }
@@ -371,7 +371,7 @@ canvas#chart { width:100%; height:150px; display:block; border-radius:8px; }
 .move-class-badge.great     { background:rgba(155,125,224,.15); color:var(--great); }
 .move-class-badge.excellent { background:rgba(91,201,122,.15);  color:var(--excellent); }
 .move-class-badge.best-move { background:rgba(89,184,224,.15);  color:var(--best-move); }
-.move-class-badge.good      { background:rgba(201,196,91,.15);  color:var(--good); }
+.move-class-badge.good      { background:rgba(149,176,138,.15);  color:var(--good); }
 .move-class-badge.inaccuracy{ background:rgba(224,155,91,.15);  color:var(--inaccuracy); }
 .move-class-badge.mistake   { background:rgba(224,92,92,.15);   color:var(--mistake); }
 .move-class-badge.miss      { background:rgba(224,120,91,.15);  color:var(--miss); }
@@ -586,7 +586,7 @@ canvas#chart { width:100%; height:150px; display:block; border-radius:8px; }
 .cls-label.great      { background:#7350d0; }
 .cls-label.excellent  { background:#2b8a4f; }
 .cls-label.best-move  { background:#2a7fb0; }
-.cls-label.good       { background:#d8c840; color:#2a2504; }
+.cls-label.good       { background:#5f7a54; }
 .cls-label.inaccuracy { background:#e8912f; color:#2b1505; }
 .cls-label.mistake    { background:#d23f3f; }
 .cls-label.miss       { background:#d5582f; }

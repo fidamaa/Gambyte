@@ -15,7 +15,7 @@ const ChartRenderer = (() => {
 
   const CLS_COLOR = {
     book: '#8890a8', brilliant: '#5bc9b8', great: '#9b7de0', excellent: '#5bc97a',
-    'best-move': '#59b8e0', good: '#c9c45b', inaccuracy: '#e09b5b',
+    'best-move': '#59b8e0', good: '#95b08a', inaccuracy: '#e09b5b',
     mistake: '#e05c5c', miss: '#e0785b', blunder: '#c93030',
   };
   // Só os momentos que importam ganham marcador (o resto vira ruído visual).
