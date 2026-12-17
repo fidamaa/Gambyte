@@ -573,3 +573,14 @@
   window.addEventListener('hashchange', peloEndereco);
   peloEndereco();
 })();
+
+// Estatísticas: a teia dos temas dos puzzles (só depois do primeiro puzzle).
+// Espera o fim da página: puzzles-motor.js e puzzles-radar.js vêm depois deste arquivo.
+addEventListener('DOMContentLoaded', function () {
+  const sec = document.getElementById('st-puzzles'), G = window.GambytePuzzle;
+  if (!sec || !G || !window.PuzzlesRadar) return;
+  const s = G.lerRating();
+  if (!s.n) return;
+  sec.querySelector('.pzp-radar').innerHTML = PuzzlesRadar.html(s, { link: true });
+  sec.hidden = false;
+});
