@@ -406,7 +406,7 @@ window.CARREGADOR = '<span class="carregador" aria-hidden="true">' + '<b></b>'.r
     if (!links.querySelector('a[href="/dna"],a[href="dna"],a[href="../dna"]')) {
       const jogar = links.querySelector('a[href="/jogar"],a[href="jogar"],a[href="../jogar"]');
       const a = document.createElement('a');
-      a.href = '/dna'; a.innerHTML = 'Seu DNA';
+      a.href = '/dna'; a.innerHTML = 'DNA';
       if (atual === 'dna') a.setAttribute('aria-current', 'page');
       if (jogar) jogar.after(a); else links.append(a);
     }
