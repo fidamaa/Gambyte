@@ -298,6 +298,7 @@
     if (e.target.closest('[data-vd-resumo]')) { mostrarAbaLateral('resumo', true); $('side-panel')?.scrollIntoView({ behavior: reduzir ? 'auto' : 'smooth', block: 'start' }); }
   });
   window.addEventListener('gambyte:analise-concluida', () => setTimeout(renderVeredito, 60));
+  window.addEventListener('gambyte:pov', () => { if (!$('veredito')?.hidden) renderVeredito(); });
   window.addEventListener('gambyte:partida', () => { const v = $('veredito'); if (v) { v.hidden = true; v.innerHTML = ''; } });
   // Digitar um lance testa uma variante na posição mostrada (teclado e leitor de tela).
   const fLance = $('lance-digitado'), iLance = $('lance-texto');

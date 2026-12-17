@@ -93,6 +93,54 @@ const InsightsUI = (() => {
     const g = graves(_pov);
     return `${res} com precisão ${faixaPrec(acc[_pov]) || '—'} (${pct(acc[_pov])})${g ? ` e ${qtd(g, 'erro grave', 'erros graves')}` : ', sem erros graves'}.`;
   }
+  /* A partida contada em três frases, por regras (sem IA): onde o jogador
+     estava bem, onde a partida virou e o que custou. O lance da virada é o
+     mesmo do veredito: o que mais perdeu entre gafes, erros e chances
+     perdidas (sem eles, a maior imprecisão). Avaliações do lado do jogador. */
+  function historia(cor) {
+    const ms = _moves.filter(m => m && m.evalAfter != null);
+    if (!ms.length) return '';
+    const doLado = (m, v) => (m.color === cor ? v : -v);
+    const fmt = v => Math.abs(v) >= 29000 ? (v > 0 ? 'mate a favor' : 'mate contra') : (v > 0 ? '+' : v < 0 ? '−' : '') + num(Math.abs(v));
+    const ir = m => `<button type="button" class="rs-ir" data-goto="${m.index}">${esc(InsightsEngine.moveLabel(m))}</button>`;
+    const voce = _pov !== 'both';
+    const quem = voce ? 'Você' : esc(nome(cor));
+    const graves = ms.filter(m => GRAVES.includes(m.classification));
+    const pior = (graves.length ? graves : ms.filter(m => m.classification === 'inaccuracy'))
+      .sort((a, b) => InsightsEngine.moveLoss(b) - InsightsEngine.moveLoss(a))[0];
+    // 1. Onde estava bem: até a posição ficar pior que −1,00 pela primeira vez;
+    //    o melhor momento é um lance do próprio jogador, fora do livro
+    const ruim = ms.find(m => doLado(m, m.evalAfter) < -100);
+    const limite = Math.min(ruim ? ruim.index : 1e9, pior ? pior.index : 1e9);
+    const bem = ms.filter(m => m.index < limite && m.color === cor && !m.isBook && Math.abs(m.evalAfter) < 29000);
+    const top = bem.reduce((t, m) => (!t || doLado(m, m.evalAfter) > doLado(t, t.evalAfter) ? m : t), null);
+    const vTop = top ? doLado(top, top.evalAfter) : null;
+    const ate = ruim ? ` até o lance ${Math.floor(ruim.index / 2) + 1}` : ' a partida toda';
+    const f1 = ruim && ruim.index < 2 ? `${quem} ficou atrás desde o começo.`
+      : vTop != null && vTop >= 40 ? `${quem} esteve bem${ate}: depois de ${ir(top)}, tinha ${InsightsEngine.describeEval(vTop)} (${fmt(vTop)}).`
+      : `${quem} manteve a posição equilibrada${ate}.`;
+    if (!pior) return `${f1} Nenhum lance mudou o rumo da partida.`;
+    // 2. A virada
+    const a = doLado(pior, pior.bestEval ?? pior.evalBefore ?? 0), d = doLado(pior, pior.evalAfter);
+    const ea = InsightsEngine.describeEval(a), ed = InsightsEngine.describeEval(d);
+    const nm = (InsightsEngine.NOMES[pior.classification] || '').toLowerCase();
+    const deQuem = pior.color === cor ? '' : ', do adversário';
+    const lado3 = v => v >= 120 ? 1 : v <= -120 ? -1 : 0;   // melhor, igual ou pior
+    const f2 = ea === ed ? `O lance que mais pesou foi ${ir(pior)} (${nm}${deQuem}), mas a posição continuou ${ed}.`
+      : `${lado3(a) !== lado3(d) ? 'A partida virou em' : 'O lance que mais pesou foi'} ${ir(pior)} (${nm}${deQuem}): de ${ea} para ${ed}.`;
+    // 3. O que custou (do ponto de vista de quem jogou o lance)
+    const ev = pior.evalAfter, cap = pior.immediateCaptureValue || 0;
+    const alvo = pior.color === cor ? '' : ' ao adversário';
+    const melhorTxt = esc(melhor(pior));
+    const f3 = ev <= -29000 ? `Custou caro${alvo}: deixou mate em ${Math.max(1, 30000 - Math.abs(ev))}.`
+      : cap >= 300 ? `Custou${alvo} ${cap >= 900 ? 'a dama' : cap >= 500 ? 'uma torre' : 'uma peça'}, ganha na resposta; o melhor era ${melhorTxt}.`
+      : pior.classification === 'miss' ? `Custou${alvo} ${(pior.bestEval ?? 0) >= 29000 ? 'um mate' : 'uma vantagem decisiva'}: o certo era ${melhorTxt}.`
+      : `Custou${alvo} ${num(InsightsEngine.moveLoss(pior))} de avaliação; o melhor era ${melhorTxt}.`;
+    return [f1, f2, f3].filter(Boolean).join(' ');
+  }
+  // De quem é a história: o lado escolhido; em "Os dois", o mesmo do "Tente de novo"
+  const ladoHistoria = () => _pov !== 'both' ? _pov : (typeof TenteDeNovo !== 'undefined' ? TenteDeNovo.lado() : 'white');
+
   function renderFree() {
     const box = $('ins-free');
     if (!box) return;
@@ -104,7 +152,8 @@ const InsightsUI = (() => {
          ['Gafes', `${gafes('white')} · ${gafes('black')}`, 'brancas · pretas']]
       : [['Sua precisão', pct(acc[_pov]), LADO[_pov]], ['Precisão do adversário', pct(acc[outro]), LADO[outro]],
          ['Suas gafes', String(gafes(_pov)), `adversário: ${gafes(outro)}`]];
-    box.innerHTML = `<section class="rs-como"><h4>${_pov === 'both' ? 'Como foi a partida?' : 'Como foi sua partida?'}</h4><p>${esc(fraseComoFoi(acc))}</p></section>
+    const hist = historia(ladoHistoria());
+    box.innerHTML = `<section class="rs-como"><h4>${_pov === 'both' ? 'Como foi a partida?' : 'Como foi sua partida?'}</h4><p>${esc(fraseComoFoi(acc))}</p>${hist ? `<p class="rs-historia">${hist}</p>` : ''}</section>
       <div class="ins-stats">${tiles.map(t => `<div class="ins-stat"><span class="ins-stat-label">${t[0]}</span><strong>${t[1]}</strong><span class="ins-stat-sub">${esc(t[2])}</span></div>`).join('')}</div>`;
   }
 

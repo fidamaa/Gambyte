@@ -5,8 +5,8 @@
    lance (InsightsEngine.moveInsight) e segue para o próximo.
    Errou: a posição entra na repetição espaçada do Suas posições
    (DNATreino), quando é um dos momentos guardados no DNA.
-   Quem é "você": o nome do DNA (PlayerDNA.meusNomes); sem ele, o lado de
-   baixo do tabuleiro. */
+   Quem é "você": o lado escolhido no Resumo; depois, o nome do DNA
+   (PlayerDNA.meusNomes); sem nenhum, o lado de baixo do tabuleiro. */
 const TenteDeNovo = (() => {
   const GRAVES = ['blunder', 'mistake', 'miss'];
   const norm = s => String(s || '').trim().toLowerCase();
@@ -14,6 +14,11 @@ const TenteDeNovo = (() => {
   let dlg = null, puzzle = null, fila = [], pos = 0, acertos = 0, partida = null;
 
   function lado(p) {
+    p = p || UIController.partida() || {};
+    // o lado escolhido em "Mostrar análise de" (insights-ui.js) vale primeiro
+    let pov = '';
+    try { pov = localStorage.getItem('gambyte_pov') || ''; } catch (e) { /* sem armazenamento */ }
+    if (pov === 'white' || pov === 'black') return pov;
     const h = p.headers || {};
     let nomes = [];
     try { nomes = PlayerDNA.meusNomes().map(norm); } catch (e) { /* sem DNA */ }
@@ -124,5 +129,5 @@ const TenteDeNovo = (() => {
     });
   }
 
-  return { momentos, abrir };
+  return { momentos, abrir, lado };
 })();

@@ -738,3 +738,5 @@ body.em-analise .lances-vazio{display:none}
 .ta .momentos-tente{display:inline-flex; align-items:center; margin-left:10px; min-height:34px; padding:0 12px; border:0; border-radius:9px; background:var(--accent); color:#04140d; font:600 13px 'Outfit',sans-serif; cursor:pointer}
 .ta .momentos-tit{align-items:center}
 .ta .momentos-tit span{margin-left:auto}
+.rs-como .rs-historia{margin-top:8px; font-size:14.5px; line-height:1.6; font-weight:400; color:var(--text2)}
+.rs-historia .rs-ir{font:600 13px/1 'JetBrains Mono',monospace}
