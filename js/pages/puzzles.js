@@ -44,20 +44,22 @@
   let ultimoP = null, pendente = null;   // pendente: puzzle da vez deixado aberto para rever um anterior
 
   /* Puzzle do dia: o mesmo para todo mundo, troca à meia-noite de Brasília.
-     Sai da data (dias desde 1970 em UTC-3): faixa 1400 a 1699 e posição fixa
-     na lista. Fica à parte do puzzle da vez (gambyte_pz_dia {d, contado, fim}). */
+     Sai da data (dias desde 1970 em UTC-3): faixa 2000 a 2399 (mais difícil que os
+     normais: é para parar e pensar) e posição fixa na lista. Fica à parte do
+     puzzle da vez (gambyte_pz_dia {d, id, contado, fim}); outro id no mesmo dia
+     (a faixa mudou) começa do zero, e a sequência do dia já contada fica. */
   const CHAVE_DIA = G.chave('gambyte_pz_dia');
   const hojeBR = () => new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10);
   let dia = false;
-  function lerDia() {
-    try { const a = JSON.parse(localStorage.getItem(CHAVE_DIA) || 'null'); return a && a.d === hojeBR() ? a : {}; } catch (e) { return {}; }
+  function lerDia(id) {
+    try { const a = JSON.parse(localStorage.getItem(CHAVE_DIA) || 'null'); return a && a.d === hojeBR() && a.id === id ? a : {}; } catch (e) { return {}; }
   }
   function gravarDia(extra) {
-    try { localStorage.setItem(CHAVE_DIA, JSON.stringify(Object.assign(lerDia(), extra, { d: hojeBR() }))); } catch (e) { /* sem armazenamento */ }
+    try { localStorage.setItem(CHAVE_DIA, JSON.stringify(Object.assign(lerDia(ultimoP[0]), extra, { d: hojeBR(), id: ultimoP[0] }))); } catch (e) { /* sem armazenamento */ }
   }
   async function puzzleDoDia() {
     const n = Math.floor((Date.now() - 3 * 36e5) / 864e5);
-    const fxs = [14, 15, 16].filter(f => faixas.includes(f));
+    const fxs = [20, 21, 22, 23].filter(f => faixas.includes(f));
     const l = fxs.length ? await carregar(fxs[n % fxs.length]) : [];
     return l.length ? l[(n * 7919) % l.length] : null;
   }
@@ -71,7 +73,7 @@
     const p = await puzzleDoDia();
     if (meu !== pedido) return;
     if (!p) { voltarDoDia(); return; }
-    const g = lerDia();
+    const g = lerDia(p[0]);
     mostrar(p, g.contado, g.fim, true);
   }
   function voltarDoDia() {
