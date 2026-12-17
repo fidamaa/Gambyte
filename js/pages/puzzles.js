@@ -44,7 +44,7 @@
   let ultimoP = null, pendente = null;   // pendente: puzzle da vez deixado aberto para rever um anterior
 
   /* Puzzle do dia: o mesmo para todo mundo, troca à meia-noite de Brasília.
-     Sai da data (dias desde 1970 em UTC-3): faixa 2000 a 2399 (mais difícil que os
+     Sai da data (dias desde 1970 em UTC-3): faixa 1800 a 2199 (mais difícil que os
      normais: é para parar e pensar) e posição fixa na lista. Fica à parte do
      puzzle da vez (gambyte_pz_dia {d, id, contado, fim}); outro id no mesmo dia
      (a faixa mudou) começa do zero, e a sequência do dia já contada fica. */
@@ -59,7 +59,7 @@
   }
   async function puzzleDoDia() {
     const n = Math.floor((Date.now() - 3 * 36e5) / 864e5);
-    const fxs = [20, 21, 22, 23].filter(f => faixas.includes(f));
+    const fxs = [18, 19, 20, 21].filter(f => faixas.includes(f));
     const l = fxs.length ? await carregar(fxs[n % fxs.length]) : [];
     return l.length ? l[(n * 7919) % l.length] : null;
   }
