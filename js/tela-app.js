@@ -39,8 +39,9 @@ window.TelaApp = (function () {
     // Análise (página inicial): js/pages/index-celular.js decide quando abre.
     // painel: aqui a tela rola. O tabuleiro vem primeiro; as abas da análise e
     // as caixas ficam logo abaixo, e os três pontinhos abrem o menu do site.
+    // barra: a busca (usuário ou PGN) logo acima do tabuleiro, só sem partida aberta (css/tela-app.css)
     { quando: () => $('body.an-tabuleiro'), raiz: '.container', titulo: 'Tabuleiro', voltar: () => dispatchEvent(new Event('gambyte:tela-voltar')),
-      fala: ['#progress-container', '#lance-info', '#opening-banner'], tab: '.board-panel-inner', info: ['#fant', '#free-play-bar', '.chart-section'], acoes: ['.nav-controls'],
+      barra: ['#hero'], fala: ['#progress-container', '#lance-info', '#opening-banner'], tab: '.board-panel-inner', info: ['#fant', '#free-play-bar', '.chart-section'], acoes: ['.nav-controls'],
       painel: '.side-panel', resumo: ['.players-row', '.veredito', '.rating-nota'], fecha: '.move-item,[data-ir-lance]',
       folha: [['Digitar um lance', ['#lance-digitado']], ['Motor da análise', ['.hero-rodape']], ['Sala de aula ao vivo', ['#sala-aula']], ['Análises guardadas', ['#history-panel']], SOBRE] },
   ];
@@ -63,7 +64,7 @@ window.TelaApp = (function () {
     caixa = document.createElement('div');
     caixa.className = 'ta';
     const caixas = t.folha.map(([nome, , aberta]) => `<details${aberta ? ' open' : ''}><summary>${nome}</summary><div class="pz-lado ta-cx"></div></details>`).join('');
-    const meio = '<div class="ta-fala"><div></div></div><div class="ta-tab"></div><div class="ta-info"></div>';
+    const meio = (t.barra ? '<div class="ta-barra"></div>' : '') + '<div class="ta-fala"><div></div></div><div class="ta-tab"></div><div class="ta-info"></div>';
     if (t.painel) caixa.classList.add('ta-com-painel');
     if (t.so) caixa.classList.add('ta-so');
     caixa.innerHTML = `<div class="ta-topo"><a class="ta-ic ta-voltar" href="${typeof t.voltar === 'string' ? t.voltar : '#'}">${svg('<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>')}Voltar</a><strong>${t.titulo}</strong><button type="button" class="ta-ic" data-ta="${t.painel ? 'menu' : 'abrir'}" aria-haspopup="dialog" aria-label="${t.painel ? 'Menu do site' : 'Opções'}">${svg('<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>')}</button></div>`
@@ -71,6 +72,7 @@ window.TelaApp = (function () {
         : `${meio}<div class="ta-acoes"></div><dialog class="ta-folha" aria-label="Opções"><div class="ta-folha-topo"><strong>Opções</strong><button type="button" class="ta-ic" data-ta="fechar" aria-label="Fechar">${svg('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>')}</button></div><div class="ta-folha-corpo ta-caixas">${caixas}<button type="button" class="ta-menu" data-ta="menu">Menu do site</button></div></dialog>`);
     const z = c => caixa.querySelector(c);
     raiz.append(caixa);
+    if (t.barra) mover(t.barra, z('.ta-barra'), raiz);
     mover(t.fala, z('.ta-fala>div'), raiz);
     mover([t.tab], z('.ta-tab'), raiz);
     mover(t.info, z('.ta-info'), raiz);

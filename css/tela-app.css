@@ -227,3 +227,15 @@ html.an-entrada #board-wrapper>:not(canvas,.an-abrir,.board-coords-ranks,.board-
 .ta-so .jg-escolhido{min-height:104px;align-items:center}
 .ta-so .jg-escolhido .jg-chip{font-size:20px;padding:3px 10px}
 .ta-so .jg-campo:has(.jg-niveis) .jg-rot{display:block;margin-bottom:8px}
+
+/* Análise no celular: a barra verde (usuário ou PGN) logo acima do tabuleiro;
+   com uma partida aberta ela sai (a seta de voltar leva de novo a ela) */
+.ta-barra{flex:none;padding:2px 10px 8px}
+.ta-barra .hero{margin:0}
+body.em-analise .ta-barra{display:none}
+/* Início no celular: a tela de app fica dentro do .container; a entrada do site
+   (pg-entra, com transform) prenderia a tela fixa nele e a apresentação apareceria
+   por baixo. Aqui só a opacidade. Enquanto monta (js/abertura.js), o menu do site
+   não aparece para depois dar lugar ao topo da tela de app. */
+html.ta-on:not(.montando):not(.pg-saindo) body>.container{animation:ta-entra .2s ease-out}
+@media (max-width:760px) and (orientation:portrait){html.montando body>.info-nav{visibility:hidden}}
