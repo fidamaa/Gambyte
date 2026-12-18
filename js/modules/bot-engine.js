@@ -294,7 +294,7 @@ const BotEngine = (() => {
     const pesos = lista.map(c => Math.exp(-(c.perda - base) / (1 + 2 * k)) * pesoEstilo(estilo, feitio(fen, st, c.uci)));
     let q = Math.random() * pesos.reduce((a, b) => a + b, 0), i = 0;
     while (i < lista.length - 1 && (q -= pesos[i]) > 0) i++;
-    const escolha = { uci: lista[i].uci, melhor, tipo: TIPOS[k], perda: lista[i].perda, primeiro: lista[i] === cands[0] };
+    const escolha = { uci: lista[i].uci, melhor, cp: lista[i].cp, tipo: TIPOS[k], perda: lista[i].perda, primeiro: lista[i] === cands[0] };
     if (escolha.tipo === 'gafe' || p.limite === Infinity) return escolha;
     // Conferência: força total, todos os lances contra o escolhido.
     const [topo, meu] = [
@@ -302,7 +302,7 @@ const BotEngine = (() => {
       linhas(await StockfishManager.analyzePosition(inicio, p.conferir.depth, 1, lances, null, { movetime: p.conferir.movetime, searchMoves: [escolha.uci] }), permitidos)[0]
     ];
     if (!topo || !meu || topo.uci === meu.uci) return escolha;
-    return perda(topo.cp, meu.cp) < p.limite ? escolha : { uci: topo.uci, melhor: topo.cp, tipo: 'melhor', perda: 0 };
+    return perda(topo.cp, meu.cp) < p.limite ? escolha : { uci: topo.uci, melhor: topo.cp, cp: topo.cp, tipo: 'melhor', perda: 0 };
   }
 
   // 2450 em diante: o Stockfish direto.

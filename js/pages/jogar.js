@@ -171,11 +171,21 @@
 
   // ── Falas do bot ──────────────────────────────────────────────
   let falaTimer = null;
+  const falasDitas = new WeakMap();   // jogo -> frases já ditas (não repete)
+  function textoFala(j, evento) {
+    if (!falasDitas.has(j)) falasDitas.set(j, new Set());
+    const t = P.fala(botDe(j), evento, j.estilo, falasDitas.get(j));
+    return t && t.replace('{ab}', nomeAbertura(j));
+  }
+  function nomeAbertura(j) {
+    const a = (abLista || []).find(x => x.id === j.abertura);
+    return a ? a.nome : 'esta abertura';
+  }
   function falar(evento, sempre) {
     if (!jogo) return;
-    // Não fala toda hora: no máximo uma vez a cada 3 lances (o fim e o começo sempre).
-    if (!sempre && jogo.ultimaFala != null && jogo.lances.length - jogo.ultimaFala < 6) return;
-    const t = P.fala(botDe(jogo), evento);
+    // Não fala toda hora: no máximo uma vez a cada 5 lances de cada lado (o fim e o começo sempre).
+    if (!sempre && jogo.ultimaFala != null && jogo.lances.length - jogo.ultimaFala < 10) return;
+    const t = textoFala(jogo, evento);
     if (!t) return;
     jogo.ultimaFala = jogo.lances.length;
     const el = $('jg-fala');
@@ -193,7 +203,9 @@
     return alvo ? alvo.toLowerCase() : '';
   }
   // Depois de cada lance: o bot comenta captura, xeque e quando a partida vira.
-  function comentar(doBot, aval) {
+  // `jogador`: como foi o lance anterior do jogador, visto pelo bot
+  // ('gafe', 'bom' ou null). Só sai depois da resposta do bot.
+  function comentar(doBot, aval, jogador) {
     const i = jogo.lances.length - 1;
     if (i < 0 || jogo.fim) return;
     const pc = tomada(i);
@@ -202,9 +214,12 @@
       jogo.falou = jogo.falou || {};
       if (aval != null && aval >= 300 && !jogo.falou.ganhando) { jogo.falou.ganhando = 1; falar('ganhando', true); return; }
       if (aval != null && aval <= -300 && !jogo.falou.perdendo) { jogo.falou.perdendo = 1; falar('perdendo', true); return; }
-      if (VAL[pc] >= 3 && Math.random() < .7) falar('captura');
+      if (jogador === 'gafe' && Math.random() < .6) falar('gafeJogador');
+      else if (VAL[pc] >= 3 && Math.random() < .7) falar('captura');
       else if (xeque && Math.random() < .5) falar('xeque');
+      else if (jogador === 'bom' && Math.random() < .25) falar('bomLance');
     } else if (VAL[pc] >= 3 && Math.random() < .7) falar('perdePeca');
+    else if (xeque && Math.random() < .4) falar('levaXeque');
   }
 
   function aplicar(uci) {
@@ -268,7 +283,7 @@
     $('jg-res-motivo').textContent = motivoDe(j) + ' · contra ' + nomeBot(j) + ' (' + j.nivel + ')';
     $('jg-res-av').innerHTML = P.avatar(bot, 'jg-av-grande');
     const ev = j.fim.motivo === 'O bot desistiu' ? 'desiste' : r === 'vitoria' ? 'derrota' : r === 'derrota' ? 'vitoria' : 'empate';
-    const fala = P.fala(bot, ev);
+    const fala = textoFala(j, ev);
     $('jg-res-fala').textContent = fala ? '“' + fala + '”' : '';
     $('jg-res-fala').hidden = !fala;
     $('jg-res-voltar').hidden = !j.lances.length;
@@ -343,7 +358,9 @@
     const bot = botDe(jogo);
     const livro = await lanceDeLivro(jogo);
     if (livro) r = { uci: livro, melhor: null, tipo: 'livro' };
-    else try { r = await BotEngine.escolher({ inicio: inicioDe(jogo), lances: jogo.lances.slice(), nivel: jogo.nivel, estilo: BotEngine.ESTILOS[jogo.estilo] || (bot ? bot.estilo : null) }); } catch (e) { console.error('[Bot]', e); }
+    else if (jogo.noLivro) { jogo.noLivro = false; jogo.saiuDoLivro = true; }
+    if (livro) jogo.noLivro = true;
+    if (!livro) try { r = await BotEngine.escolher({ inicio: inicioDe(jogo), lances: jogo.lances.slice(), nivel: jogo.nivel, estilo: BotEngine.ESTILOS[jogo.estilo] || (bot ? bot.estilo : null) }); } catch (e) { console.error('[Bot]', e); }
     if (minha !== vez || !jogo || jogo.fim) return;
     // "Pensar": de 0,5 a 2 s no total (lance único, mais rápido).
     const alvo = r && r.tipo === 'unico' ? 450 : 500 + Math.random() * 1500;
@@ -361,7 +378,14 @@
     if (!jogo || jogo.fim) return;
     desenhar(revendo ? null : [uci.slice(0, 2), uci.slice(2, 4)]);
     atualizar();
-    comentar(true, r ? r.melhor : null);
+    // O lance do jogador, pela conta do bot: quanto a avaliação dele subiu
+    // desde a resposta anterior (cp do lado do bot).
+    const antes = jogo.cpBot, agora = r ? r.melhor : null;
+    const jogador = antes == null || agora == null ? null : agora - antes >= 250 && antes < 600 ? 'gafe' : agora - antes <= 10 ? 'bom' : null;
+    jogo.cpBot = r && r.cp != null ? r.cp : null;
+    if (jogo.saiuDoLivro) { jogo.saiuDoLivro = false; falar('foraDoLivro', true); }
+    else if (livro) falar('livro');
+    else comentar(true, r ? r.melhor : null, jogador);
     executarPre();
   }
 
@@ -370,11 +394,11 @@
   // tools/build.mjs de tools/aberturas.mjs). shortcut: lidas do próprio
   // HTML da página (~25 kB comprimido, só quando o treino é escolhido); se
   // o /jogar passar a usar mais dados delas, gerar um arquivo no build.
-  let aberturas = null;
+  let aberturas = null, abLista = null;   // abLista: a lista já carregada (para as falas)
   function carregarAberturas() {
     if (!aberturas) aberturas = fetch('/aberturas').then(r => r.text()).then(t => {
       const m = t.match(/<script type="application\/json" id="ab-dados">([\s\S]*?)<\/script>/);
-      return m ? JSON.parse(m[1]) : [];
+      return (abLista = m ? JSON.parse(m[1]) : []);
     }).catch(() => { aberturas = null; return []; });
     return aberturas;
   }
@@ -642,7 +666,7 @@
     if (botComeca() && jogo.lances.length - n < 1) n = jogo.lances.length - 1;
     if (n <= 0) return false;
     vez++; pensando = false;
-    pre = null; ver = null;
+    pre = null; ver = null; jogo.cpBot = null;
     const desfeito = jogo.lances[jogo.lances.length - 1];
     jogo.lances.length -= n; jogo.sans.length -= n; jogo.fens.length -= n;
     jogo.voltas++;
