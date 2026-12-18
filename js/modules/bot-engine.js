@@ -52,9 +52,13 @@ const BotEngine = (() => {
     [1200, [42,   36,   18,   3.7,  .3]],
     [1500, [48,   32,   15,   4.5,  .5]],
     // 1500 em diante mais humanos: o 1800 jogava com 98% de precisão e nunca errava (dono, 2026-12-17).
-    // shortcut: valores estimados pela média de precisão de cada categoria, sem a bancada bot contra bot; medir em _prints/calibrar-bot.html
+    // Medido na bancada (_prints/calibrar-bot.html, 2026-12-17): bot contra bot infla o nível
+    // estimado (o 1200, que o dono acha certo, sai +588). Referência: a escada a partir do 1200,
+    // precisão subindo aos poucos (1200 ~87,6 · 1500 ~88,5 · 1800 ~90,5 · 2000 ~92 · 2200 ~93,5).
+    // A palavra final é do dono, jogando.
     [1800, [55,   30,   11,   4,    0]],
     [2000, [63,   27,   7,    3,    0]],
+    [2200, [76,   19,   4,    1,    0]],
     [2400, [78,   17,   4,    1,    0]]
   ];
   const ABERTURA = 5;        // primeiros lances de cada lado: só melhor ou bom, entre os 6 do motor (nada de h5, Ca6)
