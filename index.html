@@ -8,7 +8,7 @@
 <title>Gambyte — Analise suas partidas de xadrez com Stockfish 18</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=38">
+<link rel="stylesheet" href="css/styles.css?v=39">
 <meta name="google-adsense-account" content="ca-pub-7858747311725137"><script src="/js/anuncios.js"></script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7858747311725137" crossorigin="anonymous"></script>
 <!-- Veiculação de anúncios desativada durante a preparação para avaliação. -->
 <link rel="stylesheet" href="site-info.css?v=49"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#07090b"><link rel="apple-touch-icon" href="/apple-touch-icon-v3.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
@@ -276,6 +276,7 @@
         <!-- Análise ao vivo: avaliação, linha prevista e profundidade -->
         <div class="live-bar" id="free-play-bar" title="Linha prevista pelo motor para a posição do tabuleiro">
           <span class="live-eval" id="free-play-eval">0,00</span>
+          <span class="ab-nome" id="live-ab"></span>
           <span class="live-line" id="live-line">Arraste as peças para jogar; o motor responde na hora.</span>
           <span class="live-depth" id="live-depth"></span>
         </div>
@@ -662,6 +663,7 @@
 <!-- Módulos de baixo nível (tabuleiro, PGN, engine) -->
 <script src="js/modules/opening-detector.js"></script>
 <script src="js/modules/abertura-pt.js?v=1"></script>
+<script src="js/modules/abertura-nome.js?v=2"></script>
 <script src="js/modules/board-ui.js?v=8"></script>
 <script src="js/modules/tabuleiro-cores.js?v=6" defer></script>
 <script src="js/modules/arrow-system.js?v=5"></script>
@@ -702,7 +704,7 @@
 
 <!-- Controlador de UI (precisa que o DOM acima já exista) -->
 <script src="js/modules/selos.js?v=6"></script>
-<script src="js/modules/ui-controller.js?v=22"></script>
+<script src="js/modules/ui-controller.js?v=23"></script>
 <script src="js/modules/bot-engine.js?v=11"></script>
 <script src="js/modules/perfis-jogador.js?v=1"></script>
 <script src="js/modules/fantasmas.js?v=8"></script>

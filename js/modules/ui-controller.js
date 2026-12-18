@@ -658,6 +658,7 @@ const UIController = (() => {
 
   // ── Opening banner ──────────────────────────────────────────
   function updateOpeningBanner(moves) {
+    AberturaNome.mostrar(document.getElementById('live-ab'), parsedGameRef && parsedGameRef.startFEN ? [] : moves);
     els.openingBanner.classList.add('visible');
     // nome original da base ECO, para o que fica guardado (DNA, histórico)
     els.openingName.dataset.original = '';
