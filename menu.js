@@ -484,12 +484,14 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
   // Pontinho verde no item Puzzles (barra do PC e abas do celular) enquanto o
   // puzzle do dia não foi feito. Só lê o aparelho: gambyte_pz_dia[:conta] {d, fim} (js/pages/puzzles.js).
   function diaFeito() {
+    const sd = lerSeq().dia;   // feito em qualquer aparelho da conta (sequencia-nuvem.js)
+    if (sd && sd.d === diaBR()) return true;
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
         if (!/^gambyte_pz_dia(:|$)/.test(k)) continue;
         const v = JSON.parse(localStorage.getItem(k) || 'null');
-        if (v && v.fim && v.d === diaBR()) return true;
+        if (v && v.fim && v.d === diaBR()) { if (v.id) marcarDia(v.id); return true; }   // feito antes de ir para a conta: leva agora
       }
     } catch (e) { /* sem armazenamento */ }
     return false;
@@ -500,7 +502,14 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
   }
   addEventListener('gambyte-pz-dia', pintarPonto);
   addEventListener('storage', e => { if (e.key && e.key.startsWith('gambyte_pz_dia')) pintarPonto(); });
-  window.GambyteSeq = { ler: lerSeq, gravar: gravarSeq, marcar: marcarSeq, viva: () => seqViva(lerSeq()), dia: diaBR };
+  // Puzzle do dia feito hoje: vai junto da sequência para a conta, e os outros aparelhos sabem
+  function marcarDia(id) {
+    const s = lerSeq();
+    if (s.dia && s.dia.d === diaBR() && s.dia.id === id) return;
+    s.dia = { d: diaBR(), id };
+    gravarSeq(s);
+  }
+  window.GambyteSeq = { ler: lerSeq, gravar: gravarSeq, marcar: marcarSeq, marcarDia, viva: () => seqViva(lerSeq()), dia: diaBR };
   ['gambyte-puzzles-contou', 'gambyte-aberturas-contou', 'gambyte-treinou'].forEach(ev => addEventListener(ev, marcarSeq));
   addEventListener('storage', e => { if (e.key === SEQ) pintarSeq(); });
   // Estilo do selo aqui mesmo: pronto na primeira pintura, sem mexer na versão do site-info.css.

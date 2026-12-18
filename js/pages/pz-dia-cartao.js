@@ -21,4 +21,12 @@
   }
   tab.innerHTML = h;
   dif.textContent = `Dificuldade ${p[2]} · ${virado ? 'pretas' : 'brancas'} jogam`;
+  // Já feito hoje (neste aparelho ou em outro da conta, ver menu.js): o botão vira "Feito hoje"
+  const bt = dif.nextElementSibling;
+  function feito() {
+    const sd = window.GambyteSeq && GambyteSeq.ler().dia;
+    if (bt && sd && sd.d === GambyteSeq.dia() && sd.id === p[0]) { bt.textContent = 'Feito hoje ✓'; bt.classList.add('feito'); }
+  }
+  feito();
+  addEventListener('gambyte-pz-dia', feito);
 })();

@@ -62,9 +62,10 @@
       cliente = c;
       await enviar();
     } catch (e) { console.warn('[Puzzles na conta]', e && e.message); }
+    dispatchEvent(new Event('gambyte-puzzles-nuvem'));   // puzzles.js espera isto para escolher o 1º puzzle
   }
 
   addEventListener('gambyte-puzzles-contou', () => { clearTimeout(timer); timer = setTimeout(enviar, 1500); });
   addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && timer) enviar(); });
-  setTimeout(sincronizar, 600);
+  sincronizar();   // logado, a página espera o rating da conta antes do 1º puzzle
 })();

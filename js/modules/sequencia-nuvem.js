@@ -16,7 +16,9 @@
   function juntar(local, conta) {
     if (!conta || typeof conta.u !== 'string' || typeof conta.n !== 'number') return local;
     const base = conta.u > local.u || (conta.u === local.u && conta.n > local.n) ? conta : local;
-    return { u: base.u, n: base.n, rec: Math.max(local.rec || 0, conta.rec || 0, base.n) };
+    // puzzle do dia feito: fica o do dia mais recente
+    const dia = [local.dia, conta.dia].filter(x => x && typeof x.d === 'string').sort((a, b) => (a.d < b.d ? 1 : -1))[0];
+    return Object.assign({ u: base.u, n: base.n, rec: Math.max(local.rec || 0, conta.rec || 0, base.n) }, dia ? { dia } : {});
   }
 
   const script = src => new Promise((ok, erro) => {
@@ -54,6 +56,16 @@
       if (data && data.estado) enviado = JSON.stringify(data.estado);
       if (JSON.stringify(novo) !== JSON.stringify(local)) S.gravar(novo);   // gravar avisa 'gambyte-seq', que envia
       else await enviar();
+      // feito hoje em outro aparelho: o estado do puzzle do dia (js/pages/puzzles.js) fica como feito aqui também
+      if (novo.dia && novo.dia.d === S.dia()) {
+        const k = 'gambyte_pz_dia:' + uid;
+        let a = null;
+        try { a = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { /* ok */ }
+        if (!(a && a.fim && a.d === novo.dia.d && a.id === novo.dia.id)) {
+          try { localStorage.setItem(k, JSON.stringify({ d: novo.dia.d, id: novo.dia.id, contado: true, fim: true })); } catch (e) { /* ok */ }
+          dispatchEvent(new Event('gambyte-pz-dia'));   // ponto do menu, abas, faixa e cartão
+        }
+      }
     } catch (e) { console.warn('[Sequência na conta]', e && e.message); }
   })();
   addEventListener('gambyte-seq', enviar);

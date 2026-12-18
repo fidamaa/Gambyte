@@ -56,7 +56,7 @@
   }
   function gravarDia(extra) {
     try { localStorage.setItem(CHAVE_DIA, JSON.stringify(Object.assign(lerDia(ultimoP[0]), extra, { d: hojeBR(), id: ultimoP[0] }))); } catch (e) { /* sem armazenamento */ }
-    if (extra.fim) dispatchEvent(new Event('gambyte-pz-dia'));   // abas e pontinho do menu (menu.js, puzzles-posicoes.js)
+    if (extra.fim) { if (window.GambyteSeq) GambyteSeq.marcarDia(ultimoP[0]); dispatchEvent(new Event('gambyte-pz-dia')); }   // abas e pontinho do menu (menu.js, puzzles-posicoes.js)
   }
   async function puzzleDoDia() {
     const n = Math.floor((Date.now() - 3 * 36e5) / 864e5);
@@ -309,17 +309,23 @@
   }
   // ?tema=garfo (vindo do plano de treino do DNA): já começa no tema
   const temaPedido = new URLSearchParams(location.search).get('tema');
+  // Logado: o 1º puzzle sai do rating da conta (puzzles-nuvem.js), não do 800 de um
+  // aparelho novo. Espera a conta até 2,5 s; a página continua escondida (pz-cedo.js).
+  const esperarConta = () => (G.chave('') ? new Promise(ok => { addEventListener('gambyte-puzzles-nuvem', ok, { once: true }); setTimeout(ok, 2500); }) : Promise.resolve());
   if (new URLSearchParams(location.search).get('dia') === '1') mostrarDia();
-  else if (temaPedido && TEMAS[temaPedido]) {
-    el.tema.value = temaPedido;
-    try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* ok */ }
-    proximo();
-  } else {
-    // F5: volta no puzzle da vez (se ele não terminou); senão, um novo.
+  else esperarConta().then(() => {
+    s = G.lerRating(); placar();
+    if (temaPedido && TEMAS[temaPedido]) {
+      el.tema.value = temaPedido;
+      try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* ok */ }
+      proximo();
+      return;
+    }
+    // F5: volta no puzzle da vez (se ele não terminou); um ainda não contado e longe do rating da conta dá lugar a outro.
     const guardado = lerAtual();
-    if (guardado && !guardado.fim) mostrar(guardado.p, guardado.contado);
+    if (guardado && !guardado.fim && (guardado.contado || Math.abs(guardado.p[3] - s.r) <= 400)) mostrar(guardado.p, guardado.contado);
     else proximo();
-  }
+  });
 
   // Lance digitado (teclado e leitor de tela)
   const fz = document.querySelector('.pz-digitar'), iz = document.getElementById('pz-lance');

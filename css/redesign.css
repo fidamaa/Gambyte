@@ -763,4 +763,5 @@ body.em-analise .lances-vazio{display:none}
 .pzd-desc{font-size:15px;line-height:1.5;color:var(--info-muted,#b3c2bd)}
 .pzd-pe{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:4px;font-size:14px;color:#8a9b95}
 .pzd-pe b{padding:8px 14px;border-radius:10px;background:#3fd69a;color:#05130d;font:600 13.5px/1 'Outfit',sans-serif}
-@media(max-width:600px){.pzd-link{gap:14px;padding:14px}.pzd-tab{width:96px}.pzd-txt strong{font-size:17px}.pzd-desc{display:none}}
+.pzd-pe b.feito{padding:8px 0;background:none;color:#8ff0c4}
+@media(max-width:600px){.pzd-link{gap:12px;padding:11px 12px;border-radius:14px}.pzd-tab{width:72px;border-radius:4px}.pzd-txt{gap:4px}.pzd-kicker{font-size:11px}.pzd-txt strong{font-size:15px}.pzd-desc{display:none}.pzd-pe{gap:4px 12px;margin-top:2px;font-size:12.5px}.pzd-pe b{padding:6px 11px;font-size:12.5px}}
