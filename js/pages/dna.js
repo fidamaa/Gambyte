@@ -100,6 +100,11 @@
     consistencia: ['Manter o mesmo cuidado em todas as partidas, sem pressa no relógio.', '/aprender/gestao-do-tempo', 'Gestão do relógio'],
     seguranca:    ['Antes de cada lance, conferir peças soltas e capturas do adversário.', '/aprender/pecas-indefesas', 'Peças indefesas']
   };
+  // Onde treinar cada nota nos Puzzles (tema e texto do botão); Regularidade não tem tema
+  const TREINO_PZ = {
+    abertura: ['abertura', 'Puzzles de abertura'], meio: ['cravada', 'Puzzles de cravada'], final: ['final', 'Puzzles de finais'],
+    tatica: ['', 'Puzzles de tática'], seguranca: ['pecasolta', 'Puzzles de peça solta']
+  };
   const rotuloEixo = v => v >= 75 ? ['Forte', 'bom'] : v >= 55 ? ['Bom', 'bom'] : v >= 40 ? ['Regular', 'medio'] : ['Precisa melhorar', 'fraco'];
   // Nome de cada parte do jogo numa frase ("Treinar primeiro: ...")
   const NOME_LONGO = { abertura: 'Abertura', meio: 'Meio-jogo', final: 'Finais', tatica: 'Tática', consistencia: 'Regularidade', seguranca: 'Cuidado com as peças' };
@@ -261,7 +266,9 @@
           <span class="ri-l"><i>O que é</i>${esc(e.o || '')}</span>
           <span class="ri-l"><i>Como foi calculado</i>${esc(e.como || '')}</span>
           <span class="ri-l"><i>Você</i>${esc(e.info)}</span>
-          ${comparar ? `<span class="ri-l"><i>Comparação</i>${esc(comparar)}</span>` : ''}`;
+          ${comparar ? `<span class="ri-l"><i>Comparação</i>${esc(comparar)}</span>` : ''}
+          ${PASSO[e.k] ? `<span class="ri-l"><i>Como melhorar</i>${esc(PASSO[e.k][0])}</span>
+          <span class="ri-melhorar"><a href="${PASSO[e.k][1]}">Guia: ${esc(PASSO[e.k][2])}</a>${TREINO_PZ[e.k] ? `<a href="/puzzles${TREINO_PZ[e.k][0] ? '?tema=' + TREINO_PZ[e.k][0] : ''}">${esc(TREINO_PZ[e.k][1])}</a>` : ''}</span>` : ''}`;
         $('dna-radar-info').classList.add('aberta');
       };
       notas.push({ e, mostrar });

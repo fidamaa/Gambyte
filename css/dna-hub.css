@@ -359,3 +359,16 @@ html.nav-recolhida .dna-hub{top:10px}
   .dna-hub.dna-hub{padding:5px; box-shadow:0 -12px 0 0 #07090b, 0 6px 18px rgba(0,0,0,.35)}
   .dna-hub.dna-hub button{font-size:14px; padding:15px 4px; white-space:nowrap}
 }
+
+/* Caixa aberta de "Onde você mais perde": quem abriu quer ler, então o texto cresce (2026-12-18) */
+.dp-grade .dp-sec h4{font-size:17px}
+.dp-grade .dp-obs{font-size:17px}
+.dp-grade .dp-sec>p,.dp-grade .dp-sec ul,.dp-grade .dp-habito,.dp-grade .dp-amostra{font-size:16px; line-height:1.6}
+.dp-grade .dp-subs,.dp-grade .dp-ex p,.dp-grade .dp-mais summary,.dp-grade .dp-leia,.dp-grade .dp-linhas a,.dp-grade .dp-linhas summary{font-size:15.5px}
+.dp-grade .dp-sec .dp-hip,.dp-grade .dp-ex-rot,.dp-grade .dp-ex a,.dp-grade .dp-leg,.dp-grade .dp-linhas em{font-size:14px}
+
+/* Notas de 0 a 100: o "Como melhorar" de cada nota */
+.ri-melhorar{display:flex; flex-wrap:wrap; gap:8px; margin-top:4px}
+.ri-melhorar a{display:inline-flex; align-items:center; min-height:38px; padding:0 14px; border:1px solid rgba(63,214,154,.45); border-radius:10px; color:#8ff0c4; font:500 14px 'Outfit',sans-serif; text-decoration:none}
+.ri-melhorar a:first-child{background:rgba(63,214,154,.12); border-color:#3fd69a}
+.ri-melhorar a:hover{border-color:#3fd69a; color:#e9efed}
