@@ -533,7 +533,9 @@ body[data-site] :is(.hp-atencao,.hp-info){border-left:1px solid #ffffff0f}
   .nav-abas-mais svg{width:22px;height:22px}
   .nav-abas-mais[aria-current="page"]{color:#3fd69a;font-weight:600}
   .nav-abas-mais[aria-current="page"]::before{content:"";position:absolute;top:-6px;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:#3fd69a}
-  html.ta-on .nav-abas-mais[aria-current="page"]::before{top:-3px}
+  /* mesma altura em todas as telas (59px, a das telas de app): senão a barra pula na troca */
+  .nav-abas{padding-top:3px;padding-bottom:calc(3px + env(safe-area-inset-bottom))}
+  .nav-abas a[aria-current="page"]::before,.nav-abas-mais[aria-current="page"]::before{top:-3px}
   .nav-abas-mais:active{background:#ffffff0a}
   .nav-abas-mais:focus-visible{outline:2px solid #8ff0c4;outline-offset:-2px}
   /* a gaveta vira a folha do Mais, que sobe de baixo */
