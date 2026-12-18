@@ -733,7 +733,7 @@
     const b = $('jg-desistir');
     if (!b.classList.contains('confirmar')) {
       b.classList.add('confirmar');
-      b.querySelector('span').textContent = 'Confirmar desistência';
+      b.querySelector('span').textContent = 'Confirmar';
       clearTimeout(desistirTimer);
       desistirTimer = setTimeout(() => { b.classList.remove('confirmar'); b.querySelector('span').textContent = 'Desistir'; }, 3500);
       return;
