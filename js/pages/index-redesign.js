@@ -336,7 +336,8 @@
     // a conferência (22) vem depois da última etapa: fica nela
     const k = lista.findIndex(x => x[0] >= d.depth);
     const atual = d.phase === 1 ? 0 : k < 0 ? lista.length - 1 : k;
-    box.innerHTML = lista.map((x, i) => `<span class="etapa${i < atual ? ' feita' : i === atual ? ' agora' : ''}"${i === atual ? ' aria-current="step"' : ''}><b>${i < atual ? '✓' : i + 1}</b><span>${x[1]}</span></span>`).join('<i aria-hidden="true"></i>');
+    const html = lista.map((x, i) => `<span class="etapa${i < atual ? ' feita' : i === atual ? ' agora' : ''}"${i === atual ? ' aria-current="step"' : ''}><b>${i < atual ? '✓' : i + 1}</b><span>${x[1]}</span></span>`).join('<i aria-hidden="true"></i>');
+    if (box._html !== html) box.innerHTML = box._html = html;   // a cada aviso do motor; quase sempre igual
   });
 
   /* ── Momentos-chave ──────────────────────────────────────────── */
@@ -349,7 +350,7 @@
     const box = $('momentos');
     if (!box) return;
     ultimos = movesData || [];
-    if (!temPartida || !ultimos.some(m => m && m.classification)) { box.hidden = true; box.innerHTML = ''; return; }
+    if (!temPartida || !ultimos.some(m => m && m.classification)) { box.hidden = true; box.innerHTML = box._html = ''; return; }
     const graves = ultimos.filter(m => m && ['blunder', 'mistake', 'miss'].includes(m.classification));
     const bons = ultimos.filter(m => m && ['brilliant', 'great'].includes(m.classification));
     let lista = graves.concat(bons);
@@ -360,10 +361,11 @@
     // celular: o veredito fica no fim do Resumo; o "Tente de novo" aparece aqui também (só com a análise pronta)
     const pa = typeof TenteDeNovo !== 'undefined' && UIController.partida();
     const nTente = pa && pa.movesData ? TenteDeNovo.momentos().length : 0;
-    box.innerHTML = `<div class="momentos-tit"><b>Momentos-chave</b><span>${nErros ? `${nErros} ${nErros === 1 ? 'lance decidiu' : 'lances pesaram'}` : 'sem erros graves'}</span>${nTente ? '<button type="button" class="momentos-tente" data-vd-tente>Tente de novo</button>' : ''}</div>` +
+    const html = `<div class="momentos-tit"><b>Momentos-chave</b><span>${nErros ? `${nErros} ${nErros === 1 ? 'lance decidiu' : 'lances pesaram'}` : 'sem erros graves'}</span>${nTente ? '<button type="button" class="momentos-tente" data-vd-tente>Tente de novo</button>' : ''}</div>` +
       (lista.length
         ? `<div class="momentos-lista" role="list">${lista.map(m => `<button type="button" role="listitem" class="momento${m.index === idx ? ' ativo' : ''}" data-ir-lance="${m.index}" style="--c:${COR[m.classification]}" title="${NOME[m.classification]}: ${rotulo(m)}"><i></i>${rotulo(m)}<small>${NOME[m.classification]}</small></button>`).join('')}</div>`
         : '<p class="momentos-vazio">Nenhum lance grave até aqui.</p>');
+    if (box._html !== html) box.innerHTML = box._html = html;
   }
   $('momentos')?.addEventListener('click', e => {
     if (e.target.closest('[data-vd-tente]')) { TenteDeNovo.abrir(); return; }

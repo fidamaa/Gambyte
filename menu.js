@@ -1,5 +1,15 @@
 // Indicador de carregamento do site (o mesmo do "Preparando a análise"); CSS em site-info.css.
 window.CARREGADOR = '<span class="carregador" aria-hidden="true">' + '<b></b>'.repeat(8) + '<i></i></span>';
+// Animação dentro de <details> fechado não aparece, mas o Chrome segue pedindo um
+// quadro por vsync (medido no celular: ~1/3 da thread durante a análise). Pausa enquanto
+// a caixa está fechada; retoma ao abrir.
+window.pausarFechadas = () => document.querySelectorAll('details:not([open])').forEach(d => d.getAnimations({ subtree: true }).forEach(a => a.pause()));
+document.addEventListener('toggle', e => {
+  const d = e.target;
+  if (d.tagName === 'DETAILS') d.open ? d.getAnimations({ subtree: true }).forEach(a => a.play()) : pausarFechadas();
+}, true);
+let pausa = 0;   // o download do motor avisa a cada 1%: uma vez por quadro basta
+addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimationFrame(() => { pausa = 0; pausarFechadas(); }); });
 
 /* Barra de cima, em todas as páginas.
    - Computador: "Como usar", "Sobre" e "Contato" ficam no menu "Mais".

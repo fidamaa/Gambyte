@@ -164,12 +164,15 @@ const GameDNA = (() => {
       <div class="gd-fita-l gd-w">${linha('white')}</div><div class="gd-fita-eixo"></div><div class="gd-fita-l gd-b">${linha('black')}</div></div>`;
   }
 
+  // Só mexe no DOM se o HTML mudou: durante a análise isto é chamado a cada aviso do motor.
+  function por(box, html) { if (box._html !== html) box.innerHTML = box._html = html; }
+
   function render() {
     const box = $('game-dna');
     if (!box) return;
     const d = calcular(_moves);
     if (!d || (!d.white && !d.black)) {
-      box.innerHTML = `<div class="gd-vazio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M7 3c0 6 10 6 10 12s-10 6-10 6M17 3c0 6-10 6-10 12"/><path d="M8.5 7h7M8.5 17h7M10 12h4"/></svg><p><strong>DNA desta partida</strong>Aparece assim que a análise classifica os lances. Ele descreve só esta partida; o retrato de todas as suas partidas fica em <a href="/dna">Seu DNA</a>.</p></div>`;
+      por(box, `<div class="gd-vazio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M7 3c0 6 10 6 10 12s-10 6-10 6M17 3c0 6-10 6-10 12"/><path d="M8.5 7h7M8.5 17h7M10 12h4"/></svg><p><strong>DNA desta partida</strong>Aparece assim que a análise classifica os lances. Ele descreve só esta partida; o retrato de todas as suas partidas fica em <a href="/dna">Seu DNA</a>.</p></div>`);
       return;
     }
     const foco = _pov === 'both' ? null : _pov;
@@ -201,14 +204,14 @@ const GameDNA = (() => {
     const principais = base.filter(f => PRINCIPAIS.includes(f.k)).sort((a, b) => PRINCIPAIS.indexOf(a.k) - PRINCIPAIS.indexOf(b.k));
     const outras = base.filter(f => !PRINCIPAIS.includes(f.k));
     const abertaOutra = outras.some(f => f.k === _aberta);
-    box.innerHTML = `
+    por(box, `
       <header class="gd-topo"><span class="gd-selo">DNA da partida</span><span class="gd-sub">só esta partida</span></header>
       ${fita(_moves)}
       <div class="gd-lados">${ladoCard('white')}${ladoCard('black')}</div>
       <ul class="gd-facs" aria-label="Características desta partida">${principais.map(linha).join('')}</ul>
       <details class="gd-mais-car"${abertaOutra ? ' open' : ''}><summary>Mais características <small>decisões, estratégia e cada fase</small></summary>
         <ul class="gd-facs">${outras.map(linha).join('')}</ul></details>
-      <p class="gd-pe">Toque numa característica para ver como foi calculada · <a href="/dna">Seu DNA</a> junta várias partidas.</p>`;
+      <p class="gd-pe">Toque numa característica para ver como foi calculada · <a href="/dna">Seu DNA</a> junta várias partidas.</p>`);
   }
 
   let raf = 0;

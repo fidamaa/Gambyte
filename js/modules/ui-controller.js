@@ -693,6 +693,7 @@ const UIController = (() => {
     els.btnAnalyze.textContent = active ? 'Analisando…' : 'Analisar Partida';
     if (active) {
       els.phaseIndicator.classList.remove('hidden');
+      window.pausarFechadas?.();   // no celular ele fica numa caixa recolhida
       els.progressContainer.classList.add('visible');
       analysisStartTime = Date.now();
     } else {
