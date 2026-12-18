@@ -35,6 +35,9 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
     compartilhar: '<path d="M12 3v13"/><path d="m8 7 4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',
     somar: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8"/><path d="M8 12h8"/>',
     pontos: '<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',
+    mais: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+    novidades: '<path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+    voltar: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
     chama: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
   };
   const LOGO = '<svg class="info-logo" viewBox="0 0 64 64" aria-hidden="true"><polygon points="32.00,30.84 42.55,24.75 32.00,18.66 21.45,24.75" fill="#8ff0c4"/><polygon points="19.44,23.59 29.99,17.50 19.44,11.41 8.90,17.50" fill="#8ff0c4"/><polygon points="44.56,23.59 55.10,17.50 44.56,11.41 34.01,17.50" fill="#8ff0c4"/><polygon points="32.00,16.34 42.55,10.25 32.00,4.16 21.45,10.25" fill="#8ff0c4"/><polygon points="31.00,32.58 20.45,26.49 20.45,38.67 31.00,44.76" fill="#3fd69a"/><polygon points="31.00,47.08 20.45,40.99 20.45,53.17 31.00,59.26" fill="#3fd69a"/><polygon points="18.44,25.33 7.89,19.24 7.89,31.42 18.44,37.51" fill="#3fd69a"/><polygon points="18.44,39.83 7.89,33.74 7.89,45.92 18.44,52.01" fill="#3fd69a"/><polygon points="33.00,32.58 43.55,26.49 43.55,38.67 33.00,44.76" fill="#14a372"/><polygon points="33.00,47.08 43.55,40.99 43.55,53.17 33.00,59.26" fill="#14a372"/><polygon points="45.56,25.33 56.11,19.24 56.11,31.42 45.56,37.51" fill="#14a372"/><polygon points="45.56,39.83 56.11,33.74 56.11,45.92 45.56,52.01" fill="#14a372"/></svg>';
@@ -137,17 +140,46 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
     lista.addEventListener('click', () => abrir(false));
   }
 
-  /* ── Celular: gaveta lateral ── */
+  /* ── Celular (até 760 px): topo de app, igual ao das telas do js/tela-app.js ──
+     Esquerda: o logo nas páginas da barra de baixo, Voltar nas outras; no meio
+     o título; à direita o canto de sempre (🔥, Pro, perfil). CSS em site-info.css. */
+  const TITULO = { aberturas: 'Aberturas', 'como-usar': 'Guia de análise', sobre: 'Sobre', contato: 'Contato', novidades: 'Novidades',
+    'gambyte-premium': 'Gambyte Pro', 'gambyte-login': 'Perfil', partidas: 'Banco de partidas', privacidade: 'Privacidade', termos: 'Termos' };
+  function montarTopoApp(nav) {
+    const chave = location.pathname.replace(/\.html$/, '').replace(/^\/+|\/+$/g, '').replace(/(^|\/)index$/, '');
+    const principal = ['', 'puzzles', 'jogar', 'dna', 'aprender'].includes(chave);
+    // páginas que viram tela de app (aula, Puzzles, Aberturas, Jogar): a barra já sai igual ao topo dela
+    const tela = chave !== '' && !!document.querySelector('link[href*="tela-app.css"]');
+    if (tela) nav.classList.add('nav-app-tela');
+    // Jogar abre na escolha da partida, com o título do topo da tela de app (js/tela-app.js)
+    const titulo = chave === 'jogar' ? 'Nova partida' : principal ? PAGINAS.find(x => x.id === atual).aba
+      : TITULO[chave] || (chave.startsWith('aprender/') ? (tela ? document.title.split(/:| [|—–] /)[0] : 'Biblioteca') : document.title.split(/ [|—–] /)[0]);
+    nav.classList.add(principal ? 'nav-app-principal' : 'nav-app-sub');
+    nav.insertAdjacentHTML('afterbegin', `<a class="nav-app-voltar" href="${/^(aprender\/|partidas$)/.test(chave) ? '/aprender/' : '/'}">${svg('voltar')}<span>Voltar</span></a>`);
+    const marca = nav.querySelector('.info-brand');
+    if (marca) marca.insertAdjacentHTML('afterend', `<strong class="nav-app-titulo">${esc(titulo)}</strong>`);
+    // lugar do ⋯ das telas de app: a barra fica igual ao topo delas enquanto elas aparecem
+    nav.insertAdjacentHTML('beforeend', `<span class="nav-app-pontos" aria-hidden="true">${svg('pontos')}</span>`);
+    // Veio de outra página do site: Voltar volta para ela.
+    nav.querySelector('.nav-app-voltar').addEventListener('click', e => {
+      try { if (history.length > 1 && new URL(document.referrer).origin === location.origin) { e.preventDefault(); history.back(); } } catch (er) { /* sem referrer: segue o link */ }
+    });
+  }
+
+  /* ── Celular: gaveta lateral (até 760 px, a folha do "Mais") ── */
   let gaveta, botaoMenu;
   function fecharGaveta() {
     if (!document.documentElement.classList.contains('gaveta-aberta')) return;
     document.documentElement.classList.remove('gaveta-aberta');
-    if (botaoMenu) { botaoMenu.setAttribute('aria-expanded', 'false'); botaoMenu.focus({ preventScroll: true }); }
+    if (botaoMenu) { botaoMenu.setAttribute('aria-expanded', 'false'); (botaoMenu.offsetParent ? botaoMenu : document.querySelector('.nav-abas-mais') || botaoMenu).focus({ preventScroll: true }); }
   }
   function preencherGaveta() {
     const c = lerConta();
     // O Pro tem o cartão próprio no fim da gaveta.
-    const links = PAGINAS.filter(p => p.id !== 'pro').map(p => `<a href="${p.href}"${p.id === atual ? ' aria-current="page"' : ''}>${svg(p.id)}${p.nome}</a>`).join('');
+    const folha = matchMedia('(max-width: 760px)').matches;
+    const lista = folha ? PAGINAS.filter(p => p.mais && p.id !== 'pro') : PAGINAS.filter(p => p.id !== 'pro');
+    if (folha) lista.splice(lista.findIndex(p => p.id === 'como-usar') + 1, 0, { id: 'novidades', href: '/novidades', nome: 'Novidades' });
+    const links = lista.map(p => `<a href="${p.href}"${p.id === atual ? ' aria-current="page"' : ''}>${svg(p.id)}${p.nome}</a>`).join('');
     const pro = c.pro ? '' :
       `<div class="nav-gaveta-pro"><strong>Gambyte Pro</strong><p>Análise profunda, foto do tabuleiro e nenhum anúncio.</p><a class="nav-pro" href="/gambyte-premium">Conhecer o Pro</a></div>`;
     const conta = c.logado
@@ -155,7 +187,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
       : `<a class="nav-gaveta-conta" href="/gambyte-login.html"><span class="perfil-ini nav-ini-vazio">${svg('conta')}</span><span>Entrar<small>ou criar uma conta grátis</small></span></a>`;
     gaveta.querySelector('.nav-gaveta-links').innerHTML = links;
     const app = `<button type="button" class="nav-gaveta-app" data-instalar>${svg('baixar')}<span>Baixar o app<small>Ícone na tela e abre em tela cheia</small></span></button>`;
-    gaveta.querySelector('.nav-gaveta-fim').innerHTML = app + pro + conta;
+    gaveta.querySelector('.nav-gaveta-fim').innerHTML = folha ? conta + pro + app : app + pro + conta;
     semFoto(gaveta, c);
   }
   function montarGaveta(nav) {
@@ -167,7 +199,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
     gaveta.setAttribute('role', 'dialog');
     gaveta.setAttribute('aria-modal', 'true');
     gaveta.setAttribute('aria-label', 'Menu do Gambyte');
-    gaveta.innerHTML = `<div class="nav-gaveta-topo"><a class="info-brand" href="/">${LOGO}<span>Gambyte</span></a><button type="button" class="nav-gaveta-fechar" aria-label="Fechar o menu">${svg('fechar')}</button></div><nav class="nav-gaveta-links" aria-label="Páginas"></nav><div class="nav-gaveta-fim"></div>`;
+    gaveta.innerHTML = `<div class="nav-gaveta-topo"><a class="info-brand" href="/">${LOGO}<span>Gambyte</span></a><strong class="nav-gaveta-tit">Mais</strong><button type="button" class="nav-gaveta-fechar" aria-label="Fechar o menu">${svg('fechar')}</button></div><nav class="nav-gaveta-links" aria-label="Páginas"></nav><div class="nav-gaveta-fim"></div>`;
     document.body.append(fundo, gaveta);
 
     botaoMenu = document.createElement('button');
@@ -199,10 +231,11 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
       }
     });
     matchMedia('(min-width: 901px)').addEventListener('change', m => { if (m.matches) fecharGaveta(); });
-    // Arrastar a gaveta para a direita fecha.
-    let x0 = null;
-    gaveta.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
-    gaveta.addEventListener('touchend', e => { if (x0 != null && e.changedTouches[0].clientX - x0 > 70) fecharGaveta(); x0 = null; }, { passive: true });
+    // Arrastar a gaveta para a direita fecha
+    // (folha do celular: para baixo)
+    let x0 = null, y0 = null;
+    gaveta.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    gaveta.addEventListener('touchend', e => { const t = e.changedTouches[0]; if (x0 != null && (t.clientX - x0 > 70 || (t.clientY - y0 > 70 && !gaveta.scrollTop))) fecharGaveta(); x0 = null; }, { passive: true });
   }
 
   /* ── Celular: abas embaixo ── */
@@ -212,6 +245,9 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
     abas.setAttribute('aria-label', 'Páginas principais');
     abas.innerHTML = PAGINAS.filter(p => p.aba)
       .map(p => `<a href="${p.href}"${p.id === atual ? ' aria-current="page"' : ''}>${svg(p.id)}<span>${p.aba}</span></a>`).join('');
+    const noMais = PAGINAS.some(p => p.mais && p.id === atual) || /^\/(novidades|gambyte-login|privacidade|termos)/.test(location.pathname);
+    abas.insertAdjacentHTML('beforeend', `<button type="button" class="nav-abas-mais" aria-haspopup="dialog" aria-controls="nav-gaveta"${noMais ? ' aria-current="page"' : ''}>${svg('mais')}<span>Mais</span></button>`);
+    abas.lastChild.addEventListener('click', () => botaoMenu.click());
     abas.addEventListener('click', noTopoSeForAqui);
     document.body.appendChild(abas);
     document.body.classList.add('tem-abas');
@@ -441,6 +477,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
     // para a outra na troca (view-transition-name em site-info.css).
     const ativo = links.querySelector(':scope > a[aria-current="page"]') || links.querySelector('.nav-mais.tem-atual .nav-mais-btn');
     if (ativo && !ativo.querySelector('.nav-pilula')) ativo.insertAdjacentHTML('afterbegin', '<span class="nav-pilula" aria-hidden="true"></span>');
+    montarTopoApp(nav);
     montarGaveta(nav);
     montarAbas();
     pintarPonto();
@@ -496,7 +533,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
     const s = lerSeq(), n = atualSeq(s).n, t = `Sequência de ${n} ${n === 1 ? 'dia' : 'dias'} e selos`;
     return `<button type="button" class="nav-seq${s.u === diaBR() ? ' feito' : ''}" title="${t}" aria-label="${t}">${svg('chama')}${n ? `<b>${n}</b>` : ''}</button>`;
   }
-  function pintarSeq() { const a = document.querySelector('.info-nav-side .nav-seq'); if (a) a.outerHTML = seqHTML(); }
+  function pintarSeq() { document.querySelectorAll('.info-nav-side .nav-seq').forEach(a => { a.outerHTML = seqHTML(); }); }
   // Pontinho verde no item Puzzles (barra do PC e abas do celular) enquanto o
   // puzzle do dia não foi feito. Só lê o aparelho: gambyte_pz_dia[:conta] {d, fim} (js/pages/puzzles.js).
   function diaFeito() {
@@ -550,8 +587,10 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
   // vê o próprio perfil; quem não está, "Entrar". Quem não é Pro vê também o
   // cubo neon, desenhado aqui mesmo: como imagem à parte, piscava a cada página.
   function perfil() {
-    const lado = document.querySelector('body > .info-nav > .info-nav-side');
-    if (!lado) return;
+    // a barra e a cópia no topo das telas de app (js/tela-app.js)
+    for (const lado of document.querySelectorAll('body > .info-nav > .info-nav-side, .ta-lado > .info-nav-side')) perfilEm(lado);
+  }
+  function perfilEm(lado) {
     const c = lerConta();
     const pro = `<a class="nav-pro so-logo" href="/gambyte-premium" title="Gambyte Pro">${LOGO_PRO}</a>`;
     if (!c.logado) {

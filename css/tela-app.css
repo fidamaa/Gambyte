@@ -1,6 +1,15 @@
 /* Tela de app no celular (js/tela-app.js): uma tela só, sem rolar. */
 html.ta-on,html.ta-on body{overflow:hidden;overscroll-behavior:none}
-html.ta-on body>.info-nav,html.ta-on body .fb-botao,html.ta-on .app-faixa{display:none!important}
+html.ta-on body .fb-botao,html.ta-on .app-faixa{display:none!important}
+/* o topo da página fica até a tela de app aparecer (é igual ao dela): sem quadro vazio no meio */
+html.ta-on:not(.pz-montando) body:not(.jogar-page:not(.jg-pronto))>.info-nav{animation:ta-nav-sai 0s .2s forwards}
+@keyframes ta-nav-sai{to{visibility:hidden}}
+/* na Análise o topo da tela é outro (Voltar, Tabuleiro): a barra sai direto, como antes */
+@media (min-width:761px),(orientation:landscape){html.ta-on body>.info-nav{display:none!important}}
+html.ta-on body.an-tabuleiro>.info-nav{display:none!important}
+.ta-topo .info-brand{display:flex;align-items:center;padding:0 4px;text-decoration:none}
+.ta-topo .info-brand :is(img,.info-logo){width:30px;height:30px}
+.ta-topo .info-brand span{display:none}
 /* transform na animação de entrada prenderia a tela fixa dentro do main */
 html.ta-on:not(.pz-montando) body:not(.jogar-page:not(.jg-pronto))>main{animation:ta-entra .2s ease-out}
 @keyframes ta-entra{from{opacity:0}}
@@ -12,7 +21,7 @@ html.ta-on{--abas:calc(59px + env(safe-area-inset-bottom));--alt:calc(100dvh - v
 html.ta-on body .nav-abas{z-index:41;padding-top:3px;padding-bottom:calc(3px + env(safe-area-inset-bottom));background:#11151e}
 html.ta-on .nav-abas a[aria-current="page"]::before{top:-3px}
 .ta{position:fixed;inset:0 0 auto;z-index:40;height:var(--alt);display:flex;flex-direction:column;background:var(--info-bg,#07090b);color:#e9efed;font-family:'Outfit',system-ui,sans-serif}
-.ta-topo{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) 48px;gap:8px;align-items:center;min-height:56px;padding:env(safe-area-inset-top) 4px 0 8px}
+.ta-topo{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto 40px;gap:6px;align-items:center;min-height:56px;padding:env(safe-area-inset-top) 4px 0 8px}
 .ta-topo strong{text-align:center;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ta-ic{width:48px;height:48px;display:grid;place-items:center;padding:0;border:0;border-radius:12px;background:none;color:#c8d4cf!important;cursor:pointer}
 .ta-ic svg{width:24px;height:24px}

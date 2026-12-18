@@ -69,7 +69,9 @@ window.TelaApp = (function () {
     const meio = (t.barra ? '<div class="ta-barra"></div>' : '') + '<div class="ta-fala"><div></div></div><div class="ta-tab"></div><div class="ta-info"></div>';
     if (t.painel) caixa.classList.add('ta-com-painel');
     if (t.so) caixa.classList.add('ta-so');
-    caixa.innerHTML = `<div class="ta-topo"><a class="ta-ic ta-voltar" href="${typeof t.voltar === 'string' ? t.voltar : '#'}">${svg('<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>')}Voltar</a><strong>${t.titulo}</strong><button type="button" class="ta-ic" data-ta="${t.painel ? 'menu' : 'abrir'}" aria-haspopup="dialog" aria-label="${t.painel ? 'Menu do site' : 'Opções'}">${svg('<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>')}</button></div>`
+    // telas da barra de baixo: o logo, como no topo das outras páginas (menu.js); nas de dentro, Voltar
+    const marca = t.voltar === '/' && $('body > .info-nav .info-brand');
+    caixa.innerHTML = `<div class="ta-topo">${marca ? marca.outerHTML : `<a class="ta-ic ta-voltar" href="${typeof t.voltar === 'string' ? t.voltar : '#'}">${svg('<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>')}Voltar</a>`}<strong>${t.titulo}</strong><span class="ta-lado"></span><button type="button" class="ta-ic" data-ta="${t.painel ? 'menu' : 'abrir'}" aria-haspopup="dialog" aria-label="${t.painel ? 'Menu do site' : 'Opções'}">${svg('<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>')}</button></div>`
       + (t.painel ? `<div class="ta-rolo"><div class="ta-dobra">${meio}</div><div class="ta-painel"></div><div class="ta-caixas">${caixas}</div></div><div class="ta-acoes"></div>`
         : `${meio}<div class="ta-acoes"></div><dialog class="ta-folha" aria-label="Opções"><div class="ta-folha-topo"><strong>Opções</strong><button type="button" class="ta-ic" data-ta="fechar" aria-label="Fechar">${svg('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>')}</button></div><div class="ta-folha-corpo ta-caixas">${caixas}<button type="button" class="ta-menu" data-ta="menu">Menu do site</button></div></dialog>`);
     const z = c => caixa.querySelector(c);
@@ -77,6 +79,10 @@ window.TelaApp = (function () {
     if (t.barra) mover(t.barra, z('.ta-barra'), raiz);
     mover(t.fala, z('.ta-fala>div'), raiz);
     mover([t.tab], z('.ta-tab'), raiz);
+    // 🔥, Pro e perfil: cópia do canto da barra do site (o menu.js atualiza as duas).
+    // Cópia, não mudança de lugar: a barra segue inteira até a tela aparecer.
+    const lado = $('body > .info-nav > .info-nav-side');
+    if (lado) z('.ta-lado').append(lado.cloneNode(true));
     mover(t.info, z('.ta-info'), raiz);
     mover(t.acoes, z('.ta-acoes'), raiz);
     // fora do .pz-bts, que o puzzles.js troca a cada puzzle
