@@ -135,8 +135,8 @@ const Fantasmas = (() => {
     return e.map(x => x / tot);
   }
 
-  // ── Previsão: 2 ou 3 ramos de 4 lances ──────────────────────────
-  const PLIES = 4, RAMOS = 3, MIN_RAMO = 0.08;
+  // ── Previsão: até 3 ramos de 2 lances ──────────────────────────
+  const RAMOS = 3, MIN_RAMO = 0.08;
   const vez = fen => fen.split(' ')[1];
   const lanceEntre = (antes, depois) => {
     const b = depois.split(' ').slice(0, 4).join(' ');
@@ -163,37 +163,20 @@ const Fantasmas = (() => {
 
   // Raiz: devolve os ramos já com o primeiro lance dele; cada ramo tem
   // .pronto, uma promessa que completa os 4 lances.
-  async function prever(fen, ult, lados, voce, nRamos = RAMOS) {
-    const pre = [];
-    let f = fen, u = ult;
-    if (vez(f) === voce) {
-      const m = await lanceSeu(f, u);
-      if (!m) return [];
-      pre.push(passo(f, m, 'voce'));
-      u = m; f = pre[0].depois;
-    }
-    const lista = await lanceDele(f, u, lados[vez(f)]);
-    if (!lista) return pre.length ? [{ lances: pre, ponto: -1, pronto: Promise.resolve() }] : [];
+  // Cada ramo: o lance provável de quem joga agora e a melhor resposta a ele.
+  async function prever(fen, ult, lados, nRamos = RAMOS) {
+    const lista = await lanceDele(fen, ult, lados[vez(fen)]);
+    if (!lista) return [];
     const escolhidos = lista.filter((x, i) => i === 0 || x.p >= MIN_RAMO).slice(0, nRamos);
     let fila = Promise.resolve();
     return escolhidos.map(x => {
-      const ramo = { lances: pre.concat(passo(f, x.uci, 'ele', x.p)), ponto: pre.length };
+      const ramo = { lances: [passo(fen, x.uci, 'ele', x.p)], ponto: 0 };
       // Um ramo de cada vez, para o primeiro ficar pronto antes.
       ramo.pronto = fila = fila.then(async () => {
-        while (ramo.lances.length < PLIES) {
-          const ul = ramo.lances[ramo.lances.length - 1];
-          const ff = ul.depois;
-          if (!ff || !FreePlay.regras.lancesLegais(ff).length) break;
-          if (vez(ff) === voce) {
-            const m = await lanceSeu(ff, ul.uci);
-            if (!m) break;
-            ramo.lances.push(passo(ff, m, 'voce'));
-          } else {
-            const l = await lanceDele(ff, ul.uci, lados[vez(ff)]);
-            if (!l) break;
-            ramo.lances.push(passo(ff, l[0].uci, 'ele', l[0].p));
-          }
-        }
+        const ff = ramo.lances[0].depois;
+        if (!ff || !FreePlay.regras.lancesLegais(ff).length) return;
+        const m = await lanceSeu(ff, x.uci);
+        if (m) ramo.lances.push(passo(ff, m, 'voce'));
       }).catch(() => {});
       return ramo;
     });
@@ -205,7 +188,7 @@ const Fantasmas = (() => {
   let ligado = false;
   try { ligado = localStorage.getItem(CHAVE) === '1'; } catch (e) { /* ok */ }
   let fenVista = null, token = 0, timer = null, ramos = [], ativo = -1, escolhido = 0, abertos = false;
-  let cv = null, cx = null, raf = 0;
+  let camada = null, anims = [];
 
   // O que se sabe de cada lado: Elo da partida, ou o DNA (se o nome tem partidas suficientes).
   const dnaCache = new Map();
@@ -273,7 +256,8 @@ const Fantasmas = (() => {
       b.className = 'fant-ramo';
       b.dataset.i = i;
       b.setAttribute('aria-pressed', i === escolhido ? 'true' : 'false');
-      b.innerHTML = x ? `<b>${x.san}</b> ${pct(x.p)}` : `<b>${r.lances[0].san}</b>`;
+      const y = r.lances[1];
+      b.innerHTML = `<b>${x.san}</b> ${pct(x.p)}` + (y ? `<span class="fant-resp">→ ${y.san}</span>` : '');
       b.title = 'Linha: ' + r.lances.map(l => l.san).join(' ') + (pro() && i === escolhido ? '. Toque para levar o tabuleiro para esta linha.' : '. Toque para ver.');
       box.appendChild(b);
     });
@@ -292,14 +276,14 @@ const Fantasmas = (() => {
     }
   }
 
-  function escreverQuem(ld, voce, seu) {
+  function escreverQuem(ld, voce) {
     const el = $('fant-quem');
     if (!el) return;
     const ele = ld[voce === 'w' ? 'b' : 'w'];
     const pf = !ele.k ? '' : ele.montando ? ', montando o perfil…' : ele.pf && ele.pf.n ? `, perfil de ${ele.pf.n} ${ele.pf.n === 1 ? 'partida' : 'partidas'}${ele.pf.n < 5 ? ', ainda fraco' : ''}` : ', sem perfil ainda';
     const nivel = `(${ele.informado ? '≈' + Math.round(ele.rating) : 'nível 1500, não informado'}${pf})`;
-    el.textContent = (seu ? `Você: ${seu}, ele responde` : 'Ele responde') + (ele.informado ? ` (≈${Math.round(ele.rating)})` : '');
-    el.title = `Nível do adversário ${nivel}`;
+    el.textContent = 'Lance provável' + (ele.informado ? ` (≈${Math.round(ele.rating)})` : '') + ' e a melhor resposta';
+    el.title = `Nível de quem joga ${nivel}`;
   }
 
   async function recalcular() {
@@ -310,7 +294,7 @@ const Fantasmas = (() => {
     fenVista = fen;
     if (!fen) return;
     if (!FreePlay.regras.lancesLegais(fen).length) { escreverRamos('Fim de jogo.'); return; }
-    const voce = BoardUI.isFlipped() ? 'b' : 'w';
+    const voce = vez(fen) === 'w' ? 'b' : 'w'; // quem responde
     const ld = lados();
     for (const cor of ['w', 'b']) if (ld[cor].k) ld[cor].pf = await PerfisJogador.perfil(ld[cor].k);
     if (tok !== token) return;
@@ -318,17 +302,18 @@ const Fantasmas = (() => {
     // Sem perfil bom: busca as partidas públicas do adversário e refaz a previsão.
     if (ele.k && ele.k.publico && !(ele.pf && ele.pf.n >= 20)) {
       ele.montando = true;
-      PerfisJogador.buscar(ele.k).then(novos => { ele.montando = false; if (tok !== token) return; if (novos) { fenVista = null; agendar(); } else escreverQuem(ld, voce, ramos[0] && ramos[0].ponto === 1 ? ramos[0].lances[0].san : null); });
+      PerfisJogador.buscar(ele.k).then(novos => { ele.montando = false; if (tok !== token) return; if (novos) { fenVista = null; agendar(); } else escreverQuem(ld, voce); });
     }
     escreverQuem(ld, voce);
     escreverRamos('Calculando…');
     let rs;
-    try { rs = await prever(fen, ultimoLance(), ld, voce, pro() ? RAMOS : 1); } catch (e) { rs = []; }
+    try { rs = await prever(fen, ultimoLance(), ld, pro() ? RAMOS : 1); } catch (e) { rs = []; }
     if (tok !== token) return;
     ramos = rs;
     if (!ramos.length) { escreverRamos('Sem previsão para esta posição.'); return; }
-    if (ramos[0].ponto === 1) escreverQuem(ld, voce, ramos[0].lances[0].san);
     escreverRamos();
+    // A resposta chega depois: refaz os botões com ela.
+    ramos.forEach(r => r.pronto.then(() => { if (tok === token) escreverRamos(); }));
     tocar([0], tok);
   }
 
@@ -349,115 +334,74 @@ const Fantasmas = (() => {
   }
 
   // ── Animação no tabuleiro ──────────────────────────────────────
-  const imgs = {};
-  const img = pc => { const s = BoardUI.pieceSrc(pc); if (!imgs[s]) { imgs[s] = new Image(); imgs[s].src = s; } return imgs[s]; };
+  // Cada peça fantasma é uma imagem por cima do tabuleiro que desliza da
+  // casa de origem à de destino (só transform e opacity, leve no celular).
+  // As peças reais ficam onde estão.
   const tabDe = fen => PGNParser.fenToBoard(fen).board;
   const peca = (b, sq) => b[8 - +sq[1]][sq.charCodeAt(0) - 97];
-  const CASAS = []; for (let r = 1; r <= 8; r++) for (let c = 0; c < 8; c++) CASAS.push('abcdefgh'[c] + r);
 
   function preparar() {
     const bc = $('board-canvas');
     if (!bc) return false;
-    if (!cv) {
-      cv = document.createElement('canvas');
-      cv.id = 'fant-canvas';
-      cv.setAttribute('aria-hidden', 'true');
-      cv.style.cssText = 'position:absolute;top:0;left:0;pointer-events:none;';
-      bc.insertAdjacentElement('afterend', cv);
-      cx = cv.getContext('2d');
+    if (!camada) {
+      camada = document.createElement('div');
+      camada.id = 'fant-camada';
+      camada.setAttribute('aria-hidden', 'true');
+      bc.insertAdjacentElement('afterend', camada);
     }
-    if (cv.width !== bc.width || cv.height !== bc.height) { cv.width = bc.width; cv.height = bc.height; }
-    cv.style.width = bc.style.width; cv.style.height = bc.style.height;
-    cv.style.left = bc.offsetLeft + 'px'; cv.style.top = bc.offsetTop + 'px';
+    const st = camada.style;
+    st.left = bc.offsetLeft + 'px'; st.top = bc.offsetTop + 'px';
+    st.width = bc.offsetWidth + 'px'; st.height = bc.offsetHeight + 'px';
     return true;
   }
 
-  function limpar() { if (cx) cx.clearRect(0, 0, cv.width, cv.height); }
-  function parar() { cancelAnimationFrame(raf); raf = 0; limpar(); marcar(-1); }
-  function marcar(i) {
-    ativo = i;
+  function limpar() { anims.forEach(a => a.cancel()); anims = []; if (camada) camada.textContent = ''; }
+  function parar() { limpar(); marcar(-1); }
+  function marcar(i) { ativo = i; }
+
+  // Posição da casa em % do tamanho da peça (a imagem ocupa 1/8 do tabuleiro).
+  const pos = sq => { const { x, y } = BoardUI.sqToXY(sq), s = BoardUI.sqSize(); return `translate(${Math.round(x / s) * 100}%,${Math.round(y / s) * 100}%)`; };
+
+  // As peças que um lance move: a que anda e, no roque, a torre.
+  function movimentos(l) {
+    const b = tabDe(l.antes), de = l.uci.slice(0, 2), para = l.uci.slice(2, 4), pc = peca(b, de);
+    const ms = [{ de, para, pc: peca(tabDe(l.depois), para) || pc }];
+    if ((pc === 'k' || pc === 'K') && Math.abs(de.charCodeAt(0) - para.charCodeAt(0)) === 2) {
+      const curto = para[0] === 'g', r = para[1];
+      ms.push({ de: (curto ? 'h' : 'a') + r, para: (curto ? 'f' : 'd') + r, pc: peca(b, (curto ? 'h' : 'a') + r) });
+    }
+    return ms;
   }
 
-  // Desenha a posição prevista por cima da real: as peças reais ficam onde
-  // estão, e cada peça que a linha move aparece como uma cópia translúcida.
-  function quadro(b0, bk, voando, t, alpha, feitos) {
-    const sq = BoardUI.sqSize(), k = cv.width / (sq * 8);
-    cx.setTransform(k, 0, 0, k, 0, 0);
-    cx.clearRect(0, 0, sq * 8, sq * 8);
-    cx.globalAlpha = alpha;
-    const pad = sq * 0.04;
-    for (const s of CASAS) {
-      const a = peca(b0, s), b = voando && s === voando.de ? null : peca(bk, s);
-      if (a === b) continue;
-      const { x, y } = BoardUI.sqToXY(s);
-      if (b) {
-        cx.globalAlpha = alpha * 0.52;
-        cx.drawImage(img(b), x + pad, y + pad, sq - pad * 2, sq - pad * 2);
-        cx.globalAlpha = alpha;
-      }
-    }
-    // Número de cada lance já feito, no canto da casa de destino.
-    cx.font = `600 ${Math.round(sq * 0.22)}px Outfit, sans-serif`;
-    cx.textBaseline = 'top';
-    feitos.forEach((l, i) => {
-      const { x, y } = BoardUI.sqToXY(l.uci.slice(2, 4));
-      cx.fillStyle = l.quem === 'voce' ? '#3fd69a' : '#e9eef0';
-      cx.fillText(String(i + 1), x + sq * 0.07, y + sq * 0.05);
-    });
-    if (voando) {
-      const e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-      const p0 = BoardUI.sqToXY(voando.de), p1 = BoardUI.sqToXY(voando.para);
-      cx.globalAlpha = alpha * 0.52;
-      cx.drawImage(img(voando.pc), p0.x + (p1.x - p0.x) * e + pad, p0.y + (p1.y - p0.y) * e + pad, sq - pad * 2, sq - pad * 2);
-    }
-    cx.globalAlpha = 1;
-  }
+  const MOVE = 900, PAUSA = 450;
+  const espera = ms => new Promise(r => setTimeout(r, ms));
 
-  const MOVE = 520, PAUSA = 380, FIM = 1300, SOME = 350;
-
-  // Toca os ramos em sequência (cada um com os seus lances).
+  // Joga o ramo: primeiro anda a peça dele, depois a da resposta; as duas
+  // ficam paradas no destino até a posição mudar ou o ramo ser trocado.
   async function tocar(lista, tok) {
     parar();
     if (!preparar()) return;
-    const fen = fenVista;
-    const b0 = tabDe(fen);
-    for (const i of lista) {
-      const r = ramos[i];
-      if (!r) continue;
-      await r.pronto;
+    const fen = fenVista, i = lista[0], r = ramos[i];
+    if (!r) return;
+    await r.pronto;
+    if (tok !== token || UIController.fenAtual() !== fen) return;
+    marcar(i);
+    for (const l of r.lances) {
+      for (const m of movimentos(l)) {
+        const im = document.createElement('img');
+        im.src = BoardUI.pieceSrc(m.pc);
+        im.alt = '';
+        im.className = 'fant-peca' + (l.quem === 'voce' ? ' fant-sua' : '');
+        im.style.transform = pos(m.para);
+        camada.appendChild(im);
+        anims.push(im.animate([
+          { transform: pos(m.de), opacity: 0 },
+          { transform: pos(m.de), opacity: 0.6, offset: 0.2 },
+          { transform: pos(m.para), opacity: 0.6 }
+        ], { duration: MOVE, easing: 'ease-in-out', fill: 'forwards' }));
+      }
+      await espera(MOVE + PAUSA);
       if (tok !== token) return;
-      marcar(i);
-      const ls = r.lances;
-      const tabs = [b0].concat(ls.map(l => tabDe(l.depois)));
-      const total = ls.length * (MOVE + PAUSA) + FIM + SOME;
-      const ok = await new Promise(fim => {
-        const t0 = performance.now();
-        const bc = $('board-canvas');
-        const frame = agora => {
-          if (tok !== token) { fim(false); return; }
-          // Nunca desenhar a previsão por cima de outra posição.
-          if (UIController.fenAtual() !== fen) { limpar(); fim(false); agendar(); return; }
-          // O tabuleiro mudou de tamanho (girar o celular, janela): acompanha.
-          if (cv.width !== bc.width || cv.style.width !== bc.style.width) preparar();
-          const dt = agora - t0;
-          if (dt >= total) { limpar(); fim(true); return; }
-          const passoN = Math.floor(dt / (MOVE + PAUSA));
-          if (passoN >= ls.length) {
-            const alpha = dt > total - SOME ? Math.max(0, (total - dt) / SOME) : 1;
-            quadro(b0, tabs[ls.length], null, 0, alpha, ls);
-          } else {
-            const dentro = dt - passoN * (MOVE + PAUSA);
-            const l = ls[passoN];
-            if (dentro < MOVE) {
-              const de = l.uci.slice(0, 2);
-              quadro(b0, tabs[passoN], { de, para: l.uci.slice(2, 4), pc: peca(tabs[passoN], de) }, dentro / MOVE, 1, ls.slice(0, passoN));
-            } else quadro(b0, tabs[passoN + 1], null, 0, 1, ls.slice(0, passoN + 1));
-          }
-          raf = requestAnimationFrame(frame);
-        };
-        raf = requestAnimationFrame(frame);
-      });
-      if (!ok) return;
     }
     marcar(-1);
   }
@@ -507,6 +451,8 @@ const Fantasmas = (() => {
         return r;
       };
     }
+    // O tabuleiro muda de tamanho (girar o celular, janela): a camada acompanha.
+    addEventListener('resize', () => { if (camada) preparar(); });
     // Entrou (ou saiu) do Pro: a previsão refaz com os ramos do plano.
     let eraPro = pro();
     if (typeof AuthSystem !== 'undefined' && AuthSystem.onChange) AuthSystem.onChange(() => { if (pro() !== eraPro) { eraPro = pro(); if (ligado) { fenVista = null; agendar(); } } });

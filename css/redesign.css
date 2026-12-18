@@ -710,6 +710,10 @@ body.em-analise .lances-vazio{display:none}
 .fant-ramo b{margin-right:5px; font:600 13px/1 'JetBrains Mono',monospace; color:#e9fff6}
 .fant-ramo:hover,.fant-ramo[aria-pressed="true"]{border-color:rgba(63,214,154,.55); color:#e9fff6}
 .fant-msg{font-size:13px; color:var(--text3)}
+#fant-camada{position:absolute; pointer-events:none; overflow:hidden}
+.fant-peca{position:absolute; left:0; top:0; width:12.5%; height:12.5%; padding:.5%; box-sizing:border-box; opacity:0; will-change:transform,opacity}
+.fant-sua{filter:drop-shadow(0 0 3px rgba(63,214,154,.95))}
+.fant-resp{margin-left:6px; font:500 13px/1 'JetBrains Mono',monospace; color:#3fd69a}
 .fant-outros{min-height:34px; padding:0 8px; border:0; background:transparent; color:var(--text3); font:500 13px/1 'Outfit',sans-serif; cursor:pointer}
 .fant-outros:hover{color:#e9fff6}
 .fant-nota{margin:0; font-size:12px; line-height:1.45; color:var(--text3)}
