@@ -453,9 +453,11 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
 
   /* Sequência de dias de treino: puzzle do dia, puzzles, Suas posições ou
      aberturas contam o dia. No aparelho em gambyte_sequencia {u: último dia
-     'AAAA-MM-DD', n, rec}; com conta, também no Supabase
+     'AAAA-MM-DD', n, rec, esc: escudos}; com conta, também no Supabase
      (js/modules/sequencia-nuvem.js). O dia vira à meia-noite de Brasília
-     (UTC-3, sem horário de verão). Na barra: chama + dias, que leva ao puzzle do dia. */
+     (UTC-3, sem horário de verão). A cada 7 dias seguidos vem 1 escudo (até 2),
+     gasto sozinho num dia pulado. Na barra: chama + dias, que abre o painel
+     dos selos (js/modules/sequencia-selos.js). */
   const SEQ = 'gambyte_sequencia';
   const diaBR = (t = Date.now()) => new Date(t - 3 * 36e5).toISOString().slice(0, 10);
   function lerSeq() {
@@ -463,7 +465,18 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
     try { s = JSON.parse(localStorage.getItem(SEQ) || 'null'); } catch (e) { /* sem armazenamento */ }
     return s && typeof s.n === 'number' && typeof s.u === 'string' ? s : { u: '', n: 0, rec: 0 };
   }
-  const seqViva = s => (s.u === diaBR() || s.u === diaBR(Date.now() - 864e5) ? s.n : 0);
+  // A sequência hoje: cada dia pulado desde o último treino gasta um escudo; faltou escudo, zera.
+  function atualSeq(s = lerSeq()) {
+    const pulou = s.u ? Math.max(0, Math.round((Date.parse(diaBR()) - Date.parse(s.u)) / 864e5) - 1) : 0;
+    return !s.u || pulou > (s.esc || 0) ? { n: 0, esc: 0 } : { n: s.n, esc: (s.esc || 0) - pulou };
+  }
+  function selos(f) {
+    if (window.SeloSeq) { f(window.SeloSeq); return; }
+    let sc = document.querySelector('script[src*="sequencia-selos.js"]');
+    if (!sc) { sc = document.createElement('script'); sc.src = '/js/modules/sequencia-selos.js?v=1'; document.head.appendChild(sc); }
+    sc.addEventListener('load', () => f(window.SeloSeq));
+  }
+  document.addEventListener('click', e => { if (e.target.closest('.nav-seq')) selos(m => m.abrir()); });
   function gravarSeq(s) {
     try { localStorage.setItem(SEQ, JSON.stringify(s)); } catch (e) { /* sem armazenamento */ }
     pintarSeq();
@@ -472,13 +485,16 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
   function marcarSeq() {
     const s = lerSeq(), hoje = diaBR();
     if (s.u === hoje) return;
-    s.n = s.u === diaBR(Date.now() - 864e5) ? s.n + 1 : 1;
-    s.u = hoje; s.rec = Math.max(s.rec || 0, s.n);
+    const a = atualSeq(s), antes = s.rec || 0;
+    s.n = a.n + 1;
+    s.esc = s.n % 7 === 0 ? Math.min(2, a.esc + 1) : a.esc;
+    s.u = hoje; s.rec = Math.max(antes, s.n);
     gravarSeq(s);
+    if (s.rec > antes) selos(m => m.ganhou(antes, s.rec));
   }
   function seqHTML() {
-    const s = lerSeq(), n = seqViva(s), dias = `${n} ${n === 1 ? 'dia' : 'dias'}`;
-    return `<a class="nav-seq${s.u === diaBR() ? ' feito' : ''}" href="/puzzles?dia=1" title="${n ? `${n === 1 ? '1 dia de treino' : dias + ' seguidos de treino'} · ` : ''}Puzzle do dia" aria-label="Puzzle do dia${n ? `. Sequência de ${dias}` : ''}">${svg('chama')}${n ? `<b>${n}</b>` : ''}</a>`;
+    const s = lerSeq(), n = atualSeq(s).n, t = `Sequência de ${n} ${n === 1 ? 'dia' : 'dias'} e selos`;
+    return `<button type="button" class="nav-seq${s.u === diaBR() ? ' feito' : ''}" title="${t}" aria-label="${t}">${svg('chama')}${n ? `<b>${n}</b>` : ''}</button>`;
   }
   function pintarSeq() { const a = document.querySelector('.info-nav-side .nav-seq'); if (a) a.outerHTML = seqHTML(); }
   // Pontinho verde no item Puzzles (barra do PC e abas do celular) enquanto o
@@ -509,14 +525,14 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
     s.dia = { d: diaBR(), id };
     gravarSeq(s);
   }
-  window.GambyteSeq = { ler: lerSeq, gravar: gravarSeq, marcar: marcarSeq, marcarDia, viva: () => seqViva(lerSeq()), dia: diaBR };
+  window.GambyteSeq = { ler: lerSeq, gravar: gravarSeq, marcar: marcarSeq, marcarDia, viva: () => atualSeq().n, escudos: () => atualSeq().esc, dia: diaBR };
   ['gambyte-puzzles-contou', 'gambyte-aberturas-contou', 'gambyte-treinou'].forEach(ev => addEventListener(ev, marcarSeq));
   addEventListener('storage', e => { if (e.key === SEQ) pintarSeq(); });
   // Estilo do selo aqui mesmo: pronto na primeira pintura, sem mexer na versão do site-info.css.
   if (!document.getElementById('nav-seq-css')) {
     const st = document.createElement('style');
     st.id = 'nav-seq-css';
-    st.textContent = '.nav-seq{display:inline-flex;align-items:center;gap:4px;min-height:38px;padding:0 9px;border-radius:10px;color:#7d8a86!important;font:600 14px/1 Outfit,system-ui,sans-serif;text-decoration:none!important;transition:color .18s}'
+    st.textContent = '.nav-seq{border:0;background:none;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:38px;padding:0 9px;border-radius:10px;color:#7d8a86!important;font:600 14px/1 Outfit,system-ui,sans-serif;text-decoration:none!important;transition:color .18s}'
       + '.nav-seq svg{width:18px;height:18px}.nav-seq.feito{color:#3fd69a!important}.nav-seq.feito svg{fill:#3fd69a33}.nav-seq:hover{color:#8ff0c4!important}'
       + '.nav-seq:focus-visible{outline:2px solid #8ff0c4;outline-offset:3px}@media(max-width:900px){.nav-seq{min-height:40px;padding:0 6px}}'
       // !important: a barra já usa o ::after dos links (o traço do item atual)
@@ -527,7 +543,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
   // Com conta: a sequência também vai para a conta, depois que a página está pronta.
   function carregarSeqNuvem() {
     if (!lerConta().logado || document.querySelector('script[src^="/js/modules/sequencia-nuvem.js"]')) return;
-    const sc = document.createElement('script'); sc.src = '/js/modules/sequencia-nuvem.js?v=1'; sc.defer = true; document.head.appendChild(sc);
+    const sc = document.createElement('script'); sc.src = '/js/modules/sequencia-nuvem.js?v=2'; sc.defer = true; document.head.appendChild(sc);
   }
 
   // Perfil no canto do cabeçalho, igual em todas as páginas: quem está logado

@@ -18,7 +18,7 @@
     const base = conta.u > local.u || (conta.u === local.u && conta.n > local.n) ? conta : local;
     // puzzle do dia feito: fica o do dia mais recente
     const dia = [local.dia, conta.dia].filter(x => x && typeof x.d === 'string').sort((a, b) => (a.d < b.d ? 1 : -1))[0];
-    return Object.assign({ u: base.u, n: base.n, rec: Math.max(local.rec || 0, conta.rec || 0, base.n) }, dia ? { dia } : {});
+    return Object.assign({ u: base.u, n: base.n, rec: Math.max(local.rec || 0, conta.rec || 0, base.n), esc: base.esc || 0 }, dia ? { dia } : {});
   }
 
   const script = src => new Promise((ok, erro) => {
