@@ -241,3 +241,9 @@ body.em-analise .ta-barra{display:none}
    não aparece para depois dar lugar ao topo da tela de app. */
 html.ta-on:not(.montando):not(.pg-saindo) body>.container{animation:ta-entra .2s ease-out}
 @media (max-width:760px) and (orientation:portrait){html.montando body>.info-nav{visibility:hidden}}
+
+/* Puzzles, Aberturas e Jogar: o rodapé só aparece dentro do ⋯. Fora dele
+   (antes da tela montar, ou no fade de saída da página) ele piscava. */
+@media (max-width:760px) and (orientation:portrait){
+  body:is(.pzp-page,.jogar-page) .info-footer:not(.ta .info-footer){display:none}
+}
