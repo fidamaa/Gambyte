@@ -276,6 +276,36 @@
     el.tema.dispatchEvent(new Event('change'));
     raiz.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
+  // Tema e Foco em botões: cada select de .pzt-sel ganha uma fileira de chips.
+  // O select continua lá (escondido) e é quem manda: o chip só muda o valor e avisa.
+  function chips(sel) {
+    if (sel.dataset.chips) return;
+    sel.dataset.chips = '1';
+    sel.classList.add('pzt-oculto');
+    sel.tabIndex = -1;
+    const nome = (sel.closest('.pzt-sel').querySelector('span') || {}).textContent || 'Tema';
+    const g = document.createElement('div');
+    g.className = 'pzt-chips';
+    g.setAttribute('role', 'group');
+    g.setAttribute('aria-label', nome);
+    g.innerHTML = [...sel.options].map(o => `<button type="button" data-v="${o.value}">${o.value ? o.textContent : 'Todos'}</button>`).join('');
+    const marcar = () => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === sel.value)));
+    g.addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b || b.dataset.v === sel.value) return;
+      sel.value = b.dataset.v;
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+      marcar();
+    });
+    sel.addEventListener('change', marcar);
+    sel.after(g);
+    marcar();
+  }
+  document.querySelectorAll('.pzt-sel select').forEach(chips);
+  // o Foco de Suas posições é montado depois (puzzles-posicoes.js)
+  new MutationObserver(() => document.querySelectorAll('.pzt-sel select:not([data-chips])').forEach(chips))
+    .observe(document.querySelector('.pzp') || document.body, { childList: true, subtree: true });
+
   // Trocar o tema não pula o puzzle da vez: vale a partir do próximo.
   el.tema.addEventListener('change', () => {
     if (dia) { document.querySelector('.pzp-modos [data-modo="puzzles"]')?.click(); return; }
