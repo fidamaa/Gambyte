@@ -511,6 +511,11 @@ body::before{display:none}
 .pay-section-title,.form-label{font-size:12.5px}
 .cmp-cab{font-size:14px}
 .hero-logo-pro{display:block;width:132px;height:132px;margin:0 auto 18px;filter:drop-shadow(0 10px 28px rgba(63,214,154,.25))}
+.hero-destaques{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:820px;margin:0 auto 26px;padding:0;text-align:left;animation:fadeInDown .5s ease .18s both}
+.hero-destaques li{padding:14px 16px;border:1px solid rgba(63,214,154,.28);border-radius:var(--radius-lg);background:rgba(12,16,19,.82);font-size:13.5px;line-height:1.5;color:var(--text2)}
+.hero-destaques strong{display:block;margin-bottom:4px;font-size:15px;color:var(--gold)}
+@media (max-width:700px){.hero-destaques{grid-template-columns:1fr;gap:8px}.hero-destaques li{padding:12px 14px}}
+@media (prefers-reduced-motion:reduce){.hero-destaques{animation:none}}
 </style>
 <link rel="stylesheet" href="site-info.css?v=49"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#07090b"><link rel="apple-touch-icon" href="/apple-touch-icon-v3.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
 
@@ -527,7 +532,12 @@ body::before{display:none}
   <div class="hero">
     <img class="hero-logo-pro" src="/logo-pro.svg?v=3" alt="Logo do Gambyte Pro" width="132" height="132">
     <h1 class="hero-title">Estude suas partidas<br>mais a fundo</h1>
-    <p class="hero-sub">A análise grátis continua completa. O Pro vai mais fundo, explica cada lance e tira os anúncios.</p>
+    <p class="hero-sub">Tudo do grátis, sem anúncios, e mais:</p>
+    <ul class="hero-destaques">
+      <li><strong>Peças fantasmas</strong>Até 3 lances prováveis do adversário jogados no tabuleiro, com a chance de cada um.</li>
+      <li><strong>Plano do DNA completo</strong>Todos os seus erros que mais custam, com exemplos das suas partidas e exercícios que voltam até fixar.</li>
+      <li><strong>Comentário em cada lance</strong>Quanto o lance custou, o que o motor jogaria e onde a partida virou.</li>
+    </ul>
     <div class="hero-preco"><strong>R$ 9,90</strong> por mês no cartão · cancele quando quiser</div>
     <button class="btn-plan premium-cta hero-cta" id="btn-subscribe" data-action="assinar">Assinar o Pro</button>
   </div>
@@ -537,15 +547,17 @@ body::before{display:none}
     <h2 class="section-title" id="t-comparar">Grátis ou Pro</h2>
     <div class="comparar" role="table" aria-label="Comparação entre o plano grátis e o Pro">
       <div class="cmp-linha cmp-cab" role="row"><span role="columnheader"></span><span role="columnheader">Grátis<small>R$ 0</small></span><span role="columnheader" class="cmp-pro">Pro<small>R$ 9,90/mês</small></span></div>
+      <div class="cmp-linha" role="row"><span role="rowheader">Peças fantasmas</span><span role="cell">1 caminho</span><span role="cell" class="cmp-sim">Até 3 caminhos</span></div>
+      <div class="cmp-linha" role="row"><span role="rowheader">Plano de treino do DNA</span><span role="cell">Só o 1º ponto</span><span role="cell" class="cmp-sim">Completo</span></div>
+      <div class="cmp-linha" role="row"><span role="rowheader">Comentário em cada lance e insights</span><span role="cell" class="cmp-nao">Não</span><span role="cell" class="cmp-sim">Sim</span></div>
+      <div class="cmp-linha" role="row"><span role="rowheader">Precisão por fase da partida</span><span role="cell" class="cmp-nao">Não</span><span role="cell" class="cmp-sim">Sim</span></div>
       <div class="cmp-linha" role="row"><span role="rowheader">Profundidade da análise</span><span role="cell">16</span><span role="cell">22</span></div>
       <div class="cmp-linha" role="row"><span role="rowheader">Motor ao vivo no tabuleiro</span><span role="cell">18</span><span role="cell">22</span></div>
-      <div class="cmp-linha" role="row"><span role="rowheader">Precisão, rating e classificação dos lances</span><span role="cell" class="cmp-sim">Sim</span><span role="cell" class="cmp-sim">Sim</span></div>
       <div class="cmp-linha" role="row"><span role="rowheader">Foto do tabuleiro (beta)</span><span role="cell">1 por dia, com conta</span><span role="cell">À vontade</span></div>
-      <div class="cmp-linha" role="row"><span role="rowheader">Insights e comentário em cada lance</span><span role="cell" class="cmp-nao">Não</span><span role="cell" class="cmp-sim">Sim</span></div>
-      <div class="cmp-linha" role="row"><span role="rowheader">Precisão por fase e o seu lado da partida</span><span role="cell" class="cmp-nao">Não</span><span role="cell" class="cmp-sim">Sim</span></div>
-      <div class="cmp-linha" role="row"><span role="rowheader">Plano de treino do DNA completo</span><span role="cell" class="cmp-nao">Só o 1º ponto</span><span role="cell" class="cmp-sim">Sim</span></div>
-      <div class="cmp-linha" role="row"><span role="rowheader">Peças fantasmas: os próximos lances prováveis</span><span role="cell">O mais provável</span><span role="cell" class="cmp-sim">3 caminhos</span></div>
+      <div class="cmp-linha" role="row"><span role="rowheader">Suas posições para treinar</span><span role="cell">3 por dia</span><span role="cell">10 por dia</span></div>
+      <div class="cmp-linha" role="row"><span role="rowheader">Reabrir análises do histórico</span><span role="cell" class="cmp-nao">Não</span><span role="cell" class="cmp-sim">Sim</span></div>
       <div class="cmp-linha" role="row"><span role="rowheader">PGN anotado e relatório de estudo</span><span role="cell" class="cmp-nao">Não</span><span role="cell" class="cmp-sim">Sim</span></div>
+      <div class="cmp-linha" role="row"><span role="rowheader">Precisão, rating e classificação dos lances</span><span role="cell" class="cmp-sim">Sim</span><span role="cell" class="cmp-sim">Sim</span></div>
       <div class="cmp-linha" role="row"><span role="rowheader">Anúncios</span><span role="cell">Sim</span><span role="cell">Não</span></div>
       <div class="cmp-linha cmp-rodape" role="row"><span role="cell"></span><span role="cell"><a class="cmp-gratis" href="/">Usar grátis</a></span><span role="cell"><button class="btn-plan premium-cta" data-action="assinar">Assinar</button></span></div>
     </div>
@@ -556,28 +568,24 @@ body::before{display:none}
     <h2 class="section-title" id="t-recursos">O que o Pro acrescenta</h2>
     <div class="features-grid">
       <div class="feature-card">
-        <h3 class="feature-title">Análise Profunda</h3>
-        <p class="feature-desc">Três passagens, nas profundidades 14, 18 e 22. Os lances cuja avaliação ainda muda vão até 22, onde aparecem táticas mais longas.</p>
-      </div>
-      <div class="feature-card">
-        <h3 class="feature-title">Foto do tabuleiro</h3>
-        <p class="feature-desc">Fotografe um tabuleiro ou envie um print do Chess.com, do Lichess ou de um livro. A leitura é feita no seu aparelho, e você confere as peças antes de analisar.</p>
-      </div>
-      <div class="feature-card">
-        <h3 class="feature-title">Insights e lance a lance</h3>
-        <p class="feature-desc">O momento em que a partida virou, o maior erro com a alternativa do motor e um comentário em cada lance, com a avaliação antes e depois.</p>
-      </div>
-      <div class="feature-card">
-        <h3 class="feature-title">Só o seu lado</h3>
-        <p class="feature-desc">Escolha brancas ou pretas e veja só a sua precisão, separada em abertura, meio-jogo e final, e o que treinar.</p>
+        <h3 class="feature-title">Peças fantasmas</h3>
+        <p class="feature-desc">Peças translúcidas jogam no tabuleiro os próximos lances: a resposta mais provável do adversário, pelo nível e pelo jeito de jogar dele, e o seu melhor lance. O Pro mostra até 3 caminhos, com a chance de cada um, e leva o tabuleiro para a linha escolhida. Sem o Pro, o caminho mais provável.</p>
       </div>
       <div class="feature-card">
         <h3 class="feature-title">Plano de treino do DNA</h3>
         <p class="feature-desc">Confere cada erro das suas partidas no tabuleiro, mostra os tipos de erro que mais custam com exemplos das suas partidas e transforma as posições em que você errou em exercícios que voltam até fixar. Sem o Pro, o ponto nº 1 e 3 posições por dia.</p>
       </div>
       <div class="feature-card">
-        <h3 class="feature-title">Peças fantasmas</h3>
-        <p class="feature-desc">Peças translúcidas jogam no tabuleiro os próximos lances: a resposta mais provável do adversário, pelo nível e pelo jeito de jogar dele, e o seu melhor lance. O Pro mostra os 3 caminhos com a chance de cada um e leva o tabuleiro para a linha escolhida. Sem o Pro, o caminho mais provável.</p>
+        <h3 class="feature-title">Comentário e insights</h3>
+        <p class="feature-desc">O momento em que a partida virou, o maior erro com a alternativa do motor, um comentário em cada lance e a precisão separada em abertura, meio-jogo e final.</p>
+      </div>
+      <div class="feature-card">
+        <h3 class="feature-title">Análise Profunda</h3>
+        <p class="feature-desc">Três passagens, nas profundidades 14, 18 e 22. Os lances cuja avaliação ainda muda vão até 22, onde aparecem táticas mais longas.</p>
+      </div>
+      <div class="feature-card">
+        <h3 class="feature-title">Foto do tabuleiro</h3>
+        <p class="feature-desc">Fotografe um tabuleiro ou envie um print do Chess.com, do Lichess ou de um livro. A leitura é feita no seu aparelho, e você confere as peças antes de analisar.</p>
       </div>
       <div class="feature-card">
         <h3 class="feature-title">PGN anotado e relatório</h3>

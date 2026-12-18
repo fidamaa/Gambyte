@@ -744,6 +744,10 @@ body.em-analise .lances-vazio{display:none}
 .ta .momentos-tit span{margin-left:auto}
 .rs-como .rs-historia{margin-top:8px; font-size:14.5px; line-height:1.6; font-weight:400; color:var(--text2)}
 .rs-historia .rs-ir{font:600 13px/1 'JetBrains Mono',monospace}
+.rs-prof{margin:12px 0 0; font-size:13px; line-height:1.5; color:var(--text3, #7a8a86)}
+.rs-prof a{color:var(--accent, #3fd69a)}
+.dp-ex-pro{grid-column:1/-1; margin:8px 0 0; font-size:13px; line-height:1.5; color:var(--text3, #7a8a86)}
+.dp-ex-pro a{color:var(--accent, #3fd69a)}
 
 /* Página inicial: cartão "Puzzle do dia" (js/pages/pz-dia-cartao.js põe as peças) */
 .pzd-card{padding:0!important;border:0!important}

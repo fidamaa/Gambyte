@@ -70,6 +70,7 @@ const InsightsUI = (() => {
   function updatePremiumGates() {
     const pro = AuthSystem.isPremium();
     ['premium-global-wrap', 'premium-move-wrap', 'premium-dna-wrap'].forEach(id => $(id)?.classList.toggle('locked', !pro));
+    if (_moves && _moves.length) renderFree();   // tira (ou põe) o aviso da profundidade 16
   }
 
   /* ── Resumo: parte gratuita ───────────────────────────────────── */
@@ -154,7 +155,7 @@ const InsightsUI = (() => {
          ['Suas gafes', String(gafes(_pov)), `adversário: ${gafes(outro)}`]];
     const hist = historia(ladoHistoria());
     box.innerHTML = `<section class="rs-como"><h4>${_pov === 'both' ? 'Como foi a partida?' : 'Como foi sua partida?'}</h4><p>${esc(fraseComoFoi(acc))}</p>${hist ? `<p class="rs-historia">${hist}</p>` : ''}</section>
-      <div class="ins-stats">${tiles.map(t => `<div class="ins-stat"><span class="ins-stat-label">${t[0]}</span><strong>${t[1]}</strong><span class="ins-stat-sub">${esc(t[2])}</span></div>`).join('')}</div>`;
+      <div class="ins-stats">${tiles.map(t => `<div class="ins-stat"><span class="ins-stat-label">${t[0]}</span><strong>${t[1]}</strong><span class="ins-stat-sub">${esc(t[2])}</span></div>`).join('')}</div>${AuthSystem.isPremium() ? '' : '<p class="rs-prof">Analisada na profundidade 16. No <a href="/gambyte-premium">Gambyte Pro</a>, os lances difíceis vão até a 22.</p>'}`;
   }
 
   /* ── Resumo: parte Pro ────────────────────────────────────────── */

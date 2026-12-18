@@ -71,7 +71,7 @@ const DNAPlano = (() => {
     return `<li class="dp-v${sel ? ' aberta' : ''}${i === 0 ? ' dp-prio' : ''}${foco && foco.k === v.k ? ' foco' : ''}">
       <button type="button" class="dp-v-cab" data-vaz="${v.k}" aria-expanded="${sel}" aria-controls="dp-det-${v.k}">
         <span class="dp-n">${i + 1}</span>
-        <span class="dp-v-nome"><b>${esc(v.nome)}</b><small>${dec(v.porPartida)} por partida · em ${v.jogos} de ${pf.n} partidas ${tendTxt(v)}</small></span>
+        <span class="dp-v-nome"><b>${esc(v.nome)}${exemplo() && i > 0 ? ' <span class="tab-pro" role="img" aria-label="Pro" title="Do Gambyte Pro"></span>' : ''}</b><small>${dec(v.porPartida)} por partida · em ${v.jogos} de ${pf.n} partidas ${tendTxt(v)}</small></span>
         ${i === 0 ? '<em class="dp-prio-rot">Principal problema</em>' : ''}
         <span class="dp-v-parte" title="Parte da chance de vitória que você deixou escapar nessas partidas que veio deste erro"><i style="width:${Math.max(4, Math.round(v.parte / pf.vazamentos[0].parte * 100))}%"></i><em>${pctTxt(v.parte)}</em></span>
       </button>
@@ -189,7 +189,7 @@ const DNAPlano = (() => {
     if (!ps.length) { box.hidden = true; return; }
     box.hidden = false;
     const topo = `<header class="dp-topo"><h2>Onde você mais perde</h2>
-      <p>Cada erro das suas partidas foi conferido no tabuleiro: o que aconteceu, em que fase e com quanto tempo no relógio. Aqui estão os que mais custam, em ordem, cada um com o caminho para corrigir.</p></header>`;
+      <p>Cada erro das suas partidas foi conferido no tabuleiro: o que aconteceu, em que fase e com quanto tempo no relógio. Aqui estão os que mais custam, em ordem, cada um com o caminho para corrigir.</p></header>${exemplo() ? '<p class="dp-ex-pro">No exemplo, tudo aberto. Na sua conta grátis, o ponto nº 1 fica aberto; os marcados com <span class="tab-pro" role="img" aria-label="Pro"></span> são do <a href="/gambyte-premium">Gambyte Pro</a>.</p>' : ''}`;
     if (pf.n < MIN) {
       const f = MIN - pf.n;
       box.innerHTML = `${topo}<p class="dp-falta">O plano aparece com ${MIN} partidas analisadas com o diagnóstico novo. ${f === 1 ? 'Falta 1' : 'Faltam ' + f}.${typeof DNASync !== 'undefined' ? ' As suas partidas mais recentes das contas vinculadas são reanalisadas sozinhas.' : ''}</p>`;
