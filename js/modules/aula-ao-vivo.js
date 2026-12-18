@@ -1,7 +1,7 @@
 /* ==============================================================
    MODULE: aula-ao-vivo.js
    Sala de aula ao vivo no próprio analisador: quem ensina abre a sala
-   (com conta) e tudo o que o tabuleiro desenha vai para quem assiste em
+   (com o Pro; quem assiste não precisa de conta) e tudo o que o tabuleiro desenha vai para quem assiste em
    /aula, na hora: lances (com a animação), a peça selecionada e as casas
    para onde ela anda, setas, casas marcadas, o lado do tabuleiro e, se
    quem ensina ligar, a avaliação, a seta do melhor lance e o selo de cada
@@ -132,11 +132,31 @@
     const topo = 88;   // o topo flutuante volta ao rolar para cima (mesma folga do painel lateral)
     scrollBy({ top: alvo.getBoundingClientRect().top - topo, behavior: 'smooth' });
   }
+  // Espera o plano da conta carregar (no F5 ele chega depois da sessão).
+  function ehPro() {
+    if (typeof AuthSystem === 'undefined') return Promise.resolve(false);
+    return new Promise(ok => {
+      let feito = false, sair = null;
+      const ver = s => {
+        if (feito || !AuthSystem.isReady() || (s && !s.planoConhecido)) return;
+        feito = true; ok(AuthSystem.isPremium()); setTimeout(() => sair && sair());
+      };
+      sair = AuthSystem.onChange(ver);
+      if (feito) sair();
+    });
+  }
   async function abrir(rolar) {
     let s = null;
     try { s = (await supabaseClient.auth.getSession()).data.session; } catch (e) { /* sem sessão */ }
     if (!s) { $('av-precisa-conta').hidden = false; return; }
     if (canal) { irParaSala(rolar); return; }
+    // Dar aula é do Pro; assistir continua grátis e sem conta.
+    if (!(await ehPro())) {
+      $('av-precisa-pro').hidden = false;
+      try { localStorage.removeItem(ABERTA); } catch (e) { /* sem armazenamento */ }
+      return;
+    }
+    $('av-precisa-pro').hidden = true;
     codigo = s.user.id.slice(0, 8);
     let cache = null;
     try { cache = JSON.parse(localStorage.getItem('gambyte_perfil') || 'null'); } catch (e) { /* sem armazenamento */ }
