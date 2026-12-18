@@ -108,13 +108,13 @@
     contexto();
     pf = DNATreino.perfil(partidas(), exemplo ? { descartados: foraEx } : undefined);
     if (pf.n < MIN) {
-      vazio(`<p>Aqui, os lances em que você errou nas suas partidas viram exercício. Eles saem do plano de treino do <a href="/dna">seu DNA</a>, que aparece com ${MIN} partidas analisadas${pf.n ? ` (agora são ${pf.n})` : ''}.</p><p><a class="btn-ap btn-ap-solid" href="/dna">Abrir o seu DNA</a> <button type="button" class="btn-ap" data-modo="puzzles">Ir para os puzzles</button></p>`);
+      vazio(`<p>Aqui, os lances em que você errou nas suas partidas viram exercício. Eles saem do plano de treino do <a href="/dna">seu DNA</a>, que aparece com ${MIN} partidas analisadas${pf.n ? ` (agora são ${pf.n})` : ''}.</p><p><a class="btn-ap btn-ap-solid" href="/">Analisar uma partida</a> <a class="btn-ap" href="/dna">Abrir o seu DNA</a></p>`);
       return;
     }
     proxima();
   }
 
-  function contar(id, acertou) { if (exemplo) feitosEx.add(id); else { DNATreino.responder(id, acertou); dispatchEvent(new Event('gambyte-treinou')); } }   // treinou: conta o dia na sequência (menu.js)
+  function contar(id, acertou) { if (exemplo) feitosEx.add(id); else { DNATreino.responder(id, acertou); dispatchEvent(new Event('gambyte-treinou')); rotulos(); } }   // treinou: conta o dia na sequência (menu.js)
 
   function proxima() {
     if (puzzle && puzzle.parar) puzzle.parar();
@@ -125,7 +125,7 @@
       ${prog ? `<p class="pp-nota">${prog}</p>` : ''}
       <p class="pp-nota">Acertou de primeira, a posição volta em 1, 3, 7 e 21 dias; errou, volta amanhã. <a href="${linkDNA}">Ver o plano no DNA</a></p>`;
     if (!h.total) {
-      vazio(`<p>Ainda não há posições para treinar: elas surgem dos erros em que havia um lance claramente melhor. Cada partida nova analisada pode trazer posições.</p><p><button type="button" class="btn-ap btn-ap-solid" data-modo="puzzles">Ir para os puzzles</button></p>`);
+      vazio(`<p>Ainda não há posições para treinar: elas surgem dos erros em que havia um lance claramente melhor. Cada partida nova analisada pode trazer posições.</p><p><a class="btn-ap btn-ap-solid" href="/">Analisar uma partida</a> <button type="button" class="btn-ap" data-modo="puzzles">Ir para os puzzles</button></p>`);
       return;
     }
     if (!h.lista.length) {
@@ -234,16 +234,10 @@
 
   modo(q.get('posicoes') === '1' ? 'posicoes' : q.get('dia') === '1' ? 'dia' : 'puzzles', false);
 
-  // Aviso nos puzzles: há posições das suas partidas para refazer hoje.
-  // Uma vez por dia (fechou ou abriu, só volta amanhã); depois da página pronta.
-  const AVISO = 'gambyte_pp_aviso_v1', dia = new Date().toDateString();
-  function aviso() {
-    if (exemplo || !palco.isConnected || !box.hidden || typeof DNATreino === 'undefined' || typeof PlayerDNA === 'undefined') return;
-    try { if (localStorage.getItem(AVISO) === dia) return; } catch (e) { return; }
-    let n = 0, total = 0;
-    try { contexto(); pf = DNATreino.perfil(partidas()); if (pf.n < MIN) return; const h = hoje(); n = h.lista.length; total = h.total; } catch (e) { return; }
-    if (!n) return;
-    if (!document.getElementById('ppa-css')) document.head.insertAdjacentHTML('beforeend', `<style id="ppa-css">
+  // Estilo da faixa compacta (.ppa): o aviso de posições e a faixa do puzzle do dia
+  function cssPpa() {
+    if (document.getElementById('ppa-css')) return;
+    document.head.insertAdjacentHTML('beforeend', `<style id="ppa-css">
 .ppa,body.info-page[data-site]>.ppa{position:fixed;right:20px;bottom:16px;z-index:1200;display:flex;align-items:center;gap:14px;width:min(440px,calc(100% - 24px));padding:12px 12px 12px 14px;border:1px solid rgba(63,214,154,.28);border-radius:14px;background:#0d1412;box-shadow:0 14px 40px rgba(0,0,0,.55);font-family:'Outfit',system-ui,sans-serif;animation:ppa-entra .35s cubic-bezier(.2,.8,.2,1)}
 @keyframes ppa-entra{from{opacity:0;transform:translateY(12px)}}
 .ppa-n{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:11px;background:rgba(63,214,154,.12);color:#8ff0c4;font:600 18px/1 'JetBrains Mono',monospace}
@@ -257,7 +251,75 @@
 .ppa button:focus-visible{outline:2px solid #8ff0c4;outline-offset:2px}
 @media(max-width:700px){.ppa,body.info-page[data-site]>.ppa{left:12px;right:12px;width:auto;bottom:calc(84px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){.ppa{animation:none}}
+.ppa.pzd-faixa,body.info-page[data-site]>.ppa.pzd-faixa{position:static;width:auto;max-width:none;margin:0 0 12px;box-shadow:none;animation:none}
+@media(max-width:760px){body.info-page[data-site]>.ppa.pzd-faixa{position:fixed;left:12px;right:12px;top:calc(64px + env(safe-area-inset-top));bottom:auto;margin:0;box-shadow:0 14px 40px rgba(0,0,0,.55)}}
 </style>`);
+  }
+
+  /* Abas com informação: "Do dia · 1862" (ponto verde até fazer, ✓ depois) e
+     "Suas posições · 12" (as de hoje). Montadas antes de a página aparecer
+     (pz-cedo.js esconde até o 1º puzzle): o F5 não troca texto nem a largura.
+     O puzzle do dia vem de js/data/pz-dia.js (o mesmo que puzzles.js escolhe). */
+  const hojeBR = () => new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10);
+  function pzDia() { const P = window.PZ_DIA; return P ? P.d[Math.floor((Date.now() - 3 * 36e5) / 864e5) - P.ini] || null : null; }
+  function diaFeito(id) {
+    try { const a = JSON.parse(localStorage.getItem(G.chave('gambyte_pz_dia')) || 'null'); return !!(a && a.fim && a.d === hojeBR() && a.id === id); } catch (e) { return false; }
+  }
+  function nPosicoes() {
+    if (exemplo || typeof DNATreino === 'undefined' || typeof PlayerDNA === 'undefined') return 0;
+    try { contexto(); pf = DNATreino.perfil(partidas()); return pf.n < MIN ? 0 : hoje().lista.length; } catch (e) { return 0; }
+  }
+  document.head.insertAdjacentHTML('beforeend', '<style>.pzm-n{font-variant-numeric:tabular-nums;color:#8a9b95}.pzp-modos button[aria-pressed="true"] .pzm-n{color:#b9c8c3}'
+    + '.pzm-st{display:inline-block;width:10px;margin-left:5px;font-size:11px;font-style:normal;color:#8a9b95;text-align:center}'
+    + '.pzm-st:not(.feito)::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#3fd69a;vertical-align:2px}</style>');
+  function rotulos() {
+    const bd = document.querySelector('.pzp-modos [data-modo="dia"]'), bp = document.querySelector('.pzp-modos [data-modo="posicoes"]');
+    const p = pzDia();
+    if (bd && p) {
+      const f = diaFeito(p[0]);
+      bd.innerHTML = `Do dia<span class="pzm-n"> · ${p[2]}</span><i class="pzm-st${f ? ' feito' : ''}" aria-hidden="true">${f ? '✓' : ''}</i>`;
+      bd.title = `Puzzle do dia, dificuldade ${p[2]}: ${f ? 'feito hoje' : 'ainda não feito hoje'}`;
+    }
+    if (bp) {
+      const n = nPosicoes();
+      bp.innerHTML = `Suas posições${n ? `<span class="pzm-n"> · ${n}</span>` : ''}`;
+      bp.title = n ? `${n === 1 ? '1 posição' : n + ' posições'} das suas partidas para refazer hoje` : '';
+    }
+  }
+  rotulos();
+
+  // Faixa da primeira visita, acima do tabuleiro (no celular, fixa no alto,
+  // por cima da tela de app). Uma vez só: fechou, resolveu ou já fez, não volta.
+  const FAIXA = 'gambyte_pzd_faixa_v1';
+  function marcarFaixa() { try { localStorage.setItem(FAIXA, '1'); } catch (e) { /* ok */ } document.querySelector('.pzd-faixa')?.remove(); }
+  function faixa() {
+    const p = pzDia();
+    try { if (localStorage.getItem(FAIXA)) return; } catch (e) { return; }
+    if (!p || exemplo || q.get('posicoes') === '1') return;
+    if (q.get('dia') === '1' || diaFeito(p[0])) { marcarFaixa(); return; }
+    cssPpa();
+    const c = document.createElement('div');
+    c.className = 'ppa pzd-faixa'; c.setAttribute('role', 'region'); c.setAttribute('aria-label', 'Puzzle do dia');
+    c.innerHTML = `<span class="ppa-n" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+      <p class="ppa-txt" style="margin:0"><b>Puzzle do dia</b><small>Todo mundo resolve o mesmo · ${p[2]}</small></p>
+      <button type="button" class="ppa-ir" data-modo="dia">Resolver</button>
+      <button type="button" class="ppa-x" aria-label="Fechar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>`;
+    c.addEventListener('click', e => { if (e.target.closest('.ppa-x,[data-modo]')) marcarFaixa(); });
+    if (matchMedia('(max-width: 760px)').matches) document.body.append(c); else palco.prepend(c);
+  }
+  faixa();
+  addEventListener('gambyte-pz-dia', () => { rotulos(); if (document.querySelector('.pzd-faixa')) marcarFaixa(); });
+
+  // Aviso nos puzzles: há posições das suas partidas para refazer hoje.
+  // Uma vez por dia (fechou ou abriu, só volta amanhã); depois da página pronta.
+  const AVISO = 'gambyte_pp_aviso_v1', dia = new Date().toDateString();
+  function aviso() {
+    if (exemplo || !palco.isConnected || !box.hidden || document.querySelector('.pzd-faixa') || typeof DNATreino === 'undefined' || typeof PlayerDNA === 'undefined') return;
+    try { if (localStorage.getItem(AVISO) === dia) return; } catch (e) { return; }
+    let n = 0, total = 0;
+    try { contexto(); pf = DNATreino.perfil(partidas()); if (pf.n < MIN) return; const h = hoje(); n = h.lista.length; total = h.total; } catch (e) { return; }
+    if (!n) return;
+    cssPpa();
     const c = document.createElement('div');
     c.className = 'ppa'; c.setAttribute('role', 'dialog'); c.setAttribute('aria-labelledby', 'pp-aviso-tit');
     c.innerHTML = `<span class="ppa-n" aria-hidden="true">${n}</span>

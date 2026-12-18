@@ -443,6 +443,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
     if (ativo && !ativo.querySelector('.nav-pilula')) ativo.insertAdjacentHTML('afterbegin', '<span class="nav-pilula" aria-hidden="true"></span>');
     montarGaveta(nav);
     montarAbas();
+    pintarPonto();
     rolagem(nav);
   }
 
@@ -480,6 +481,25 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
     return `<a class="nav-seq${s.u === diaBR() ? ' feito' : ''}" href="/puzzles?dia=1" title="${n ? `${n === 1 ? '1 dia de treino' : dias + ' seguidos de treino'} · ` : ''}Puzzle do dia" aria-label="Puzzle do dia${n ? `. Sequência de ${dias}` : ''}">${svg('chama')}${n ? `<b>${n}</b>` : ''}</a>`;
   }
   function pintarSeq() { const a = document.querySelector('.info-nav-side .nav-seq'); if (a) a.outerHTML = seqHTML(); }
+  // Pontinho verde no item Puzzles (barra do PC e abas do celular) enquanto o
+  // puzzle do dia não foi feito. Só lê o aparelho: gambyte_pz_dia[:conta] {d, fim} (js/pages/puzzles.js).
+  function diaFeito() {
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!/^gambyte_pz_dia(:|$)/.test(k)) continue;
+        const v = JSON.parse(localStorage.getItem(k) || 'null');
+        if (v && v.fim && v.d === diaBR()) return true;
+      }
+    } catch (e) { /* sem armazenamento */ }
+    return false;
+  }
+  function pintarPonto() {
+    const novo = !diaFeito();
+    document.querySelectorAll('.info-links > a[href$="puzzles"], .nav-abas > a[href$="puzzles"]').forEach(a => a.classList.toggle('pz-novo', novo));
+  }
+  addEventListener('gambyte-pz-dia', pintarPonto);
+  addEventListener('storage', e => { if (e.key && e.key.startsWith('gambyte_pz_dia')) pintarPonto(); });
   window.GambyteSeq = { ler: lerSeq, gravar: gravarSeq, marcar: marcarSeq, viva: () => seqViva(lerSeq()), dia: diaBR };
   ['gambyte-puzzles-contou', 'gambyte-aberturas-contou', 'gambyte-treinou'].forEach(ev => addEventListener(ev, marcarSeq));
   addEventListener('storage', e => { if (e.key === SEQ) pintarSeq(); });
@@ -489,7 +509,10 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
     st.id = 'nav-seq-css';
     st.textContent = '.nav-seq{display:inline-flex;align-items:center;gap:4px;min-height:38px;padding:0 9px;border-radius:10px;color:#7d8a86!important;font:600 14px/1 Outfit,system-ui,sans-serif;text-decoration:none!important;transition:color .18s}'
       + '.nav-seq svg{width:18px;height:18px}.nav-seq.feito{color:#3fd69a!important}.nav-seq.feito svg{fill:#3fd69a33}.nav-seq:hover{color:#8ff0c4!important}'
-      + '.nav-seq:focus-visible{outline:2px solid #8ff0c4;outline-offset:3px}@media(max-width:900px){.nav-seq{min-height:40px;padding:0 6px}}';
+      + '.nav-seq:focus-visible{outline:2px solid #8ff0c4;outline-offset:3px}@media(max-width:900px){.nav-seq{min-height:40px;padding:0 6px}}'
+      // !important: a barra já usa o ::after dos links (o traço do item atual)
+      + '.info-links>a.pz-novo,.nav-abas>a.pz-novo{position:relative}.info-links>a.pz-novo::after,.nav-abas>a.pz-novo::after{content:""!important;display:block!important;position:absolute!important;width:6px!important;height:6px!important;border-radius:50%!important;background:#3fd69a!important;opacity:1!important;transform:none!important;bottom:auto!important;pointer-events:none}'
+      + '.info-links>a.pz-novo::after{top:7px!important;right:5px!important;left:auto!important}.nav-abas>a.pz-novo::after{top:5px!important;left:calc(50% + 14px)!important;right:auto!important}';
     document.head.appendChild(st);
   }
   // Com conta: a sequência também vai para a conta, depois que a página está pronta.

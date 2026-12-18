@@ -56,6 +56,7 @@
   }
   function gravarDia(extra) {
     try { localStorage.setItem(CHAVE_DIA, JSON.stringify(Object.assign(lerDia(ultimoP[0]), extra, { d: hojeBR(), id: ultimoP[0] }))); } catch (e) { /* sem armazenamento */ }
+    if (extra.fim) dispatchEvent(new Event('gambyte-pz-dia'));   // abas e pontinho do menu (menu.js, puzzles-posicoes.js)
   }
   async function puzzleDoDia() {
     const n = Math.floor((Date.now() - 3 * 36e5) / 864e5);

@@ -288,8 +288,17 @@
     const linha3 = bom ? `Melhor momento: ${lanceBtn(bom)}, ${esc((InsightsEngine.NOMES[bom.classification] || '').toLowerCase())} de ${esc(nome(bom.color))}.` : '';
     const nTente = typeof TenteDeNovo !== 'undefined' ? TenteDeNovo.momentos().length : 0;
     box.innerHTML = `<div class="vd-texto"><strong class="vd-tit">${esc(titulo)}</strong><p>${linha1} ${linha2}${linha3 ? ' ' + linha3 : ''}</p></div>
-      <div class="vd-bts">${nTente ? `<button type="button" class="vd-tente" data-vd-tente>Tente de novo <small>${nTente} ${nTente === 1 ? 'momento' : 'momentos'}</small></button>` : ''}<button type="button" class="vd-mais" data-vd-resumo>Ver o resumo completo</button></div>`;
+      <div class="vd-bts">${nTente ? `<button type="button" class="vd-tente" data-vd-tente>Tente de novo <small>${nTente} ${nTente === 1 ? 'momento' : 'momentos'}</small></button>` : ''}<button type="button" class="vd-mais" data-vd-resumo>Ver o resumo completo</button></div>`
+      + (nTente && viraramPosicoes() ? '<p class="vd-pos" style="flex-basis:100%;margin:2px 0 0;font-size:13px;color:#8a9b95">Esses erros já viraram puzzles em <a href="/puzzles?posicoes=1" style="color:#3fd69a">Suas posições</a>.</p>' : '');
     box.hidden = false;
+  }
+  // Os erros desta partida entraram no treino do DNA (Suas posições nos Puzzles)? Só quando o DNA guardou os lances dela.
+  function viraramPosicoes() {
+    try {
+      const p = UIController.partida(), chave = p.moves.join(' ').slice(0, 600);
+      const item = PlayerDNA.lerTudo().find(x => x.chave === chave);
+      return !!item && [item.w, item.b].some(l => l && l.tr && l.tr.det && l.tr.det.length);
+    } catch (e) { return false; }
   }
   $('veredito')?.addEventListener('click', e => {
     const l = e.target.closest('[data-ir-lance]');

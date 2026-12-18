@@ -62,7 +62,7 @@ const DNAPlano = (() => {
     return `<figure class="dp-ex">${miniTab(d)}<figcaption>
       <span class="dp-ex-rot">${quem}, lance ${lance}${d.x && d.x[2] === 'pouco' ? ' · com pouco tempo' : ''}</span>
       <p>${esc(d.texto)}</p>
-      <span class="dp-ex-links"><a href="/?fen=${encodeURIComponent(d.f)}">Abrir a posição no tabuleiro</a>
+      <span class="dp-ex-links"><a href="/?fen=${encodeURIComponent(d.f)}">Abrir a posição no tabuleiro</a>${d.t ? `<a href="${linkTreino(DNATreino.chaveVaz(d.t[0], d.t[1]))}">Treinar com as suas posições</a>` : ''}
       <button type="button" class="dp-nao" data-nao="${esc(d.id)}" title="Tira este lance dos exemplos, do treino e da conta">Não foi isso</button></span></figcaption></figure>`;
   }
   // Cada ponto: a linha com os números e, aberto, o plano embaixo dela

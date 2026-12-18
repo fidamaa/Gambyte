@@ -744,3 +744,19 @@ body.em-analise .lances-vazio{display:none}
 .ta .momentos-tit span{margin-left:auto}
 .rs-como .rs-historia{margin-top:8px; font-size:14.5px; line-height:1.6; font-weight:400; color:var(--text2)}
 .rs-historia .rs-ir{font:600 13px/1 'JetBrains Mono',monospace}
+
+/* Página inicial: cartão "Puzzle do dia" (js/pages/pz-dia-cartao.js põe as peças) */
+.pzd-card{padding:0!important;border:0!important}
+.pzd-link{display:flex;align-items:center;gap:22px;padding:18px;border:1px solid var(--linha,#24323a);border-radius:16px;background:#0d1412;color:inherit!important;text-decoration:none!important;transition:border-color .18s}
+.pzd-link:hover{border-color:rgba(63,214,154,.45)}
+.pzd-link:focus-visible{outline:2px solid #8ff0c4;outline-offset:3px}
+.pzd-tab{flex:none;display:grid;grid-template-columns:repeat(8,1fr);width:136px;aspect-ratio:1;border-radius:6px;overflow:hidden;background:repeating-conic-gradient(#6f8c80 0 25%,#e4e9e3 0 50%) 0 0/25% 25%}
+.pzd-tab span{display:grid;place-items:center;min-width:0}
+.pzd-tab img{width:100%;height:100%;display:block}
+.pzd-txt{display:flex;flex-direction:column;gap:6px;min-width:0}
+.pzd-kicker{font:600 12px/1 'Outfit',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#3fd69a}
+.pzd-txt strong{font:600 20px/1.25 'Outfit',sans-serif;color:#e9efed}
+.pzd-desc{font-size:15px;line-height:1.5;color:var(--info-muted,#b3c2bd)}
+.pzd-pe{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:4px;font-size:14px;color:#8a9b95}
+.pzd-pe b{padding:8px 14px;border-radius:10px;background:#3fd69a;color:#05130d;font:600 13.5px/1 'Outfit',sans-serif}
+@media(max-width:600px){.pzd-link{gap:14px;padding:14px}.pzd-tab{width:96px}.pzd-txt strong{font-size:17px}.pzd-desc{display:none}}
