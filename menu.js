@@ -261,7 +261,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
     addEventListener('scroll', () => {
       const y = scrollY, d = y - ultimo;
       if (y < 90 || aberto()) raiz.classList.remove('nav-recolhida');
-      else if (d > 8) raiz.classList.add('nav-recolhida');
+      else if (d > 8 && !matchMedia('(max-width: 760px)').matches) raiz.classList.add('nav-recolhida');   // no celular o topo fica
       else if (d < -8) raiz.classList.remove('nav-recolhida');
       if (Math.abs(d) > 8 || y < 90) ultimo = y;
     }, { passive: true });

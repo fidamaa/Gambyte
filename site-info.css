@@ -550,3 +550,8 @@ body[data-site] :is(.hp-atencao,.hp-info){border-left:1px solid #ffffff0f}
 }
 /* tela estreita: Voltar só com a seta, para o título caber (o texto segue para leitor de tela) */
 @media(max-width:380px){.nav-app-voltar,.ta-topo .ta-voltar{font-size:0!important;gap:0!important;padding:0 10px!important}}
+/* A entrada da página (pg-entra) começa deslocada para o lado: sem recorte, o
+   celular alarga a página, afasta o zoom e corta a barra de baixo. */
+@media(max-width:900px){html{overflow-x:clip}html:not(.ta-on) body[data-site="gambyte"]{overflow:visible;overflow-x:clip}}
+/* abas do DNA logo abaixo do topo, que no celular não se esconde */
+@media(max-width:760px){body[data-site="gambyte"] .dna-hub{top:calc(56px + env(safe-area-inset-top))}}
