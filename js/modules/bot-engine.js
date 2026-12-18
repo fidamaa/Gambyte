@@ -49,17 +49,18 @@ const BotEngine = (() => {
     [100,  [0,    14,   42,   34,   10]],   // o 100 nunca escolhe o melhor (pedido do dono, 2026-12-17)
     [400,  [5,    25,   40,   25,   5]],
     [800,  [16,   32,   36,   14.5, 1.5]],
-    [1200, [42,   36,   18,   3.7,  .3]],
-    [1500, [48,   32,   15,   4.5,  .5]],
+    [1200, [32,   38,   26,   3.7,  .3]],
+    [1500, [45,   33,   18.2, 3.5,  .3]],
     // 1500 em diante mais humanos: o 1800 jogava com 98% de precisão e nunca errava (dono, 2026-12-17).
-    // Medido na bancada (_prints/calibrar-bot.html, 2026-12-17): bot contra bot infla o nível
-    // estimado (o 1200, que o dono acha certo, sai +588). Referência: a escada a partir do 1200,
-    // precisão subindo aos poucos (1200 ~87,6 · 1500 ~88,5 · 1800 ~90,5 · 2000 ~92 · 2200 ~93,5).
-    // A palavra final é do dono, jogando.
-    [1800, [55,   30,   11,   4,    0]],
-    [2000, [63,   27,   7,    3,    0]],
-    [2200, [76,   19,   4,    1,    0]],
-    [2400, [78,   17,   4,    1,    0]]
+    // 2026-12-18, pedido do dono: o 1800 com 86–88% de precisão em média, a escada toda mais
+    // fraca, sem mais gafes (só menos "melhor" e mais bom/imprecisão; erro e gafe nunca acima do
+    // nível de baixo). Medido na bancada (_prints/calibrar-bot.html, bot contra bot, 10–14 lados
+    // por nível): 1200 84,7 · 1500 86,8 · 1800 87,3 · 2000 88,7 · 2200 92,1. Bot contra bot
+    // infla o nível estimado (~+300 a +500); a palavra final é do dono, jogando.
+    [1800, [44,   33,   20,   3,    0]],
+    [2000, [50,   31,   16,   3,    0]],
+    [2200, [69,   22,   8,    1,    0]],
+    [2400, [72,   20,   7,    1,    0]]
   ];
   const ABERTURA = 5;        // primeiros lances de cada lado: só melhor ou bom, entre os 6 do motor (nada de h5, Ca6)
   const DIRETO = [[2450, { depth: 13, movetime: 600 }], [2500, { depth: 16, movetime: 1000 }], [2600, { depth: 18, movetime: 1600 }]];
