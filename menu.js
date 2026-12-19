@@ -11,6 +11,72 @@ document.addEventListener('toggle', e => {
 let pausa = 0;   // o download do motor avisa a cada 1%: uma vez por quadro basta
 addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimationFrame(() => { pausa = 0; pausarFechadas(); }); });
 
+/* Celular: o Voltar (botão do Android, gesto da borda no iPhone) fecha a janela aberta em vez de sair da
+   página. Um lugar só para todas: olha quais estão abertas, guarda um passo no histórico por janela e, no
+   Voltar, fecha a última pelo X dela. Fechou de outro jeito (X, toque fora, arrastar), o passo é desfeito. */
+(function () {
+  if (window.GambyteIr) return;
+  // [como reconhecer a janela aberta, o X dela (sem X: <dialog>.close())]
+  const JANELAS = [['html.gaveta-aberta .nav-gaveta', '.nav-gaveta-fechar'], ['dialog[open]'],
+    ['.tab-cores-pop:not([hidden])', '.fecha-topo>button'], ['#config-tab-pop:not([hidden])', '.fecha-topo>button'],
+    ['#pgn-menu:not([hidden])', '.fecha-topo>button'], ['#foto-pop:not([hidden])', '.fecha-topo>button'],
+    ['.promo', '.promo-x'], ['.jg-res-fundo:not([hidden])', '#jg-res-fechar'], ['.dc-fundo', '.dc-x'],
+    ['.fb-fundo', '.fb-x'], ['.app-modal-fundo', '.app-modal-x']];
+  const celular = matchMedia('(max-width: 760px), (pointer: coarse)');
+  let abertas = [], passos = 0, desfazendo = false, saindo = false;
+
+  const achar = () => {
+    const agora = [];
+    if (celular.matches) for (const [sel, x] of JANELAS) for (const el of document.querySelectorAll(sel)) agora.push({ el, x });
+    abertas = abertas.filter(a => agora.some(b => b.el === a.el));
+    for (const b of agora) if (!abertas.some(a => a.el === b.el)) abertas.push(b);   // a última da lista é a de cima
+  };
+  const fechar = ({ el, x }) => { if (x) el.querySelector(x)?.click(); else el.close(); };
+  function acertar() {
+    if (desfazendo || saindo) return;
+    achar();
+    while (passos < abertas.length) {
+      history.scrollRestoration = 'manual';   // desfazer o passo não mexe na rolagem
+      history.pushState({ ...history.state, gbJanela: ++passos }, '');
+    }
+    if (passos > abertas.length) { desfazendo = true; history.go(abertas.length - passos); passos = abertas.length; }
+  }
+  addEventListener('popstate', e => {
+    const nosso = desfazendo;
+    if (!nosso && !passos) return;   // Voltar comum: segue para quem usa o histórico
+    e.stopImmediatePropagation();
+    history.scrollRestoration = 'auto';
+    if (nosso) desfazendo = false;
+    else { passos--; achar(); const topo = abertas[abertas.length - 1]; if (topo) fechar(topo); }
+    queueMicrotask(acertar);
+  }, true);
+  new MutationObserver(acertar).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden', 'open'] });
+
+  // Sair da página com uma janela aberta: a nova página toma o lugar do passo da janela.
+  window.GambyteIr = url => {
+    const u = new URL(url, location.href);
+    if (passos && (u.pathname !== location.pathname || u.search !== location.search)) { saindo = true; location.replace(u.href); }
+    else location.href = u.href;
+  };
+  addEventListener('click', e => {
+    const a = e.target.closest?.('a[href]');
+    if (!a || e.defaultPrevented || !passos || a.target || a.hasAttribute('download') || a.origin !== location.origin) return;
+    if (a.pathname === location.pathname && a.search === location.search) return;
+    if (!abertas.some(j => j.el.contains(a))) return;
+    e.preventDefault();
+    window.GambyteIr(a.href);
+  });
+  // Página que volta inteira da memória do navegador: janelas fechadas.
+  addEventListener('pageshow', e => {
+    if (!e.persisted) return;
+    saindo = desfazendo = false;
+    passos = history.state?.gbJanela || 0;
+    achar();
+    abertas.slice().reverse().forEach(fechar);
+    queueMicrotask(acertar);
+  });
+})();
+
 /* Barra de cima, em todas as páginas.
    - Computador: "Como usar", "Sobre" e "Contato" ficam no menu "Mais".
    - Celular: o ☰ abre uma gaveta lateral com todas as páginas, o Pro e a
@@ -700,7 +766,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
       raiz.classList.toggle('pg-volta', volta);
       try { if (volta) sessionStorage.setItem('gambyte_pg_volta', '1'); else sessionStorage.removeItem('gambyte_pg_volta'); } catch (er) { /* ok */ }
       raiz.classList.add('pg-saindo');
-      setTimeout(() => { location.href = u.href; }, 140);
+      setTimeout(() => window.GambyteIr(u.href), 140);
       setTimeout(tirar, 2500);
     });
   }

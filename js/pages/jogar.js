@@ -782,9 +782,9 @@
   }
   function analisar(j = jogo) {
     if (!j || !j.lances.length) { aviso('A partida ainda não tem lances para analisar.'); return; }
-    if (j.inicio) { location.href = '/?fen=' + encodeURIComponent(j.fens[j.fens.length - 1]); return; }
+    if (j.inicio) { (window.GambyteIr || (u => location.assign(u)))('/?fen=' + encodeURIComponent(j.fens[j.fens.length - 1])); return; }
     try { sessionStorage.setItem('gambyte_pgn_analisar', pgn(j)); } catch (e) { /* sem armazenamento */ }
-    location.href = '/?analisar=bot';
+    (window.GambyteIr || (u => location.assign(u)))('/?analisar=bot');
   }
   function copiar(txt, ok) {
     if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => aviso(ok), () => aviso('Não foi possível copiar.'));
