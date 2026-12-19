@@ -143,8 +143,11 @@ function renderSession(sess) {
     document.getElementById('li-email').textContent  = AuthSystem.mascararEmail(sess.email);
     document.title = 'Minha conta — Gambyte';
     renderPlano(sess);
+    // Aparelho do dono: já abre largo, sem a página mudar de tamanho depois.
+    try { if (devDe !== sess.uid) document.body.classList.toggle('eh-dev', localStorage.getItem('gambyte_nao_medir') === '1'); } catch (e) { /* sem armazenamento */ }
     carregarDev(sess);
   } else {
+    document.body.classList.remove('eh-dev');
     document.getElementById('auth-tabs').style.display  = '';
     document.getElementById('auth-forms').style.display = '';
     // Abriu como "logada" (conta-cedo.js) mas o Supabase ainda não respondeu:
@@ -358,7 +361,8 @@ async function carregarDev(sess) {
   devDe = sess.uid;
   let data = null;
   try { ({ data } = await supabaseClient.rpc('painel_dev')); } catch (e) { /* sem rede ou sem a função */ }
-  if (!data || devDe !== sess.uid) return;
+  if (devDe !== sess.uid) return;
+  if (!data) { document.body.classList.remove('eh-dev'); return; }
   dev = data;
   document.getElementById('li-dev').hidden = false;
   const n = v => Number(v || 0).toLocaleString('pt-BR');
@@ -381,6 +385,9 @@ async function carregarDev(sess) {
     caixa.append(d);
   }
   document.getElementById('painel-dev').hidden = false;
+  document.body.classList.add('eh-dev');
+  try { localStorage.setItem('gambyte_nao_medir', '1'); } catch (e) { /* sem armazenamento */ }   // medir.js: este aparelho é do dono
+  PainelNumeros.iniciar();
   PainelPresentes.iniciar();
   renderPlano(AuthSystem.currentSession() || sess);
 }

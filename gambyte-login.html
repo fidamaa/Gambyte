@@ -458,6 +458,71 @@ body.logado .auth-logo{display:none}
 .dev-lista strong{display:block;color:var(--text)}
 .dev-lista span{color:var(--text3);font-size:12.5px}
 .dev-dados .dev-nota{font-size:12px;font-weight:400;color:var(--text3)}
+/* Painel largo do desenvolvedor: perfil à esquerda, números à direita. */
+@media (min-width:1000px){
+  html body.eh-dev .auth-container.auth-container{max-width:1240px}
+  .eh-dev .logged-in-panel{display:grid!important;grid-template-columns:370px minmax(0,1fr);grid-template-rows:repeat(20,auto) 1fr;column-gap:26px;align-items:start}
+  .eh-dev .logged-in-panel>*{grid-column:1;min-width:0}
+  .eh-dev .dev-col{grid-column:2;grid-row:1/-1}
+  .eh-dev .conta-topo{grid-template-columns:1fr;justify-items:center;text-align:center}
+  .eh-dev .nome-linha,.eh-dev .conta-links{justify-content:center}
+  .eh-dev .nome-form{width:100%;text-align:left}
+  .eh-dev .nome-campos{flex-wrap:wrap}.eh-dev .nome-campos .form-input{flex:1 1 220px}
+  .eh-dev .conta-atalhos a{grid-template-columns:1fr;row-gap:6px;align-content:start}.eh-dev .conta-atalhos svg{grid-row:auto}
+  .eh-dev .plano-dados{grid-template-columns:1fr}.eh-dev .dev-dados{grid-template-columns:repeat(3,1fr)}
+}
+.num[hidden],#num-corpo[hidden]{display:none}
+.num ul{list-style:none;margin:0;padding:0}
+.num-dias{display:flex;gap:2px;padding:3px;border:1px solid var(--border2);border-radius:99px}
+.num-dias button{min-height:34px;padding:0 13px;border:0;border-radius:99px;background:none;color:var(--text2);font:600 13px 'Outfit',sans-serif;cursor:pointer}
+.num-dias button[aria-pressed=true]{background:rgba(63,214,154,.16);color:var(--text)}
+.num button:focus-visible,.num summary:focus-visible{outline:2px solid #3fd69a;outline-offset:2px}
+.num-agora{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;margin:14px 0 16px}
+.num-agora p{margin:0;color:var(--text2);font-size:15px}
+.num-agora strong{font-size:34px;font-weight:600;color:var(--text);vertical-align:-4px;margin-right:4px}
+.num-agora ul{display:flex;flex-wrap:wrap;gap:6px}
+.num-agora li{display:flex;gap:8px;padding:5px 12px;border:1px solid var(--border2);border-radius:99px;font-size:13px;color:var(--text2)}
+.num-agora li b{color:var(--text)}
+.num-cartoes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.num-cartao{display:flex;flex-direction:column;gap:3px;padding:14px;border:1px solid var(--border2);border-radius:12px;background:none;color:var(--text2);text-align:left;font-family:inherit}
+button.num-cartao{cursor:pointer}
+.num-cartao[aria-pressed=true]{border-color:#3fd69a;background:rgba(63,214,154,.06)}
+.num-rotulo{font-size:13px}
+.num-cartao strong{font-size:25px;font-weight:600;color:var(--text)}
+.num-cartao small,.num-lista small{font-size:12px;line-height:1.35;color:var(--text3)}
+.num-graf{margin:20px 0 24px}
+.num-graf figcaption{font-size:14px;font-weight:600;color:var(--text);margin-bottom:10px}
+.num-area{position:relative;padding-top:18px}
+.num-teto{position:absolute;top:0;left:0;font-size:11.5px;color:var(--text3)}
+.num-barras{position:relative;display:flex;height:150px;border-top:1px solid var(--border);border-bottom:1px solid var(--border2)}
+.num-col{flex:1 1 0;min-width:0;display:flex;align-items:flex-end;justify-content:center;padding:0 1px;border:0;background:none;cursor:pointer}
+.num-col i{display:block;width:100%;max-width:26px;border-radius:4px 4px 0 0;background:#3fd69a}
+.num-col:hover,.num-col:focus{background:rgba(255,255,255,.05)}
+.num-col.vazia{background:repeating-linear-gradient(135deg,transparent 0 5px,rgba(255,255,255,.035) 5px 6px)}
+.num-dica{position:absolute;top:22px;transform:translateX(-50%);width:max-content;max-width:min(260px,100%);padding:7px 11px;border:1px solid var(--border2);border-radius:9px;background:#11171b;color:var(--text);font-size:12.5px;pointer-events:none}
+.num-dica[hidden]{display:none}
+.num-eixo{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;color:var(--text3)}
+.num-graf summary{margin-top:8px;padding:6px 0;font-size:13px;color:var(--text2);cursor:pointer;width:max-content}
+.num-rola{max-height:260px;overflow:auto}
+.num-graf table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.num-graf th,.num-graf td{padding:7px 4px;border-bottom:1px solid var(--border);text-align:right;font-weight:400;color:var(--text2)}
+.num-graf th:first-child{text-align:left}
+.num-grade{display:grid;grid-template-columns:1fr 1fr;gap:26px 30px}
+.num-grade>div{min-width:0}
+.num-grade .plano-t{margin:0 0 8px}
+.num-lista li{padding:6px 0}
+.num-linha{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--text2)}
+.num-linha span{min-width:0;overflow-wrap:anywhere}
+.num-linha b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+.num-lista i{display:block;height:3px;margin-top:4px;border-radius:2px;background:rgba(63,214,154,.7)}
+.num-lista .num-vazio{font-size:14px;color:var(--text3)}
+.num-pe{margin:24px 0 0;padding-top:14px;border-top:1px solid var(--border);font-size:12.5px;line-height:1.55;color:var(--text3)}
+@media (max-width:620px){
+  .num .plano-topo{flex-wrap:wrap;gap:10px}
+  .num-dias{width:100%}.num-dias button{flex:1;min-height:42px}
+  .num-cartoes{grid-template-columns:1fr 1fr}
+  .num-grade{grid-template-columns:1fr}
+}
 .logged-in-name{font-size:24px;font-weight:600;margin:0;overflow-wrap:anywhere}
 .logged-in-email{margin:0 0 10px;font-size:14px}
 .conta-links{display:flex;flex-wrap:wrap;gap:4px 16px}
@@ -706,8 +771,34 @@ body.logado .auth-logo{display:none}
         <div class="plano-acoes" id="plano-acoes"></div>
         <p class="plano-nota" id="plano-nota" hidden></p>
       </section>
+      <div class="dev-col" id="dev-col">
+      <section class="plano num" id="painel-num" hidden aria-labelledby="painel-num-t">
+        <div class="plano-topo"><h2 class="plano-t" id="painel-num-t">Números do site</h2><div class="num-dias" id="num-dias" role="group" aria-label="Período"><button type="button" data-dias="1" aria-pressed="false">Hoje</button><button type="button" data-dias="7" aria-pressed="true">7 dias</button><button type="button" data-dias="30" aria-pressed="false">30 dias</button></div></div>
+        <p class="plano-nota" id="num-aviso" role="status" hidden></p>
+        <div id="num-corpo" hidden>
+          <div class="num-agora"><p><strong id="num-online">0</strong> <span id="num-online-t">pessoas online agora</span></p><ul id="num-areas"></ul></div>
+          <div class="num-cartoes" id="num-cartoes"></div>
+          <figure class="num-graf" aria-labelledby="num-graf-t">
+            <figcaption id="num-graf-t">Visitantes por dia</figcaption>
+            <div class="num-area"><span class="num-teto" id="num-teto"></span><div class="num-barras" id="num-barras"></div><output class="num-dica" id="num-dica" hidden></output></div>
+            <div class="num-eixo" id="num-eixo"></div>
+            <details><summary>Ver em tabela</summary><div class="num-rola"><table><thead><tr><th scope="col">Dia</th><th scope="col">Visitantes</th><th scope="col">Visitas</th><th scope="col">Páginas</th></tr></thead><tbody id="num-tabela"></tbody></table></div></details>
+          </figure>
+          <div class="num-grade">
+            <div><h3 class="plano-t">Da visita ao Pro</h3><ul class="num-lista" id="num-funil"></ul></div>
+            <div><h3 class="plano-t">O que usaram</h3><ul class="num-lista" id="num-usos"></ul></div>
+            <div><h3 class="plano-t">Páginas mais vistas</h3><ul class="num-lista" id="num-paginas"></ul></div>
+            <div><h3 class="plano-t">De onde vieram</h3><ul class="num-lista" id="num-origem"></ul></div>
+            <div><h3 class="plano-t">Aparelho</h3><ul class="num-lista" id="num-aparelho"></ul></div>
+            <div><h3 class="plano-t">Navegador</h3><ul class="num-lista" id="num-navegador"></ul></div>
+            <div><h3 class="plano-t">País</h3><ul class="num-lista" id="num-pais"></ul></div>
+            <div><h3 class="plano-t">Erros por página</h3><ul class="num-lista" id="num-erros"></ul></div>
+          </div>
+          <p class="num-pe"><span id="num-desde"></span> <span id="num-robos"></span> São estimativas: em 7 e 30 dias, quem veio em dias diferentes conta uma vez por dia, e grupos com menos de 5 entram em “Outros”. Seus acessos não contam nos aparelhos em que você abriu esta página.</p>
+        </div>
+      </section>
       <section class="plano" id="painel-dev" hidden aria-labelledby="painel-dev-t">
-        <div class="plano-topo"><h2 class="plano-t" id="painel-dev-t">Painel do desenvolvedor</h2><span class="plano-selo">Só você vê</span></div>
+        <div class="plano-topo"><h2 class="plano-t" id="painel-dev-t">Contas e Pro</h2><span class="plano-selo">Só você vê</span></div>
         <dl class="plano-dados dev-dados" id="painel-dev-dados"></dl>
         <h3 class="plano-t dev-sub">Dar Pro</h3>
         <form id="dar-form" class="nome-campos" novalidate>
@@ -727,6 +818,7 @@ body.logado .auth-logo{display:none}
         <p class="plano-nota" id="dar-nota-msg" role="status" hidden></p>
         <ul class="dev-lista" id="dev-lista"></ul>
       </section>
+      </div>
       <section class="linked-accounts" id="linked-accounts" hidden aria-labelledby="lk-title">
         <h2 class="lk-title" id="lk-title">Suas contas de xadrez</h2>
         <p class="lk-desc">Vincule seu usuário para ver suas partidas no analisador com um clique. O Gambyte só lê partidas públicas; nada é alterado nas suas contas.</p>
@@ -781,7 +873,8 @@ body.logado .auth-logo{display:none}
 <script src="js/modules/supabase-config.js"></script>
 <script src="js/modules/auth-system.js?v=13"></script>
 <script src="js/pages/painel-presentes.js?v=1"></script>
-<script src="js/pages/gambyte-login-1.js?v=22"></script>
+<script src="js/pages/painel-numeros.js?v=1"></script>
+<script src="js/pages/gambyte-login-1.js?v=23"></script>
 <script src="js/pages/gambyte-login-events.js?v=3"></script>
 <script src="js/pages/gambyte-login-linked.js"></script>
 <script src="js/pages/login-rapido.js?v=12"></script>

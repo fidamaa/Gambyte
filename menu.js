@@ -695,6 +695,13 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
     const sc = document.createElement('script'); sc.src = '/feedback.js?v=2'; sc.defer = true; document.head.appendChild(sc);
   }
 
+  // Estatísticas próprias. Só ligar depois de: migração 0018 no Supabase e o texto novo em privacidade.html.
+  const MEDIR_LIGADO = false;
+  function carregarMedir() {
+    if (!MEDIR_LIGADO) return;
+    const sc = document.createElement('script'); sc.src = '/js/modules/medir.js?v=1'; sc.defer = true; document.head.appendChild(sc);
+  }
+
   // Fundo vivo: luz atrás das caixas e lanterna do mouse na grade (fundo-vivo.js)
   function carregarFundo() {
     if (document.querySelector('script[src^="/fundo-vivo.js"]')) return;
@@ -771,7 +778,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
     });
   }
 
-  function iniciar() { montarPular(); montar(); perfil(); seguirConta(); montarInstalar(); carregarFeedback(); carregarFundo(); trocaDePagina(); carregarSons();
+  function iniciar() { montarPular(); montar(); perfil(); seguirConta(); montarInstalar(); carregarFeedback(); carregarFundo(); trocaDePagina(); carregarSons(); carregarMedir();
     if (document.readyState === 'complete') setTimeout(carregarSeqNuvem, 1500); else addEventListener('load', () => setTimeout(carregarSeqNuvem, 1500));
   }
   // O menu.js vem logo depois do </nav>: a barra fica pronta antes da primeira pintura.

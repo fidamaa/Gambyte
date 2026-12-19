@@ -112,7 +112,8 @@ select 'permissões', 'função liberada que não está na lista: ' || p.oid::re
 from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prorettype <> 'trigger'::regtype
   and has_function_privilege('authenticated', p.oid, 'execute')
   and p.proname not in ('perfil_somar', 'painel_dev', 'dev_achar', 'dev_dar_pro', 'dev_tirar_pro', 'dev_presentes',
-    'sala_abrir', 'sala_minha', 'sala_bater', 'sala_fechar', 'sala_transmite', 'salas_listar', 'sala_entrar')
+    'sala_abrir', 'sala_minha', 'sala_bater', 'sala_fechar', 'sala_transmite', 'salas_listar', 'sala_entrar',
+    'medir', 'painel_estatisticas')
 union all
 select 'permissões', 'security definer sem search_path: ' || p.oid::regprocedure, 'PASSOU'
 from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prosecdef
@@ -137,6 +138,83 @@ do $$ declare ok boolean; eu uuid := '00000000-0000-0000-0000-000000000003'; beg
   perform teste.certo('desenvolvedor dá o Pro', (select presente_ate > now() and premium from public.profiles where id = eu));
   set local role authenticated; perform public.dev_tirar_pro(eu); reset role;
   perform teste.certo('desenvolvedor tira; o pago fica', (select presente_ate is null and premium from public.profiles where id = eu));
+end $$;
+
+-- Estatísticas: ninguém lê, e dado inventado não enche o banco nem vira gente.
+create function teste.medir(ip text, ua text, d jsonb, mais jsonb default '{}') returns void language plpgsql as $$ begin
+  perform set_config('request.headers', (jsonb_build_object('cf-connecting-ip', ip, 'user-agent', ua, 'cf-ipcountry', 'BR') || mais)::text, true);
+  perform set_config('request.jwt.claims', '{"role":"anon"}', true);
+  set local role anon; perform public.medir(d); reset role;
+end $$;
+create function teste.total(t text, c text default '') returns bigint language sql as
+  $$ select coalesce((select n from public.medidas_dia where tipo = t and chave = c), 0) $$;
+do $$
+declare papel text; uid text; i int; antes int; j jsonb; chrome text := 'Mozilla/5.0 (Windows NT 10.0) Chrome/140.0 Safari/537.36';
+begin
+  if to_regprocedure('public.medir(jsonb)') is null then return; end if;
+  foreach papel in array array['anon', 'authenticated'] loop
+    uid := case when papel = 'authenticated' then '00000000-0000-0000-0000-000000000003' end;
+    perform teste.tentar(papel, uid, 'ler o painel de estatísticas', 'select count(public.painel_estatisticas(7))', true);
+    perform teste.tentar(papel, uid, 'ler medidas_dia', 'select count(*) from public.medidas_dia', true);
+    perform teste.tentar(papel, uid, 'ler medidas_hoje', 'select count(*) from public.medidas_hoje', true);
+    perform teste.tentar(papel, uid, 'ler o sal do dia', 'select count(*) from public.medidas_sal', true);
+    perform teste.tentar(papel, uid, 'somar direto no total', 'select public.medidas_somar(current_date, ''visitantes'', '''', 99)');
+    perform teste.tentar(papel, uid, 'apagar os totais', 'delete from public.medidas_dia');
+  end loop;
+
+  perform teste.medir('203.0.113.9', chrome, '{"p":"/puzzles","n":true,"s":4,"o":"www.google.com.br","a":"Computador","b":"Chrome","u":{"puzzle":2}}');
+  perform teste.medir('203.0.113.9', chrome, '{"p":"/puzzles","s":9999,"u":{"puzzle":99,"hack":5},"e":9}');
+  perform teste.certo('mesma pessoa: 1 visitante, 1 visita, 1 página', teste.total('visitantes') = 1 and teste.total('visitas') = 1 and teste.total('paginas') = 1);
+  perform teste.certo('origem só com o site', teste.total('origem', 'google.com') = 1);
+  perform teste.certo('tempo não passa do relógio', teste.total('segundos') <= 9);
+  perform teste.certo('uso por sinal tem teto e chave estranha não entra', teste.total('uso', 'puzzle') = 22 and teste.total('uso', 'hack') = 0);
+  perform teste.certo('erros por sinal têm teto', teste.total('erro', '/puzzles') = 3);
+  perform teste.medir('203.0.113.9', chrome, '{"p":"/puzzles","e":3}');
+  perform teste.certo('erro conta na página', teste.total('erro', '/puzzles') = 6);
+
+  perform teste.medir('203.0.113.10', 'Mozilla/5.0 (compatible; Googlebot/2.1)', '{"p":"/","n":true}');
+  perform teste.medir('203.0.113.11', chrome, '{"p":"/","r":true}');
+  perform teste.certo('robôs contam à parte', teste.total('robos') = 2 and teste.total('visitantes') = 1);
+  perform teste.medir('203.0.113.12', chrome, '{"p":"/","n":true}', '{"sec-gpc":"1"}');
+  perform teste.medir('203.0.113.12', chrome, '{"p":"/","n":true}', '{"dnt":"1"}');
+  perform teste.medir('203.0.113.13', chrome, '{"p":"/","s":60}');
+  perform teste.medir('203.0.113.14', chrome, jsonb_build_object('p', '/', 'n', true, 'x', repeat('a', 700)));
+  perform teste.medir('203.0.113.14', chrome, '[1]'); perform teste.medir('203.0.113.14', chrome, null); perform teste.medir('lixo', chrome, '{"p":"/","n":true}');
+  perform teste.certo('não rastrear, sinal sem página, dado grande ou torto: nada', teste.total('visitantes') = 1);
+
+  -- Um só endereço inventando navegadores e páginas
+  for i in 1..260 loop perform teste.medir('198.51.100.7', chrome || i, jsonb_build_object('p', '/x' || i, 'n', true, 'o', 'site' || i || '.com')); end loop;
+  perform teste.certo('uma rede só abre até 200 visitantes por dia', teste.total('visitantes') = 201 and teste.total('excesso') = 60);
+  for i in 1..500 loop perform teste.medir('203.0.113.9', chrome, jsonb_build_object('p', '/y' || i, 'n', true)); end loop;
+  perform teste.certo('uma pessoa soma até 400 páginas e as chaves têm teto',
+    teste.total('paginas') = 600 and (select count(*) <= 401 from public.medidas_dia where tipo = 'pagina'));
+  perform teste.medir('203.0.113.20', chrome, '{"p":"/<script>?email=a@b.c","n":true,"o":"x.com/?q=segredo"}');
+  perform teste.certo('endereço com parâmetro ou código não é gravado', not exists (select 1 from public.medidas_dia where chave ~ '[<?@=]'));
+  perform teste.certo('nem endereço de internet, nem navegador cru', not exists (select 1 from public.medidas_hoje m where m::text ~ '(203\.0|198\.51|Mozilla)'));
+
+  -- Vira o dia: o código muda e o detalhe de ontem some
+  select count(*) into antes from public.medidas_hoje;
+  update public.medidas_sal set dia = dia - 1; update public.medidas_hoje set dia = dia - 1;
+  perform teste.medir('203.0.113.9', chrome, '{"p":"/","n":true}');
+  perform teste.certo('no outro dia, código novo e detalhe apagado', antes > 100 and (select count(*) = 1 from public.medidas_hoje) and (select count(*) = 1 from public.medidas_sal));
+
+  -- O desenvolvedor lê; contas: 003 voltou outro dia, 004 não
+  update auth.users set created_at = now() where id <> '00000000-0000-0000-0000-000000000001';
+  insert into auth.sessions (user_id, updated_at) values ('00000000-0000-0000-0000-000000000003', now() + interval '1 day'), ('00000000-0000-0000-0000-000000000004', now());
+  perform set_config('request.jwt.claims', '{"role":"authenticated","sub":"00000000-0000-0000-0000-000000000001"}', true);
+  set local role authenticated; j := public.painel_estatisticas(7); reset role;
+  perform teste.certo('desenvolvedor lê o painel', (j -> 'atual' ->> 'visitantes')::int = teste.total('visitantes') and j -> 'online' = '{"Analisar":1}'
+    and jsonb_array_length(j -> 'serie') = 7 and j -> 'anterior' = 'null');
+  perform teste.certo('voltou outro dia só em total', j -> 'funil' ->> 'voltaram' = '1');
+  perform teste.certo('recorte com menos de 5 vira Outros', not exists (select 1 from jsonb_array_elements(j -> 'paginas') x where (x ->> 1)::int < 5 and x ->> 0 <> 'Outros'));
+  if to_regclass('public.salas') is not null then
+    update public.profiles set premium = true, proximo_vencimento = now() + interval '9 days' where id = '00000000-0000-0000-0000-000000000003';
+    foreach uid in array array['00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000001'] loop
+      perform set_config('request.jwt.claims', json_build_object('role', 'authenticated', 'sub', uid)::text, true);
+      set local role authenticated; j := public.sala_abrir('Sala de teste'); reset role;
+    end loop;
+    perform teste.certo('sala aberta conta; a do dono não', teste.total('uso', 'sala') = 1);
+  end if;
 end $$;
 
 select quem, ataque, saiu from teste.r order by n;
