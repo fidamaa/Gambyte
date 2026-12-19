@@ -177,7 +177,10 @@
         const bt = document.createElement('button');
         bt.type = 'button'; bt.className = 'pz-bt pz-bt-prox'; bt.dataset.acao = 'pp-proxima';
         bt.innerHTML = '<span>Próxima posição</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
-        raiz.querySelector('.pz-bts').prepend(bt);
+        const pq = document.createElement('button');
+        pq.type = 'button'; pq.className = 'pz-bt pp-porque'; pq.dataset.acao = 'pp-porque';
+        pq.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7"/><path d="M12 17h.01"/></svg>Por quê?';
+        raiz.querySelector('.pz-bts').prepend(bt, pq);
         const hh = hoje(), pl = raiz.querySelector('.pzp-placar'), hj = raiz.querySelector('.pp-hoje');
         if (pl) pl.innerHTML = placarHTML(hh);
         if (hj) hj.textContent = `${hh.feitos} de ${Math.min(hh.limite, hh.feitos + hh.lista.length) || hh.limite}`;
@@ -188,6 +191,17 @@
 
   box.addEventListener('click', e => {
     if (e.target.closest('[data-acao="pp-proxima"]')) { proxima(); return; }
+    if (e.target.closest('[data-acao="pp-porque"]')) {
+      const d = document.createElement('dialog');
+      d.className = 'pp-porque-cx';
+      d.setAttribute('aria-label', 'Por quê?');
+      d.innerHTML = `<p>${box.querySelector('.pp-expl').innerHTML}</p><button type="button" class="btn-ap btn-ap-solid">Fechar</button>`;
+      d.addEventListener('click', ev => { if (ev.target === d || ev.target.closest('.btn-ap, [data-nao]')) d.close(); });
+      d.addEventListener('close', () => d.remove());
+      box.append(d);
+      d.showModal();
+      return;
+    }
     const n = e.target.closest('[data-nao]');
     if (n) { if (exemplo) foraEx.add(n.dataset.nao); else DNATreino.descartar(n.dataset.nao); render(); }
   });

@@ -212,7 +212,7 @@
         if (acertou && !contado) contar(dica ? 0.5 : true);
         if (acertou && rever) el.msg.textContent = 'Resolvido. Este já tinha sido contado.';
         else if (acertou && dica) el.msg.textContent = 'Resolvido com a dica: vale meio acerto.';
-        else if (acertou && !limpo) el.msg.textContent = 'Resolvido, mas conta como erro (só a primeira tentativa vale).';
+        else if (acertou && !limpo) el.msg.textContent = 'Resolvido, mas conta como erro.';
         else if (!acertou) el.msg.textContent = 'Completo. Esta era a sequência.';
         raiz.classList.toggle('perdeu', !acertou);
         terminado = true;
@@ -364,6 +364,30 @@
     if (guardado && !guardado.fim && (guardado.contado || Math.abs(guardado.p[3] - s.r) <= 400)) mostrar(guardado.p, guardado.contado);
     else proximo();
   });
+
+  // Celular: a fala em cima do tabuleiro cabe sempre inteira, sem rolar (css/puzzles.css)
+  // a caixa muda de altura (barras do navegador, troca de tela): mede de novo com o layout já pronto
+  const roFala = new ResizeObserver(() => caber());
+  function caber() {
+    document.querySelectorAll('.ta-fala').forEach(fala => {
+      roFala.observe(fala);
+      const cx = fala.firstElementChild;
+      if (!cx || !cx.clientHeight) return;
+      // primeiro encolhe pouco; depois tira o dispensável (tema, "Solução:", aviso de baixo); no fim, a explicação longa vai para o botão "Por quê?"
+      for (const [aperto, min] of [[0, 88], [1, 88], [2, 80], [3, 72]]) {
+        fala.dataset.aperto = aperto;
+        for (let f = 100; f >= min; f -= 4) {
+          fala.style.setProperty('--f', f / 100);
+          if (cx.scrollHeight <= cx.clientHeight) return;
+        }
+      }
+    });
+  }
+  new MutationObserver(ms => {
+    if (ms.some(m => (m.target.closest ? m.target : m.target.parentElement)?.closest('.ta-fala>div') || [...m.addedNodes].some(n => n.querySelector?.('.ta-fala')))) caber();
+  }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'class'] });
+  document.fonts?.ready.then(caber);
+  caber();
 
   // Lance digitado (teclado e leitor de tela)
   const fz = document.querySelector('.pz-digitar'), iz = document.getElementById('pz-lance');
