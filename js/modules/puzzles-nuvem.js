@@ -8,9 +8,18 @@
    - Ao abrir: junta o que está na conta com o deste aparelho. Fica o lado
      com mais puzzles feitos (empate: o do puzzle mais recente); os puzzles
      já vistos somam os dois. Depois, cada puzzle contado vai para a conta.
+   - O puzzle da vez (gambyte_pz_atual {p, v, contado, fim}) vai junto, em
+     estado.atual: os outros aparelhos abertos passam para ele. v é um número
+     que sobe a cada mudança (não depende do relógio do aparelho).
+   - Tempo real: canal "pz:<uid>" do Realtime, só com o aviso "mudou" (cada
+     um relê a própria linha). Se o aviso se perder, sincroniza ao voltar para
+     a aba ou quando a internet volta.
+   - Só grava se a linha não mudou desde a leitura: quem chega primeiro vale,
+     e o mesmo puzzle não conta rating duas vezes.
    - Sem internet ou sem a tabela, tudo segue só no aparelho, sem erro.
    Depende de: puzzles-motor.js (GambytePuzzle) e js/pages/puzzles.js,
-   que avisa "gambyte-puzzles-contou" e relê o rating em "gambyte-puzzles".
+   que avisa "gambyte-puzzles-contou" e "gambyte-pz-mudou" e ouve
+   "gambyte-puzzles" (rating) e "gambyte-pz-atual" (puzzle da vez).
    ============================================================== */
 (function () {
   const G = window.GambytePuzzle;
@@ -22,8 +31,33 @@
   const quando = s => { const h = s && s.hist; return h && h.length ? h[h.length - 1][0] : 0; };
   function juntar(local, conta) {
     if (!conta || typeof conta !== 'object') return local;
-    const base = feitos(conta) > feitos(local) || (feitos(conta) === feitos(local) && quando(conta) > quando(local)) ? conta : local;
-    return Object.assign({}, base, { vistos: Object.assign({}, conta.vistos, local.vistos) });
+    const ult = (local.hist || []).slice(-1)[0];
+    // o meu último já está na conta (outro aparelho contou primeiro): vale o da conta
+    const jaNaConta = !!ult && (conta.hist || []).slice(-30).some(h => h[2] === ult[2]);
+    const base = feitos(conta) > feitos(local) || (feitos(conta) === feitos(local) && (jaNaConta || quando(conta) > quando(local))) ? conta : local;
+    // puzzle da vez: o de número maior; empate, o da conta
+    const a = local.atual, b = conta.atual;
+    const atual = b && (!a || (b.v || 0) >= (a.v || 0)) ? b : a;
+    return Object.assign({}, base, { vistos: Object.assign({}, conta.vistos, local.vistos) }, atual ? { atual } : {});
+  }
+  // o que importa para saber se mudou (o banco devolve as chaves em outra ordem)
+  const marca = s => (s ? JSON.stringify([feitos(s), quando(s), s.r, Object.keys(s.vistos || {}).length]) : '');
+  const marcaAtual = a => (a && a.p ? JSON.stringify([a.v || 0, a.p[0], !!a.contado, !!a.fim]) : '');
+
+  const CHAVE_ATUAL = G.chave('gambyte_pz_atual');
+  function lerLocal() {
+    let atual = null;
+    try { atual = JSON.parse(localStorage.getItem(CHAVE_ATUAL) || 'null'); } catch (e) { /* ok */ }
+    return Object.assign(G.lerRating(), atual && atual.p ? { atual } : {});
+  }
+  function aplicar(novo, local) {
+    const rating = Object.assign({}, novo);
+    delete rating.atual;
+    if (marca(novo) !== marca(local)) { G.gravarRating(rating); dispatchEvent(new Event('gambyte-puzzles')); }
+    if (marcaAtual(novo.atual) !== marcaAtual(local.atual)) {
+      try { localStorage.setItem(CHAVE_ATUAL, JSON.stringify(novo.atual)); } catch (e) { /* ok */ }
+      dispatchEvent(new Event('gambyte-pz-atual'));
+    }
   }
 
   const script = src => new Promise((ok, erro) => {
@@ -40,32 +74,55 @@
     return data && data.session && data.session.user.id === uid ? supabaseClient : null;
   }
 
-  let cliente = null, enviado = '', timer = 0;
-  async function enviar() {
+  let cliente = null, canal = null, timer = 0, vindo = 0, fila = Promise.resolve();
+  const avisar = () => { if (canal) canal.send({ type: 'broadcast', event: 'mudou', payload: {} }); };
+
+  // lê a conta, junta e grava; um de cada vez
+  const sincronizar = () => (fila = fila.then(rodar).catch(e => console.warn('[Puzzles na conta]', e && e.message)));
+  async function rodar() {
     clearTimeout(timer); timer = 0;
     if (!cliente) return;
-    const s = G.lerRating(), txt = JSON.stringify(s);
-    if (txt === enviado) return;
-    const { error } = await cliente.from(TABELA).upsert({ user_id: uid, estado: s, atualizado_em: new Date().toISOString() });
-    if (error) console.warn('[Puzzles na conta] não enviou:', error.message);
-    else enviado = txt;
+    for (let t = 0; t < 4; t++) {
+      const { data, error } = await cliente.from(TABELA).select('estado,atualizado_em').eq('user_id', uid).maybeSingle();
+      if (error) { console.warn('[Puzzles na conta] não baixou:', error.message); return; }
+      const conta = data && data.estado, local = lerLocal(), novo = juntar(local, conta);
+      aplicar(novo, local);
+      if (conta && marca(novo) === marca(conta) && marcaAtual(novo.atual) === marcaAtual(conta.atual)) return;
+      const linha = { user_id: uid, estado: novo, atualizado_em: new Date().toISOString() };
+      // só grava por cima do que acabou de ler; se outro aparelho gravou no meio, lê de novo
+      const r = data
+        ? await cliente.from(TABELA).update(linha).eq('user_id', uid).eq('atualizado_em', data.atualizado_em).select('user_id')
+        : await cliente.from(TABELA).insert(linha).select('user_id');
+      if (!r.error && r.data && r.data.length) { avisar(); return; }
+      if (r.error && r.error.code !== '23505') { console.warn('[Puzzles na conta] não enviou:', r.error.message); return; }
+    }
+  }
+  const agendar = () => { clearTimeout(timer); timer = setTimeout(sincronizar, 250); };
+  // o outro aparelho mudou, ou posso ter perdido um aviso
+  function conferir() {
+    if (vindo) return;
+    vindo = setTimeout(() => { vindo = 0; sincronizar(); dispatchEvent(new Event('gambyte-outro-aparelho')); }, 200);
   }
 
-  async function sincronizar() {
+  addEventListener('gambyte-puzzles-contou', agendar);
+  addEventListener('gambyte-pz-mudou', agendar);
+  addEventListener('gambyte-seq-enviado', avisar);   // puzzle do dia e sequência (sequencia-nuvem.js)
+  addEventListener('online', conferir);
+  addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') conferir();
+    else if (timer) sincronizar();
+  });
+
+  (async () => {
     try {
-      const c = await conectar();
-      if (!c) return;
-      const { data, error } = await c.from(TABELA).select('estado').eq('user_id', uid).maybeSingle();
-      if (error) { console.warn('[Puzzles na conta] não baixou:', error.message); return; }
-      const local = G.lerRating(), novo = juntar(local, data && data.estado);
-      if (novo !== local) { G.gravarRating(novo); dispatchEvent(new Event('gambyte-puzzles')); }
-      cliente = c;
-      await enviar();
+      cliente = await conectar();
+      if (cliente) {
+        await sincronizar();
+        canal = cliente.channel('pz:' + uid, { config: { broadcast: { self: false } } })
+          .on('broadcast', { event: 'mudou' }, conferir);
+        canal.subscribe(st => { if (st === 'SUBSCRIBED') conferir(); });
+      }
     } catch (e) { console.warn('[Puzzles na conta]', e && e.message); }
     dispatchEvent(new Event('gambyte-puzzles-nuvem'));   // puzzles.js espera isto para escolher o 1º puzzle
-  }
-
-  addEventListener('gambyte-puzzles-contou', () => { clearTimeout(timer); timer = setTimeout(enviar, 1500); });
-  addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && timer) enviar(); });
-  sincronizar();   // logado, a página espera o rating da conta antes do 1º puzzle
+  })();
 })();

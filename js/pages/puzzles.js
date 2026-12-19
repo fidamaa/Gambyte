@@ -38,8 +38,13 @@
     try { const a = JSON.parse(localStorage.getItem(CHAVE_ATUAL) || 'null'); return a && Array.isArray(a.p) && a.p.length >= 5 ? a : null; }
     catch (e) { return null; }
   }
+  let atualV = 0;   // número do puzzle da vez que está na tela (sobe a cada mudança)
   function gravarAtual(p, extra) {
-    try { localStorage.setItem(CHAVE_ATUAL, JSON.stringify(Object.assign({ p }, extra))); } catch (e) { /* sem armazenamento */ }
+    const g = lerAtual();
+    if (g && g.p[0] === p[0] && !!g.contado === !!extra.contado && !!g.fim === !!extra.fim) { atualV = g.v || 0; return; }
+    atualV = ((g && g.v) || 0) + 1;
+    try { localStorage.setItem(CHAVE_ATUAL, JSON.stringify(Object.assign({ p, v: atualV }, extra))); } catch (e) { /* sem armazenamento */ }
+    dispatchEvent(new Event('gambyte-pz-mudou'));   // vai para a conta (puzzles-nuvem.js)
   }
   let ultimoP = null, pendente = null;   // pendente: puzzle da vez deixado aberto para rever um anterior
 
@@ -152,6 +157,9 @@
   function contar(acertou) {
     if (contado || !atual) return;
     contado = true;
+    // contado em outro aparelho (ou aba) enquanto este estava aberto: não vale duas vezes
+    s = G.lerRating();
+    if (s.hist.slice(-30).some(h => h[2] === atual.i)) { avisar('Já contou no outro aparelho.'); placar(); return; }
     if (dia) gravarDia({ contado: true });
     else if (ultimoP && !terminado) gravarAtual(ultimoP, { contado: true });
     const d = G.registrar(s, atual, acertou);
@@ -169,9 +177,21 @@
     return null;
   }
 
-  function mostrar(p, jaContado, rever, doDia) {
+  function avisar(t) { el.seguinte.textContent = t; el.seguinte.hidden = false; }
+  function botaoProximo(noDia) {
+    const bt = document.createElement('button');
+    bt.type = 'button'; bt.className = 'pz-bt pz-bt-prox';
+    if (noDia) bt.dataset.modo = 'puzzles'; else bt.dataset.acao = 'proximo';   // do dia: segue para os puzzles com rating
+    bt.innerHTML = '<span>' + (noDia ? 'Mais puzzles' : 'Próximo puzzle') + '</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+    raiz.querySelector('.pz-bts .pz-bt-prox')?.remove();
+    raiz.querySelector('.pz-bts').prepend(bt);
+  }
+
+  // doOutro: o puzzle veio de outro aparelho ou aba; só mostra, sem gravar de volta
+  function mostrar(p, jaContado, rever, doDia, doOutro) {
     const [id, fen, lances, rating, temas] = p;
-    ultimoP = p; terminado = false; dia = !!doDia;
+    s = G.lerRating();
+    ultimoP = p; terminado = false; fimFora = false; dia = !!doDia;
     clearTimeout(timerProx);
     const m = lances.split(' ');
     let f = fen;
@@ -183,7 +203,7 @@
     revendo = !!rever; refeito = false;
     s.vistos[id] = 1;
     G.gravarRating(s);
-    if (!rever && !dia) gravarAtual(p, { contado });   // revendo: o F5 volta no puzzle da vez, não no revisto
+    if (!rever && !dia && !doOutro) gravarAtual(p, { contado });   // revendo: o F5 volta no puzzle da vez, não no revisto
 
     if (jogo) jogo.parar();
     raiz.querySelector('.pz-tab').innerHTML = G.tabuleiroHTML(fen, meu === 'b');
@@ -218,12 +238,7 @@
         terminado = true;
         if (dia) gravarDia({ contado: true, fim: true });
         else if (!revendo) gravarAtual(p, { contado: true, fim: true });
-        const bt = document.createElement('button');
-        bt.type = 'button'; bt.className = 'pz-bt pz-bt-prox';
-        if (dia) bt.dataset.modo = 'puzzles'; else bt.dataset.acao = 'proximo';   // do dia: segue para os puzzles com rating
-        bt.innerHTML = '<span>' + (dia ? 'Mais puzzles' : 'Próximo puzzle') + '</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
-        raiz.querySelector('.pz-bts .pz-bt-prox')?.remove();
-        raiz.querySelector('.pz-bts').prepend(bt);
+        botaoProximo(dia);
         // De primeira: segue sozinho. Nos outros casos, a pessoa vê a solução e clica.
         if (dia) { el.seguinte.textContent = volteAmanha(); el.seguinte.hidden = false; }
         else if (limpo && !rever) {
@@ -248,6 +263,34 @@
     if (p) mostrar(p);
     else { el.msg.textContent = 'Não foi possível carregar os puzzles. Confira a conexão e recarregue a página.'; revelar(); }
   }
+
+  // O puzzle da vez mudou em outro aparelho (puzzles-nuvem.js) ou em outra aba
+  let fimFora = false;   // o puzzle da tela terminou em outro aparelho, não aqui
+  function mudouFora() {
+    const g = lerAtual();
+    if (!g || !atual || (g.v || 0) <= atualV) return;
+    // revendo um antigo: não tira da tela, o Próximo é que volta no novo
+    if (revendo) { pendente = g.fim ? null : { p: g.p, contado: g.contado }; return; }
+    if (dia) return;   // a aba "Do dia" tem o seu; ao voltar, o da vez é este
+    atualV = g.v || 0;
+    const mesmo = g.p[0] === atual.i, meio = !terminado || fimFora;
+    if (mesmo && !g.fim) { if (g.contado && !contado) { contado = true; avisar('Já contou no outro aparelho.'); } return; }
+    if (mesmo && !meio) return;
+    pendente = null;
+    mostrar(g.p, g.contado, false, false, true);
+    if (g.fim) { terminado = true; botaoProximo(); }
+    fimFora = !!g.fim;
+    avisar(g.fim || meio ? 'Resolvido no outro aparelho.' : 'Seguindo o outro aparelho.');   // a tela trocou sozinha: diz por quê
+  }
+  function diaFeitoFora() {
+    if (!dia || terminado || !ultimoP || !lerDia(ultimoP[0]).fim) return;
+    mostrar(ultimoP, true, true, true);
+    terminado = true; botaoProximo(true);
+    avisar('Resolvido no outro aparelho.');
+  }
+  addEventListener('gambyte-pz-atual', mudouFora);
+  addEventListener('gambyte-pz-dia', diaFeitoFora);
+  addEventListener('storage', e => { if (e.key === CHAVE_ATUAL) mudouFora(); else if (e.key === CHAVE_DIA) diaFeitoFora(); });
 
   raiz.addEventListener('click', e => { if (e.target.closest('[data-acao="proximo"]')) proximo(); });
   // Abas "Puzzles" e "Do dia" (a troca de aba em si fica em puzzles-posicoes.js)
