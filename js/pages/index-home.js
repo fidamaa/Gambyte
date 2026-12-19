@@ -115,8 +115,8 @@
     ProTools.init();
     GameHistory.init();
     if (typeof GameDNA !== "undefined") GameDNA.init();
-    GameImport.init();
-    if (voltar()) return;
+    GameImport.init();
+    if (voltar()) return;
     // Partida que veio do "Jogar contra o bot": abre e já analisa.
     const params = new URLSearchParams(location.search);
     // Link compartilhado (?p=...): abre a partida e já analisa.

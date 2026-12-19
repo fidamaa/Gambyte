@@ -205,13 +205,13 @@ const App = (() => {
       if (!parsedGame.moves.length) { UIController.showError('Nenhum lance encontrado no PGN.'); return; }
     } catch (err) { UIController.showError('Erro ao parsear PGN: ' + err.message); return; }
 
-    const deepMode = document.getElementById('pro-deep-toggle')?.checked ?? false;
-    const chave = (deepMode ? 'p:' : 'n:') + parsedGame.moves.join(' ');
-    const guardada = forcar !== true && lerGuardadas().find(x => x.chave === chave && serve(x.moves, StockfishManager.getEngineInfo().kind));
-    // Análise já guardada aparece na hora, sem esperar o motor carregar.
-    if (!guardada && !stockfishReady) { aguardarMotor(); return; }
-
-    UIController.hideError();
+    const deepMode = document.getElementById('pro-deep-toggle')?.checked ?? false;
+    const chave = (deepMode ? 'p:' : 'n:') + parsedGame.moves.join(' ');
+    const guardada = forcar !== true && lerGuardadas().find(x => x.chave === chave && serve(x.moves, StockfishManager.getEngineInfo().kind));
+    // Análise já guardada aparece na hora, sem esperar o motor carregar.
+    if (!guardada && !stockfishReady) { aguardarMotor(); return; }
+
+    UIController.hideError();
     // No celular a caixa da partida fica no topo: ao analisar, desce até
     // os jogadores e o tabuleiro.
     // (espera a barra de progresso aparecer, senão a rolagem para antes).
