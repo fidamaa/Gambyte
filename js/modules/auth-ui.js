@@ -42,7 +42,7 @@ const AuthUI = (() => {
   }
 
   function openPremiumPage() {
-    window.open('gambyte-premium.html', '_blank');
+    window.location.href = 'gambyte-premium.html';
   }
 
   function init() {

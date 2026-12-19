@@ -88,11 +88,35 @@
     demo.closest('.demo-cta').hidden = true;
   }
 
+  // Saiu da análise (guia, Pro, menu): ao Voltar, a partida reaparece no mesmo lance.
+  const VOLTA = 'gambyte_volta';
+  addEventListener('pagehide', () => {
+    try {
+      if (!document.body.classList.contains('em-analise') || !UIController.partida()) return;
+      sessionStorage.setItem(VOLTA, JSON.stringify({ pgn: campo.value, i: UIController.lancesAtuais().i - 1, livre: FreePlay.isActive(), fundo: !!document.getElementById('pro-deep-toggle')?.checked }));
+    } catch (e) { /* sem armazenamento */ }
+  });
+  // Página que voltou inteira da memória do navegador: nada a refazer.
+  addEventListener('pageshow', e => { if (e.persisted) sessionStorage.removeItem(VOLTA); });
+  function voltar() {
+    let v = null;
+    try { v = JSON.parse(sessionStorage.getItem(VOLTA)); sessionStorage.removeItem(VOLTA); } catch (e) { /* ok */ }
+    if (!v || !v.pgn || !campo || performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') return false;
+    campo.value = v.pgn;
+    const fundo = document.getElementById('pro-deep-toggle');
+    if (fundo) fundo.checked = v.fundo;
+    GameImport.mostrarAba('pgn');
+    if (!v.livre) addEventListener('gambyte:analise-concluida', () => UIController.irPara(v.i), { once: true });
+    App.run();
+    return true;
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     ProTools.init();
     GameHistory.init();
     if (typeof GameDNA !== "undefined") GameDNA.init();
-    GameImport.init();
+    GameImport.init();
+    if (voltar()) return;
     // Partida que veio do "Jogar contra o bot": abre e já analisa.
     const params = new URLSearchParams(location.search);
     // Link compartilhado (?p=...): abre a partida e já analisa.

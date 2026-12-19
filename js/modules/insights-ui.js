@@ -188,7 +188,7 @@ const InsightsUI = (() => {
   }
 
   function blocoTreino() {
-    const grupo = cor => `<ul class="ins-sugg">${InsightsEngine.suggestions(_moves, cor).map(s => `<li class="ins-sugg-item ${s.level}"><span>${esc(s.text)}</span>${s.href ? `<a href="${s.href}" target="_blank" rel="noopener">Guia: ${esc(s.link)}</a>` : ''}</li>`).join('')}</ul>`;
+    const grupo = cor => `<ul class="ins-sugg">${InsightsEngine.suggestions(_moves, cor).map(s => `<li class="ins-sugg-item ${s.level}"><span>${esc(s.text)}</span>${s.href ? `<a href="${s.href}">Guia: ${esc(s.link)}</a>` : ''}</li>`).join('')}</ul>`;
     const corpo = _pov === 'both'
       ? ['white', 'black'].map(cor => `<h5 class="ins-subhead"><i class="ins-side ins-side-${cor}"></i>${esc(nome(cor))}</h5>${grupo(cor)}`).join('')
       : grupo(_pov);
@@ -261,7 +261,7 @@ const InsightsUI = (() => {
     box.innerHTML = `<div class="rs">
       <section class="rs-q rs-bem"><h4>${ico('bem')}O que ${voce} fez bem</h4><ul>${bem.join('') || '<li><span>Nada de destaque nesta partida.</span></li>'}</ul></section>
       <section class="rs-q rs-perdeu"><h4>${ico('perdeu')}Onde perdeu oportunidades</h4><ul>${perdas.join('') || '<li><span>Nenhuma oportunidade clara desperdiçada.</span></li>'}</ul></section>
-      <section class="rs-q rs-aprender"><h4>${ico('aprender')}O que aprender com esta partida</h4>${licoes.map(({ cor, s: x }) => `<p>${_pov === 'both' ? `<i class="ins-side ins-side-${cor}" title="${LADO[cor]}"></i>` : ''}${esc(x.text)}${x.href ? ` <a href="${x.href}" target="_blank" rel="noopener">Guia: ${esc(x.link)}</a>` : ''}</p>`).join('')}</section>
+      <section class="rs-q rs-aprender"><h4>${ico('aprender')}O que aprender com esta partida</h4>${licoes.map(({ cor, s: x }) => `<p>${_pov === 'both' ? `<i class="ins-side ins-side-${cor}" title="${LADO[cor]}"></i>` : ''}${esc(x.text)}${x.href ? ` <a href="${x.href}">Guia: ${esc(x.link)}</a>` : ''}</p>`).join('')}</section>
     </div>
     <details class="rs-detalhes"><summary>Ver a análise detalhada <small>momentos decisivos, fases, gráfico e nível</small></summary>
       ${blocoMomentos()}${blocoFases()}${blocoTreino()}${blocoGrafico()}${blocoNivel()}

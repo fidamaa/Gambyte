@@ -205,9 +205,13 @@ const App = (() => {
       if (!parsedGame.moves.length) { UIController.showError('Nenhum lance encontrado no PGN.'); return; }
     } catch (err) { UIController.showError('Erro ao parsear PGN: ' + err.message); return; }
 
-    if (!stockfishReady) { aguardarMotor(); return; }
-
-    UIController.hideError();
+    const deepMode = document.getElementById('pro-deep-toggle')?.checked ?? false;
+    const chave = (deepMode ? 'p:' : 'n:') + parsedGame.moves.join(' ');
+    const guardada = forcar !== true && lerGuardadas().find(x => x.chave === chave && serve(x.moves, StockfishManager.getEngineInfo().kind));
+    // Análise já guardada aparece na hora, sem esperar o motor carregar.
+    if (!guardada && !stockfishReady) { aguardarMotor(); return; }
+
+    UIController.hideError();
     // No celular a caixa da partida fica no topo: ao analisar, desce até
     // os jogadores e o tabuleiro.
     // (espera a barra de progresso aparecer, senão a rolagem para antes).
@@ -234,11 +238,8 @@ const App = (() => {
     currentMovesData = [];
     // Recursos de exportação do Pro e histórico local usam o resultado pronto.
     ProTools.setGame(parsedGame);
-    const deepMode = document.getElementById('pro-deep-toggle')?.checked ?? false;
-    const chave = (deepMode ? 'p:' : 'n:') + parsedGame.moves.join(' ');
     const btnDeNovo = document.getElementById('btn-reanalisar');
     if (btnDeNovo) btnDeNovo.hidden = true;
-    const guardada = forcar !== true && lerGuardadas().find(x => x.chave === chave && serve(x.moves, StockfishManager.getEngineInfo().kind));
     if (guardada) {
       marcar('guardada', parsedGame.moves.length + ' meios-lances');
       concluir(parsedGame, guardada.moves, pgn, deepMode, true);

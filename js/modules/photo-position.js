@@ -20,7 +20,9 @@ const PhotoPosition = (() => {
 
   let ed = null;   // estado do editor
 
+  const SAIBA_MAIS = '<details style="margin-top:8px;font-size:12.5px;line-height:1.45;color:var(--text2)"><summary style="color:#8fb3ef;cursor:pointer">Saiba mais</summary>Ficam num armazenamento privado do Gambyte no Supabase a foto (já reduzida), a posição que você conferiu, os cantos do tabuleiro e o código interno da sua conta, sem nome nem e-mail. Servem só para treinar o leitor de fotos. Você pode desmarcar a autorização quando quiser e pedir a remoção das fotos pela página de Contato.</details>';
   // ── Acesso: só Pro ──────────────────────────────────────────
+
   function ehPro() { return typeof AuthSystem !== 'undefined' && AuthSystem.isPremium(); }
 
   function status(msg, tipo) {
@@ -245,7 +247,7 @@ const PhotoPosition = (() => {
           <button type="button" class="btn-secondary" data-ed="fen">Aplicar</button>
           <button type="button" class="btn-secondary" data-ed="copiar">Copiar</button>
         </div>
-        ${origem === 'foto' ? `<label class="pos-ed-treino"><input type="checkbox" id="pos-ed-treino" data-treino-foto ${treinoAutorizado() ? 'checked' : ''}> <span><strong>Ajudar a melhorar o leitor de fotos</strong>Ao analisar, enviar esta foto com a posição que você conferiu, para treinar o leitor do Gambyte. Ela fica num armazenamento privado, sem seu nome ou e-mail, e é usada só para isso. <a href="privacidade.html#fotos-treino" target="_blank" rel="noopener">Saiba mais</a></span></label>` : ''}
+        ${origem === 'foto' ? `<label class="pos-ed-treino"><input type="checkbox" id="pos-ed-treino" data-treino-foto ${treinoAutorizado() ? 'checked' : ''}> <span><strong>Ajudar a melhorar o leitor de fotos</strong>Ao analisar, enviar esta foto com a posição que você conferiu, para treinar o leitor do Gambyte. Ela fica num armazenamento privado, sem seu nome ou e-mail, e é usada só para isso.</span></label>${SAIBA_MAIS}` : ''}
         <p class="pos-ed-aviso" id="pos-ed-aviso" role="alert"></p>
         <div class="pos-ed-foot">
           <button type="button" class="btn-secondary" data-ed="fechar">Cancelar</button>
@@ -592,7 +594,8 @@ const PhotoPosition = (() => {
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-label', 'Ajudar a melhorar o leitor de fotos');
     el.innerHTML = `
-      <p><strong>A leitura errou algumas peças?</strong> Envie esta foto com a posição que você corrigiu e ajude o leitor do Gambyte a aprender. Ela fica guardada em privado, sem seu nome ou e-mail. <a href="privacidade.html#fotos-treino" target="_blank" rel="noopener">Saiba mais</a></p>
+      <p><strong>A leitura errou algumas peças?</strong> Envie esta foto com a posição que você corrigiu e ajude o leitor do Gambyte a aprender. Ela fica guardada em privado, sem seu nome ou e-mail.</p>
+      ${SAIBA_MAIS}
       <label class="foto-pedido-sempre"><input type="checkbox" id="foto-pedido-sempre"> Enviar sempre que eu corrigir</label>
       <div class="foto-pedido-acoes">
         <button type="button" class="btn-primary" data-pedido="enviar">Enviar esta foto</button>
@@ -602,6 +605,7 @@ const PhotoPosition = (() => {
     const fechar = () => el.remove();
     const tempo = setTimeout(fechar, 30000);
     el.addEventListener('click', e => {
+      if (e.target.closest('summary')) clearTimeout(tempo);   // lendo: a caixa não some
       const b = e.target.closest('[data-pedido]');
       if (!b) return;
       clearTimeout(tempo);
