@@ -27,6 +27,8 @@ const FreePlay = (() => {
   let onBranchCb    = null;   // chamado sempre que a linha muda (lance, navegação, reclassificação)
   let _pgnHeaders   = {};     // from the loaded game
   let _session      = 0;      // incrementado a cada start()/stop() — invalida callbacks assíncronos antigos
+  let _pendentes    = [];     // lances ainda sem a nota final (ver _notas)
+  let _vez          = 0;      // troca a cada lance novo: o que estava calculando para
 
   // ── Linha única de lances a partir da posição inicial ────────
   // fens[0] é a posição inicial; fens[i+1] é a posição depois de sans[i].
@@ -69,6 +71,7 @@ const FreePlay = (() => {
   function start(startFEN, headers, baseCtx, onBranchUpdate) {
     console.log(`[DEBUG] 🎮 FreePlay.start — FEN: ${(startFEN||'').slice(0,40)}…`);
     _session++;
+    _pararNotas(); _pendentes = [];
     active     = true;
     const fen  = startFEN || 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
     fens = [fen]; sans = []; ucis = []; movesData = []; idx = -1;
@@ -94,6 +97,7 @@ const FreePlay = (() => {
   // em "Modo Livre" de novo retoma a mesma linha com resume().
   function pause() {
     console.log(`[DEBUG] 🎮 FreePlay.pause — mantém a linha (${sans.length} lance(s))`);
+    _pararNotas();
     active = false;
     selectedSq = null; legalTargets = [];
     document.getElementById('board-canvas').classList.remove('free-play', 'piece-selected');
@@ -109,6 +113,7 @@ const FreePlay = (() => {
     _updateTurnLabel();
     _requestEval();
     if (onBranchCb) onBranchCb();
+    _notas();
     return true;
   }
 
@@ -117,6 +122,7 @@ const FreePlay = (() => {
   function stop() {
     console.log(`[DEBUG] 🎮 FreePlay.stop — descarta a linha`);
     _session++; // invalida qualquer classificação/eval assíncrona pendente desta sessão
+    _pararNotas(); _pendentes = [];
     active = false;
     selectedSq   = null;
     legalTargets = [];
@@ -410,9 +416,11 @@ const FreePlay = (() => {
       idx = nextIdx;
       currentFEN = fens[idx + 1];
       _updateTurnLabel();
+      _pararNotas();
       _requestEval(uci, fenBefore);
       _redraw(fromSq, toSq, animate);
       if (onBranchCb) onBranchCb();
+      _notas();
       return;
     }
 
@@ -438,44 +446,64 @@ const FreePlay = (() => {
     idx = nextIdx;
     currentFEN = newFEN;
 
+    // As notas em cálculo param antes da busca ao vivo da posição nova.
+    _pararNotas();
     _updateTurnLabel();
     _requestEval(uci, fenBefore);
     _redraw(fromSq, toSq, animate);
+    // Lance de livro tem nota na hora; os outros entram na fila de notas.
+    newMoveData.isBook = !_wasOutOfBookBefore(nextIdx) && OpeningDetector.isBookPosition(newFEN);
+    if (newMoveData.isBook) newMoveData.classification = 'book';
+    else _pendentes.push({ i: nextIdx, entry: newMoveData, fenBefore, fenAfter: newFEN, san, playedMoveUCI: uci, isWhite });
     if (onBranchCb) onBranchCb();
-    _classifyMove(nextIdx, newMoveData, fenBefore, newFEN, san, uci, isWhite);
+    _notas();
   }
 
   // ── Classificação em tempo real do lance ─────────────────────
-  // Duas passadas: a primeira nota só sai com as duas posições (antes e
-  // depois do lance) na profundidade mínima e depois de ESPERA_NOTA_MS; a
-  // refinada vem em seguida e pode mudar a classificação. Com 8 a primeira
-  // nota saía rasa e virava "Excelente" por engano.
+  // Uma nota por vez, e só depois de ESPERA_NOTA_MS sem lance novo: em
+  // sequência rápida nada é calculado nem fica na fila. Primeiro o lance
+  // mostrado, depois os pulados, já na profundidade final. No grátis a nota
+  // sai uma vez só; no Pro, uma prévia em BRANCH_QUICK_DEPTH antes da 18.
   const ESPERA_NOTA_MS       = 500;
-  const BRANCH_QUICK_DEPTH   = 12;
+  const BRANCH_QUICK_DEPTH   = 14;
   const BRANCH_REFINE_FREE   = 14;
   const BRANCH_REFINE_PRO    = 18;
+  const GRUPO_NOTAS          = 'nota-do-lance';
 
-  async function _classifyMove(i, entry, fenBefore, fenAfter, san, playedMoveUCI, isWhite) {
+  function _pararNotas() {
+    _vez++;
+    if (typeof StockfishManager !== 'undefined') StockfishManager.cancelar(GRUPO_NOTAS);
+  }
+
+  async function _notas() {
+    const vez = ++_vez;
+    const viva = p => movesData[p.i] === p.entry;   // saiu da linha: não interessa mais
+    const feita = p => { _pendentes = _pendentes.filter(x => x !== p); };
+    await new Promise(ok => setTimeout(ok, ESPERA_NOTA_MS));
+    while (vez === _vez && active) {
+      _pendentes = _pendentes.filter(viva);
+      if (!_pendentes.length) return;
+      const atual = _pendentes.find(p => p.i === idx);
+      const p = atual || _pendentes[0];
+      const fundo = typeof AuthSystem !== 'undefined' && AuthSystem.isPremium() ? BRANCH_REFINE_PRO : BRANCH_REFINE_FREE;
+      // A do lance mostrado fura a fila (a análise ao vivo volta em seguida).
+      let urgente = !!atual && !p.entry.classification;
+      if (urgente && fundo > BRANCH_QUICK_DEPTH) {
+        if (!await _classifyMove(p, BRANCH_QUICK_DEPTH, true, vez)) return;
+        urgente = false;
+      }
+      if (!await _classifyMove(p, fundo, urgente, vez)) return;
+      feita(p);
+    }
+  }
+
+  // Calcula e grava a nota de um lance numa profundidade. false = interrompido.
+  async function _classifyMove(job, depth, urgente, vez) {
+    const { i, entry, fenBefore, fenAfter, san, playedMoveUCI, isWhite } = job;
     const mySession = _session;
-    const desde = performance.now();
-    // `entry` é o objeto exato criado em _makeMove — se o índice i tiver
-    // sido reaproveitado por uma ramificação nova (o array foi truncado e
-    // recriado), movesData[i] já não é mais este objeto, e paramos aqui.
-    const stillCurrent = () => mySession === _session && movesData[i] === entry;
+    const stillCurrent = () => mySession === _session && vez === _vez && movesData[i] === entry;
 
     const isCheckmateMove = san.includes('#');
-    const inBook = !_wasOutOfBookBefore(i) && OpeningDetector.isBookPosition(fenAfter);
-
-    if (inBook) {
-      entry.isBook = true;
-      entry.classification = 'book';
-      if (stillCurrent() && onBranchCb) onBranchCb();
-      return;
-    }
-    entry.isBook = false;
-
-    const isPro = typeof AuthSystem !== 'undefined' && AuthSystem.isPremium();
-    const depths = [BRANCH_QUICK_DEPTH, isPro ? BRANCH_REFINE_PRO : BRANCH_REFINE_FREE];
     // Posição que a análise da partida já estudou: vale a mesma busca que
     // desenhou a seta do melhor lance (ver ui-controller, analiseDe). Assim
     // jogar o lance da seta dá "Melhor lance", e não a nota de uma busca
@@ -491,87 +519,78 @@ const FreePlay = (() => {
     const seguiuSeta = !!(seta && seta.pv[0] && playedMoveUCI && seta.pv[0].slice(0, 4) === playedMoveUCI.slice(0, 4));
     const ABAIXO_DO_MELHOR = ['excellent', 'good', 'inaccuracy', 'mistake', 'blunder', 'miss'];
 
-    for (const depth of depths) {
-      if (!stillCurrent()) return;
+    const op = { urgente, grupo: GRUPO_NOTAS };
+    const [beforeRes, afterRes] = await Promise.all([
+      ref || StockfishManager.analyzePosition(fenBefore, depth, 3, [], null, op),
+      StockfishManager.analyzePosition(fenAfter, depth, 3, [], null, op)
+    ]);
+    if (beforeRes.cancelled || afterRes.cancelled || !stillCurrent()) return false;
 
-      // A passada rápida fura a fila (até a análise ao vivo da posição, que
-      // no Pro vai até a profundidade 22): a nota aparece logo depois do
-      // lance. A refinada espera a vez e atualiza a nota quando chega.
-      const op = { urgente: depth === BRANCH_QUICK_DEPTH };
-      const [beforeRes, afterRes] = await Promise.all([
-        ref || StockfishManager.analyzePosition(fenBefore, depth, 3, [], null, op),
-        StockfishManager.analyzePosition(fenAfter, depth, 3, [], null, op)
-      ]);
+    let evalBefore = beforeRes.evals[0] ?? 0;
+    // Lance jogado entre as linhas do motor: nota da mesma busca do
+    // melhor lance (ver AnalysisEngine.linhaDoLance).
+    const kJog = isCheckmateMove ? -1 : AnalysisEngine.linhaDoLance(beforeRes, playedMoveUCI);
+    // Mate forçado achado depois do lance vale mais que a linha MultiPV (que às vezes não o vê).
+    const mateContra = !!(afterRes.mateNs && afterRes.mateNs[0] > 0);
+    const evalAfter  = isCheckmateMove ? 29999 : (kJog >= 0 && !mateContra) ? beforeRes.evals[kJog] : -(afterRes.evals[0] ?? 0);
+    let bestMoveUCI = beforeRes.bestMove;
+    const corrigido = AnalysisEngine.melhorSemOLance(beforeRes, playedMoveUCI, mateContra && !isCheckmateMove);
+    if (corrigido) { evalBefore = corrigido.ev; bestMoveUCI = corrigido.uci; }
+    const bestEval    = evalBefore;
 
-      const falta = desde + ESPERA_NOTA_MS - performance.now();
-      if (falta > 0) await new Promise(ok => setTimeout(ok, falta));
-      if (!stillCurrent()) return;
+    const immediateCaptureValue = AnalysisEngine.computeImmediateCaptureValue(fenAfter, afterRes.bestMove);
+    const perdaNaLinha = AnalysisEngine.materialPerdidoNaLinha(fenAfter, afterRes.pvLines && afterRes.pvLines[0]);
+    const opponentMateN    = afterRes.mateNs ? afterRes.mateNs[0] : null;
+    const opponentGetsMate = opponentMateN != null && opponentMateN > 0;
+    const mateForMover     = beforeRes.mateNs ? beforeRes.mateNs[0] : null;
+    const capturedByMoverValue = playedMoveUCI
+      ? AnalysisEngine.pieceValueAtSquare(fenBefore, playedMoveUCI.slice(2, 4))
+      : 0;
+    const sacrificeValue = immediateCaptureValue - capturedByMoverValue;
+    const pieceIsHanging = AnalysisEngine.isSquareHanging(fenAfter, playedMoveUCI, afterRes, capturedByMoverValue);
+    const sacrificeIsRecapturable = AnalysisEngine.isRecapturable(fenAfter, afterRes.bestMove, isWhite);
 
-      let evalBefore = beforeRes.evals[0] ?? 0;
-      // Lance jogado entre as linhas do motor: nota da mesma busca do
-      // melhor lance (ver AnalysisEngine.linhaDoLance).
-      const kJog = isCheckmateMove ? -1 : AnalysisEngine.linhaDoLance(beforeRes, playedMoveUCI);
-      // Mate forçado achado depois do lance vale mais que a linha MultiPV (que às vezes não o vê).
-      const mateContra = !!(afterRes.mateNs && afterRes.mateNs[0] > 0);
-      const evalAfter  = isCheckmateMove ? 29999 : (kJog >= 0 && !mateContra) ? beforeRes.evals[kJog] : -(afterRes.evals[0] ?? 0);
-      let bestMoveUCI = beforeRes.bestMove;
-      const corrigido = AnalysisEngine.melhorSemOLance(beforeRes, playedMoveUCI, mateContra && !isCheckmateMove);
-      if (corrigido) { evalBefore = corrigido.ev; bestMoveUCI = corrigido.uci; }
-      const bestEval    = evalBefore;
+    // Empate de verdade nesta posição (xeque-mate/afogamento já tratado
+    // por isCheckmateMove; aqui pegamos afogamento e as regras de
+    // empate automático) — usa a mesma detecção real do Modo Livre,
+    // não mais uma heurística por eval.
+    const realStatus = _computeGameStatus(fenAfter);
+    const isRealDraw = !!realStatus && realStatus.type !== 'checkmate';
 
-      const immediateCaptureValue = AnalysisEngine.computeImmediateCaptureValue(fenAfter, afterRes.bestMove);
-      const perdaNaLinha = AnalysisEngine.materialPerdidoNaLinha(fenAfter, afterRes.pvLines && afterRes.pvLines[0]);
-      const opponentMateN    = afterRes.mateNs ? afterRes.mateNs[0] : null;
-      const opponentGetsMate = opponentMateN != null && opponentMateN > 0;
-      const mateForMover     = beforeRes.mateNs ? beforeRes.mateNs[0] : null;
-      const capturedByMoverValue = playedMoveUCI
-        ? AnalysisEngine.pieceValueAtSquare(fenBefore, playedMoveUCI.slice(2, 4))
-        : 0;
-      const sacrificeValue = immediateCaptureValue - capturedByMoverValue;
-      const pieceIsHanging = AnalysisEngine.isSquareHanging(fenAfter, playedMoveUCI, afterRes, capturedByMoverValue);
-      const sacrificeIsRecapturable = AnalysisEngine.isRecapturable(fenAfter, afterRes.bestMove, isWhite);
+    let cls = MoveClassifier.classify({
+      san, evalBefore, evalAfter, bestEval,
+      bestMoveUCI,
+      playedMoveUCI: playedMoveUCI,
+      multiPVEvals:  beforeRes.evals,
+      isBook: false, isWhite,
+      brilliantsUsed: _brilliantsBefore(i),
+      moveIndex: i,
+      isStalemate: isRealDraw,
+      isCheckmate: isCheckmateMove,
+      immediateCaptureValue, perdaNaLinha, sacrificeValue,
+      pieceIsHanging, sacrificeIsRecapturable,
+      mateForMover, opponentGetsMate,
+      depth: ref ? Math.max(depth, ref.depth) : depth
+    });
+    const setaValeAqui = seguiuSeta && (seta.depth || 0) >= depth;
+    if (setaValeAqui && ABAIXO_DO_MELHOR.includes(cls)) cls = 'best-move';
 
-      // Empate de verdade nesta posição (xeque-mate/afogamento já tratado
-      // por isCheckmateMove; aqui pegamos afogamento e as regras de
-      // empate automático) — usa a mesma detecção real do Modo Livre,
-      // não mais uma heurística por eval.
-      const realStatus = _computeGameStatus(fenAfter);
-      const isRealDraw = !!realStatus && realStatus.type !== 'checkmate';
-
-      let cls = MoveClassifier.classify({
-        san, evalBefore, evalAfter, bestEval,
-        bestMoveUCI,
-        playedMoveUCI: playedMoveUCI,
-        multiPVEvals:  beforeRes.evals,
-        isBook: false, isWhite,
-        brilliantsUsed: _brilliantsBefore(i),
-        moveIndex: i,
-        isStalemate: isRealDraw,
-        isCheckmate: isCheckmateMove,
-        immediateCaptureValue, perdaNaLinha, sacrificeValue,
-        pieceIsHanging, sacrificeIsRecapturable,
-        mateForMover, opponentGetsMate,
-        depth: ref ? Math.max(depth, ref.depth) : depth
-      });
-      const setaValeAqui = seguiuSeta && (seta.depth || 0) >= depth;
-      if (setaValeAqui && ABAIXO_DO_MELHOR.includes(cls)) cls = 'best-move';
-
-      entry.evalBefore  = evalBefore;
-      entry.evalAfter   = evalAfter;
-      entry.bestEval    = bestEval;
-      entry.bestMoveUCI = bestMoveUCI;
-      entry.multiPVEvals = beforeRes.evals;
-      entry.mateNs      = beforeRes.mateNs;
-      entry.immediateCaptureValue = immediateCaptureValue;
-      entry.classification = cls;
-      // Seguiu a seta: a nota e os números contam a partir da busca da seta
-      // (sem perda), para a precisão não punir o lance que o motor mandou jogar.
-      if (setaValeAqui && cls === 'best-move' && seta.cp != null) {
-        entry.bestMoveUCI = playedMoveUCI;
-        entry.evalBefore = entry.evalAfter = entry.bestEval = seta.cp;
-      }
-      if (stillCurrent() && onBranchCb) onBranchCb();
+    entry.evalBefore  = evalBefore;
+    entry.evalAfter   = evalAfter;
+    entry.bestEval    = bestEval;
+    entry.bestMoveUCI = bestMoveUCI;
+    entry.multiPVEvals = beforeRes.evals;
+    entry.mateNs      = beforeRes.mateNs;
+    entry.immediateCaptureValue = immediateCaptureValue;
+    entry.classification = cls;
+    // Seguiu a seta: a nota e os números contam a partir da busca da seta
+    // (sem perda), para a precisão não punir o lance que o motor mandou jogar.
+    if (setaValeAqui && cls === 'best-move' && seta.cp != null) {
+      entry.bestMoveUCI = playedMoveUCI;
+      entry.evalBefore = entry.evalAfter = entry.bestEval = seta.cp;
     }
+    if (stillCurrent() && onBranchCb) onBranchCb();
+    return true;
   }
 
   // fromSq/toSq (opcionais): o lance a animar.

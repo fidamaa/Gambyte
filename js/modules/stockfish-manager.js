@@ -509,7 +509,7 @@ const StockfishManager = (() => {
         if (m && t && +t[1] >= 100) { const v = +m[1]; nps[slot.kind] = nps[slot.kind] ? nps[slot.kind] * 0.8 + v * 0.2 : v; break; }
       }
 
-      if (item && item.preempted) {
+      if (item && item.preempted && !item.cancelled) {
         // Interrompida por uma análise ao vivo: volta para a fila logo
         // depois dela e roda de novo do zero (o resultado parcial é descartado).
         // (Uma ao vivo interrompida por uma urgente volta logo depois das urgentes.)
@@ -647,7 +647,7 @@ const StockfishManager = (() => {
         return;
       }
       const item = { fen, depth, multiPV, movesUCI, resolve, onUpdate, movetime: opts.movetime || 0, travaAuto: !!opts.travaAuto, fundo: !!opts.fundo,
-                     elo: opts.elo || 0, searchMoves: opts.searchMoves || null, urgente: !!opts.urgente };
+                     elo: opts.elo || 0, searchMoves: opts.searchMoves || null, urgente: !!opts.urgente, grupo: opts.grupo || null };
       if (item.urgente) {
         // Nota rápida do lance que a pessoa acabou de fazer: fura a fila,
         // inclusive a análise ao vivo, que volta logo depois (a tabela de
@@ -743,6 +743,17 @@ const StockfishManager = (() => {
     }
   }
 
+  /** Cancela as buscas de um grupo (opts.grupo): as da fila e as que estão
+   *  rodando. Quem esperava recebe cancelled: true e deve ignorar o resultado. */
+  function cancelar(grupo) {
+    analysisQueue = analysisQueue.filter(it => {
+      if (it.grupo !== grupo) return true;
+      it.resolve(_neutro(it, { cancelled: true }));
+      return false;
+    });
+    for (const s of slots) if (s.busy && s.item && s.item.grupo === grupo) { s.item.cancelled = true; s.item.preempted = false; _parar(s); }
+  }
+
   /** Tira da fila as posições adiantadas (de uma análise que acabou). */
   function descartarFundo() {
     analysisQueue = analysisQueue.filter(it => {
@@ -780,5 +791,5 @@ const StockfishManager = (() => {
     estado: () => slots.map(s => ({ kind: s.kind, busy: s.busy, morto: s.morto, fila: analysisQueue.length }))
   };
 
-  return { init, segurarTroca, analyzePosition, analyzeLive, verifySacrificeTrap, parsePV, abort, descartarFundo, terminate, getEngineInfo, isReady, _teste };
+  return { init, segurarTroca, analyzePosition, analyzeLive, verifySacrificeTrap, parsePV, abort, cancelar, descartarFundo, terminate, getEngineInfo, isReady, _teste };
 })();
