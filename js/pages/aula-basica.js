@@ -103,6 +103,8 @@
     $('.av-passos').innerHTML = a.e.map((_, j) => `<i${j <= e.j ? ' class="on"' : ''}></i>`).join('');
     if (!UMA) raiz.querySelectorAll('.av-lista button').forEach((b, j) => { if (j === e.aula) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
     bt.prox.hidden = ultima; bt.jogar.hidden = !ultima;
+    const depois = $('.av-depois');
+    if (depois) depois.hidden = !ultima;
     // terminou: da próxima vez, começa do começo
     try { localStorage.setItem(CHAVE, ultima ? 0 : i); } catch (er) { /* sem armazenamento */ }
     quadro(0);

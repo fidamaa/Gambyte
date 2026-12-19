@@ -622,7 +622,7 @@ ${dadosJS({ guias: guiasJSON, pz: Object.fromEntries(pzs.map(p => [p.id, p.dados
    Aula ao vivo: o tabuleiro joga sozinho as etapas de tools/aula-basica.mjs
    (js/pages/aula-basica.js mostra). O resumo por escrito, em cartões com
    diagrama, vem de tools/basico.html. */
-const B5 = 'xadrez-em-5-minutos', B5_CSS = '/basico.css?v=9';
+const B5 = 'xadrez-em-5-minutos', B5_CSS = '/basico.css?v=10';
 const B5_DATA = [ultimaData('tools/basico.html'), ultimaData('tools/aula-basica.mjs')].sort().pop();
 
 /* Uma etapa da aula → os quadros que a página mostra, um por lance:
@@ -664,16 +664,16 @@ const rapidas = RAPIDAS.map(a => {
 });
 
 /* A tela da aula: tabuleiro, fala, passos, botões e a lista. */
-function paginaAula({ cabeca, aulas, h1, sub, voltar, rotulo, fim, lista, extra }) {
+function paginaAula({ cabeca, aulas, h1, sub, voltar, rotulo, fim, depois, lista, extra }) {
   const a0 = aulas[0];
-  return `${head({ ...cabeca, css: B5_CSS, cedo: '/js/pz-cedo.js', js: ['/js/puzzles-motor.js?v=21', '/js/tela-app.js?v=3', '/js/pages/aula-basica.js?v=5'] })}
+  return `${head({ ...cabeca, css: B5_CSS, cedo: '/js/pz-cedo.js', js: ['/js/puzzles-motor.js?v=21', '/js/tela-app.js?v=3', '/js/pages/aula-basica.js?v=6'] })}
 <body class="info-page ap-page b5-page" data-site="gambyte">
 ${NAV('/aprender/')}
 <main class="info-content ap-content pzp av" data-voltar="${voltar}">
 <section class="pzp-palco" aria-label="Aula">
 <div class="pz pzp-pz"><div class="pz-tab">${tabPuzzle(a0.e[0].q[0].f + ' w - - 0 1', false)}</div><div class="pz-lado">
 <div class="pzp-topo"><h1>${esc(h1)}</h1><p class="pzp-sub">${sub}</p></div>
-<div class="av-fala" role="status" aria-live="polite"><p class="av-k">${rotulo}</p><p class="av-t">${a0.e[0].t}</p></div>
+<div class="av-fala" role="status" aria-live="polite"><p class="av-k">${rotulo}</p><p class="av-t">${a0.e[0].t}</p>${depois ? `<p class="av-depois" hidden>${depois}</p>` : ''}</div>
 <div class="av-passos" aria-hidden="true">${a0.e.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>
 <noscript><p>A aula precisa do JavaScript ligado. O conteúdo por escrito está logo abaixo.</p></noscript>
 <div class="av-bts"><button type="button" class="pz-bt" data-av="ant" disabled>${ic('esq')}<span>Voltar</span></button><button type="button" class="pz-bt" data-av="rever" disabled>${ic('refazer')}<span>Ver de novo</span></button><button type="button" class="pz-bt pz-bt-prox" data-av="prox"><span>Próxima</span>${ic('dir')}</button><a class="pz-bt pz-bt-prox" href="${fim[0]}" hidden><span>${fim[1]}</span>${ic('dir')}</a></div>
@@ -725,6 +725,7 @@ ${[...aulas.map((a, i) => ({ ...a, n: `Xadrez em 5 minutos, ${i + 1}: ${a.n}` })
     cabeca: { titulo, descricao, url, tipo: 'article', ld }, aulas, voltar: '/aprender/',
     h1: 'Xadrez em 5 minutos', sub: 'O tabuleiro joga e explica. Você passa quando entender.',
     rotulo: `Aula 1 de ${aulas.length} · ${esc(aulas[0].n)}`, fim: ['/jogar', 'Jogar agora'],
+    depois: `Ou faça a primeira aula rápida: <a href="/aprender/${rapidas[0].id}">${esc(rapidas[0].n)}</a>.`,
     lista: `<ol class="av-lista" aria-label="Aulas">${aulas.map((a, i) => `<li><button type="button" data-aula="${i}"${i ? '' : ' aria-current="step"'}><span>${i + 1}</span>${esc(a.n)}</button></li>`).join('')}</ol>`,
     extra: `<div class="av-extra b5">
 <details class="b5-resumo"><summary><strong>Resumo por escrito</strong><small>Todas as regras em cartões, para consultar depois.</small></summary>
@@ -780,7 +781,7 @@ for (const a of rapidas) {
   }];
   const total = artigos.reduce((n, a) => n + a.meta.minutos, 0);
   const recente = artigos.map(a => a.meta.atualizado).sort().pop();
-  fs.writeFileSync(path.join(OUT, 'index.html'), `${head({ titulo: 'Biblioteca de xadrez: guias, glossário e banco de partidas', descricao, url, tipo: 'website', ld, css: B5_CSS, js: ['/biblioteca.js?v=2'] })}
+  fs.writeFileSync(path.join(OUT, 'index.html'), `${head({ titulo: 'Biblioteca de xadrez: guias, glossário e banco de partidas', descricao, url, tipo: 'website', ld, css: B5_CSS, js: ['/biblioteca.js?v=3'] })}
 <body class="info-page ap-page ap-hub-page" data-site="gambyte">
 ${NAV('/aprender/')}
 <main class="info-content ap-content ap-hub bb">
@@ -794,7 +795,8 @@ ${NAV('/aprender/')}
 <section class="bb-trilha" id="trilha" aria-labelledby="trilha-t"><h2 id="trilha-t">Por onde começar</h2>
 <div class="bb-portas">${portas}</div><p class="bb-h2p">Cada nível é uma trilha curta, em ordem. O que você lê fica marcado neste aparelho.</p></section></div>
 <section id="aulas" aria-labelledby="aulas-t"><h2 id="aulas-t">Aulas rápidas</h2><p class="bb-h2p">O tabuleiro joga e explica, passo a passo. Um minuto ou dois cada.</p>
-<div class="bb-tb">${rapidas.map(a => `<a href="/aprender/${a.id}"><strong>${esc(a.n)}</strong><small>${a.e.length} passos</small></a>`).join('')}</div></section>
+<div class="bb-aulas">${rapidas.map(a => `<a class="bb-aula" href="/aprender/${a.id}"><span class="bb-aula-tab">${miniatura(a.e[0].q.at(-1).f + ' w - - 0 1')}</span><strong>${esc(a.n)}</strong><small>${a.e.length} passos no tabuleiro</small></a>`).join('')}</div></section>
+<div class="bb-artigos"><h2 id="artigos">Artigos</h2><p>Guias escritos para ler com calma, com diagramas e exemplos.</p></div>
 <section aria-labelledby="dest-t"><h2 id="dest-t">Para ler agora</h2><p class="bb-h2p">Três bons primeiros guias para quem já sabe mexer as peças.</p>
 <div class="bb-dest">${DESTAQUES.map(a => destaque(a)).join('')}</div></section>
 <section id="todos" aria-labelledby="todos-t"><h2 id="todos-t">Todos os guias</h2><p class="bb-h2p">Por assunto. Toque no título para abrir.</p>

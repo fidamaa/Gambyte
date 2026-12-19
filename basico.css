@@ -228,11 +228,24 @@
 .b5 .b5-resumo .b5-grupo{margin-top:24px}
 .av .av-lista a{color:#c8d4cf!important;text-decoration:none!important}
 .av .av-lista a[aria-current]{color:#fff!important}
-/* Biblioteca: aulas rápidas */
+/* Biblioteca: aulas rápidas (tabuleiro com o botão de tocar) e o título dos artigos */
 #aulas{margin-bottom:44px}
-#aulas .bb-tb{grid-template-columns:repeat(6,minmax(0,1fr))}
-@media (max-width:1100px){#aulas .bb-tb{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:640px){#aulas .bb-tb{grid-template-columns:1fr 1fr;gap:10px}}
+.bb-aulas{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.bb-aula{display:block;padding:10px 10px 12px;border-radius:16px;border:1px solid #1f6b4f;background:var(--info-surface);text-decoration:none!important;color:var(--info-text)!important;transition:border-color .18s,transform .18s}
+.bb-aula:hover{border-color:var(--info-accent);transform:translateY(-2px)}
+.bb-aula:focus-visible{outline:2px solid #8ff0c4;outline-offset:2px}
+.bb-aula-tab{display:block;position:relative;margin-bottom:9px}
+.bb-aula .ap-mini{width:100%;height:auto;aspect-ratio:1;border-radius:9px}
+.bb-aula-tab::after{content:"";position:absolute;right:6px;bottom:6px;width:30px;height:30px;border-radius:50%;background:#3fd69a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2304140d'%3E%3Cpath d='M8 5v14l11-7z'/%3E%3C/svg%3E") center/16px no-repeat;box-shadow:0 2px 8px #0008}
+.bb-aula strong{display:block;font-size:15.5px;font-weight:600;line-height:1.25}
+.bb-aula small{display:block;font-size:13px;color:var(--info-muted)}
+.bb-artigos{margin-bottom:22px;padding-top:26px;border-top:1px solid var(--info-line)}
+.bb .bb-artigos h2{font-size:34px}
+.bb .bb-artigos p{margin:0;font-size:15px;color:var(--info-muted)}
+@media (max-width:1100px){.bb-aulas{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.bb-aulas{grid-template-columns:1fr 1fr;gap:10px}.bb .bb-artigos h2{font-size:28px}}
+.av .av-depois{margin:0!important;font-size:14.5px!important;line-height:1.4!important;color:var(--info-muted)!important}
+.av .av-depois[hidden]{display:none}
 /* antes de começar: com ou sem narração */
 .av .pz-tab{position:relative}
 .av-inicio{position:absolute;inset:0;z-index:8;display:grid;place-items:center;padding:14px;background:#07090bb8}

@@ -287,10 +287,19 @@
     $('jg-res-fala').textContent = fala ? '“' + fala + '”' : '';
     $('jg-res-fala').hidden = !fala;
     $('jg-res-voltar').hidden = !j.lances.length;
+    $('jg-res-aula').hidden = !convidaAulas(j);
     focoAntes = document.activeElement;
     box.hidden = false;
     requestAnimationFrame(() => box.classList.add('aberta'));
     $('jg-res-analisar').focus({ preventScroll: true });
+  }
+  // Convite às aulas rápidas: só na 1ª e na 3ª partida encerrada de quem está
+  // começando (nível até 800, ou derrota até 1200) e nunca abriu uma aula.
+  function convidaAulas(j) {
+    const n = lerHist().filter(h => h.fim).length;
+    if (n !== 1 && n !== 3) return false;
+    if (!(j.nivel <= 800 || (j.nivel <= 1200 && resultadoDe(j) === 'derrota'))) return false;
+    try { return !Object.keys(localStorage).some(k => k.startsWith('gambyte_aula_v1:aula-')); } catch (e) { return false; }
   }
   function fecharResultado(rapido) {
     const box = $('jg-res');

@@ -20,7 +20,7 @@
   const pop = document.querySelector('.bb-pop');
   let perguntou = true;
   try { perguntou = !!localStorage.getItem('gambyte_bib_pergunta'); } catch (e) { /* sem armazenamento: não pergunta */ }
-  if (pop && pop.showModal && !perguntou && !Object.keys(lidos).length) {
+  if (pop && pop.showModal && !perguntou && !Object.keys(lidos).length && !location.hash) {
     try { localStorage.setItem('gambyte_bib_pergunta', '1'); } catch (e) { /* idem */ }
     pop.showModal();
     pop.addEventListener('click', e => {
