@@ -1,24 +1,25 @@
 /* Sala de aula ao vivo (/aula): a tela de quem assiste. Quem ensina usa o
    tabuleiro do analisador (js/modules/aula-ao-vivo.js), que manda cada
-   desenho pelo canal privado "aula:<código>" do Realtime do Supabase; aqui
+   desenho pelo canal privado da sala no Realtime do Supabase (o nome dele vem
+   de Salas.api('sala_entrar'), depois da senha se houver); aqui
    ele é conferido e repetido: lances com a animação, a peça escolhida e as
    casas para onde ela anda, setas, casas marcadas, o lado do tabuleiro e,
    se quem ensina ligar, a avaliação, a seta do melhor lance e o selo do
    lance. Quando quem ensina libera, o aluno PEDE o lance pelo canal
-   "aula:<código>:mesa" e quem ensina joga (se for legal).
+   "aula:<sala>:mesa" e quem ensina joga (se for legal).
    Depende de: pgn-parser.js, board-ui.js, arrow-system.js, free-play.js
-   (regras), selos.js, supabase + supabase-config.js (supabaseClient). */
+   (regras), selos.js, salas.js, supabase + supabase-config.js (supabaseClient). */
 (function () {
   const $ = id => document.getElementById(id);
   const R = FreePlay.regras;
   const INICIAL = PGNParser.INITIAL_FEN;
   const CASA = /^[a-h][1-8]$/, POS = /^[pnbrqkPNBRQK1-8]+(\/[pnbrqkPNBRQK1-8]+){7}$/;
   const FEN_OK = f => typeof f === 'string' && f.length < 100 && /^[pnbrqkPNBRQK1-8]+(\/[pnbrqkPNBRQK1-8]+){7} [wb] /.test(f);
-  const codigoDe = t => { const m = String(t || '').toLowerCase().match(/(?:sala=)?([0-9a-f]{8})(?![0-9a-f])/); return m ? m[1] : ''; };
+  const codigoDe = Salas.codigoDe;
   const casaOk = c => (CASA.test(c || '') ? c : null);
 
   let q = null;                      // último quadro de quem ensina
-  let canal = null, mesa = null, codigo = '', profOnline = false;
+  let canal = null, mesa = null, codigo = '', token = '', nomeSala = '', noBanco = false, profOnline = false;
   let selecionada = null, alvos = [], enviado = '';
   let meuId = '';
   try { meuId = sessionStorage.getItem('gambyte_aula_id') || ''; } catch (e) { /* sem armazenamento */ }
@@ -113,10 +114,9 @@
     const av = $('au-aval');
     av.hidden = !(q && q.aval);
     if (q && q.aval) { $('au-aval-b').style.width = q.aval.pct + '%'; $('au-aval-txt').textContent = q.aval.txt || '0.0'; }
-    $('au-quem').textContent = q && q.nome ? 'Aula de ' + q.nome : '';
     const el = $('au-status');
     el.textContent = !q ? 'Esperando quem ensina abrir a sala…' :
-      !profOnline ? 'Quem ensina saiu da sala. O tabuleiro volta a mexer quando voltar.' :
+      !profOnline ? 'Quem ensina saiu da sala. Se voltar, o tabuleiro volta a mexer sozinho.' :
       q.montando ? 'Quem ensina está montando uma posição…' :
       podeMexer() ? 'Você pode mexer: jogue no tabuleiro.' : '';
     el.classList.toggle('au-pode', podeMexer());
@@ -144,18 +144,7 @@
   }
 
   // ── O aluno joga (quando liberado) ────────────────────────────
-  function destino(de, para) {
-    const lista = R.alvos(q.fen, de);
-    if (lista.includes(para)) return para;
-    const st = PGNParser.fenToBoard(q.fen);
-    const p = c => st.board[8 - +c[1]][c.charCodeAt(0) - 97];
-    const fila = st.turn === 'w' ? '1' : '8', rei = p(de), torre = p(para);
-    if ((rei === 'K' || rei === 'k') && de === 'e' + fila && torre === (rei === 'K' ? 'R' : 'r') && para[1] === fila) {
-      const r = para[0] === 'h' ? 'g' + fila : para[0] === 'a' ? 'c' + fila : null;
-      if (r && lista.includes(r)) return r;
-    }
-    return null;
-  }
+  const destino = (de, para) => Salas.destino(q.fen, de, para);
   const movivel = sq => podeMexer() && !!sq && R.alvos(q.fen, sq).length > 0;
   function pedir(de, para) {
     const d = destino(de, para);
@@ -234,23 +223,76 @@
   }
 
   // ── Canal ─────────────────────────────────────────────────────
-  function mostrarVivo(estado, texto) { $('au-vivo').dataset.estado = estado; $('au-vivo-txt').textContent = texto; }
+  function mostrarVivo(texto) { Salas.faixa({ nome: nomeSala, papel: 'aluno', estado: texto, sair: () => { location.href = '/aula'; } }); }
   function contar() {
-    profOnline = !!canal.presenceState().prof;
-    mostrarVivo(profOnline ? 'vivo' : 'espera', profOnline ? 'Ao vivo' : 'Aguardando quem ensina');
+    if (!canal) return;
+    const st = canal.presenceState(), n = Object.keys(st).filter(k => k !== 'prof').length;
+    profOnline = !!st.prof;
+    if (!nomeSala && st.prof && st.prof[0] && st.prof[0].nome) nomeSala = 'Sala de ' + String(st.prof[0].nome).slice(0, 40);
+    if (profOnline) porta(null);
+    vigiar();
+    mostrarVivo(profOnline ? Salas.alunos(n) : 'esperando o professor');
     atualizar();
   }
-  function conectar() {
-    canal = supabaseClient.channel('aula:' + codigo, { config: { private: true, presence: { key: meuId } } });
+  function conectar(t) {
+    desconectar();
+    token = t;
+    const este = canal = supabaseClient.channel('aula:' + token, { config: { private: true, presence: { key: meuId } } });
     canal.on('broadcast', { event: 'quadro' }, ({ payload }) => receber(payload));
     canal.on('presence', { event: 'sync' }, contar);
     canal.subscribe(async st => {
-      if (st === 'SUBSCRIBED') { await canal.track({ papel: 'aluno', nome }); contar(); }
-      else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') mostrarVivo('erro', 'Sem conexão. Tentando de novo…');
-      else if (st === 'CLOSED') mostrarVivo('erro', 'Desconectado');
+      if (canal !== este) return;
+      if (st === 'SUBSCRIBED') { await este.track({ papel: 'aluno', nome }); contar(); }
+      else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') mostrarVivo('sem conexão, tentando de novo');
     });
-    mesa = supabaseClient.channel('aula:' + codigo + ':mesa', { config: { private: true } });
+    mesa = supabaseClient.channel('aula:' + token + ':mesa', { config: { private: true } });
     mesa.subscribe();
+  }
+  function desconectar() {
+    const velhos = [canal, mesa];
+    canal = mesa = null; profOnline = false;
+    for (const c of velhos) if (c) supabaseClient.removeChannel(c);
+  }
+
+  // ── Porta: código, senha e a espera pelo professor ────────────
+  const GUARDA = () => 'gambyte_sala_' + codigo;    // só o canal, nesta aba, para o F5; a senha nunca é guardada
+  let senha = '', espera = 0;
+  function porta(txt, pedeSenha) {
+    $('au-porta').hidden = !txt; $('au-sala').hidden = !!txt;
+    if (!txt) return;
+    Salas.faixa(null);
+    $('au-porta-nome').textContent = nomeSala || 'Sala de aula';
+    $('au-porta-txt').textContent = txt;
+    $('au-porta-form').hidden = !pedeSenha;
+    if (pedeSenha) $('au-senha').focus();
+  }
+  async function entrar(calado) {
+    const r = await Salas.api('sala_entrar', { p_codigo: codigo, p_senha: senha });
+    if (r && r.falta) { if (token !== codigo) conectar(codigo); return; }   // banco sem as salas: o canal é o próprio código
+    noBanco = true;
+    if (r && r.nome) nomeSala = r.nome;
+    if (r && r.ok) {
+      try { sessionStorage.setItem(GUARDA(), JSON.stringify({ t: r.token, n: r.nome })); } catch (e) { /* sem armazenamento */ }
+      porta(null); $('au-senha').value = '';
+      if (r.token !== token || !canal) { conectar(r.token); if (!q) mostrarVivo('entrando'); setTimeout(montarTabuleiro); }
+      return;
+    }
+    const e = r && r.erro;
+    if (e === 'senha' || e === 'senha_errada') {
+      senha = '';
+      if (!profOnline) { desconectar(); token = ''; porta(e === 'senha' ? 'Esta sala pede senha.' : 'Senha errada. Confira com quem ensina.', true); }
+    } else if (e === 'nao_achei') porta('Não achei esta sala. Confira o código com quem ensina.');
+    else if (e === 'tentativas') porta('Muitas tentativas erradas. Espere 10 minutos e tente de novo.');
+    else if (!calado || !canal) {
+      mostrarVivo(e === 'fechada' ? 'esperando o professor' : 'sem conexão, tentando de novo');
+      vigiar();
+    }
+  }
+  // Sem o professor na sala, pergunta ao banco a cada 15 s se ela abriu (de novo).
+  function vigiar() {
+    clearInterval(espera); espera = 0;
+    if (!noBanco || profOnline || !$('au-porta').hidden) return;
+    espera = setInterval(() => { if (!document.hidden) entrar(true); }, 15000);
   }
 
   // ── Entrada ───────────────────────────────────────────────────
@@ -272,17 +314,24 @@
     let largura = innerWidth;
     addEventListener('resize', () => { if (innerWidth === largura) return; largura = innerWidth; montarTabuleiro(); });
     addEventListener('gambyte:pecas', () => desenhar());
-    try { conectar(); } catch (e) { console.warn('[Aula]', e); mostrarVivo('erro', 'Sem conexão'); }
+    $('au-porta-form').addEventListener('submit', e => {
+      e.preventDefault();
+      senha = $('au-senha').value;
+      if (senha) entrar();
+    });
+    let g = null;
+    try { g = JSON.parse(sessionStorage.getItem(GUARDA()) || 'null'); } catch (e) { /* sem armazenamento */ }
+    nomeSala = (g && g.n) || '';
+    mostrarVivo('entrando');
+    if (g && /^[0-9a-f]{32}$/.test(g.t)) { noBanco = true; conectar(g.t); }   // F5: volta direto, sem pedir a senha outra vez
+    else entrar();
   }
   function telaDeEntrada() {
     $('au-entrada').hidden = false;
     document.body.classList.add('au-pronto');
-    $('au-ir').addEventListener('submit', e => {
-      e.preventDefault();
-      const cod = codigoDe($('au-codigo').value);
-      if (!cod) { aviso('Código inválido: são 8 letras e números, como 3f9a1c07.'); return; }
-      location.href = '/aula?sala=' + cod;
-    });
+    // A aula usa o tabuleiro da análise: criada a sala, vai para lá.
+    const ir = () => { location.href = '/?aula=1'; };
+    Salas.lobby($('au-lobby'), { aoCriar: ir, aoAbrirSimples: ir });
   }
 
   const cod = codigoDe(new URLSearchParams(location.search).get('sala'));

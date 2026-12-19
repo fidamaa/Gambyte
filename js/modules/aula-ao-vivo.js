@@ -12,19 +12,21 @@
    - Quem pode mexer: só quem ensina, todos os alunos ou um aluno. O aluno
      PEDE o lance no canal "aula:<código>:mesa"; aqui ele é conferido e
      jogado no tabuleiro, como se fosse com o mouse.
-   Canais privados do Realtime (sem tabela): supabase/migrations/0009 e 0010.
+   Canais privados do Realtime: supabase/migrations/0009 e 0010. A sala com
+   nome, senha e lista está na 0016 (salas.js); sem ela no banco, o canal é
+   "aula:<código>" e a trava do Pro fica só aqui.
    Depende de: board-ui.js, arrow-system.js, free-play.js, pgn-parser.js,
-   ui-controller.js, app.js (App.loadPosition), supabase-config.js.
+   ui-controller.js, app.js (App.loadPosition), supabase-config.js, salas.js.
    ============================================================== */
 (function () {
   const $ = id => document.getElementById(id);
-  if (!$('sala-aula') || typeof supabaseClient === 'undefined') return;
+  if (!$('side-aula') || typeof supabaseClient === 'undefined') return;
   const R = FreePlay.regras;
   const INICIAL = PGNParser.INITIAL_FEN;
-  const ABERTA = 'gambyte_aula_aberta';
+  const ABERTA = 'gambyte_aula_aberta', NOME_SALA = 'gambyte_aula_sala';
   const UCI = /^[a-h][1-8][a-h][1-8][qrbn]?$/;
 
-  let canal = null, mesa = null, codigo = '', nome = '';
+  let canal = null, mesa = null, sala = null, nome = '', noBanco = false, abrindo = false;   // sala: { codigo, token, nome }
   let montagem = null;            // { tab: 8x8, vez, peca, sel }
   let quadro = { pos: '', de: null, para: null, sel: null, dots: [], anim: null };
   let ultimo = null;              // último desenho do analisador (para voltar da montagem)
@@ -70,7 +72,7 @@
   BoardUI.setFlipped = function (v) { orig.flip.call(BoardUI, v); agendar(); };
   for (const f of ['setEngineArrow', 'setShowEngine']) {
     const o = ArrowSystem[f];
-    ArrowSystem[f] = function () { const r = o.apply(ArrowSystem, arguments); agendar(); return r; };
+    ArrowSystem[f] = function () { const r = o.apply(ArrowSystem, arguments); agendar(500); return r; };
   }
   ArrowSystem.onChange(agendar);
 
@@ -110,22 +112,35 @@
       mexe: montagem ? 'prof' : mexe, montando: !!montagem, nome
     };
   }
+  // Cada envio conta uma mensagem por pessoa na sala: sem ninguém, não manda;
+  // igual ao último, também não (a não ser para quem acabou de entrar).
+  let mandado = '', paraNovo = false, quando = 0;
   function enviarJa() {
     clearTimeout(timer); timer = 0;
-    if (!canal || !quadro.pos) return;
-    canal.send({ type: 'broadcast', event: 'quadro', payload: pacote() });
+    if (!canal || !quadro.pos || (!paraNovo && !Object.keys(alunos).length)) return;
+    const p = pacote(), igual = JSON.stringify({ ...p, anim: null });
     quadro.anim = null;                    // a animação vai uma vez só
+    if (igual === mandado && !paraNovo) return;
+    mandado = igual; paraNovo = false;
+    canal.send({ type: 'broadcast', event: 'quadro', payload: p });
   }
-  function agendar() {
-    if (!canal || timer) return;
-    timer = setTimeout(enviarJa, 70);
+  // espera: 70 ms junta os desenhos de um lance; o motor, que muda sem parar, espera mais.
+  function agendar(espera) {
+    if (!canal) return;
+    const fim = Date.now() + (typeof espera === 'number' ? espera : 70);
+    if (timer && quando <= fim) return;
+    clearTimeout(timer);
+    quando = fim;
+    timer = setTimeout(enviarJa, fim - Date.now());
   }
 
   // ── Abrir e fechar a sala ────────────────────────────────────
-  function mostrarVivo(estado, texto) { $('av-vivo').dataset.estado = estado; $('av-vivo-txt').textContent = texto; }
+  function mostrarVivo(estado, texto) {
+    $('av-vivo').dataset.estado = estado; $('av-vivo-txt').textContent = texto;
+    Salas.faixa({ nome: sala && sala.nome, papel: 'prof', estado: texto, sair });
+  }
   // Leva até a aba da sala: no PC ela fica ao lado do tabuleiro; no celular, embaixo dele.
   function irParaSala(rolar) {
-    $('side-tab-aula').hidden = false;
     $('side-tab-aula').click();
     if (!rolar) return;
     const alvo = $('side-panel').getBoundingClientRect().top > $('board-canvas').getBoundingClientRect().bottom ? $('side-panel') : $('board-canvas');
@@ -145,62 +160,91 @@
       if (feito) sair();
     });
   }
-  async function abrir(rolar) {
+  // nova: a sala que o lobby acabou de criar. Sem ela, volta para a que já
+  // estava aberta no banco ou, se não há nenhuma, mostra a tela das salas.
+  async function abrir(rolar, nova) {
+    if (canal) { irParaSala(rolar); return; }
+    if (abrindo) return;
+    abrindo = true;
+    try { await abrirMesmo(rolar, nova); } finally { abrindo = false; if (!canal) Salas.faixa(null); }
+  }
+  async function abrirMesmo(rolar, nova) {
     let s = null;
     try { s = (await supabaseClient.auth.getSession()).data.session; } catch (e) { /* sem sessão */ }
-    if (!s) { $('av-precisa-conta').hidden = false; return; }
-    if (canal) { irParaSala(rolar); return; }
-    // Dar aula é do Pro; assistir continua grátis e sem conta.
-    if (!(await ehPro())) {
-      $('av-precisa-pro').hidden = false;
-      try { localStorage.removeItem(ABERTA); } catch (e) { /* sem armazenamento */ }
-      return;
+    if (!s) { esquecer(); if (rolar) irParaSala(true); lobby.erro(lobby.ERROS.conta); return; }
+    const r = nova || await Salas.api('sala_minha');
+    noBanco = !(r && r.falta);
+    if (r && r.ok) sala = r;
+    else if (r && r.erro) { if (rolar) irParaSala(true); lobby.erro(lobby.ERROS.rede); return; }
+    else if (noBanco) { esquecer(); if (rolar) { irParaSala(true); lobby.pedirForm(); } return; }
+    else {
+      // Banco ainda sem a lista de salas: dar aula é do Pro, conferido aqui.
+      if (!(await ehPro())) { esquecer(); if (rolar) irParaSala(true); lobby.erro(lobby.ERROS.pro); return; }
+      sala = { codigo: s.user.id.slice(0, 8), token: s.user.id.slice(0, 8), nome: '' };
     }
-    $('av-precisa-pro').hidden = true;
-    codigo = s.user.id.slice(0, 8);
     let cache = null;
     try { cache = JSON.parse(localStorage.getItem('gambyte_perfil') || 'null'); } catch (e) { /* sem armazenamento */ }
-    nome = String((cache && cache.nome) || (s.user.user_metadata && s.user.user_metadata.name) || '').trim().slice(0, 40);
+    nome = sala.professor || String((cache && cache.nome) || (s.user.user_metadata && s.user.user_metadata.name) || '').trim().slice(0, 40);
+    if (!noBanco) sala.nome = nome ? 'Sala de ' + nome : 'Sua sala';
+    mandado = '';
     supabaseClient.realtime.setAuth(s.access_token);
-    canal = supabaseClient.channel('aula:' + codigo, { config: { private: true, broadcast: { self: false }, presence: { key: 'prof' } } });
+    canal = supabaseClient.channel('aula:' + sala.token, { config: { private: true, broadcast: { self: false }, presence: { key: 'prof' } } });
     canal.on('presence', { event: 'sync' }, contar);
-    canal.on('presence', { event: 'join' }, ({ key }) => { if (key !== 'prof') agendar(); });
+    canal.on('presence', { event: 'join' }, ({ key }) => { if (key !== 'prof') { paraNovo = true; agendar(300); } });
     canal.subscribe(async st => {
-      if (st === 'SUBSCRIBED') { await canal.track({ papel: 'prof', nome }); contar(); enviarJa(); }
+      if (st === 'SUBSCRIBED') { await canal.track({ papel: 'prof', nome }); contar(); paraNovo = true; enviarJa(); bater(); }
       else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') mostrarVivo('erro', 'Sem conexão. Tentando de novo…');
     });
-    mesa = supabaseClient.channel('aula:' + codigo + ':mesa', { config: { private: true } });
+    mesa = supabaseClient.channel('aula:' + sala.token + ':mesa', { config: { private: true } });
     mesa.on('broadcast', { event: 'lance' }, ({ payload }) => pedido(payload));
     mesa.subscribe();
-    try { localStorage.setItem(ABERTA, '1'); } catch (e) { /* sem armazenamento */ }
-    $('av-link').value = location.origin + '/aula?sala=' + codigo;
-    $('av-precisa-conta').hidden = true;
-    $('av-abrir').textContent = 'Ir para a sala';
-    $('sala-aula').classList.add('aberta');
-    irParaSala(rolar);
+    try { localStorage.setItem(ABERTA, '1'); localStorage.setItem(NOME_SALA, sala.nome); } catch (e) { /* sem armazenamento */ }
+    $('av-link').value = location.origin + '/aula?sala=' + sala.codigo;
+    $('av-cod').textContent = sala.codigo;
+    $('av-quem-ve').textContent = !noBanco ? '' : (sala.publica ? 'Aparece na lista de salas' : 'Só entra quem tem o código') + (sala.senha ? ', com senha.' : '.');
+    mostrarCorpo(true);
+    if (rolar || nova) irParaSala(rolar);
     mostrarVivo('conectando', 'Conectando…');
     // A posição que está no tabuleiro agora vai para quem entrar.
     if (ultimo) registrar(ultimo[0], ultimo[1], ultimo[2], ultimo[3], ultimo[4], null);
   }
+  function mostrarCorpo(sim) {
+    $('av-corpo').hidden = !sim; $('av-lobby').hidden = sim;
+    $('side-tab-aula').classList.toggle('na-sala', sim);
+  }
+  function esquecer() { try { localStorage.removeItem(ABERTA); localStorage.removeItem(NOME_SALA); } catch (e) { /* sem armazenamento */ } }
+  function sair() {
+    if (!canal) return;
+    const n = Object.keys(alunos).length;
+    if (n && !confirm(`Encerrar a sala para ${Salas.alunos(n)}?`)) return;
+    fechar();
+  }
   function fechar() {
     if (montagem) sairMontagem(false);
     for (const c of [canal, mesa]) if (c) supabaseClient.removeChannel(c);
-    canal = mesa = null;
+    canal = mesa = sala = null;
     mexe = 'prof'; alunos = {};
-    try { localStorage.removeItem(ABERTA); } catch (e) { /* sem armazenamento */ }
-    $('av-abrir').textContent = 'Abrir sala';
-    $('sala-aula').classList.remove('aberta');
-    if ($('side-tab-aula').getAttribute('aria-selected') === 'true') $('side-tab-lances').click();
-    $('side-tab-aula').hidden = true;
+    esquecer();
+    if (noBanco) Salas.api('sala_fechar').then(lobby.carregar);
+    mostrarCorpo(false);
+    Salas.faixa(null);
     preencherAlunos();
   }
+  // Sinal de vida para a lista: a cada minuto e ao voltar para a aba. Sem ele
+  // por 3 minutos, a sala some da lista sozinha.
+  function bater() {
+    if (canal && noBanco) Salas.api('sala_bater', { p_pessoas: Object.keys(alunos).length, p_fazendo: 'partida' });
+  }
+  setInterval(bater, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) bater(); });
+
   function contar() {
     if (!canal) return;
     const st = canal.presenceState();
     alunos = {};
     for (const k of Object.keys(st)) if (k !== 'prof') alunos[k] = String((st[k][0] && st[k][0].nome) || '').slice(0, 30) || 'Aluno sem nome';
     const n = Object.keys(alunos).length;
-    mostrarVivo('vivo', n ? 'Sala aberta · ' + (n === 1 ? '1 pessoa assistindo' : n + ' pessoas assistindo') : 'Sala aberta · ninguém assistindo ainda');
+    mostrarVivo('vivo', n ? Salas.alunos(n) : 'sem alunos');
     if (mexe !== 'prof' && mexe !== 'todos' && !alunos[mexe]) { mexe = 'prof'; agendar(); }
     preencherAlunos();
   }
@@ -381,9 +425,7 @@
   }
 
   // ── Botões ────────────────────────────────────────────────────
-  $('av-abrir').onclick = () => abrir(true);
-  $('av-tab-x').addEventListener('click', e => { e.stopPropagation(); fechar(); });
-  $('av-fechar').onclick = fechar;
+  const lobby = Salas.lobby($('av-lobby'), { aoCriar: s => abrir(true, s), aoAbrirSimples: () => abrir(true) });
   $('av-mexe').onchange = e => { mexe = e.target.value; enviarJa(); };
   $('av-motor').onchange = () => { lerSelo(); enviarJa(); };
   $('av-copiar').onclick = async () => {
@@ -395,14 +437,19 @@
     catch (e) { $('av-link').select(); document.execCommand('copy'); aviso('Link copiado.'); }
   };
   ligarMontagem();
-  new MutationObserver(() => { if (canal && $('av-motor').checked) agendar(); })
+  new MutationObserver(() => { if (canal && $('av-motor').checked) agendar(500); })
     .observe($('eval-bar-white'), { attributes: true, attributeFilter: ['style'] });
   new MutationObserver(lerSelo).observe($('move-class-overlay'), { childList: true, attributes: true, attributeFilter: ['style'] });
 
-  // Volta a abrir a sala depois do F5, ou ao chegar de /aula ("Abrir minha sala").
+  // Volta a abrir a sala depois do F5, ou ao chegar de /aula (?aula=1).
   let pedirAbrir = false;
   try { pedirAbrir = localStorage.getItem(ABERTA) === '1'; } catch (e) { /* sem armazenamento */ }
   if (new URLSearchParams(location.search).has('aula')) {
     setTimeout(() => abrir(true), 600);
-  } else if (pedirAbrir) abrir(false);
+  } else if (pedirAbrir) {
+    // F5: a faixa já aparece com a página, sem esperar a conexão.
+    try { sala = { nome: localStorage.getItem(NOME_SALA) || '' }; } catch (e) { /* sem armazenamento */ }
+    mostrarVivo('conectando', 'Conectando…');
+    abrir(false);
+  }
 })();

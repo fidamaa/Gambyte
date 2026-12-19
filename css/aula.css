@@ -6,19 +6,23 @@ body.aula-page:not(.au-pronto)>:is(main,.info-footer){animation:pg-segura 3s ste
 .au-entrada{padding:26px 0 8px}
 .au-entrada h1{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:clamp(30px,4vw,42px);line-height:1.1;letter-spacing:-.5px;margin:0 0 10px}
 .au-lead{margin:0 0 22px;max-width:760px;font-size:16.5px;line-height:1.6;color:var(--text2)}
-.au-duas{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:900px}
-.au-txt{margin:-6px 0 0;font-size:15px;line-height:1.55;color:var(--text2)}
-.au-aviso{margin:-4px 0 0;font-size:14px;line-height:1.5;color:#f5c56b}
-.au-aviso a{color:var(--accent)}
+#au-lobby{max-width:640px}
+/* Senha, ou por que não deu para entrar */
+.au-porta{max-width:440px;margin:48px auto}
+.au-porta h1{margin:0;font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:28px;overflow-wrap:anywhere}
+.au-porta p{margin:0;font-size:15.5px;line-height:1.5;color:var(--text2)}
+.au-porta form{display:grid;gap:8px}
+.au-porta label{font-size:13px;color:var(--text2)}
+.au-porta input{min-height:46px;padding:0 12px;border:1px solid var(--border2);border-radius:10px;background:var(--bg);color:var(--text);font:16px 'Outfit',sans-serif}
+.au-porta form button{min-height:46px;border-radius:11px;font:600 15px 'Outfit',sans-serif;cursor:pointer}
+.au-porta a{font-size:14.5px;color:var(--accent)}
 
-/* Faixa de cima: ao vivo e quantos assistem */
+/* Avaliação, acima do tabuleiro (a altura fica guardada para ele não pular) */
 .au-faixa{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 4px 0 18px;flex-wrap:wrap}
-.au-quem{font-size:14px;color:var(--text2)}
 
 /* Painel */
 .au-status{margin:0;font-size:14.5px;line-height:1.5;color:var(--text2)}
 .au-status.au-pode{color:var(--accent);font-weight:600}
-.au-bt-link{display:flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
 /* Avaliação (quando quem ensina liga) */
 .au-aval{display:inline-flex;align-items:center;gap:8px;margin-left:auto;font:600 14px 'JetBrains Mono',monospace;color:var(--text)}
 .au-aval-barra{width:90px;height:10px;border-radius:5px;background:#2b2f33;overflow:hidden;border:1px solid var(--border2)}
@@ -27,12 +31,7 @@ body.aula-page:not(.au-pronto)>:is(main,.info-footer){animation:pg-segura 3s ste
 .au-selo{position:absolute;left:0;top:0;z-index:6;transform:translate(-50%,-50%);pointer-events:none;line-height:0}
 .au .jg-lances{max-height:260px;position:relative}
 
-.au-vivo{font-size:14px;font-weight:600;color:var(--text2)}
-.au-vivo[data-estado="vivo"]{color:var(--accent)}
-.au-vivo[data-estado="espera"]{color:#f5c56b}
-.au-vivo[data-estado="erro"]{color:#f09a9a}
 @media(max-width:900px){
-  .au-duas{grid-template-columns:1fr}
   body.aula-page .jg-painel{order:0}
 }
 @media(max-width:760px){
