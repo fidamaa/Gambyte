@@ -51,7 +51,7 @@
       setas: lista(p.setas).filter(a => a && CASA.test(a.from) && CASA.test(a.to)).slice(0, 64),
       marcas: lista(p.marcas).filter(m => m && CASA.test(m.sq)).slice(0, 64),
       ini: FEN_OK(p.ini) ? p.ini : INICIAL, lances, i: Number.isInteger(p.i) ? Math.max(0, Math.min(lances.length, p.i)) : lances.length,
-      motor, aval, selo, mexe: String(p.mexe || 'prof').slice(0, 20), montando: !!p.montando, nome: String(p.nome || '').slice(0, 40),
+      motor, aval, selo, mexe: String(p.mexe || 'prof').slice(0, 20), montando: !!p.montando, nome: String(p.nome || '').slice(0, 40), bot: String(p.bot || '').slice(0, 140),
       puz: puz && FEN_OK(puz.fen) && /^[\w-]{3,40}$/.test(puz.pid || '') && sol.length >= 2 && sol.length === puz.sol.length ? { pid: puz.pid, fen: puz.fen, sol } : null
     };
   }
@@ -119,9 +119,11 @@
     if (q && q.aval) { $('au-aval-b').style.width = q.aval.pct + '%'; $('au-aval-txt').textContent = q.aval.txt || '0.0'; }
     const el = $('au-status');
     el.textContent = !q ? 'Esperando quem ensina abrir a sala…' :
+      !profOnline && q.bot ? 'Quem ensina saiu, e o bot rodava naquele aparelho: a partida parou.' :
       !profOnline ? 'Quem ensina saiu da sala. Se voltar, o tabuleiro volta a mexer sozinho.' :
       pz ? pz.txt :
       q.montando ? 'Quem ensina está montando uma posição…' :
+      q.bot ? q.bot + (podeMexer() ? ' Jogue no tabuleiro.' : '') :
       podeMexer() ? 'Você pode mexer: jogue no tabuleiro.' : '';
     el.classList.toggle('au-pode', podeMexer());
     el.hidden = !el.textContent;

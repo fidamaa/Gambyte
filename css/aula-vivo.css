@@ -17,8 +17,13 @@
 .av-link .btn-board{min-height:42px;padding:0 16px;justify-content:center;border-color:#1f6b4f;background:#3fd69a1c;color:var(--accent)}
 .av-alunos{margin:-4px 0 0;font-size:13.5px;line-height:1.45;color:var(--text2)}
 .av-modo,.av-dois{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.av-modo{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
+.av-modo{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
 .av-puzzle,.av-puzzle>div:not(.av-dois){display:flex;flex-direction:column;gap:10px}
+.av-um{display:grid;gap:5px}
+.av-alunos.av-forte{font-size:15px;color:var(--text)}
+/* Partida contra o bot: nada do motor na tela (o espaço fica, para o tabuleiro não mudar de lugar) */
+body.av-bot :is(#eval-bar-wrapper,#move-class-overlay,#board-mate,#lance-info,#fant,.fant-peca,#btn-fantasmas,#live-line,#live-depth,#live-ab,#free-play-eval){visibility:hidden!important}
+body.av-bot [inert]{opacity:.4}
 .av-dois label{display:grid;gap:5px;min-width:0}
 .av-dois select{min-width:0;width:100%}
 .av-puzzle>.av-alunos,.av-puzzle>div>.av-alunos{margin:4px 0 0}

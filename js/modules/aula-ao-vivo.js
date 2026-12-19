@@ -15,6 +15,10 @@
    - Puzzle: um puzzle do banco (js/data/puzzles) vai para o tabuleiro de cada
      aluno, que resolve sozinho lá; aqui aparece quem acertou. Não mexe no
      rating de puzzles nem na sequência de ninguém.
+   - Bot: quem ensina, ou um aluno escolhido, joga contra o bot (bot-engine.js)
+     e os outros assistem. O cálculo é só neste aparelho. A partida tem o
+     próprio estado, por cima do analisador (como a montagem): o motor, a seta
+     e as peças fantasmas somem daqui e não vão para ninguém.
    Canais privados do Realtime: supabase/migrations/0009 e 0010. A sala com
    nome, senha e lista está na 0016 (salas.js); sem ela no banco, o canal é
    "aula:<código>" e a trava do Pro fica só aqui.
@@ -34,7 +38,8 @@
   let quadro = { pos: '', de: null, para: null, sel: null, dots: [], anim: null };
   let ultimo = null;              // último desenho do analisador (para voltar da montagem)
   let mexe = 'prof', alunos = {}, selo = null, meu = false;
-  let modo = 'partida';           // 'partida' ou 'puzzle' (a montagem tem o próprio estado)
+  let modo = 'partida';           // 'partida', 'puzzle' ou 'bot' (a montagem tem o próprio estado)
+  let bot = null;                 // a partida contra o bot (ver comecarBot)
   let puz = null;                 // { pid, fen, sol, fase: 'tentar' | 'solucao', res: { aluno: { nome, ok, erros } } }
 
   const tabuleiro8 = fen => fen.split(' ')[0].split('/').map(l => {
@@ -62,7 +67,7 @@
   const orig = { render: BoardUI.render, anim: BoardUI.renderWithAnim, flip: BoardUI.setFlipped };
   BoardUI.render = function (board, de, para, sel, dots) {
     if (!meu) ultimo = Array.from(arguments);
-    if (montagem && !meu) return;          // na montagem, o analisador não desenha por cima
+    if ((montagem || bot) && !meu) return; // na montagem e no bot, o analisador não desenha por cima
     orig.render.apply(BoardUI, arguments);
     registrar(board, de, para, sel, dots, null);
   };
@@ -70,14 +75,17 @@
     opts = opts || {};
     const hlDe = 'hlFrom' in opts ? opts.hlFrom : de, hlPara = 'hlTo' in opts ? opts.hlTo : para;
     if (!meu) ultimo = [board, hlDe, hlPara, sel, dots];
-    if (montagem && !meu) return;
+    if ((montagem || bot) && !meu) return;
     orig.anim.apply(BoardUI, arguments);
     registrar(board, hlDe, hlPara, sel, dots, board && de && para ? { de, para, rev: !!opts.reverso, sem: !!opts.semMover } : null);
   };
-  BoardUI.setFlipped = function (v) { orig.flip.call(BoardUI, v); agendar(); };
-  for (const f of ['setEngineArrow', 'setShowEngine']) {
+  BoardUI.setFlipped = function (v) { orig.flip.call(BoardUI, v); if (montagem) desenharMontagem(); else if (bot) desenharBot(); agendar(); };
+  for (const f of ['setEngineArrow', 'setAltArrows', 'setShowEngine']) {
     const o = ArrowSystem[f];
-    ArrowSystem[f] = function () { const r = o.apply(ArrowSystem, arguments); agendar(500); return r; };
+    ArrowSystem[f] = function () {
+      if (bot && f !== 'setShowEngine') { bot[f] = arguments; return; }   // volta ao sair do bot
+      const r = o.apply(ArrowSystem, arguments); agendar(500); return r;
+    };
   }
   ArrowSystem.onChange(agendar);
 
@@ -109,6 +117,11 @@
     if (puz && puz.fase === 'tentar') return {
       pos: puz.fen.split(' ')[0], fen: puz.fen, setas: [], marcas: [], virado: !puz.brancas, ini: puz.fen, lances: [], i: 0,
       mexe: 'prof', nome, puz: { pid: puz.pid, fen: puz.fen, sol: puz.sol }
+    };
+    if (bot) return {
+      pos: quadro.pos, de: quadro.de, para: quadro.para, sel: quadro.sel, dots: quadro.dots, anim: quadro.anim, fen: bot.fen,
+      setas: ArrowSystem.getManual().setas, marcas: ArrowSystem.getManual().marcas, virado: BoardUI.isFlipped(),
+      ini: INICIAL, lances: bot.sans, i: bot.sans.length, mexe: vezDaPessoa() ? bot.quem : 'prof', nome, bot: textoBot()
     };
     const L = montagem ? { ini: INICIAL, sans: [], i: 0 } : UIController.lancesAtuais();
     const m = ArrowSystem.getManual();
@@ -232,7 +245,7 @@
   }
   function fechar() {
     if (montagem) sairMontagem(false);
-    sairPuzzle();
+    sairModo();
     for (const c of [canal, mesa]) if (c) supabaseClient.removeChannel(c);
     canal = mesa = sala = null;
     mexe = 'prof'; alunos = {};
@@ -245,7 +258,7 @@
   // Sinal de vida para a lista: a cada minuto e ao voltar para a aba. Sem ele
   // por 3 minutos, a sala some da lista sozinha.
   function bater() {
-    if (canal && noBanco) Salas.api('sala_bater', { p_pessoas: Object.keys(alunos).length, p_fazendo: puz ? 'puzzle' : 'partida' });
+    if (canal && noBanco) Salas.api('sala_bater', { p_pessoas: Object.keys(alunos).length, p_fazendo: bot ? 'bot' : puz ? 'puzzle' : 'partida' });
   }
   setInterval(bater, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) bater(); });
@@ -260,6 +273,7 @@
     if (mexe !== 'prof' && mexe !== 'todos' && !alunos[mexe]) { mexe = 'prof'; agendar(); }
     preencherAlunos();
     desenharPuzzle();
+    preencherBot();
   }
   function preencherAlunos() {
     const sel = $('av-mexe');
@@ -273,6 +287,7 @@
   // Lance pedido por um aluno: só se ele estiver liberado, na mesma posição e legal.
   function pedido(p) {
     if (!p || typeof p.id !== 'string' || !UCI.test(p.uci || '') || montagem || puz) return;
+    if (bot) { if (p.id === bot.quem && alunos[p.id] && p.fen === bot.fen && vezDaPessoa()) jogarBot(p.uci, true); return; }
     if (!(mexe === 'todos' || mexe === p.id) || !alunos[p.id]) return;
     const fen = UIController.fenAtual();
     if (p.fen !== fen) return;
@@ -333,10 +348,12 @@
     tocar(puz.sol.length, 700);
     desenharPuzzle(); enviarJa();
   }
-  function sairPuzzle() {
+  // Larga o puzzle ou a partida contra o bot e volta ao tabuleiro da análise.
+  function sairModo() {
     clearTimeout(tocando);
-    if (modo !== 'puzzle') return;
+    if (modo === 'partida') return;
     modo = 'partida'; puz = null;
+    largarBot();
     marcarModo(); desenharPuzzle(); agendar(); bater();
   }
   // Um aluno avisou que errou ou acertou.
@@ -365,6 +382,136 @@
     }
   }
 
+  // ── Bot na sala ───────────────────────────────────────────────
+  const outra = c => (c === 'w' ? 'b' : 'w');
+  const vezDaPessoa = () => !!bot && !bot.fim && bot.fen.split(' ')[1] === bot.cor;
+  const nomeDe = id => (id === 'prof' ? nome || 'Quem ensina' : alunos[id] || '');
+  function comecarBot() {
+    if (!canal || bot) return;
+    const fant = $('btn-fantasmas');
+    if (fant && fant.getAttribute('aria-pressed') === 'true') fant.click();
+    ArrowSystem.clearManual();
+    const seta = ArrowSystem.getEngine() || {};
+    ArrowSystem.setEngineArrow(null, null); ArrowSystem.setAltArrows([]);
+    bot = { fen: INICIAL, fens: [INICIAL], lances: [], sans: [], nivel: +$('av-bot-nivel').value, cor: $('av-bot-cor').value, quem: $('av-bot-quem').value,
+      de: null, para: null, sel: null, dots: [], fim: '', resultado: '*', virado: BoardUI.isFlipped(), setEngineArrow: [seta.from || null, seta.to || null], setAltArrows: [[]] };
+    telaDoBot(true);
+    BoardUI.setFlipped(bot.cor === 'b');
+    preencherBot(); enviarJa(); bater();
+    // No celular os botões ficam embaixo do tabuleiro: volta a tela até ele.
+    const cv = $('board-canvas'), alto = cv.getBoundingClientRect();
+    if (alto.top < 56 || alto.bottom > innerHeight - 52) cv.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    if (!vezDaPessoa()) lanceDoBot();
+  }
+  // O que é da análise (avaliação, linha do motor, passar lances) some durante a partida.
+  function telaDoBot(sim) {
+    document.body.classList.toggle('av-bot', sim);
+    for (const el of [$('nav-start').parentNode, $('lance-digitado')]) el.inert = sim;
+  }
+  function largarBot() {
+    if (!bot) return;
+    const b = bot;
+    bot = null;
+    telaDoBot(false);
+    ArrowSystem.clearManual();
+    BoardUI.setFlipped(b.virado);
+    for (const f of ['setEngineArrow', 'setAltArrows']) ArrowSystem[f].apply(ArrowSystem, b[f]);
+    if (ultimo) BoardUI.render.apply(BoardUI, ultimo.slice(0, 5));
+    if (FreePlay.isActive()) FreePlay.reavaliar();      // as setas do motor voltam
+    preencherBot();
+  }
+  function desenharBot(anim) {
+    const b = tabuleiro8(bot.fen);
+    meu = true;
+    try {
+      if (anim) BoardUI.renderWithAnim(b, bot.de, bot.para, null, [], {});
+      else BoardUI.render(b, bot.de, bot.para, bot.sel, bot.dots);
+    } finally { meu = false; }
+  }
+  function jogarBot(uci, anima) {
+    const legais = R.lancesLegais(bot.fen);
+    if (!legais.includes(uci)) uci += 'q';                 // promoção sem peça dita: dama
+    if (!legais.includes(uci)) return false;
+    const st = PGNParser.fenToBoard(bot.fen);
+    bot.sans.push(PGNParser.uciToSan(st, uci) || uci);
+    bot.lances.push(uci);
+    bot.fen = PGNParser.boardToFen(PGNParser.applyMoveUCI(st, uci));
+    bot.fens.push(bot.fen);
+    bot.de = uci.slice(0, 2); bot.para = uci.slice(2, 4); bot.sel = null; bot.dots = [];
+    const f = R.status(bot.fen, bot.fens);
+    if (f) {
+      const venceu = f.type === 'checkmate' ? (f.winner === 'white' ? 'w' : 'b') : null;
+      bot.resultado = !venceu ? '1/2-1/2' : venceu === 'w' ? '1-0' : '0-1';
+      bot.fim = venceu ? `Xeque-mate: ${venceu === bot.cor ? nomeDe(bot.quem) || 'o aluno' : 'o bot'} venceu.` : R.rotulo(f) + '.';
+    }
+    ArrowSystem.clearManual();
+    desenharBot(anima);
+    preencherBot(); enviarJa();
+    if (!bot.fim && !vezDaPessoa()) lanceDoBot();
+    return true;
+  }
+  async function lanceDoBot() {
+    const este = bot, t0 = Date.now();
+    let r = null;
+    // Se o motor não responder, um lance legal qualquer: a partida não trava.
+    try { r = await Promise.race([BotEngine.escolher({ inicio: INICIAL, lances: este.lances.slice(), nivel: este.nivel }), new Promise(ok => setTimeout(ok, 20000))]); } catch (e) { console.warn('[Aula] bot', e); }
+    await new Promise(ok => setTimeout(ok, Math.max(0, 600 + Math.random() * 900 - (Date.now() - t0))));
+    if (bot !== este) return;
+    const legais = R.lancesLegais(este.fen);
+    jogarBot(r && legais.includes(r.uci) ? r.uci : legais[Math.floor(Math.random() * legais.length)], true);
+  }
+  // A frase que todos veem: quem joga e de quem é a vez.
+  function textoBot() {
+    if (bot.fim) return bot.fim;
+    const n = nomeDe(bot.quem), quem = `${n || 'O aluno'} contra o bot ${bot.nivel}`;
+    return !n ? 'Quem jogava contra o bot saiu da sala. A partida espera.' : vezDaPessoa() ? `${quem}. Vez de ${n}.` : `${quem}. O bot está pensando.`;
+  }
+  function preencherBot() {
+    const sel = $('av-bot-quem'), era = bot ? bot.quem : sel.value || 'prof';
+    sel.textContent = '';
+    const op = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.append(o); };
+    op('prof', 'Eu');
+    for (const [k, n] of Object.entries(alunos)) op(k, n);
+    if (era !== 'prof' && !alunos[era] && bot) op(era, 'Saiu da sala');
+    sel.value = era;
+    if (!sel.value) sel.value = 'prof';
+    $('av-bot-antes').hidden = !!bot;
+    $('av-bot-ja').hidden = !bot;
+    if (!bot) return;
+    const t = textoBot() + (!nomeDe(bot.quem) && !bot.fim ? ' Escolha acima quem continua.' : '');
+    if ($('av-bot-txt').textContent !== t) $('av-bot-txt').textContent = t;
+    $('av-bot-sair').textContent = bot.fim ? 'Nova partida' : 'Encerrar a partida';
+    $('av-bot-analisar').hidden = !bot.fim;
+    agendar();
+  }
+  function analisarBot() {
+    const b = bot, h = (k, v) => `[${k} "${v}"]`, eu = (nomeDe(b.quem) || 'Aluno').replace(/["\\\[\]]/g, ''), nb = 'Bot ' + b.nivel;
+    const txt = b.sans.map((s, i) => (i % 2 ? '' : i / 2 + 1 + '. ') + s).join(' ');
+    const pgn = [h('Event', 'Sala de aula'), h('White', b.cor === 'w' ? eu : nb), h('Black', b.cor === 'w' ? nb : eu), h('Result', b.resultado), '', txt + ' ' + b.resultado].join('\n');
+    sairModo();
+    $('pgn-input').value = pgn;
+    App.run();
+  }
+  // O toque no tabuleiro quando é quem ensina que joga.
+  function tocarBot(e, sq) {
+    if (bot.quem !== 'prof' || !vezDaPessoa() || !sq) return;
+    if (bot.sel && lanceMeu(bot.sel, sq, true)) return;
+    const alvos = R.alvos(bot.fen, sq), ja = bot.sel === sq;
+    bot.sel = alvos.length ? sq : null; bot.dots = alvos;
+    desenharBot();
+    if (bot.sel) { comecar(e, tabuleiro8(bot.fen)[8 - +sq[1]][sq.charCodeAt(0) - 97], sq); arr.ja = ja; }
+  }
+  function lanceMeu(de, para, anima) {
+    const d = Salas.destino(bot.fen, de, para);
+    if (!d) return false;
+    const peca = tabuleiro8(bot.fen)[8 - +de[1]][de.charCodeAt(0) - 97], este = bot, fen = bot.fen;
+    if (/p/i.test(peca) && /[18]/.test(d[1]) && window.Promocao) {
+      Promocao.escolher({ casa: BoardUI.casaRect(d), tabuleiro: $('board-canvas').getBoundingClientRect(), branca: peca === 'P', src: BoardUI.pieceSrc })
+        .then(p => { if (bot !== este || bot.fen !== fen) return; if (p) jogarBot(de + d + p, anima); else { bot.sel = null; bot.dots = []; desenharBot(); } });
+    } else jogarBot(de + d, anima);
+    return true;
+  }
+
   // ── Modo montagem ─────────────────────────────────────────────
   const PECAS = ['K', 'Q', 'R', 'B', 'N', 'P', 'k', 'q', 'r', 'b', 'n', 'p'];
   const NOMES = { k: 'rei', q: 'dama', r: 'torre', b: 'bispo', n: 'cavalo', p: 'peão' };
@@ -375,6 +522,7 @@
   function marcarModo() {
     for (const b of document.querySelectorAll('#side-aula [data-modo]')) b.setAttribute('aria-checked', String(b.dataset.modo === (montagem ? 'montagem' : modo)));
     $('av-puzzle').hidden = modo !== 'puzzle' || !!montagem;
+    $('av-bot').hidden = modo !== 'bot' || !!montagem;
     $('av-bl-mexe').hidden = $('av-bl-motor').hidden = modo !== 'partida' || !!montagem;
     $('av-montagem').hidden = !montagem;
     document.body.classList.toggle('av-montando', !!montagem);
@@ -394,7 +542,7 @@
   }
   function entrarMontagem() {
     if (montagem) return;
-    sairPuzzle();
+    sairModo();
     const fen = UIController.fenAtual() || INICIAL;
     montagem = { tab: tabuleiro8(fen), vez: fen.split(' ')[1] || 'w', peca: '', sel: null };
     ArrowSystem.clearManual();
@@ -474,6 +622,13 @@
     fantasma.hidden = true;
     BoardUI.setHover(null);
     if (a.de) BoardUI.setDrag(null);
+    if (bot) {
+      const sq = cancelar || !a.solto ? null : sqDoPonto(e.clientX, e.clientY);
+      if (sq && sq !== a.de && vezDaPessoa() && lanceMeu(a.de, sq, false)) return;
+      if (a.ja && !a.solto) { bot.sel = null; bot.dots = []; }
+      desenharBot();
+      return;
+    }
     if (!montagem) return;
     const sq = cancelar ? a.de : sqDoPonto(e.clientX, e.clientY);
     if (!a.solto) {                       // clique sem arrastar
@@ -493,15 +648,16 @@
     const wrap = $('board-wrapper');
     // Na montagem, o toque no tabuleiro é daqui (o analisador não recebe).
     wrap.addEventListener('pointerdown', e => {
-      if (!montagem || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      if (!(montagem || bot) || (e.pointerType === 'mouse' && e.button !== 0)) return;
       const sq = sqDoPonto(e.clientX, e.clientY);
       e.stopPropagation(); e.preventDefault();
+      if (bot) { tocarBot(e, sq); return; }
       if (!sq) return;
       if (!montagem.peca && casa(sq) && (!montagem.sel || montagem.sel === sq)) comecar(e, casa(sq), sq);
       else tocarCasa(sq);
     }, true);
-    wrap.addEventListener('touchstart', e => { if (montagem && e.cancelable) e.preventDefault(); }, { capture: true, passive: false });
-    addEventListener('keydown', e => { if (montagem && /^(Arrow|Home|End)/.test(e.key) && !e.target.closest('input,textarea,select')) e.stopPropagation(); }, true);
+    wrap.addEventListener('touchstart', e => { if ((montagem || (bot && bot.quem === 'prof' && !bot.fim)) && e.cancelable) e.preventDefault(); }, { capture: true, passive: false });
+    addEventListener('keydown', e => { if ((montagem || bot) && /^(Arrow|Home|End)/.test(e.key) && !e.target.closest('input,textarea,select')) e.stopPropagation(); }, true);
 
     const box = $('av-pecas');
     box.innerHTML = PECAS.map(p => `<button type="button" role="radio" aria-checked="false" data-peca="${p}" aria-label="${NOMES[p.toLowerCase()]} ${p === p.toUpperCase() ? 'branco' : 'preto'}"><img src="${BoardUI.pieceSrc(p)}" alt="" draggable="false"></button>`).join('') +
@@ -520,8 +676,9 @@
       const m = b.dataset.modo;
       if (m === 'montagem') { entrarMontagem(); return; }
       if (!sairMontagem(m === 'partida')) return;      // ao voltar para a partida, usa a posição montada
-      if (m === 'partida') { sairPuzzle(); return; }
-      modo = m; marcarModo(); desenharPuzzle();
+      if (m === modo) return;
+      sairModo();
+      modo = m; marcarModo(); desenharPuzzle(); preencherBot();
     });
     for (const b of document.querySelectorAll('#av-montagem [data-vez]')) b.addEventListener('click', () => { if (!montagem) return; montagem.vez = b.dataset.vez; marcarModo(); agendar(); });
     $('av-vazio').onclick = () => { montagem.tab = tabuleiro8('8/8/8/8/8/8/8/8 w - - 0 1'); montagem.sel = null; desenharMontagem(); };
@@ -542,6 +699,15 @@
     try { await navigator.clipboard.writeText(url); aviso('Link copiado. Mande para os alunos.'); }
     catch (e) { $('av-link').select(); document.execCommand('copy'); aviso('Link copiado.'); }
   };
+  for (let n = 100; n <= 2600; n += n < 200 ? 100 : 200) {
+    const o = document.createElement('option');
+    o.value = n; o.textContent = n; o.selected = n === 800;
+    $('av-bot-nivel').append(o);
+  }
+  $('av-bot-ir').onclick = comecarBot;
+  $('av-bot-quem').onchange = e => { if (bot) { bot.quem = e.target.value; bot.sel = null; bot.dots = []; desenharBot(); preencherBot(); enviarJa(); } };
+  $('av-bot-sair').onclick = () => { if (bot && (bot.fim || !bot.sans.length || confirm('Encerrar a partida contra o bot?'))) { largarBot(); bater(); } };
+  $('av-bot-analisar').onclick = analisarBot;
   $('av-pz-por').onclick = porPuzzle;
   $('av-pz-sol').onclick = mostrarSolucao;
   ligarMontagem();
