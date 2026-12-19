@@ -11,6 +11,8 @@
    - O puzzle da vez (gambyte_pz_atual {p, v, contado, fim}) vai junto, em
      estado.atual: os outros aparelhos abertos passam para ele. v é um número
      que sobe a cada mudança (não depende do relógio do aparelho).
+   - Também vão (estado.pref, gambyte_pz_pref) o tema escolhido {v, tema} e os
+     puzzles em que a dica foi usada {ajuda}: dica num aparelho vale no outro.
    - Tempo real: canal "pz:<uid>" do Realtime, só com o aviso "mudou" (cada
      um relê a própria linha). Se o aviso se perder, sincroniza ao voltar para
      a aba ou quando a internet volta.
@@ -38,22 +40,34 @@
     // puzzle da vez: o de número maior; empate, o da conta
     const a = local.atual, b = conta.atual;
     const atual = b && (!a || (b.v || 0) >= (a.v || 0)) ? b : a;
-    return Object.assign({}, base, { vistos: Object.assign({}, conta.vistos, local.vistos) }, atual ? { atual } : {});
+    // tema: o de número maior (empate, o da conta); dicas usadas: somam
+    const c = local.pref || {}, d = conta.pref || {}, t = (d.v || 0) >= (c.v || 0) ? d : c;
+    const ajuda = [...new Set([...(d.ajuda || []), ...(c.ajuda || [])])].slice(-20);
+    const pref = local.pref || conta.pref ? { v: t.v || 0, tema: t.tema || '', ajuda } : null;
+    return Object.assign({}, base, { vistos: Object.assign({}, conta.vistos, local.vistos) }, atual ? { atual } : {}, pref ? { pref } : {});
   }
   // o que importa para saber se mudou (o banco devolve as chaves em outra ordem)
   const marca = s => (s ? JSON.stringify([feitos(s), quando(s), s.r, Object.keys(s.vistos || {}).length]) : '');
   const marcaAtual = a => (a && a.p ? JSON.stringify([a.v || 0, a.p[0], !!a.contado, !!a.fim]) : '');
 
-  const CHAVE_ATUAL = G.chave('gambyte_pz_atual');
+  const marcaPref = p => (p ? JSON.stringify([p.v || 0, p.tema || '', [...(p.ajuda || [])].sort()]) : '');
+  const tudo = s => (s ? marca(s) + marcaAtual(s.atual) + marcaPref(s.pref) : '');
+
+  const CHAVE_ATUAL = G.chave('gambyte_pz_atual'), CHAVE_PREF = G.chave('gambyte_pz_pref');
+  function guardado(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
   function lerLocal() {
-    let atual = null;
-    try { atual = JSON.parse(localStorage.getItem(CHAVE_ATUAL) || 'null'); } catch (e) { /* ok */ }
-    return Object.assign(G.lerRating(), atual && atual.p ? { atual } : {});
+    const atual = guardado(CHAVE_ATUAL), pref = guardado(CHAVE_PREF);
+    return Object.assign(G.lerRating(), atual && atual.p ? { atual } : {}, pref ? { pref } : {});
   }
   function aplicar(novo, local) {
     const rating = Object.assign({}, novo);
     delete rating.atual;
+    delete rating.pref;
     if (marca(novo) !== marca(local)) { G.gravarRating(rating); dispatchEvent(new Event('gambyte-puzzles')); }
+    if (marcaPref(novo.pref) !== marcaPref(local.pref)) {
+      try { localStorage.setItem(CHAVE_PREF, JSON.stringify(novo.pref)); } catch (e) { /* ok */ }
+      dispatchEvent(new Event('gambyte-pz-pref'));
+    }
     if (marcaAtual(novo.atual) !== marcaAtual(local.atual)) {
       try { localStorage.setItem(CHAVE_ATUAL, JSON.stringify(novo.atual)); } catch (e) { /* ok */ }
       dispatchEvent(new Event('gambyte-pz-atual'));
@@ -87,7 +101,7 @@
       if (error) { console.warn('[Puzzles na conta] não baixou:', error.message); return; }
       const conta = data && data.estado, local = lerLocal(), novo = juntar(local, conta);
       aplicar(novo, local);
-      if (conta && marca(novo) === marca(conta) && marcaAtual(novo.atual) === marcaAtual(conta.atual)) return;
+      if (conta && tudo(novo) === tudo(conta)) return;
       const linha = { user_id: uid, estado: novo, atualizado_em: new Date().toISOString() };
       // só grava por cima do que acabou de ler; se outro aparelho gravou no meio, lê de novo
       const r = data

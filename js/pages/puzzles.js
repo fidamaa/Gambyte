@@ -46,6 +46,17 @@
     try { localStorage.setItem(CHAVE_ATUAL, JSON.stringify(Object.assign({ p, v: atualV }, extra))); } catch (e) { /* sem armazenamento */ }
     dispatchEvent(new Event('gambyte-pz-mudou'));   // vai para a conta (puzzles-nuvem.js)
   }
+  // Tema escolhido e puzzles com dica usada: valem em todos os aparelhos da conta
+  const CHAVE_PREF = G.chave('gambyte_pz_pref');
+  function lerPref() {
+    try { return Object.assign({ v: 0, tema: '', ajuda: [] }, JSON.parse(localStorage.getItem(CHAVE_PREF) || 'null')); }
+    catch (e) { return { v: 0, tema: '', ajuda: [] }; }
+  }
+  function gravarPref(p) {
+    try { localStorage.setItem(CHAVE_PREF, JSON.stringify(p)); } catch (e) { /* sem armazenamento */ }
+    dispatchEvent(new Event('gambyte-pz-mudou'));
+  }
+  const usouDica = id => lerPref().ajuda.includes(id);
   let ultimoP = null, pendente = null;   // pendente: puzzle da vez deixado aberto para rever um anterior
 
   /* Puzzle do dia: o mesmo para todo mundo, troca à meia-noite de Brasília.
@@ -227,7 +238,8 @@
       rotuloVer: 'Pular',
       erro: revendo ? 'Não é esse lance. Tente de novo.' : 'Não é esse lance. Conta como erro, mas você pode continuar.',
       aoErrar: () => contar(false),
-      aoTerminar: ({ acertou, limpo, dica }) => {
+      aoTerminar: ({ acertou, limpo, dica: aqui }) => {
+        const dica = aqui || usouDica(id);   // dica em outro aparelho também vale meio acerto
         const rever = revendo || refeito; // já contado: só para treinar
         if (acertou && !contado) contar(dica ? 0.5 : true);
         if (acertou && rever) el.msg.textContent = 'Resolvido. Este já tinha sido contado.';
@@ -249,8 +261,10 @@
       },
       aoRecomecar: () => { clearTimeout(timerProx); el.seguinte.hidden = true; raiz.classList.remove('perdeu'); refeito = true; },
     });
+    if (!contado && usouDica(id)) avisar(AVISO_DICA);
     revelar();
   }
+  const AVISO_DICA = 'Dica já usada neste puzzle: vale meio acerto.';
 
   async function proximo() {
     const meu = ++pedido;
@@ -268,12 +282,14 @@
   let fimFora = false;   // o puzzle da tela terminou em outro aparelho, não aqui
   function mudouFora() {
     const g = lerAtual();
-    if (!g || !atual || (g.v || 0) <= atualV) return;
+    // número igual com puzzle diferente: os dois sortearam juntos e o da conta venceu
+    if (!g || !atual || (g.v || 0) < atualV || ((g.v || 0) === atualV && g.p[0] === atual.i)) return;
     // revendo um antigo: não tira da tela, o Próximo é que volta no novo
     if (revendo) { pendente = g.fim ? null : { p: g.p, contado: g.contado }; return; }
     if (dia) return;   // a aba "Do dia" tem o seu; ao voltar, o da vez é este
+    const empate = (g.v || 0) === atualV;   // os dois sortearam juntos: ninguém resolveu nada
     atualV = g.v || 0;
-    const mesmo = g.p[0] === atual.i, meio = !terminado || fimFora;
+    const mesmo = g.p[0] === atual.i, meio = !empate && (!terminado || fimFora);
     if (mesmo && !g.fim) { if (g.contado && !contado) { contado = true; avisar('Já contou no outro aparelho.'); } return; }
     if (mesmo && !meio) return;
     pendente = null;
@@ -288,9 +304,28 @@
     terminado = true; botaoProximo(true);
     avisar('Resolvido no outro aparelho.');
   }
+  // Tema trocado ou dica usada em outro aparelho (ou aba)
+  let temaDeFora = false;
+  function prefFora() {
+    const p = lerPref();
+    if (p.tema !== el.tema.value && [...el.tema.options].some(o => o.value === p.tema)) {
+      temaDeFora = true;
+      el.tema.value = p.tema;
+      el.tema.dispatchEvent(new Event('change'));
+      temaDeFora = false;
+    }
+    if (atual && !contado && !terminado && !dia && usouDica(atual.i)) avisar(AVISO_DICA);
+  }
+  addEventListener('gambyte-pz-pref', prefFora);
+  // o clique no botão Dica chega aqui depois do motor: só conta se a dica apareceu
+  raiz.addEventListener('click', e => {
+    if (!e.target.closest('[data-acao="dica"]') || !atual || raiz.querySelector('.pz-dica')?.hidden) return;
+    const p = lerPref();
+    if (!p.ajuda.includes(atual.i)) { p.ajuda = p.ajuda.concat(atual.i).slice(-20); gravarPref(p); }
+  });
   addEventListener('gambyte-pz-atual', mudouFora);
   addEventListener('gambyte-pz-dia', diaFeitoFora);
-  addEventListener('storage', e => { if (e.key === CHAVE_ATUAL) mudouFora(); else if (e.key === CHAVE_DIA) diaFeitoFora(); });
+  addEventListener('storage', e => { if (e.key === CHAVE_ATUAL) mudouFora(); else if (e.key === CHAVE_DIA) diaFeitoFora(); else if (e.key === CHAVE_PREF) prefFora(); });
 
   raiz.addEventListener('click', e => { if (e.target.closest('[data-acao="proximo"]')) proximo(); });
   // Abas "Puzzles" e "Do dia" (a troca de aba em si fica em puzzles-posicoes.js)
@@ -359,6 +394,9 @@
 
   // Trocar o tema não pula o puzzle da vez: vale a partir do próximo.
   el.tema.addEventListener('change', () => {
+    if (temaDeFora) return;   // veio de outro aparelho: quem sorteia o próximo é ele
+    const p = lerPref();
+    if (p.tema !== el.tema.value) gravarPref(Object.assign(p, { v: p.v + 1, tema: el.tema.value }));
     if (dia) { document.querySelector('.pzp-modos [data-modo="puzzles"]')?.click(); return; }
     if (!atual || terminado) { proximo(); return; }
     el.seguinte.textContent = 'O tema escolhido vale a partir do próximo puzzle.';
@@ -392,19 +430,21 @@
   const temaPedido = new URLSearchParams(location.search).get('tema');
   // Logado: o 1º puzzle sai do rating da conta (puzzles-nuvem.js), não do 800 de um
   // aparelho novo. Espera a conta até 2,5 s; a página continua escondida (pz-cedo.js).
-  const esperarConta = () => (G.chave('') ? new Promise(ok => { addEventListener('gambyte-puzzles-nuvem', ok, { once: true }); setTimeout(ok, 2500); }) : Promise.resolve());
+  const esperarConta = () => (G.chave('') ? new Promise(ok => { addEventListener('gambyte-puzzles-nuvem', ok, { once: true }); setTimeout(ok, 4000); }) : Promise.resolve());
   if (new URLSearchParams(location.search).get('dia') === '1') mostrarDia();
   else esperarConta().then(() => {
     s = G.lerRating(); placar();
+    prefFora();   // o tema guardado na conta
     if (temaPedido && TEMAS[temaPedido]) {
       el.tema.value = temaPedido;
+      gravarPref(Object.assign(lerPref(), { v: lerPref().v + 1, tema: temaPedido }));
       try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* ok */ }
       proximo();
       return;
     }
-    // F5: volta no puzzle da vez (se ele não terminou); um ainda não contado e longe do rating da conta dá lugar a outro.
+    // F5 ou outro aparelho: o puzzle da vez é o da conta (se não terminou). Só um guardado antigo (sem v), não contado e longe do rating, dá lugar a outro.
     const guardado = lerAtual();
-    if (guardado && !guardado.fim && (guardado.contado || Math.abs(guardado.p[3] - s.r) <= 400)) mostrar(guardado.p, guardado.contado);
+    if (guardado && !guardado.fim && (guardado.v || guardado.contado || Math.abs(guardado.p[3] - s.r) <= 400)) mostrar(guardado.p, guardado.contado);
     else proximo();
   });
 
