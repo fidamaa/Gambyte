@@ -96,6 +96,10 @@
       if (!r.error && r.data && r.data.length) { avisar(); return; }
       if (r.error && r.error.code !== '23505') { console.warn('[Puzzles na conta] não enviou:', r.error.message); return; }
     }
+    // quatro recusas seguidas não são dois aparelhos disputando: grava direto para não perder o resultado
+    const { error } = await cliente.from(TABELA).upsert({ user_id: uid, estado: lerLocal(), atualizado_em: new Date().toISOString() });
+    if (error) console.warn('[Puzzles na conta] não enviou:', error.message);
+    else { console.warn('[Puzzles na conta] gravação condicional recusada; gravei direto'); avisar(); }
   }
   const agendar = () => { clearTimeout(timer); timer = setTimeout(sincronizar, 250); };
   // o outro aparelho mudou, ou posso ter perdido um aviso
