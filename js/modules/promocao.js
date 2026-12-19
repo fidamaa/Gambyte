@@ -35,7 +35,10 @@ window.Promocao = (function () {
       caixa.style.cssText = `left:${casa.left + scrollX}px;top:${(desce ? casa.top : casa.top - 3 * casa.height) + scrollY}px;width:${casa.width}px`;
       caixa.innerHTML = ordem.map(([l, nome]) =>
         `<button type="button" class="promo-op" data-peca="${l}" aria-label="${nome}" title="${nome}" style="height:${casa.height}px"><img src="${src(branca ? l.toUpperCase() : l)}" alt="" draggable="false"></button>`).join('');
-      caixa.addEventListener('click', e => { const b = e.target.closest('[data-peca]'); if (b) fechar(b.dataset.peca); });
+      // X na ponta da coluna, do lado de fora das quatro peças
+      caixa.insertAdjacentHTML(desce ? 'beforeend' : 'afterbegin', '<button type="button" class="promo-x" aria-label="Fechar">×</button>');
+      if (!desce) caixa.style.top = casa.top - 3 * casa.height - 44 + scrollY + 'px';
+      caixa.addEventListener('click', e => { const b = e.target.closest('[data-peca]'); if (b) fechar(b.dataset.peca); else if (e.target.closest('.promo-x')) fechar(null); });
       fundo.addEventListener('pointerdown', e => { e.preventDefault(); fechar(null); });
       const tecla = e => {
         if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fechar(null); }

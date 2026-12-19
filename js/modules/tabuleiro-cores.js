@@ -88,13 +88,14 @@
       // Som das peças (js/modules/sons.js); vale no site todo, como as peças.
       (window.Sons && Sons.CONJUNTOS ? '<p class="tc-tit tc-tit2">Som das peças</p><div class="tc-grade tc-sons">' +
         Sons.CONJUNTOS.map(c => `<button type="button" data-som="${c.id}" aria-pressed="${c.id === Sons.estilo()}"><span>${c.nome}</span></button>`).join('') + '</div>' : '');
+    window.GambyteTopo?.(pop, 'Aparência', () => { fechar(); btn.focus(); });
     pop.hidden = false;
     btn.setAttribute('aria-expanded', 'true');
     const r = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
     const x = Math.max(8, Math.min(document.documentElement.clientWidth - w - 8, r.left));
     const cima = r.top > h + 12;
     pop.style.left = x + scrollX + 'px';
-    pop.style.top = (cima ? r.top - h - 8 : r.bottom + 8) + scrollY + 'px';
+    pop.style.top = Math.max(8, Math.min(innerHeight - h - 8, cima ? r.top - h - 8 : r.bottom + 8)) + scrollY + 'px';   // inteira na tela
   }
   btn.addEventListener('click', e => { e.stopPropagation(); if (pop && !pop.hidden) fechar(); else abrir(); });
   document.addEventListener('click', e => { if (pop && !pop.hidden && !e.target.closest('.tab-cores-pop, .tab-cores-btn')) fechar(); });
@@ -114,5 +115,9 @@
       if (pop && !pop.hidden && !e.target.closest('.tab-cores-pop, .tab-cores-btn:not(#btn-flip):not(#btn-config-tab):not(#btn-export-pgn)')) fechar();
     }, true);
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !cfgPop.hidden) { fecharCfg(); cfg.focus(); } });
+    window.GambyteTopo?.(cfgPop, 'Setas do motor', () => { fecharCfg(); cfg.focus(); });
+    cfgPop.querySelector(':scope > .tc-tit')?.remove();   // o título passou para o cabeçalho
+    const pm = document.getElementById('pgn-menu');
+    if (pm) window.GambyteTopo?.(pm, 'Compartilhar', () => { pm.hidden = true; document.getElementById('btn-export-pgn')?.focus(); });
   }
 })();

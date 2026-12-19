@@ -557,3 +557,13 @@ body[data-site] :is(.hp-atencao,.hp-info){border-left:1px solid #ffffff0f}
 @media(max-width:900px){html{overflow-x:clip}html:not(.ta-on) body[data-site="gambyte"]{overflow:visible;overflow-x:clip}}
 /* abas do DNA logo abaixo do topo, que no celular não se esconde */
 @media(max-width:760px){body[data-site="gambyte"] .dna-hub{top:calc(56px + env(safe-area-inset-top))}}
+/* Janelas pequenas (aparência, setas, compartilhar, foto): o mesmo cabeçalho e X da folha do "Mais",
+   preso no alto para o X ficar à vista quando o conteúdo rola. */
+.com-topo{padding-top:0!important}
+.fecha-topo{position:sticky;top:0;z-index:2;display:flex;flex:none;align-items:center;justify-content:space-between;gap:10px;margin:0 0 6px;padding:4px 0 4px 6px;border-bottom:1px solid #1a2428;background:#0c1012;text-align:left}
+.fecha-topo strong{font:600 15px/1.2 'Outfit',system-ui,sans-serif;color:#e9efed;white-space:nowrap}
+.nav-gaveta-fechar,.fecha-topo>button.nav-gaveta-fechar{width:44px!important;height:44px!important;flex:none;display:grid!important;place-items:center;margin:0!important;padding:0!important}
+.pgn-menu .fecha-topo>button{border:1px solid #2b3a42;border-radius:11px;background:#141c20;justify-content:center}
+.fecha-topo svg{width:20px;height:20px}
+/* promoção do peão: X na ponta da coluna */
+.promo-x{height:44px;padding:0;border:0;background:#cfdad6;color:#17362d;font:400 26px/1 'Outfit',system-ui,sans-serif;cursor:pointer}

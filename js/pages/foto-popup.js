@@ -73,6 +73,7 @@
       (toque() ? `<button type="button" class="fp-btn fp-principal" data-foto="camera"${dis}>${CAM}Tirar foto</button>` : '') +
       `<button type="button" class="fp-btn${toque() ? '' : ' fp-principal'}" data-foto="galeria"${dis}>${IMG}Escolher foto</button></div>` +
       `<p class="fp-aviso${e.ok ? '' : ' fp-limite'}" role="status">${e.texto}${e.link ? ` <a href="${e.link[0]}">${e.link[1]}</a>` : ''}</p>`;
+    window.GambyteTopo?.(pop, 'Foto do tabuleiro', () => { fechar(); btn.focus(); });
     pop.hidden = false;
     btn.setAttribute('aria-expanded', 'true');
     posicionar();

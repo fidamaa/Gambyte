@@ -168,6 +168,21 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
 
   /* ── Celular: gaveta lateral (até 760 px, a folha do "Mais") ── */
   let gaveta, botaoMenu;
+
+  // Arrastar para baixo fecha (com o conteúdo no alto). lado: também para a direita (gaveta lateral).
+  function arrastarFecha(el, fechar, lado) {
+    let x0 = null, y0 = 0, alto = true;
+    el.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; alto = !el.scrollTop; }, { passive: true });
+    el.addEventListener('touchend', e => { const t = e.changedTouches[0]; if (x0 != null && ((lado && t.clientX - x0 > 70) || (alto && t.clientY - y0 > 70))) fechar(); x0 = null; }, { passive: true });
+  }
+  // Cabeçalho das janelas pequenas (aparência, setas, compartilhar, foto): título e o X da folha do "Mais".
+  window.GambyteTopo = (el, titulo, fechar) => {
+    if (!el.dataset.arrasta) { el.dataset.arrasta = '1'; arrastarFecha(el, () => fechar()); }
+    if (el.querySelector(':scope > .fecha-topo')) return;
+    el.classList.add('com-topo');
+    el.insertAdjacentHTML('afterbegin', `<div class="fecha-topo"><strong>${titulo}</strong><button type="button" class="nav-gaveta-fechar" aria-label="Fechar">${svg('fechar')}</button></div>`);
+    el.firstElementChild.lastElementChild.addEventListener('click', e => { e.stopPropagation(); fechar(); });
+  };
   function fecharGaveta() {
     if (!document.documentElement.classList.contains('gaveta-aberta')) return;
     document.documentElement.classList.remove('gaveta-aberta');
@@ -231,11 +246,8 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
       }
     });
     matchMedia('(min-width: 901px)').addEventListener('change', m => { if (m.matches) fecharGaveta(); });
-    // Arrastar a gaveta para a direita fecha
-    // (folha do celular: para baixo)
-    let x0 = null, y0 = null;
-    gaveta.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
-    gaveta.addEventListener('touchend', e => { const t = e.changedTouches[0]; if (x0 != null && (t.clientX - x0 > 70 || (t.clientY - y0 > 70 && !gaveta.scrollTop))) fecharGaveta(); x0 = null; }, { passive: true });
+    // Arrastar a gaveta para a direita (folha do celular: para baixo) fecha.
+    arrastarFecha(gaveta, fecharGaveta, true);
   }
 
   /* ── Celular: abas embaixo ── */
@@ -609,7 +621,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
   function carregarSons() {
     if (window.Sons || document.querySelector('script[src^="/js/modules/sons.js"]')) return;
     if (!document.querySelector('script[src*="board-ui.js"],script[src*="puzzles-motor.js"]')) return;
-    for (const src of ['/js/modules/sons.js?v=14', '/js/modules/promocao.js?v=2']) { const sc = document.createElement('script'); sc.src = src; document.head.appendChild(sc); }
+    for (const src of ['/js/modules/sons.js?v=14', '/js/modules/promocao.js?v=3']) { const sc = document.createElement('script'); sc.src = src; document.head.appendChild(sc); }
   }
 
   function carregarFeedback() {
