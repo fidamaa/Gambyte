@@ -143,6 +143,7 @@ function renderSession(sess) {
     document.getElementById('li-email').textContent  = AuthSystem.mascararEmail(sess.email);
     document.title = 'Minha conta — Gambyte';
     renderPlano(sess);
+    carregarDev(sess);
   } else {
     document.getElementById('auth-tabs').style.display  = '';
     document.getElementById('auth-forms').style.display = '';
@@ -257,7 +258,8 @@ function init() {
 const ATIVA = ['active', 'trialing', 'past_due'];
 function dataLonga(iso) {
   const d = new Date(iso);
-  return isNaN(d) ? '' : d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
+  // Ano 9999 = Pro sem fim (conta de desenvolvedor): não há data para mostrar.
+  return isNaN(d) || d.getFullYear() >= 9000 ? '' : d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 function botaoPlano(texto, classe, acao) {
   const link = typeof acao === 'string';
@@ -313,6 +315,10 @@ function renderPlano(sess) {
       botaoPlano('Cancelar assinatura', 'sair', portal('cancelar')));
     nota.hidden = false;
     nota.textContent = `Se cancelar, o Pro continua até ${data || 'o fim do mês pago'} e nada mais é cobrado. O pagamento é feito no Stripe; o Gambyte não vê os dados do cartão.`;
+  } else if (sess.premium && dev) {
+    selo.textContent = 'Pro ativo';
+    selo.classList.add('pro');
+    status.textContent = 'Conta de desenvolvedor: Pro sem data de fim e sem cobrança.';
   } else if (sess.premium && st) {
     selo.textContent = 'Cancelada';
     status.textContent = 'O Pro continua até o fim do mês pago, sem novas cobranças. Mudou de ideia? Reative e nada muda.';
@@ -331,6 +337,38 @@ function renderPlano(sess) {
     acoes.append(botaoPlano('Conhecer o Pro · R$ 9,90/mês', 'principal', 'gambyte-premium'));
     if (st) acoes.append(botaoPlano('Faturas antigas', '', portal()));
   }
+}
+
+/* ── Desenvolvedor: selo e totais do site. O banco decide quem é (painel_dev). ── */
+let dev = null, devDe = null;
+async function carregarDev(sess) {
+  if (devDe === sess.uid) return;
+  devDe = sess.uid;
+  let data = null;
+  try { ({ data } = await supabaseClient.rpc('painel_dev')); } catch (e) { /* sem rede ou sem a função */ }
+  if (!data || devDe !== sess.uid) return;
+  dev = data;
+  document.getElementById('li-dev').hidden = false;
+  const n = v => Number(v || 0).toLocaleString('pt-BR');
+  const itens = [
+    ['Contas', n(dev.contas), `${n(dev.contas_hoje)} hoje · ${n(dev.contas_7d)} em 7 dias`],
+    ['Pro ativos', n(dev.pro), `${n(dev.assinaturas)} assinatura(s) no cartão`],
+    ['Partidas guardadas', n(dev.partidas), `${n(dev.partidas_7d)} em 7 dias`],
+    ['Contas com puzzles', n(dev.com_puzzles), 'progresso salvo'],
+    ['Feedbacks', n(dev.feedbacks), `${n(dev.feedbacks_7d)} em 7 dias`]
+  ];
+  const caixa = document.getElementById('painel-dev-dados');
+  caixa.textContent = '';
+  for (const [titulo, valor, nota] of itens) {
+    const d = document.createElement('div');
+    for (const [tag, texto] of [['dt', titulo], ['dd', valor], ['dd', nota]]) {
+      const e = document.createElement(tag); e.textContent = texto; d.append(e);
+    }
+    d.lastChild.className = 'dev-nota';
+    caixa.append(d);
+  }
+  document.getElementById('painel-dev').hidden = false;
+  renderPlano(AuthSystem.currentSession() || sess);
 }
 
 // Voltou do portal do Stripe: confere a assinatura e avisa.
