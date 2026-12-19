@@ -49,6 +49,13 @@ function showSuc(id, msg) {
   el.textContent = msg; el.classList.add('visible');
 }
 
+// Depois de qualquer e-mail enviado: aviso grande para procurar no spam.
+function avisoSpam(email) {
+  document.getElementById('spam-email').textContent = email;
+  const d = document.getElementById('spam-aviso');
+  if (!d.open) d.showModal();
+}
+
 function showToast(msg, type='info') {
   const c = document.getElementById('toast-area');
   const t = document.createElement('div');
@@ -72,8 +79,9 @@ async function doLogin() {
     setTimeout(() => window.location.href = '/', 800);
   } else if (/Confirme seu e-mail/.test(res.msg)) {
     // Conta criada mas ainda não confirmada: manda o link de novo.
-    await AuthSystem.reenviarCadastro(email);
-    showErr('login-error', 'Confirme seu e-mail antes de entrar. Mandamos o link de novo. Pode ser que caia na caixa de spam.');
+    const r = await AuthSystem.reenviarCadastro(email);
+    showErr('login-error', r.ok ? 'Confirme seu e-mail antes de entrar. Mandamos o link de novo.' : 'Confirme seu e-mail antes de entrar. ' + r.msg);
+    if (r.ok) avisoSpam(email);
   } else {
     showErr('login-error', res.msg);
   }
@@ -94,7 +102,8 @@ async function doRegister() {
   btn.disabled = false; btn.textContent = 'Criar conta grátis';
   if (res.ok) {
     if (res.needsConfirmation) {
-      showSuc('register-success', 'Mandamos um link para o seu e-mail. Clique nele para confirmar o cadastro. Pode ser que o e-mail caia na caixa de spam: procure lá também. Se já tinha conta, entre pela aba de login.');
+      showSuc('register-success', 'Mandamos um link para o seu e-mail. Clique nele para confirmar o cadastro. Se já tinha conta, entre pela aba de login.');
+      avisoSpam(email);
     } else {
       showToast('Conta criada com sucesso!', 'success');
       setTimeout(() => window.location.href = 'index.html', 900);

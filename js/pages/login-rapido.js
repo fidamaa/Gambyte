@@ -7,7 +7,7 @@
      junto da senha nova. Link antigo de senha nova ainda funciona.
    A lista fica só neste navegador (e-mail, nome e foto; nunca a senha).
    Depende de: auth-system.js, gambyte-login-1.js (showErr, showSuc, hideErr,
-   showToast, switchTab). */
+   showToast, switchTab, avisoSpam). */
 (function () {
   const $ = id => document.getElementById(id);
   const esc = v => AuthSystem.escapeHTML(v);
@@ -93,7 +93,7 @@
     const email = emailAtual();
     if (!email) return;
     const r = await comBotao(e.currentTarget, 'Enviando…', () => AuthSystem.linkDeAcesso(email));
-    if (r.ok) showSuc('login-success', `Mandamos um link de acesso para ${email}. Toque nele para entrar. Pode ser que o e-mail caia na caixa de spam: procure lá também.`);
+    if (r.ok) { showSuc('login-success', `Mandamos um link de acesso para ${email}. Toque nele para entrar.`); avisoSpam(email); }
     else showErr('login-error', r.msg);
   });
 
@@ -102,7 +102,7 @@
     const email = emailAtual();
     if (!email) return;
     const r = await comBotao(e.currentTarget, 'Enviando…', () => AuthSystem.esqueciSenha(email));
-    if (r.ok) abrirCodigo(email);
+    if (r.ok) { abrirCodigo(email); avisoSpam(email); }
     else showErr('login-error', r.msg);
   });
 
@@ -141,7 +141,7 @@
     if (!cod) return;
     hideErr('cod-error'); $('cod-success').classList.remove('visible');
     const r = await comBotao(e.currentTarget, 'Enviando…', () => AuthSystem.esqueciSenha(cod.email));
-    if (r.ok) showSuc('cod-success', 'Mandamos outro e-mail. Use o código mais novo.');
+    if (r.ok) { showSuc('cod-success', 'Mandamos outro e-mail. Use o código mais novo.'); avisoSpam(cod.email); }
     else showErr('cod-error', r.msg);
   });
 
