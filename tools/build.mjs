@@ -510,7 +510,7 @@ const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=11'], ce
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site-info.css?v=49"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#07090b"><link rel="apple-touch-icon" href="/apple-touch-icon-v3.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
-<link rel="stylesheet" href="/aprender.css?v=43">${css ? `<link rel="stylesheet" href="${css}">` : ''}${js.some(j => j.startsWith('/js/tela-app.js')) ? '<link rel="stylesheet" href="/css/tela-app.css?v=7">' : ''}${cedo ? `<script src="${cedo}"></script>` : ''}
+<link rel="stylesheet" href="/aprender.css?v=44">${css ? `<link rel="stylesheet" href="${css}">` : ''}${js.some(j => j.startsWith('/js/tela-app.js')) ? '<link rel="stylesheet" href="/css/tela-app.css?v=7">' : ''}${cedo ? `<script src="${cedo}"></script>` : ''}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 
 ${js.map(j => `<script src="${j}" defer></script>`).join('')}
