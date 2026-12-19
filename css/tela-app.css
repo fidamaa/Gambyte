@@ -18,9 +18,14 @@ html.ta-on.pg-saindo:not(.pz-montando) body:not(.jogar-page:not(.jg-pronto))>mai
 .ta,.ta *{box-sizing:border-box}
 /* a barra do site (Analisar, Puzzles, Jogar, DNA, Biblioteca) fica sempre embaixo */
 html.ta-on{--abas:calc(59px + env(safe-area-inset-bottom));--alt:calc(100dvh - var(--abas))}
+/* Todas as telas com tabuleiro (Puzzles, Jogar, Análise, Aberturas, aulas) saem daqui: topo, caixa de
+   cima de altura fixa e lado do tabuleiro. O tabuleiro fica sempre em topo + caixa, do mesmo tamanho. */
+html.ta-on{--ta-hh:calc(56px + env(safe-area-inset-top));--ta-w:min(100vw,calc(var(--alt) - var(--ta-hh) - 228px));
+  --ta-cx:max(112px,calc((var(--alt) - var(--ta-hh) - var(--ta-w) - 65px) * .553))}
+@media(max-height:680px){html.ta-on{--ta-hh:calc(44px + env(safe-area-inset-top))}}
 html.ta-on body .nav-abas{z-index:41;background:#11151e}
 .ta{position:fixed;inset:0 0 auto;z-index:40;height:var(--alt);display:flex;flex-direction:column;background:var(--info-bg,#07090b);color:#e9efed;font-family:'Outfit',system-ui,sans-serif}
-.ta-topo{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto 40px;gap:6px;align-items:center;min-height:56px;padding:env(safe-area-inset-top) 4px 0 8px}
+.ta-topo{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto 40px;gap:6px;align-items:center;height:var(--ta-hh);padding:env(safe-area-inset-top) 4px 0 8px}
 .ta-topo strong{text-align:center;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ta-ic{width:48px;height:48px;display:grid;place-items:center;padding:0;border:0;border-radius:12px;background:none;color:#c8d4cf!important;cursor:pointer}
 .ta-ic svg{width:24px;height:24px}
@@ -29,13 +34,14 @@ html.ta-on body .nav-abas{z-index:41;background:#11151e}
 .ta-ic:active{background:#ffffff12}
 .ta :is(.ta-ic,.ta-menu,summary):focus-visible{outline:2px solid #8ff0c4;outline-offset:-2px}
 
-/* a fala fica colada no tabuleiro; se for longa, rola só ela */
-.ta-fala{flex:1 1 0;min-height:84px;display:flex;overflow-y:auto;padding:4px 10px 10px}
-.ta-fala>div{width:100%;margin-top:auto;padding:13px 15px;border:1px solid #24323a;border-radius:14px;background:#111a1d;display:flex;flex-direction:column;gap:5px}
-.ta-tab{flex:none;width:min(100%,calc(var(--alt) - 250px));margin:0 auto}
+/* caixa de cima: altura fixa em qualquer estado, texto no meio; nunca rola (a letra encolhe: caber(), js/tela-app.js) */
+.ta-fala{flex:none;height:var(--ta-cx);display:flex;overflow:hidden;padding:2px 8px 6px}
+.ta-fala>div{width:100%;height:100%;overflow:hidden;padding:8px 12px;border:1px solid #24323a;border-radius:14px;background:#111a1d;display:flex;flex-direction:column;justify-content:center;justify-content:safe center;gap:3px}
+.ta-fala>div>*{flex:none}
+.ta-tab{flex:none;width:var(--ta-w);margin:0 auto}
 .ta .pz-tab{width:100%!important;max-width:none!important;margin:0}
 .ta .tab{border-radius:0!important;box-shadow:none!important}
-.ta-info{flex:.55 1 auto;min-height:40px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px}
+.ta-info{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 14px}
 .ta-acoes{flex:none;display:flex;gap:4px;padding:4px 8px;border-top:1px solid #1a2428}
 
 /* botões: ícone em cima, nome embaixo */
@@ -93,7 +99,6 @@ html.ta-on body .nav-abas{z-index:41;background:#11151e}
 .ta .board-coords-ranks{left:3px;display:grid;grid-template-rows:repeat(8,1fr);justify-content:start;pointer-events:none}
 .ta .board-coords-files,.ta .board-coords-ranks{font-size:10px;font-weight:700;color:#e6ebe6}
 .ta .board-coords-files>:nth-child(even),.ta .board-coords-ranks>:nth-child(odd){color:#6b8a7c}
-.jg .ta-info{flex-shrink:0;min-height:44px}
 .ta .jg-lances-topo{display:none}
 .ta .jg-tab{display:block;padding:0}
 .ta .board-wrapper{margin:0 auto;border-radius:0!important;box-shadow:none!important}
@@ -113,26 +118,11 @@ html.ta-on body .nav-abas{z-index:41;background:#11151e}
 @media(prefers-reduced-motion:reduce){.ta-folha[open],html.ta-on body>main.main,html.ta-on body>main{animation:none!important}}
 /* telefone baixo: tudo mais justo, para a fala caber sem rolar */
 @media(max-height:680px){
-  .ta-topo{min-height:44px}.ta-topo .ta-ic{height:40px}
-  .ta-fala{min-height:118px;padding:0 8px 6px}
-  .ta-fala>div{padding:9px 13px;gap:3px}
-  .ta-tab{width:min(100%,calc(var(--alt) - 232px))}
-  .ta-info{min-height:14px;padding:2px 14px}
+  .ta-topo .ta-ic{height:40px}
   .ta-acoes{padding-top:2px;padding-bottom:2px}
   .ta-acoes .pz-bt{min-height:46px;padding:3px;font-size:12px}
   .ta-acoes .pz-bt svg{width:20px;height:20px}
-  .ta .jg-acoes .btn-board,.ta .jg-nav button{min-height:48px;height:48px}
-  .ta .jg-acoes .btn-board{padding:2px;gap:1px;font-size:11.5px;line-height:1.05}
-  .ta .jg-acoes .btn-board svg{width:17px;height:17px}
   .ta .av-t{font-size:15.5px!important;line-height:1.35!important}
-}
-@media(max-height:680px){
-  .jg .ta-fala{min-height:0}
-  .jg .ta:has(.jg-fim:not([hidden])) #jg-topo{display:none}
-}
-@media(max-height:680px){
-  .jg .ta-info{flex-grow:0}
-  .jg .ta:has(.jg-fim:not([hidden])) .ta-fala{visibility:hidden}
 }
 
 /* ── Análise (página inicial) ─────────────────────────────────────
@@ -150,14 +140,12 @@ html.an-entrada .an-abrir:focus-visible{outline:3px solid #8ff0c4;outline-offset
 /* a tela rola; a primeira dobra mostra o geral e deixa as abas aparecendo no pé */
 .ta-rolo{flex:1;min-height:0;position:relative;overflow-y:auto;overscroll-behavior:contain}
 .ta-dobra{min-height:calc(100% - 56px);display:flex;flex-direction:column}
-.ta-com-painel .ta-fala{flex:none;height:90px;min-height:0;padding:0 10px 8px}
-.ta-com-painel .ta-fala>div{height:100%;margin:0;overflow-y:auto;padding:9px 13px}
+.ta-com-painel .ta-fala>div{overflow-y:auto}
 /* analisando: o carregador andando numa caixa que rola repintava a tela a cada quadro */
 .ta-com-painel .ta-fala>div:has(>.progress-container.visible){overflow:clip}
 /* o lance marcado troca na hora: a transição refazia o layout a cada quadro ao navegar */
 .ta .move-item,.ta .move-item::before{transition:none}
 body:not(.em-analise) .ta-fala:has(>div>.progress-container){display:none}
-.ta-com-painel .ta-tab{width:min(100%,max(290px,calc(var(--alt) - 432px)))}
 .ta-com-painel .board-panel-inner{display:flex!important;flex-direction:column;gap:0;width:100%}
 .ta-com-painel .board-wrapper{width:100%}
 /* barra de avaliação deitada, logo abaixo do tabuleiro: quem está embaixo no tabuleiro fica à esquerda */
@@ -240,7 +228,25 @@ html.an-entrada #board-wrapper>:not(canvas,.an-abrir,.board-coords-ranks,.board-
 
 /* Análise no celular: a barra verde (usuário ou PGN) logo acima do tabuleiro;
    com uma partida aberta ela sai (a seta de voltar leva de novo a ela) */
-.ta-barra{flex:none;padding:2px 10px 8px}
+.ta-barra{flex:none;height:var(--ta-cx);position:relative;display:flex;flex-direction:column;justify-content:center;padding:0 8px 4px}
+.ta-barra .hero-topo{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ta-barra .hero-atalhos{margin:0;flex-wrap:nowrap;overflow-x:auto;min-width:0}
+.ta-barra .hero-atalhos:empty{display:none}
+.ta-barra .hero-atalhos button{flex:none;min-height:0;height:22px;line-height:1;padding-top:0;padding-bottom:0}
+.ta-barra .hero-form{flex-wrap:wrap;gap:4px;padding:4px}
+.ta-barra .hero-campo{flex:1 1 100%}
+.ta-barra #hero-input{height:42px;max-height:42px}
+.ta-barra .hero-campo-ico{margin-top:11px}
+.ta-barra :is(.hero-btn,.hero-foto-btn){min-height:42px;height:42px}
+.ta-barra .hero-sites button{min-height:36px;padding:0 9px;font-size:12.5px}
+.ta-barra .hero-btn{flex:1 1 0;min-width:0;padding:0 8px;justify-content:center}
+@media(max-width:340px){.ta-barra .hero-sites button{padding:0 6px}.ta-barra .hero-btn svg{display:none}}
+.ta-barra:has(.hero-atalhos:not(:empty)) #hero-input{height:36px;max-height:36px}
+.ta-barra:has(.hero-atalhos:not(:empty)) .hero-campo-ico{margin-top:8px}
+.ta-barra:has(.hero-atalhos:not(:empty)) :is(.hero-btn,.hero-foto-btn){min-height:36px;height:36px}
+.ta-barra:has(.hero-atalhos:not(:empty)) .hero-sites button{min-height:30px}
+/* lista de partidas e avisos abrem por cima, sem empurrar o tabuleiro */
+.ta-barra :is(.hero-painel.aberto,.error-msg.visible){position:absolute;left:8px;right:8px;top:100%;z-index:30;margin:0;max-height:60dvh;overflow-y:auto;background:#0f1518}
 .ta-barra .hero{margin:0}
 body.em-analise .ta-barra{display:none}
 /* Início no celular: a tela de app fica dentro do .container; a entrada do site
@@ -254,4 +260,38 @@ html.ta-on:not(.montando):not(.pg-saindo) body>.container{animation:ta-entra .2s
    (antes da tela montar, ou no fade de saída da página) ele piscava. */
 @media (max-width:760px) and (orientation:portrait){
   body:is(.pzp-page,.jogar-page) .info-footer:not(.ta .info-footer){display:none}
+}
+
+/* Jogar: vez, nome e fala do bot empilhados dentro da caixa (a fala não cobre o nome) */
+.ta .jg-status{font-size:calc(14.5px*var(--f,1));line-height:1.25}
+.jg .ta-fala>div{padding:4px 10px}
+.ta #jg-topo{flex-wrap:wrap;gap:3px 8px;min-height:0}
+.ta #jg-topo .jg-quem{flex:1 1 0;min-width:0;overflow:hidden;flex-direction:row;align-items:center;gap:8px}
+.ta #jg-topo .jg-nome-linha{min-width:0;flex-wrap:nowrap}
+.ta #jg-topo strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ta #jg-pensa{flex:none;margin:0;padding:2px 6px}
+@media(max-width:380px){.ta #jg-pensa>span:last-child{display:none}}
+.ta #jg-topo .jg-av{width:26px;height:26px}
+.ta #jg-topo .jg-fala{position:static;flex:1 0 100%;max-width:100%;margin:0;padding:4px 9px;border-radius:4px 12px 12px 12px;box-shadow:none;font-size:calc(13px*var(--f,1));line-height:1.3}
+.ta .av-t{font-size:calc(16px*var(--f,1))!important}
+/* aula: texto que nem menor cabe ainda rola */
+.av .ta-fala>div{overflow-y:auto}
+/* fim de partida: Analisar e as quatro opções numa fileira, para caber embaixo do tabuleiro */
+.jg .ta-info:has(.jg-fim:not([hidden])){padding:0 8px}
+.ta .jg-fim{gap:3px}
+.ta .jg-fim .btn-primary{min-height:40px;padding:4px}
+.ta .jg-fim-mais{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.ta .jg-fim-mais .btn-secondary{min-height:36px;padding:2px;font-size:11.5px;line-height:1.1}
+/* celular baixo: Análise mostra avaliação, ferramentas e avançar/voltar sem rolar; fim de partida cabe embaixo */
+@media(max-height:760px){
+  .ta .eval-bar-wrapper{height:22px;padding-top:4px}
+  .ta-com-painel .tab-ferr{padding-top:2px;padding-bottom:0}
+  .ta-com-painel .tab-ferr .tab-cores-btn{height:40px!important}
+  .ta-com-painel .ta-acoes{padding:2px 10px}
+  .jg .ta-acoes{padding-top:2px;padding-bottom:2px}
+  .ta .jg-acoes .btn-board,.ta .jg-nav button{min-height:44px;height:44px}
+  .ta .jg-acoes .btn-board{padding:2px;gap:1px;font-size:11.5px;line-height:1.05}
+  .ta .jg-acoes .btn-board svg{width:17px;height:17px}
+  .ta .jg-fim .btn-primary{min-height:30px;padding:3px}
+  .ta .jg-fim-mais .btn-secondary{min-height:28px}
 }

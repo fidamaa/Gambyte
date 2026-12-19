@@ -22,11 +22,7 @@
 .pp-porque-cx p{margin:0 0 14px}
 
 @media (max-width:760px){
-  /* tela de app: a fala nunca rola; --f encolhe a letra até caber (caber(), em js/pages/puzzles.js) */
-  .ta .ta-fala{overflow:hidden;min-height:112px;padding:2px 8px 6px}
-  .ta .ta-fala>div{max-height:100%;overflow:hidden;padding:8px 12px;gap:3px}
-  .ta .ta-fala>div>*{flex:none}
-  .ta .ta-tab{width:min(100%,calc(var(--alt) - 272px))}
+  /* letra da fala: --f encolhe até caber (caber(), js/tela-app.js); caixa e tabuleiro em css/tela-app.css */
   .ta .ta-fala .pz-msg{font-size:calc(16.5px*var(--f,1))!important}
   .ta .ta-fala :is(.pz-dica,.pzp-seguinte){font-size:calc(14.5px*var(--f,1))!important;line-height:1.35!important}
   .ta .ta-fala .pz-expl{font-size:calc(14px*var(--f,1));line-height:1.35}

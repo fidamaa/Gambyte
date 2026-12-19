@@ -108,6 +108,9 @@ window.TelaApp = (function () {
       if (acao === 'menu') $('.info-menu-btn').click();
       if (typeof t.voltar === 'function' && e.target.closest('.ta-topo a')) { e.preventDefault(); t.voltar(); }
     });
+    // Análise: rolar "até o tabuleiro" volta ao alto da tela, onde ele tem o lugar de sempre
+    const quadro = t.painel && $('#board-wrapper');
+    if (quadro) quadro.scrollIntoView = () => rolo.scrollTo({ top: 0, behavior: 'smooth' });
     document.documentElement.classList.add('ta-on');
     dispatchEvent(new Event('gambyte:tela'));
   }
@@ -119,6 +122,7 @@ window.TelaApp = (function () {
       if (vivo) marca.replaceWith(vivo); else marca.remove();
     }
     caixa.remove();
+    delete $('#board-wrapper')?.scrollIntoView;
     lugares = []; atual = caixa = raizAtual = null;
     document.documentElement.classList.remove('ta-on');
     dispatchEvent(new Event('gambyte:tela'));
@@ -131,6 +135,27 @@ window.TelaApp = (function () {
     desligar();
     if (t) ligar(t, raiz);
   }
+  // A caixa de cima tem altura fixa e não rola: a letra (--f) encolhe até o texto caber; depois
+  // data-aperto tira o dispensável (css/puzzles.css). A Análise fica de fora.
+  const ro = new ResizeObserver(() => caber());
+  function caber() {
+    document.querySelectorAll('.ta:not(.ta-com-painel) .ta-fala').forEach(fala => {
+      ro.observe(fala);
+      const cx = fala.firstElementChild;
+      if (!cx || !cx.clientHeight) return;
+      for (const [aperto, min] of [[0, 88], [1, 88], [2, 80], [3, 72]]) {
+        fala.dataset.aperto = aperto;
+        for (let f = 100; f >= min; f -= 4) {
+          fala.style.setProperty('--f', f / 100);
+          if (cx.scrollHeight <= cx.clientHeight) return;
+        }
+      }
+    });
+  }
+  new MutationObserver(ms => {
+    if (ms.some(m => (m.target.closest ? m.target : m.target.parentElement)?.closest('.ta-fala>div') || [...m.addedNodes].some(n => n.matches?.('.ta') || n.querySelector?.('.ta-fala')))) caber();
+  }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'class'] });
+  document.fonts?.ready.then(caber);
   addEventListener('resize', atualizar);
   atualizar();
   return { atualizar, desligar };
