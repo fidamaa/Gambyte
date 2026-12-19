@@ -42,6 +42,8 @@
     const aval = p.aval && typeof p.aval.pct === 'number' ? { pct: Math.max(0, Math.min(100, p.aval.pct)), txt: String(p.aval.txt || '').slice(0, 8) } : null;
     const selo = p.selo && /^[a-z-]{2,24}$/.test(p.selo.cls || '') && casaOk(p.selo.sq) ? { cls: p.selo.cls, sq: p.selo.sq } : null;
     const anim = p.anim && casaOk(p.anim.de) && casaOk(p.anim.para) ? { de: p.anim.de, para: p.anim.para, rev: !!p.anim.rev } : null;
+    const puz = p.puz && typeof p.puz === 'object' ? p.puz : null;
+    const sol = puz ? lista(puz.sol).slice(0, 60).filter(u => /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(u)) : [];
     const lances = lista(p.lances).filter(s => typeof s === 'string' && /^[\w+#=\-]{1,9}$/.test(s)).slice(0, 600);
     return {
       pos: p.pos, de: casaOk(p.de), para: casaOk(p.para), sel: casaOk(p.sel), dots: lista(p.dots).filter(c => CASA.test(c)).slice(0, 40), anim,
@@ -49,7 +51,8 @@
       setas: lista(p.setas).filter(a => a && CASA.test(a.from) && CASA.test(a.to)).slice(0, 64),
       marcas: lista(p.marcas).filter(m => m && CASA.test(m.sq)).slice(0, 64),
       ini: FEN_OK(p.ini) ? p.ini : INICIAL, lances, i: Number.isInteger(p.i) ? Math.max(0, Math.min(lances.length, p.i)) : lances.length,
-      motor, aval, selo, mexe: String(p.mexe || 'prof').slice(0, 20), montando: !!p.montando, nome: String(p.nome || '').slice(0, 40)
+      motor, aval, selo, mexe: String(p.mexe || 'prof').slice(0, 20), montando: !!p.montando, nome: String(p.nome || '').slice(0, 40),
+      puz: puz && FEN_OK(puz.fen) && /^[\w-]{3,40}$/.test(puz.pid || '') && sol.length >= 2 && sol.length === puz.sol.length ? { pid: puz.pid, fen: puz.fen, sol } : null
     };
   }
 
@@ -117,6 +120,7 @@
     const el = $('au-status');
     el.textContent = !q ? 'Esperando quem ensina abrir a sala…' :
       !profOnline ? 'Quem ensina saiu da sala. Se voltar, o tabuleiro volta a mexer sozinho.' :
+      pz ? pz.txt :
       q.montando ? 'Quem ensina está montando uma posição…' :
       podeMexer() ? 'Você pode mexer: jogue no tabuleiro.' : '';
     el.classList.toggle('au-pode', podeMexer());
@@ -134,19 +138,70 @@
   function receber(bruto) {
     const novo = limpo(bruto);
     if (!novo) return;
-    const antes = q;
+    if (novo.puz) {
+      if (pz && pz.pid === novo.puz.pid) return;      // já está resolvendo
+      q = novo; selecionada = null; alvos = [];
+      ArrowSystem.setManual([], []);
+      comecarPuzzle(novo.puz, novo.virado);
+      return;
+    }
+    const antes = q, doPuzzle = !!pz;
+    pz = null;
     q = novo;
-    if (!antes || antes.virado !== q.virado) BoardUI.setFlipped(q.virado);
+    if (!antes || doPuzzle || antes.virado !== q.virado) BoardUI.setFlipped(q.virado);
     if (!antes || antes.fen !== q.fen || !podeMexer()) { selecionada = null; alvos = []; }
     ArrowSystem.setManual(q.setas, q.marcas);
     desenhar(q.anim && antes && antes.pos !== q.pos && antes.virado === q.virado ? q.anim : null);
     atualizar();
   }
 
+  // ── Puzzle da sala: resolvido aqui mesmo ──────────────────────
+  // O quadro (q) passa a ser o do puzzle; quem ensina só recebe se errou ou acertou.
+  let pz = null;      // { pid, sol, k, erros, fim, txt }
+  const contarPuzzle = ok => mesa && mesa.send({ type: 'broadcast', event: 'puzzle', payload: { id: meuId, pid: pz.pid, ok, erros: pz.erros } });
+  function comecarPuzzle(p, virado) {
+    pz = { pid: p.pid, sol: p.sol, k: 0, erros: 0, fim: false, txt: 'Puzzle: veja o lance do adversário.' };
+    q = { ...q, pos: p.fen.split(' ')[0], fen: p.fen, ini: p.fen, lances: [], i: 0, de: null, para: null, sel: null, dots: [], motor: null, aval: null, selo: null, mexe: 'prof', montando: false };
+    BoardUI.setFlipped(virado);
+    desenhar(); atualizar();
+    const este = pz;
+    setTimeout(() => { if (pz === este) lanceDoPuzzle(pz.sol[0], true); }, 700);
+  }
+  // Põe um lance no tabuleiro do puzzle; false se não for legal.
+  function lanceDoPuzzle(uci, anima) {
+    const st = PGNParser.fenToBoard(q.fen), de = uci.slice(0, 2), para = uci.slice(2, 4);
+    const novo = R.alvos(q.fen, de).includes(para) && PGNParser.applyMoveUCI(st, uci);
+    if (!novo) return false;
+    const fen = PGNParser.boardToFen(novo), lances = [...q.lances, PGNParser.uciToSan(st, uci) || uci];
+    pz.k++;
+    const meuLance = pz.k % 2 === 1;       // depois do lance do adversário
+    q = { ...q, pos: fen.split(' ')[0], fen, de, para, lances, i: lances.length, mexe: meuLance && !pz.fim ? meuId : 'prof' };
+    if (meuLance && !pz.fim) pz.txt = pz.k > 1 ? 'Isso. Continue.' : fen.split(' ')[1] === 'w' ? 'Puzzle: brancas jogam. Ache o melhor lance.' : 'Puzzle: pretas jogam. Ache o melhor lance.';
+    desenhar(anima ? { de, para } : null); atualizar();
+    return true;
+  }
+  function tentarNoPuzzle(uci, anima) {
+    const novo = PGNParser.applyMoveUCI(PGNParser.fenToBoard(q.fen), uci);
+    const st = novo && R.status(PGNParser.boardToFen(novo)), mate = st && st.type === 'checkmate';   // outro mate também vale
+    if (uci !== pz.sol[pz.k] && !mate) {
+      pz.erros++;
+      pz.txt = 'Não é esse. Tente outro lance.';
+      desenhar(); atualizar();
+      if (pz.erros === 1) contarPuzzle(false);
+      return;
+    }
+    pz.fim = mate || pz.k + 1 >= pz.sol.length;
+    if (pz.fim) pz.txt = pz.erros ? 'Resolvido. Espere quem ensina.' : 'Certo, de primeira! Espere quem ensina.';
+    lanceDoPuzzle(uci, anima);
+    if (pz.fim) { contarPuzzle(true); return; }
+    const este = pz;
+    setTimeout(() => { if (pz === este) lanceDoPuzzle(pz.sol[pz.k], true); }, 600);
+  }
+
   // ── O aluno joga (quando liberado) ────────────────────────────
   const destino = (de, para) => Salas.destino(q.fen, de, para);
   const movivel = sq => podeMexer() && !!sq && R.alvos(q.fen, sq).length > 0;
-  function pedir(de, para) {
+  function pedir(de, para, arrastou) {
     const d = destino(de, para);
     if (!d || !mesa) return false;
     const st = PGNParser.fenToBoard(q.fen);
@@ -154,6 +209,7 @@
     const promo = (peca === 'P' && d[1] === '8') || (peca === 'p' && d[1] === '1');
     const mandar = p => {
       selecionada = null; alvos = [];
+      if (pz) { tentarNoPuzzle(de + d + (p || ''), !arrastou); return; }
       enviado = q.fen;
       mesa.send({ type: 'broadcast', event: 'lance', payload: { id: meuId, uci: de + d + (p || ''), fen: q.fen } });
       desenhar();
@@ -214,7 +270,7 @@
         ghost.hidden = true;
         BoardUI.setHover(null); BoardUI.setDrag(null);
         const para = cancelar ? null : sqAt(e);
-        if (para && para !== p.sq && podeMexer() && pedir(p.sq, para)) return;
+        if (para && para !== p.sq && podeMexer() && pedir(p.sq, para, true)) return;
         desenhar();
       } else if (p.ja) { selecionada = null; alvos = []; desenhar(); }
     };

@@ -12,6 +12,9 @@
    - Quem pode mexer: só quem ensina, todos os alunos ou um aluno. O aluno
      PEDE o lance no canal "aula:<código>:mesa"; aqui ele é conferido e
      jogado no tabuleiro, como se fosse com o mouse.
+   - Puzzle: um puzzle do banco (js/data/puzzles) vai para o tabuleiro de cada
+     aluno, que resolve sozinho lá; aqui aparece quem acertou. Não mexe no
+     rating de puzzles nem na sequência de ninguém.
    Canais privados do Realtime: supabase/migrations/0009 e 0010. A sala com
    nome, senha e lista está na 0016 (salas.js); sem ela no banco, o canal é
    "aula:<código>" e a trava do Pro fica só aqui.
@@ -31,6 +34,8 @@
   let quadro = { pos: '', de: null, para: null, sel: null, dots: [], anim: null };
   let ultimo = null;              // último desenho do analisador (para voltar da montagem)
   let mexe = 'prof', alunos = {}, selo = null, meu = false;
+  let modo = 'partida';           // 'partida' ou 'puzzle' (a montagem tem o próprio estado)
+  let puz = null;                 // { pid, fen, sol, fase: 'tentar' | 'solucao', res: { aluno: { nome, ok, erros } } }
 
   const tabuleiro8 = fen => fen.split(' ')[0].split('/').map(l => {
     const out = [];
@@ -100,6 +105,11 @@
   let timer = 0;
   function verMotor() { return $('av-motor').checked && !montagem; }
   function pacote() {
+    // Puzzle no ar: o tabuleiro daqui não vai, só o puzzle (quem ensina pode testar sem entregar nada).
+    if (puz && puz.fase === 'tentar') return {
+      pos: puz.fen.split(' ')[0], fen: puz.fen, setas: [], marcas: [], virado: !puz.brancas, ini: puz.fen, lances: [], i: 0,
+      mexe: 'prof', nome, puz: { pid: puz.pid, fen: puz.fen, sol: puz.sol }
+    };
     const L = montagem ? { ini: INICIAL, sans: [], i: 0 } : UIController.lancesAtuais();
     const m = ArrowSystem.getManual();
     const motor = verMotor();
@@ -197,6 +207,7 @@
     });
     mesa = supabaseClient.channel('aula:' + sala.token + ':mesa', { config: { private: true } });
     mesa.on('broadcast', { event: 'lance' }, ({ payload }) => pedido(payload));
+    mesa.on('broadcast', { event: 'puzzle' }, ({ payload }) => resposta(payload));
     mesa.subscribe();
     try { localStorage.setItem(ABERTA, '1'); localStorage.setItem(NOME_SALA, sala.nome); } catch (e) { /* sem armazenamento */ }
     $('av-link').value = location.origin + '/aula?sala=' + sala.codigo;
@@ -221,6 +232,7 @@
   }
   function fechar() {
     if (montagem) sairMontagem(false);
+    sairPuzzle();
     for (const c of [canal, mesa]) if (c) supabaseClient.removeChannel(c);
     canal = mesa = sala = null;
     mexe = 'prof'; alunos = {};
@@ -233,7 +245,7 @@
   // Sinal de vida para a lista: a cada minuto e ao voltar para a aba. Sem ele
   // por 3 minutos, a sala some da lista sozinha.
   function bater() {
-    if (canal && noBanco) Salas.api('sala_bater', { p_pessoas: Object.keys(alunos).length, p_fazendo: 'partida' });
+    if (canal && noBanco) Salas.api('sala_bater', { p_pessoas: Object.keys(alunos).length, p_fazendo: puz ? 'puzzle' : 'partida' });
   }
   setInterval(bater, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) bater(); });
@@ -247,6 +259,7 @@
     mostrarVivo('vivo', n ? Salas.alunos(n) : 'sem alunos');
     if (mexe !== 'prof' && mexe !== 'todos' && !alunos[mexe]) { mexe = 'prof'; agendar(); }
     preencherAlunos();
+    desenharPuzzle();
   }
   function preencherAlunos() {
     const sel = $('av-mexe');
@@ -259,13 +272,97 @@
 
   // Lance pedido por um aluno: só se ele estiver liberado, na mesma posição e legal.
   function pedido(p) {
-    if (!p || typeof p.id !== 'string' || !UCI.test(p.uci || '') || montagem) return;
+    if (!p || typeof p.id !== 'string' || !UCI.test(p.uci || '') || montagem || puz) return;
     if (!(mexe === 'todos' || mexe === p.id) || !alunos[p.id]) return;
     const fen = UIController.fenAtual();
     if (p.fen !== fen) return;
     const de = p.uci.slice(0, 2), para = p.uci.slice(2, 4);
     if (!R.alvos(fen, de).includes(para)) return;
     if (UIController.jogarLance(de, para, p.uci[4])) aviso(alunos[p.id] + ' jogou.');
+  }
+
+  // ── Puzzle na sala ────────────────────────────────────────────
+  const FAIXAS = { facil: [4, 9], medio: [10, 15], dificil: [16, 21], mestre: [22, 29] };
+  const vistos = new Set();
+  let sorteando = false, nPuz = 0, tocando = 0;
+  async function sortear() {
+    const tema = $('av-pz-tema').value, [a, b] = FAIXAS[$('av-pz-nivel').value];
+    const faixas = Array.from({ length: b - a + 1 }, (_, i) => a + i).sort(() => Math.random() - 0.5);
+    let repetido = null;
+    for (const fx of faixas) {
+      const r = await fetch(`/js/data/puzzles/f${fx}.json`);
+      if (!r.ok) throw new Error('f' + fx);
+      const l = (await r.json()).filter(p => !tema || p[4].split(' ').includes(tema));
+      const novos = l.filter(p => !vistos.has(p[0]));
+      if (novos.length) return novos[Math.floor(Math.random() * novos.length)];
+      repetido = repetido || l[0];
+    }
+    return repetido;
+  }
+  async function porPuzzle() {
+    if (sorteando) return;
+    sorteando = true;
+    let p = null;
+    try { p = await sortear(); } catch (e) { /* sem rede */ }
+    sorteando = false;
+    if (!canal || modo !== 'puzzle') return;
+    if (!p) { aviso('Não deu para abrir o puzzle. Tente de novo.'); return; }
+    vistos.add(p[0]);
+    puz = { pid: p[0] + '-' + Date.now().toString(36) + (++nPuz), fen: p[1], sol: p[2].split(' '), nota: p[3], brancas: p[1].split(' ')[1] === 'b', fase: 'tentar', res: {} };
+    App.loadPosition(puz.fen, puz.brancas);
+    tocar(1, 700);
+    desenharPuzzle(); enviarJa(); bater();
+  }
+  // Joga os n primeiros lances do puzzle no tabuleiro daqui.
+  function tocar(n, ms) {
+    clearTimeout(tocando);
+    const este = puz;
+    let k = 0;
+    const um = () => {
+      if (puz !== este || k >= n) return;
+      const u = puz.sol[k++];
+      UIController.jogarLance(u.slice(0, 2), u.slice(2, 4), u[4] || 'q');
+      tocando = setTimeout(um, 1100);
+    };
+    tocando = setTimeout(um, ms);
+  }
+  function mostrarSolucao() {
+    if (!puz) return;
+    puz.fase = 'solucao';
+    App.loadPosition(puz.fen, puz.brancas);      // os alunos voltam a ver este tabuleiro
+    tocar(puz.sol.length, 700);
+    desenharPuzzle(); enviarJa();
+  }
+  function sairPuzzle() {
+    clearTimeout(tocando);
+    if (modo !== 'puzzle') return;
+    modo = 'partida'; puz = null;
+    marcarModo(); desenharPuzzle(); agendar(); bater();
+  }
+  // Um aluno avisou que errou ou acertou.
+  function resposta(p) {
+    if (!puz || !p || typeof p.id !== 'string' || p.pid !== puz.pid || !alunos[p.id]) return;
+    const r = puz.res[p.id] || { ok: false };
+    puz.res[p.id] = { nome: alunos[p.id], ok: r.ok || p.ok === true, erros: r.ok ? r.erros : Math.max(0, Math.min(99, p.erros | 0)) };
+    desenharPuzzle();
+  }
+  function desenharPuzzle() {
+    $('av-pz-no').hidden = !puz;
+    $('av-pz-por').textContent = puz ? 'Outro puzzle' : 'Pôr no tabuleiro de todos';
+    $('av-pz-por').className = puz ? 'btn-secondary' : 'btn-primary';
+    if (!puz) return;
+    $('av-pz-sol').disabled = puz.fase !== 'tentar';
+    const todos = { ...Object.fromEntries(Object.entries(alunos).map(([k, n]) => [k, { nome: n, erros: 0 }])), ...puz.res };
+    const l = Object.values(todos), certos = l.filter(x => x.ok).length;
+    $('av-pz-placar').textContent = (puz.brancas ? 'Brancas jogam' : 'Pretas jogam') + ` · dificuldade ${puz.nota} · ` + (l.length ? `${certos} de ${l.length} ${certos === 1 ? 'acertou' : 'acertaram'}` : 'ninguém na sala ainda');
+    const ul = $('av-pz-quem');
+    ul.textContent = '';
+    for (const x of l.sort((a, b) => !!b.ok - !!a.ok)) {
+      const li = document.createElement('li'), s = document.createElement('span'), e = x.erros;
+      li.textContent = x.nome; li.className = x.ok ? 'certo' : '';
+      s.textContent = x.ok ? (e ? `acertou depois de ${e} ${e === 1 ? 'erro' : 'erros'}` : 'acertou de primeira') : e ? 'errou, ainda tentando' : 'pensando';
+      li.append(s); ul.append(li);
+    }
   }
 
   // ── Modo montagem ─────────────────────────────────────────────
@@ -276,7 +373,9 @@
     try { BoardUI.render(montagem.tab.map(l => l.slice()), null, null, montagem.sel, []); } finally { meu = false; }
   }
   function marcarModo() {
-    for (const b of document.querySelectorAll('#side-aula [data-modo]')) b.setAttribute('aria-checked', String((b.dataset.modo === 'montagem') === !!montagem));
+    for (const b of document.querySelectorAll('#side-aula [data-modo]')) b.setAttribute('aria-checked', String(b.dataset.modo === (montagem ? 'montagem' : modo)));
+    $('av-puzzle').hidden = modo !== 'puzzle' || !!montagem;
+    $('av-bl-mexe').hidden = $('av-bl-motor').hidden = modo !== 'partida' || !!montagem;
     $('av-montagem').hidden = !montagem;
     document.body.classList.toggle('av-montando', !!montagem);
     // Na montagem, as peças ficam logo embaixo do tabuleiro (dá para arrastar sem rolar).
@@ -295,6 +394,7 @@
   }
   function entrarMontagem() {
     if (montagem) return;
+    sairPuzzle();
     const fen = UIController.fenAtual() || INICIAL;
     montagem = { tab: tabuleiro8(fen), vez: fen.split(' ')[1] || 'w', peca: '', sel: null };
     ArrowSystem.clearManual();
@@ -416,7 +516,13 @@
     // Peças trocam de estilo (tabuleiro-cores.js): a caixa acompanha.
     addEventListener('gambyte:pecas', () => { for (const im of box.querySelectorAll('img')) im.src = BoardUI.pieceSrc(im.parentNode.dataset.peca); });
 
-    for (const b of document.querySelectorAll('#side-aula [data-modo]')) b.addEventListener('click', () => { if (b.dataset.modo === 'montagem') entrarMontagem(); else sairMontagem(true); });
+    for (const b of document.querySelectorAll('#side-aula [data-modo]')) b.addEventListener('click', () => {
+      const m = b.dataset.modo;
+      if (m === 'montagem') { entrarMontagem(); return; }
+      if (!sairMontagem(m === 'partida')) return;      // ao voltar para a partida, usa a posição montada
+      if (m === 'partida') { sairPuzzle(); return; }
+      modo = m; marcarModo(); desenharPuzzle();
+    });
     for (const b of document.querySelectorAll('#av-montagem [data-vez]')) b.addEventListener('click', () => { if (!montagem) return; montagem.vez = b.dataset.vez; marcarModo(); agendar(); });
     $('av-vazio').onclick = () => { montagem.tab = tabuleiro8('8/8/8/8/8/8/8/8 w - - 0 1'); montagem.sel = null; desenharMontagem(); };
     $('av-inicial').onclick = () => { montagem.tab = tabuleiro8(INICIAL); montagem.vez = 'w'; montagem.sel = null; marcarModo(); desenharMontagem(); };
@@ -436,6 +542,8 @@
     try { await navigator.clipboard.writeText(url); aviso('Link copiado. Mande para os alunos.'); }
     catch (e) { $('av-link').select(); document.execCommand('copy'); aviso('Link copiado.'); }
   };
+  $('av-pz-por').onclick = porPuzzle;
+  $('av-pz-sol').onclick = mostrarSolucao;
   ligarMontagem();
   new MutationObserver(() => { if (canal && $('av-motor').checked) agendar(500); })
     .observe($('eval-bar-white'), { attributes: true, attributeFilter: ['style'] });
