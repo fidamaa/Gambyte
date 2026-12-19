@@ -446,14 +446,18 @@ const FreePlay = (() => {
   }
 
   // ── Classificação em tempo real do lance ─────────────────────
-  // Duas passadas: rápida (feedback quase instantâneo) e refinada logo
-  // depois (pode mudar a classificação, igual à revisão de PGN completa).
-  const BRANCH_QUICK_DEPTH   = 8;
+  // Duas passadas: a primeira nota só sai com as duas posições (antes e
+  // depois do lance) na profundidade mínima e depois de ESPERA_NOTA_MS; a
+  // refinada vem em seguida e pode mudar a classificação. Com 8 a primeira
+  // nota saía rasa e virava "Excelente" por engano.
+  const ESPERA_NOTA_MS       = 500;
+  const BRANCH_QUICK_DEPTH   = 12;
   const BRANCH_REFINE_FREE   = 14;
   const BRANCH_REFINE_PRO    = 18;
 
   async function _classifyMove(i, entry, fenBefore, fenAfter, san, playedMoveUCI, isWhite) {
     const mySession = _session;
+    const desde = performance.now();
     // `entry` é o objeto exato criado em _makeMove — se o índice i tiver
     // sido reaproveitado por uma ramificação nova (o array foi truncado e
     // recriado), movesData[i] já não é mais este objeto, e paramos aqui.
@@ -499,6 +503,8 @@ const FreePlay = (() => {
         StockfishManager.analyzePosition(fenAfter, depth, 3, [], null, op)
       ]);
 
+      const falta = desde + ESPERA_NOTA_MS - performance.now();
+      if (falta > 0) await new Promise(ok => setTimeout(ok, falta));
       if (!stillCurrent()) return;
 
       let evalBefore = beforeRes.evals[0] ?? 0;
