@@ -6,6 +6,7 @@
 //   STRIPE_WEBHOOK_SECRET      segredo do webhook (whsec_...)
 import Stripe from "npm:stripe@22";
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
+import { ATIVAS, decidir } from "./plano.ts";
 
 export const SITE = "https://gambyte.com.br";
 export const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") ?? "");
@@ -39,16 +40,15 @@ export async function usuario(req: Request) {
   return data?.user ?? null;
 }
 
-// Fim do período pago de uma assinatura (o campo mudou de lugar nas versões
-// novas da API do Stripe: agora fica em cada item da assinatura).
-function fimDoPeriodo(sub: Stripe.Subscription): number | null {
+// Período atual de uma assinatura, em ms (os campos mudaram de lugar nas versões
+// novas da API do Stripe: agora ficam em cada item da assinatura).
+function periodo(sub: Stripe.Subscription) {
   // deno-lint-ignore no-explicit-any
   const s = sub as any;
   const item = s.items?.data?.[0];
-  return (item?.current_period_end ?? s.current_period_end ?? null) as number | null;
+  const ms = (v?: number | null) => v ? v * 1000 : null;
+  return { inicio: ms(item?.current_period_start ?? s.current_period_start), fim: ms(item?.current_period_end ?? s.current_period_end) };
 }
-
-const ATIVAS = ["active", "trialing", "past_due"];
 
 // Lê no Stripe as assinaturas do cliente e grava no perfil o estado atual.
 // Pode ser chamada quantas vezes for: o resultado é sempre o mesmo.
@@ -67,9 +67,6 @@ export async function sincronizar(customerId: string) {
   if (!sub) return;
 
   const agora = Date.now();
-  const fim = fimDoPeriodo(sub);
-  const fimIso = fim ? new Date(fim * 1000).toISOString() : null;
-  const atual = perfil.proximo_vencimento ? new Date(perfil.proximo_vencimento).getTime() : 0;
   const mudanca: Record<string, unknown> = {
     stripe_subscription_id: sub.id,
     stripe_status: sub.status,
@@ -79,15 +76,7 @@ export async function sincronizar(customerId: string) {
       ? new Date(((sub.canceled_at ?? Math.floor(agora / 1000)) as number) * 1000).toISOString()
       : null,
   };
-  if (ativa && fim && fim * 1000 > agora) {
-    // Se a pessoa já tinha acesso pago por Pix até mais tarde, mantém a data maior.
-    mudanca.premium = true;
-    mudanca.proximo_vencimento = fim * 1000 > atual ? fimIso : perfil.proximo_vencimento;
-    if (!perfil.premium) mudanca.premium_ativado_em = new Date(agora).toISOString();
-  } else if (atual <= agora + 60_000) {
-    // Sem assinatura ativa e sem outro período pago em aberto: volta ao grátis.
-    mudanca.premium = false;
-  }
+  Object.assign(mudanca, decidir(perfil, { status: sub.status, ...periodo(sub) }, agora));
   const { error } = await admin.from("profiles").update(mudanca).eq("id", perfil.id);
   if (error) throw error;
 }

@@ -92,8 +92,10 @@ Deno.serve(async (req: Request) => {
       return livre ? json({ ok: true, gratis: true, semConta: true }) : json({ ok: false, motivo: "entrar", mensagem: MSG_SEM_CONTA });
     }
 
-    const { data: perfil } = await admin.from("profiles").select("premium, proximo_vencimento").eq("id", user.id).single();
-    const pro = !!perfil?.premium && (!perfil.proximo_vencimento || new Date(perfil.proximo_vencimento) >= new Date());
+    // "*": a coluna do Pro de presente (migração 0015) pode ainda não existir no banco.
+    const { data: perfil } = await admin.from("profiles").select("*").eq("id", user.id).single();
+    const emDia = (d?: string | null) => !!d && new Date(d) > new Date();
+    const pro = (!!perfil?.premium && emDia(perfil.proximo_vencimento)) || emDia(perfil?.presente_ate);
     if (pro) return json({ ok: true, pro: true });
 
     const dia = new Date(Date.now() - 3 * 3600_000).toISOString().slice(0, 10);

@@ -303,14 +303,15 @@ function renderPlano(sess) {
   const st = sess.assinaturaCartao;
   const data = sess.expiresAt ? dataLonga(sess.expiresAt) : '';
 
-  if (sess.premium && st && ATIVA.includes(st) && !sess.cancelada) {
+  if ((sess.premium || st === 'past_due') && st && ATIVA.includes(st) && !sess.cancelada) {
     const pendente = st === 'past_due';
     selo.textContent = pendente ? 'Pagamento pendente' : 'Pro ativo';
     selo.classList.add(pendente ? 'alerta' : 'pro');
     status.textContent = pendente
-      ? 'A última cobrança não passou. Troque o cartão para manter o Pro.'
+      ? (sess.premium ? 'A última cobrança não passou. Troque o cartão para manter o Pro.' : 'A última cobrança não passou e o Pro está pausado. Troque o cartão para voltar.')
       : 'Assinatura mensal no cartão. Renova sozinha até você cancelar.';
-    mostrarData('Próxima cobrança', sess.pagoAte ? dataLonga(sess.pagoAte) : data);
+    if (!pendente) mostrarData('Próxima cobrança', sess.pagoAte ? dataLonga(sess.pagoAte) : data);
+    else if (sess.premium) mostrarData('Pro até', data);
     acoes.append(
       botaoPlano('Trocar cartão', pendente ? 'principal' : '', portal('cartao')),
       botaoPlano('Faturas', '', portal()),
