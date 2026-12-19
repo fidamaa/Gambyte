@@ -297,6 +297,8 @@ function renderPlano(sess) {
   acoes.textContent = '';
   nota.hidden = true; nota.className = 'plano-nota';
   document.getElementById('plano-dados').hidden = true;
+  const valor = document.getElementById('plano-valor');   // só para quem paga no cartão
+  valor.hidden = !sess.assinaturaCartao;
   selo.className = 'plano-selo';
   const st = sess.assinaturaCartao;
   const data = sess.expiresAt ? dataLonga(sess.expiresAt) : '';
@@ -308,17 +310,26 @@ function renderPlano(sess) {
     status.textContent = pendente
       ? 'A última cobrança não passou. Troque o cartão para manter o Pro.'
       : 'Assinatura mensal no cartão. Renova sozinha até você cancelar.';
-    mostrarData('Próxima cobrança', data);
+    mostrarData('Próxima cobrança', sess.pagoAte ? dataLonga(sess.pagoAte) : data);
     acoes.append(
       botaoPlano('Trocar cartão', pendente ? 'principal' : '', portal('cartao')),
       botaoPlano('Faturas', '', portal()),
       botaoPlano('Cancelar assinatura', 'sair', portal('cancelar')));
     nota.hidden = false;
-    nota.textContent = `Se cancelar, o Pro continua até ${data || 'o fim do mês pago'} e nada mais é cobrado. O pagamento é feito no Stripe; o Gambyte não vê os dados do cartão.`;
+    const pagoAte = sess.pagoAte ? dataLonga(sess.pagoAte) : data;
+    nota.textContent = (sess.presenteAte ? `Você também ganhou o Pro até ${dataLonga(sess.presenteAte)}. A assinatura continua sendo cobrada. ` : '')
+      + `Se cancelar, o Pro continua até ${(sess.presenteAte ? data : pagoAte) || 'o fim do mês pago'} e nada mais é cobrado. O pagamento é feito no Stripe; o Gambyte não vê os dados do cartão.`;
   } else if (sess.premium && dev) {
     selo.textContent = 'Pro ativo';
     selo.classList.add('pro');
     status.textContent = 'Conta de desenvolvedor: Pro sem data de fim e sem cobrança.';
+  } else if (sess.presenteAte && sess.expiresAt === sess.presenteAte) {
+    selo.textContent = 'Pro ativo';
+    selo.classList.add('pro');
+    status.textContent = 'Você ganhou o Pro: sem cobrança e sem cartão.';
+    valor.hidden = true;
+    mostrarData('Pro até', data);
+    if (st) acoes.append(botaoPlano('Faturas antigas', '', portal()));
   } else if (sess.premium && st) {
     selo.textContent = 'Cancelada';
     status.textContent = 'O Pro continua até o fim do mês pago, sem novas cobranças. Mudou de ideia? Reative e nada muda.';
@@ -352,7 +363,8 @@ async function carregarDev(sess) {
   const n = v => Number(v || 0).toLocaleString('pt-BR');
   const itens = [
     ['Contas', n(dev.contas), `${n(dev.contas_hoje)} hoje · ${n(dev.contas_7d)} em 7 dias`],
-    ['Pro ativos', n(dev.pro), `${n(dev.assinaturas)} assinatura(s) no cartão`],
+    ['Pro pagos', n(dev.pro), `${n(dev.assinaturas)} assinatura(s) no cartão`],
+    ['Pro de presente', n(dev.presentes), 'no prazo'],
     ['Partidas guardadas', n(dev.partidas), `${n(dev.partidas_7d)} em 7 dias`],
     ['Contas com puzzles', n(dev.com_puzzles), 'progresso salvo'],
     ['Feedbacks', n(dev.feedbacks), `${n(dev.feedbacks_7d)} em 7 dias`]
@@ -368,6 +380,7 @@ async function carregarDev(sess) {
     caixa.append(d);
   }
   document.getElementById('painel-dev').hidden = false;
+  PainelPresentes.iniciar();
   renderPlano(AuthSystem.currentSession() || sess);
 }
 

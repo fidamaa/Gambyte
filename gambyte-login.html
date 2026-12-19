@@ -447,6 +447,16 @@ body.logado .auth-logo{display:none}
 .li-dev[hidden]{display:none}
 #painel-dev[hidden]{display:none}
 .dev-dados{margin:0}
+.dev-sub{margin:20px 0 10px}
+.dev-campos{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.dev-campos .form-input{flex:1 1 150px;width:auto;min-width:0}
+.dev-campos .form-input[hidden]{display:none}
+#dar-achado{margin-top:12px}
+.dev-lista{list-style:none;margin:14px 0 0;padding:0}
+.dev-lista li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:10px 0;border-top:1px solid var(--border)}
+.dev-lista li div{flex:1 1 200px;min-width:0;overflow-wrap:anywhere;font-size:14px}
+.dev-lista strong{display:block;color:var(--text)}
+.dev-lista span{color:var(--text3);font-size:12.5px}
 .dev-dados .dev-nota{font-size:12px;font-weight:400;color:var(--text3)}
 .logged-in-name{font-size:24px;font-weight:600;margin:0;overflow-wrap:anywhere}
 .logged-in-email{margin:0 0 10px;font-size:14px}
@@ -691,7 +701,7 @@ body.logado .auth-logo{display:none}
         <p class="plano-status" id="plano-status"><span class="carregador" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><i></i></span>Carregando…</p>
         <dl class="plano-dados" id="plano-dados" hidden>
           <div><dt id="plano-data-t">Próxima cobrança</dt><dd id="plano-data">—</dd></div>
-          <div><dt>Valor</dt><dd>R$ 9,90 por mês</dd></div>
+          <div id="plano-valor"><dt>Valor</dt><dd>R$ 9,90 por mês</dd></div>
         </dl>
         <div class="plano-acoes" id="plano-acoes"></div>
         <p class="plano-nota" id="plano-nota" hidden></p>
@@ -699,6 +709,23 @@ body.logado .auth-logo{display:none}
       <section class="plano" id="painel-dev" hidden aria-labelledby="painel-dev-t">
         <div class="plano-topo"><h2 class="plano-t" id="painel-dev-t">Painel do desenvolvedor</h2><span class="plano-selo">Só você vê</span></div>
         <dl class="plano-dados dev-dados" id="painel-dev-dados"></dl>
+        <h3 class="plano-t dev-sub">Dar Pro</h3>
+        <form id="dar-form" class="nome-campos" novalidate>
+          <input class="form-input" id="dar-quem" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="E-mail ou nome da conta" placeholder="E-mail ou nome da conta">
+          <button class="plano-btn" type="submit">Procurar</button>
+        </form>
+        <div id="dar-achado" hidden>
+          <p class="plano-status" id="dar-conta"></p>
+          <div class="dev-campos">
+            <select class="form-input" id="dar-prazo" aria-label="Prazo"><option value="1">1 dia</option><option value="7" selected>1 semana</option><option value="mes">1 mês</option><option value="data">Até uma data</option></select>
+            <input class="form-input" type="date" id="dar-data" aria-label="Data de fim" hidden>
+            <input class="form-input" id="dar-anotacao" maxlength="120" aria-label="Anotação (opcional)" placeholder="Anotação (opcional)">
+          </div>
+          <p class="plano-status" id="dar-resumo" aria-live="polite"></p>
+          <div class="plano-acoes"><button class="plano-btn principal" type="button" id="dar-confirmar">Dar Pro</button><button class="plano-btn" type="button" id="dar-cancelar">Cancelar</button></div>
+        </div>
+        <p class="plano-nota" id="dar-nota-msg" role="status" hidden></p>
+        <ul class="dev-lista" id="dev-lista"></ul>
       </section>
       <section class="linked-accounts" id="linked-accounts" hidden aria-labelledby="lk-title">
         <h2 class="lk-title" id="lk-title">Suas contas de xadrez</h2>
@@ -752,8 +779,9 @@ body.logado .auth-logo{display:none}
 
 <script src="js/vendor/supabase-2.118.0.js"></script>
 <script src="js/modules/supabase-config.js"></script>
-<script src="js/modules/auth-system.js?v=12"></script>
-<script src="js/pages/gambyte-login-1.js?v=20"></script>
+<script src="js/modules/auth-system.js?v=13"></script>
+<script src="js/pages/painel-presentes.js?v=1"></script>
+<script src="js/pages/gambyte-login-1.js?v=21"></script>
 <script src="js/pages/gambyte-login-events.js?v=3"></script>
 <script src="js/pages/gambyte-login-linked.js"></script>
 <script src="js/pages/login-rapido.js?v=12"></script>

@@ -142,7 +142,11 @@ const AuthSystem = (() => {
   // continua mandando: a resposta dele substitui isto assim que chega.
   const KEY_PLANO = 'gambyte_plano_v1';
   function _planoDe(p) {
-    return { premium: activePremium(p), expiresAt: p.proximo_vencimento,
+    // Pro pago e Pro de presente são separados no banco; vale o que acabar mais tarde.
+    const pago = activePremium(p), presente = Date.parse(p.presente_ate) > Date.now();
+    const vale = presente && !(pago && Date.parse(p.proximo_vencimento) >= Date.parse(p.presente_ate));
+    return { premium: pago || presente, expiresAt: vale ? p.presente_ate : p.proximo_vencimento,
+             pagoAte: pago ? p.proximo_vencimento : null, presenteAte: presente ? p.presente_ate : null,
              assinaturaCartao: p.stripe_status || null, cancelada: !!p.cancelado_em };
   }
   function _guardarPlano(uid, p) {
@@ -151,13 +155,14 @@ const AuthSystem = (() => {
   function _planoLembrado(uid) {
     // A sessão que já está na memória vale mais que o guardado.
     if (_session && _session.uid === uid && _session.planoConhecido) {
-      const { premium, expiresAt, assinaturaCartao, cancelada, name } = _session;
-      return { premium, expiresAt, assinaturaCartao, cancelada, name, planoConhecido: true };
+      const { premium, expiresAt, pagoAte, presenteAte, assinaturaCartao, cancelada, name } = _session;
+      return { premium, expiresAt, pagoAte, presenteAte, assinaturaCartao, cancelada, name, planoConhecido: true };
     }
     try {
       const c = JSON.parse(localStorage.getItem(KEY_PLANO) || 'null');
       if (!c || c.uid !== uid) return null;
       return { premium: activePremium({ premium: c.premium, proximo_vencimento: c.expiresAt }), expiresAt: c.expiresAt,
+               pagoAte: c.pagoAte, presenteAte: c.presenteAte,
                assinaturaCartao: c.assinaturaCartao, cancelada: !!c.cancelada, planoConhecido: true };
     } catch (e) { return null; }
   }
