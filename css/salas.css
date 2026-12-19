@@ -47,7 +47,7 @@ body.em-sala .fb-botao{margin-bottom:52px}
   .sala-faixa span{font-size:12.5px}
   body:has(.nav-abas) .sala-faixa{bottom:calc(64px + env(safe-area-inset-bottom))}
   /* na tela de app da análise: no topo, entre o Voltar e os três pontinhos */
-  .ta-topo .sala-faixa{position:absolute;left:var(--esq,96px);right:46px;top:env(safe-area-inset-top);bottom:auto!important;z-index:2;height:56px;padding:0 4px;border:0;background:var(--info-bg,#07090b)}
+  .ta-topo .sala-faixa{position:absolute;left:var(--esq,96px);right:46px;top:env(safe-area-inset-top);bottom:0!important;z-index:2;height:auto;padding:0 4px;border:0;background:var(--info-bg,#07090b)}
   .ta-topo .sala-faixa button{min-height:40px;padding:0 11px}
 }
 .ta-topo:has(.sala-faixa){position:relative}
