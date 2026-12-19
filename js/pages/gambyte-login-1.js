@@ -71,7 +71,7 @@ async function doLogin() {
     showToast('Login feito.', 'success');
     setTimeout(() => window.location.href = '/', 800);
   } else if (/Confirme seu e-mail/.test(res.msg)) {
-    // Conta criada mas ainda não confirmada: manda o código de novo.
+    // Conta criada mas ainda não confirmada: manda o link de novo.
     const r = await AuthSystem.reenviarCadastro(email);
     abrirCodigo(email, 'signup');
     if (!r.ok) showErr('cod-error', r.msg);

@@ -372,6 +372,13 @@ body::before {
 .spam-bloco svg{flex:none;width:76px;height:auto}
 .spam-bloco b{display:block;margin-bottom:3px;font-size:18px;line-height:1.2;color:#f6d25c}
 .spam-bloco p{font-size:13px;line-height:1.45;color:#e8edf0}
+/* Esperando o link: sem campo na tela, o aviso fica em pé e grande. */
+.spam-bloco.grande{flex-direction:column;text-align:center;margin:0 0 14px;padding:20px 16px}
+.spam-bloco.grande svg{width:150px}
+.spam-bloco.grande b{margin-bottom:8px;font-size:25px}
+.spam-bloco.grande p{font-size:15.5px}
+@media(max-height:700px){.spam-bloco.grande{padding:12px}.spam-bloco.grande svg{width:96px}}
+#cod-titulo:focus{outline:none}
 @media(max-width:760px){body.vendo-codigo .auth-logo{display:none}}
 .cod-num{font-family:'JetBrains Mono',monospace;font-size:22px;letter-spacing:6px;text-align:center}
 .cod-rodape{display:flex;justify-content:space-between;gap:12px;margin-top:14px}
@@ -537,7 +544,7 @@ body.logado .auth-logo{display:none}
         </form>
         <button type="button" class="btn-auth-sec" id="btn-link-acesso">
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
-          Entrar com um código no e-mail
+          Entrar com um link no e-mail
         </button>
 
         <div class="premium-promo" data-onclick="gambyte-login-5">
@@ -566,7 +573,7 @@ body.logado .auth-logo{display:none}
       </div>
       <!-- SENHA NOVA COM O CÓDIGO DO E-MAIL -->
       <div class="form-panel" id="form-codigo">
-        <div class="form-title" id="cod-titulo"></div>
+        <div class="form-title" id="cod-titulo" tabindex="-1" aria-describedby="cod-sub spam-titulo spam-texto"></div>
         <div class="form-sub" id="cod-sub"></div>
         <div class="spam-bloco">
           <svg viewBox="0 0 160 112" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="3">
@@ -586,9 +593,9 @@ body.logado .auth-logo{display:none}
           <input type="email" id="cod-email" name="email" autocomplete="username" hidden>
           <div class="form-group">
             <label class="form-label" for="cod-num">Código do e-mail</label>
-            <input class="form-input cod-num" type="text" id="cod-num" inputmode="numeric" autocomplete="one-time-code" maxlength="16" spellcheck="false" aria-describedby="spam-titulo spam-texto">
+            <input class="form-input cod-num" type="text" id="cod-num" inputmode="numeric" autocomplete="one-time-code" maxlength="12" spellcheck="false" aria-describedby="spam-titulo spam-texto">
           </div>
-          <div class="form-group" id="cod-grupo-senha">
+          <div class="form-group">
             <label class="form-label" for="cod-senha">Senha nova</label>
             <input class="form-input" type="password" id="cod-senha" placeholder="Mín. 8 caracteres" autocomplete="new-password">
           </div>
@@ -737,10 +744,10 @@ body.logado .auth-logo{display:none}
 <script src="js/vendor/supabase-2.118.0.js"></script>
 <script src="js/modules/supabase-config.js"></script>
 <script src="js/modules/auth-system.js?v=12"></script>
-<script src="js/pages/gambyte-login-1.js?v=18"></script>
+<script src="js/pages/gambyte-login-1.js?v=19"></script>
 <script src="js/pages/gambyte-login-events.js?v=3"></script>
 <script src="js/pages/gambyte-login-linked.js"></script>
-<script src="js/pages/login-rapido.js?v=11"></script>
+<script src="js/pages/login-rapido.js?v=12"></script>
 <footer class="info-footer"><div><strong>Gambyte</strong><p>Projeto independente de Rampini. Aprender com a prática.</p></div><nav aria-label="Informações institucionais"><a href="sobre">Sobre</a><a href="novidades">Novidades</a><a href="aprender/">Biblioteca</a><a href="como-usar">Guia de análise</a><a href="gambyte-premium">Gambyte Pro</a><a href="contato">Contato</a><a href="privacidade">Privacidade</a><a href="termos">Termos de Uso</a><a href="licencas">Créditos e licença</a></nav><small>© 2026 Rampini</small></footer>
 </body>
 </html>

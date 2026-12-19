@@ -2,9 +2,10 @@
    - Contas que já entraram neste aparelho aparecem em cima do formulário:
      um toque escolhe a conta, e só falta a senha (o navegador costuma
      preencher) ou pedir o link de acesso por e-mail.
-   - "Entrar sem senha", confirmação de cadastro e "Esqueci minha senha":
-     chega um código por e-mail, digitado nesta mesma página. Link que vier
-     no e-mail continua funcionando.
+   - "Entrar sem senha" e confirmação de cadastro: chega um link por e-mail;
+     esta aba espera e entra sozinha quando ele é aberto.
+   - "Esqueci minha senha": manda um código, digitado nesta mesma página
+     junto da senha nova. Link antigo de senha nova ainda funciona.
    A lista fica só neste navegador (e-mail, nome e foto; nunca a senha).
    Depende de: auth-system.js, gambyte-login-1.js (showErr, showSuc, hideErr,
    showToast, switchTab). */
@@ -48,7 +49,7 @@
     $('ce-email').textContent = AuthSystem.mascararEmail(c.email);
     $('conta-escolhida').hidden = false;
     $('contas-salvas').hidden = true;
-    $('login-sub').textContent = 'Digite a senha, ou entre sem senha com um código por e-mail.';
+    $('login-sub').textContent = 'Digite a senha, ou entre sem senha com o link no e-mail.';
     hideErr('login-error');
     senhaInp.focus();
   }
@@ -106,29 +107,19 @@
     else showErr('login-error', r.msg);
   });
 
-  /* ── Código do e-mail, digitado nesta mesma página ── */
+  /* ── Depois do e-mail enviado, nesta mesma página ──
+     'recovery': código e senha nova. 'email' (entrar) e 'signup' (cadastro):
+     só esperar a pessoa tocar no link. */
   const KEY_COD = 'gambyte_codigo';   // só para limpar o que versões antigas guardaram
   let cod = null;   // { email, tipo, conferido }
-  // tipo = o do verifyOtp: 'recovery' (senha nova), 'email' (entrar) ou 'signup' (cadastro)
   const TELAS = {
-    recovery: { titulo: 'Crie uma senha nova', botao: 'Salvar senha nova', reenviar: 'esqueciSenha',
+    recovery: { titulo: 'Crie uma senha nova', reenviar: 'esqueciSenha',
       sub: e => `Mandamos um código para ${e}. Digite o código e escolha a senha nova.` },
-    // Enquanto o modelo no Supabase for o de link, o e-mail não traz código:
-    // tirar a frase do link depois que os modelos mudarem.
-    email: { titulo: 'Digite o código do e-mail', botao: 'Entrar', reenviar: 'linkDeAcesso',
-      sub: e => `Mandamos um e-mail para ${e}. Se ele vier só com um link, toque no link.` },
-    signup: { titulo: 'Confirme seu cadastro', botao: 'Confirmar cadastro', reenviar: 'reenviarCadastro',
-      sub: e => `Mandamos um e-mail para ${e}. Se ele vier só com um link, toque no link. Já tinha conta? Volte e entre com a senha.` },
+    email: { titulo: 'Toque no link do e-mail', reenviar: 'linkDeAcesso',
+      sub: e => `Enviamos um link para ${e}. É só tocar nele para entrar.` },
+    signup: { titulo: 'Confirme seu cadastro', reenviar: 'reenviarCadastro',
+      sub: e => `Enviamos um link para ${e}. É só tocar nele para entrar. Já tinha conta? Volte e entre com a senha.` },
   };
-  // Depois de entrar: volta para a página do site de onde a pessoa veio.
-  function voltarDeOnde() {
-    let volta = '/';
-    try {
-      const u = new URL(document.referrer);
-      if (u.origin === location.origin && !/gambyte-login/.test(u.pathname)) volta = u.href;
-    } catch (e) { /* veio de fora ou digitou o endereço */ }
-    location.href = volta;
-  }
 
   function mostrarPainel(id) {
     document.querySelectorAll('.form-panel').forEach(p => p.classList.remove('active'));
@@ -139,8 +130,9 @@
     cod = { email, tipo, conferido: false };
     $('cod-titulo').textContent = t.titulo;
     $('cod-sub').textContent = t.sub(email);
-    $('btn-codigo').textContent = t.botao;
-    $('cod-grupo-senha').hidden = tipo !== 'recovery';
+    const comCodigo = tipo === 'recovery';
+    $('form-codigo-f').hidden = !comCodigo;
+    document.querySelector('.spam-bloco').classList.toggle('grande', !comCodigo);
     $('cod-email').value = email;
     $('cod-num').value = ''; $('cod-senha').value = '';
     hideErr('cod-error'); $('cod-success').classList.remove('visible');
@@ -148,15 +140,22 @@
     document.body.classList.add('vendo-codigo');
     mostrarPainel('form-codigo');
     scrollTo(0, 0);
-    $('cod-num').focus({ preventScroll: true });
+    $(comCodigo ? 'cod-num' : 'cod-titulo').focus({ preventScroll: true });
   }
   window.abrirCodigo = abrirCodigo;   // o cadastro (gambyte-login-1.js) usa a mesma tela
   function esquecerCodigo() {
     cod = null;
     document.body.classList.remove('vendo-codigo');
   }
-  // Entrou pelo link em outra aba: o cabeçalho da página volta.
-  AuthSystem.onChange(s => { if (s && !window.recuperandoSenha) document.body.classList.remove('vendo-codigo'); });
+  // Abriu o link em outra aba do mesmo navegador: o Supabase avisa esta aqui,
+  // que sai da espera e mostra "Minha conta" (renderSession).
+  AuthSystem.onChange(s => {
+    if (!s || !cod || cod.tipo === 'recovery') return;
+    esquecerCodigo();
+    $('form-codigo').classList.remove('active');
+    switchTab('login');
+    showToast('Pronto. Você já está na sua conta.', 'success');
+  });
 
   $('cod-voltar')?.addEventListener('click', () => {
     esquecerCodigo();
@@ -172,7 +171,7 @@
     hideErr('cod-error'); $('cod-success').classList.remove('visible');
     const { email, tipo } = cod;
     const r = await comBotao(e.currentTarget, 'Enviando…', () => AuthSystem[TELAS[tipo].reenviar](email));
-    if (r.ok) { $('cod-num').value = ''; showSuc('cod-success', 'Mandamos outro e-mail. Use o código mais novo.'); }
+    if (r.ok) { $('cod-num').value = ''; showSuc('cod-success', tipo === 'recovery' ? 'Mandamos outro e-mail. Use o código mais novo.' : 'Mandamos outro e-mail. Use o link mais novo.'); }
     else showErr('cod-error', r.msg);
   });
 
@@ -182,14 +181,6 @@
     hideErr('cod-error'); $('cod-success').classList.remove('visible');
     const num = $('cod-num').value.replace(/\D/g, ''), senha = $('cod-senha').value;
     if (!cod.conferido && num.length < 6) { showErr('cod-error', 'Digite o código que está no e-mail.'); return; }
-    if (cod.tipo !== 'recovery') {
-      const r = await comBotao($('btn-codigo'), 'Conferindo…', () => AuthSystem.confirmarCodigo(cod.email, num, cod.tipo));
-      if (!r.ok) { showErr('cod-error', r.msg); return; }
-      cod = null;
-      showToast('Pronto. Você já está na sua conta.', 'success');
-      setTimeout(voltarDeOnde, 900);
-      return;
-    }
     if (senha.length < 8) { showErr('cod-error', 'Use uma senha de pelo menos 8 caracteres.'); return; }
     // Ao conferir o código a conta já entra; o formulário continua na tela.
     window.recuperandoSenha = true;
