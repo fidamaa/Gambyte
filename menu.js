@@ -695,8 +695,8 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
     const sc = document.createElement('script'); sc.src = '/feedback.js?v=2'; sc.defer = true; document.head.appendChild(sc);
   }
 
-  // Estatísticas próprias. Só ligar depois de: migração 0018 no Supabase e o texto novo em privacidade.html.
-  const MEDIR_LIGADO = false;
+  // Estatísticas próprias (migração 0018; descritas em privacidade.html).
+  const MEDIR_LIGADO = true;
   function carregarMedir() {
     if (!MEDIR_LIGADO) return;
     const sc = document.createElement('script'); sc.src = '/js/modules/medir.js?v=1'; sc.defer = true; document.head.appendChild(sc);
