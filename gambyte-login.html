@@ -483,7 +483,10 @@ body.logado .auth-logo{display:none}
 .num-agora ul{display:flex;flex-wrap:wrap;gap:6px}
 .num-agora li{display:flex;gap:8px;padding:5px 12px;border:1px solid var(--border2);border-radius:99px;font-size:13px;color:var(--text2)}
 .num-agora li b{color:var(--text)}
-.num-cartoes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.num-cartoes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.num-unicos{grid-column:1/-1}
+.num-cartao.num-unicos strong{font-size:38px}
+.num-unicos em{font-style:normal;font-size:13px;color:var(--text2)}
 .num-cartao{display:flex;flex-direction:column;gap:3px;padding:14px;border:1px solid var(--border2);border-radius:12px;background:none;color:var(--text2);text-align:left;font-family:inherit}
 button.num-cartao{cursor:pointer}
 .num-cartao[aria-pressed=true]{border-color:#3fd69a;background:rgba(63,214,154,.06)}
@@ -521,6 +524,7 @@ button.num-cartao{cursor:pointer}
   .num .plano-topo{flex-wrap:wrap;gap:10px}
   .num-dias{width:100%}.num-dias button{flex:1;min-height:42px}
   .num-cartoes{grid-template-columns:1fr 1fr}
+  .num-cartoes>:last-child{grid-column:1/-1}
   .num-grade{grid-template-columns:1fr}
 }
 .logged-in-name{font-size:24px;font-weight:600;margin:0;overflow-wrap:anywhere}
@@ -779,10 +783,10 @@ button.num-cartao{cursor:pointer}
           <div class="num-agora"><p><strong id="num-online">0</strong> <span id="num-online-t">pessoas online agora</span></p><ul id="num-areas"></ul></div>
           <div class="num-cartoes" id="num-cartoes"></div>
           <figure class="num-graf" aria-labelledby="num-graf-t">
-            <figcaption id="num-graf-t">Visitantes por dia</figcaption>
+            <figcaption id="num-graf-t">Visitantes únicos por dia</figcaption>
             <div class="num-area"><span class="num-teto" id="num-teto"></span><div class="num-barras" id="num-barras"></div><output class="num-dica" id="num-dica" hidden></output></div>
             <div class="num-eixo" id="num-eixo"></div>
-            <details><summary>Ver em tabela</summary><div class="num-rola"><table><thead><tr><th scope="col">Dia</th><th scope="col">Visitantes</th><th scope="col">Visitas</th><th scope="col">Páginas</th></tr></thead><tbody id="num-tabela"></tbody></table></div></details>
+            <details><summary>Ver em tabela</summary><div class="num-rola"><table><thead><tr><th scope="col">Dia</th><th scope="col">Únicos</th><th scope="col">Visitas</th><th scope="col">Páginas</th></tr></thead><tbody id="num-tabela"></tbody></table></div></details>
           </figure>
           <div class="num-grade">
             <div><h3 class="plano-t">Da visita ao Pro</h3><ul class="num-lista" id="num-funil"></ul></div>
@@ -873,7 +877,7 @@ button.num-cartao{cursor:pointer}
 <script src="js/modules/supabase-config.js"></script>
 <script src="js/modules/auth-system.js?v=13"></script>
 <script src="js/pages/painel-presentes.js?v=1"></script>
-<script src="js/pages/painel-numeros.js?v=1"></script>
+<script src="js/pages/painel-numeros.js?v=2"></script>
 <script src="js/pages/gambyte-login-1.js?v=23"></script>
 <script src="js/pages/gambyte-login-events.js?v=3"></script>
 <script src="js/pages/gambyte-login-linked.js"></script>

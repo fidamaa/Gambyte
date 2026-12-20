@@ -6,7 +6,7 @@ const PainelNumeros = (function () {
   const cria = (tag, cls, texto) => { const e = document.createElement(tag); if (cls) e.className = cls; if (texto != null) e.textContent = texto; return e; };
   const dia = (iso, op) => new Date(iso + 'T12:00:00').toLocaleDateString('pt-BR', op || { day: 'numeric', month: 'short' });
   const tempo = s => s < 60 ? `${Math.round(s)} s` : `${Math.floor(s / 60)} min ${Math.round(s % 60)} s`;
-  const MEDIDAS = [['visitantes', 'Visitantes'], ['visitas', 'Visitas'], ['paginas', 'Páginas vistas']];
+  const MEDIDAS = [['visitantes', 'Visitantes únicos'], ['visitas', 'Visitas'], ['paginas', 'Páginas vistas']];
   const USOS = [['analise', 'Análises feitas'], ['puzzle', 'Puzzles feitos'], ['bot', 'Partidas contra o bot'], ['aula', 'Aulas terminadas'], ['sala', 'Salas de aula abertas']];
   let dias = 7, medida = 'visitantes', dados = null, pedido = 0, iniciado = false;
 
@@ -33,7 +33,10 @@ const PainelNumeros = (function () {
     const cx = $('num-cartoes'); cx.textContent = '';
     for (const [k, nome] of MEDIDAS) {
       const b = cria('button', 'num-cartao'); b.type = 'button'; b.setAttribute('aria-pressed', k === medida);
-      b.append(cria('span', 'num-rotulo', nome), cria('strong', '', num(dados.atual[k])), cria('small', '', compara(k)));
+      b.append(cria('span', 'num-rotulo', nome), cria('strong', '', num(dados.atual[k])));
+      // O código do visitante muda todo dia: fora de "Hoje", o total é a soma dos dias.
+      if (k === 'visitantes') { b.classList.add('num-unicos'); b.append(cria('em', '', dias === 1 ? 'Cada pessoa conta uma vez hoje' : 'Soma dos únicos de cada dia: quem volta em outro dia conta de novo')); }
+      b.append(cria('small', '', compara(k)));
       b.addEventListener('click', () => { medida = k; cartoes(); grafico(); cx.querySelector('[aria-pressed="true"]').focus(); });
       cx.append(b);
     }
@@ -53,7 +56,7 @@ const PainelNumeros = (function () {
     const dica = $('num-dica'); dica.hidden = true;
     pts.forEach((p, i) => {
       const c = cria('button', 'num-col' + (p.t ? '' : ' vazia')); c.type = 'button';
-      const texto = p.t ? `${dia(p.d)}: ${num(p.t.visitantes)} visitantes, ${num(p.t.visitas)} visitas, ${num(p.t.paginas)} páginas` : `${dia(p.d)}: ainda não contava`;
+      const texto = p.t ? `${dia(p.d)}: ${num(p.t.visitantes)} visitantes únicos, ${num(p.t.visitas)} visitas, ${num(p.t.paginas)} páginas` : `${dia(p.d)}: ainda não contava`;
       c.setAttribute('aria-label', texto); c.tabIndex = i === pts.length - 1 ? 0 : -1;
       const b = cria('i'); b.style.height = p.v ? `max(2px, ${p.v / teto * 100}%)` : '0'; c.append(b);
       const mostrar = () => {
