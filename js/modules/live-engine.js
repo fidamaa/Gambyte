@@ -24,7 +24,11 @@ const LiveEngine = (() => {
   // A seta do melhor lance só aparece firme: vinda de uma busca desta posição
   // (nunca da prévia) com profundidade SETA_PROF, e não antes de SETA_MS. A
   // barra, a linha e a nota não esperam. Resultado já guardado sai na hora.
-  const SETA_MS = 800, SETA_PROF = 14;
+  // Depois de aparecer, só troca se o lance novo se mantiver como melhor por
+  // FIRME profundidades, se a avaliação saltar (SALTO de chance de vitória) ou
+  // na profundidade final. Aparelho lento: aos SETA_MAX_MS aceita 12.
+  const SETA_MS = 800, SETA_PROF = 14, SETA_MAX_MS = 1200, FIRME = 3, SALTO = 0.10;
+  const mostradas = new Map();   // fen → { uci, cp, depth } da seta que a pessoa viu
   const DESVANTAGEM_CLARA = 150; // centipeões: abaixo de −1,50 repetir para empatar é aceitável
 
   // Posição inicial já calculada (Stockfish 18, motor recém-aberto), para o
@@ -42,6 +46,8 @@ const LiveEngine = (() => {
   let setaTimer = null;
   let setaDe = null;     // resultado mais novo que já pode virar seta
   let setaDesde = 0;     // quando a posição apareceu
+  let seta = null;       // a seta que está na tela
+  let fenSeta = '';
   let modo = { arrow: true, evalBar: true };
 
   const $ = id => document.getElementById(id);
@@ -102,18 +108,45 @@ const LiveEngine = (() => {
   }
 
   function setas(r) {
-    EngineSuggestion.updateArrow(r && r.pv && r.pv[0] ? r.pv[0] : null);
-    if (EngineSuggestion.updateAlts) EngineSuggestion.updateAlts((r && r.alts) || null);
+    let uci = r && r.pv && r.pv[0] ? r.pv[0] : null, alts = (r && r.alts) || null;
+    // Seta mantida: as alternativas não podem repetir nem esconder o lance dela.
+    if (uci && seta && seta.uci !== uci) {
+      if (alts) alts = [{ uci: seta.uci }, ...alts.filter(a => a.uci !== seta.uci)];
+      uci = seta.uci;
+    }
+    EngineSuggestion.updateArrow(uci);
+    if (EngineSuggestion.updateAlts) EngineSuggestion.updateAlts(alts);
   }
 
-  function semSeta() { clearTimeout(setaTimer); setaTimer = null; setaDe = null; }
+  function semSeta() { clearTimeout(setaTimer); setaTimer = null; setaDe = null; seta = null; }
+
+  // Põe a seta no resultado mais novo, ou mantém o lance já mostrado.
+  function mirar() {
+    const r = setaDe;
+    if (!r) return;
+    const lance = r.pv[0], chance = cp => 1 / (1 + Math.exp(-0.00368208 * cp));
+    let troca = !seta || seta.uci === lance;
+    if (!troca) {
+      seta.vistos[r.depth] = lance;
+      let firme = r.depth >= alvo();
+      if (!firme) { firme = true; for (let d = 1; d < FIRME; d++) if (seta.vistos[r.depth - d] !== lance) firme = false; }
+      troca = firme || Math.abs(chance(r.cp) - chance(seta.cp)) >= SALTO;
+    }
+    if (troca) {
+      seta = { uci: lance, cp: r.cp, depth: r.depth, vistos: {} };
+      if (mostradas.size > CACHE_MAX) mostradas.delete(mostradas.keys().next().value);
+      mostradas.set(fenSeta, seta);
+    }
+    setas(r);
+  }
 
   function apontar(r) {
-    if (r.depth < SETA_PROF) return;
+    if (r.depth < 12) return;
     setaDe = r;
-    const falta = setaDesde + SETA_MS - performance.now();
-    if (falta <= 0) setas(r);
-    else if (!setaTimer) setaTimer = setTimeout(() => { setaTimer = null; setas(setaDe); }, falta);
+    const falta = (r.depth >= SETA_PROF ? SETA_MS : SETA_MAX_MS) - (performance.now() - setaDesde);
+    clearTimeout(setaTimer);
+    if (falta <= 0) mirar();
+    else setaTimer = setTimeout(mirar, falta);
   }
 
   function mostrar(fen, r, previa) {
@@ -176,6 +209,7 @@ const LiveEngine = (() => {
     // vivo recomeça do zero, e esses resultados rasos não voltam para a tela.
     let vista = r && !previa ? r.depth : 0;
     setaDesde = vista >= SETA_PROF ? -Infinity : performance.now();
+    fenSeta = fen;
     mostrar(fen, r, previa);
     const ver = res => {
       if (res.depth < Math.max(8, vista)) return;
@@ -283,7 +317,11 @@ const LiveEngine = (() => {
   }
 
   // O que a análise ao vivo mostrou para esta posição (seta = pv[0]), ou null.
-  function melhorDe(fen) { const r = cache.get(fen); return r && r.pv && r.pv.length ? r : null; }
+  function melhorDe(fen) {
+    const r = cache.get(fen), m = mostradas.get(fen);
+    if (m && (!r || !r.pv || r.pv[0] !== m.uci)) return { pv: [m.uci], cp: m.cp, depth: m.depth };
+    return r && r.pv && r.pv.length ? r : null;
+  }
 
   return { analyze, parar, fimDeJogo, linhaSAN, melhorDe };
 })();
