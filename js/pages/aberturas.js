@@ -57,6 +57,7 @@
   }
 
   let jogo = null, A = null, L = null;
+  let proxK = 0, ajudou = false;   // índice do seu próximo lance na linha; viu a sequência
   function pintarLista() {
     const agora = Date.now();
     el.lista.innerHTML = A.linhas.map((l, i) => {
@@ -95,6 +96,7 @@
     raiz.classList.remove('feito', 'vivo', 'perdeu');
     el.linha.textContent = '';
     el.expl.hidden = true;
+    proxK = preto ? 1 : 0; ajudou = false;
     porque('');
     el.kicker.textContent = `${a.nome} · ${l.nome}`;
     el.obj.innerHTML = `<span class="tab-vez pzp-vez"><img src="${G.pecaSrc(preto ? 'k' : 'K')}" alt="" width="22" height="22">Você joga de ${preto ? 'pretas' : 'brancas'}</span>`;
@@ -104,14 +106,15 @@
       inicio: 'As brancas jogam…',
       erro: 'Não é o lance desta linha. Jogue o lance marcado.',
       aoLance: (k, certo) => {
-        if (certo) { porque(`${num(k)}${l.san[k]}: ${l.p[k]}`, 'ok'); return; }
+        if (certo) { proxK = k + 2; porque(`${num(k)}${l.san[k]}: ${l.p[k]}`, 'ok'); return; }
         porque(`O lance da teoria é ${num(k)}${l.san[k]}. ${l.p[k]}`, 'erro');
         // casa de saída e de chegada do lance certo (somem no próximo lance)
         for (const sq of [l.m[k].slice(0, 2), l.m[k].slice(2, 4)]) { const c = raiz.querySelector(`.tab [data-sq="${sq}"]`); if (c) c.classList.add('h'); }
       },
       aoTerminar: ({ acertou, limpo }) => {
-        registrar(a, l, acertou && limpo);
-        el.msg.textContent = acertou && limpo ? 'Linha completa, sem erro!' : acertou ? 'Linha completa. Como teve erro ou dica, ela volta amanhã.' : 'Esta é a linha inteira. Ela volta amanhã.';
+        const sozinho = acertou && limpo && !ajudou;
+        registrar(a, l, sozinho);
+        el.msg.textContent = sozinho ? 'Linha completa, sem erro!' : acertou ? 'Linha completa. Como teve erro ou dica, ela volta amanhã.' : 'Esta é a linha inteira. Ela volta amanhã.';
         raiz.classList.toggle('perdeu', !acertou);
         if (raiz.querySelector('[data-acao="proxima"]')) { pintarLista(); return; }   // "Mostrar a linha" de novo depois do fim
         const bt = document.createElement('button');
@@ -120,9 +123,36 @@
         raiz.querySelector('.pz-bts').prepend(bt);
         pintarLista();
       },
-      aoRecomecar: () => { porque(''); raiz.classList.remove('perdeu'); },
+      aoRecomecar: () => { porque(''); raiz.classList.remove('perdeu'); proxK = preto ? 1 : 0; ajudou = false; },
     });
+    ajuda(l, novo);
     pintarLista();
+  }
+
+  // Ajuda: "Próximo lance" (o botão Dica do motor, que já conta como ajuda) marca também a casa de
+  // chegada e diz o lance; "Ver a sequência" escreve a linha inteira. Os dois fazem a rodada "com ajuda".
+  function ajuda(l, bts) {
+    const dica = bts.querySelector('[data-acao="dica"]');
+    if (dica) dica.querySelector('span').textContent = 'Próximo lance';
+    bts.addEventListener('click', e => {
+      if (!e.target.closest('[data-acao="dica"]') || !l.m[proxK] || !raiz.querySelector('.tab .h')) return;
+      ajudou = true;
+      const c = raiz.querySelector(`.tab [data-sq="${l.m[proxK].slice(2, 4)}"]`);
+      if (c) c.classList.add('h');
+      porque(`O próximo lance é ${num(proxK)}${l.san[proxK]}. ${l.p[proxK]}`);
+    });
+    const ver = document.createElement('button');
+    ver.type = 'button'; ver.className = 'pz-bt'; ver.dataset.abSeq = '1';
+    ver.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Ver a sequência</span>';
+    ver.addEventListener('click', () => {
+      ajudou = true;
+      porque('');   // a caixa de cima do celular não rola: a linha ocupa o lugar do porquê
+      el.linha.textContent = l.san.map((m, i) => (i % 2 ? '' : `${i / 2 + 1}. `) + m).join(' ');
+      el.expl.hidden = false;
+    });
+    bts.querySelector('[data-acao="resposta"]').before(ver);
+    // some quando a rodada acaba (o motor esconde Dica e Mostrar a linha)
+    new MutationObserver(() => { ver.hidden = raiz.classList.contains('feito'); }).observe(raiz, { attributes: true, attributeFilter: ['class'] });
   }
 
   raiz.addEventListener('click', e => {
