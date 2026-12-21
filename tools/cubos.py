@@ -19,6 +19,7 @@ GLOW = '#2dffa6'
 GRANDE = (5.5, 53, 1.0, 1.5)
 PEQUENA = (4.5, 54, 1.2, 0)
 CX, MIRA_Y = 32, 24.8   # eixo do bispo e centro da mira (a cabeça)
+ABA_Y = 24.2            # centro do anel na versão da aba (bispo menor e mais gordo)
 
 def _P(g, m, p): return CX + m * p[0] * g[1] / 100 * g[2], g[0] + p[1] * g[1] / 100
 
@@ -69,7 +70,7 @@ def _pontos(g):
             atual = p3
     return pts
 
-def png(tam, fundo=None, area=1.0, pequeno=False):
+def png(tam, fundo=None, area=1.0, pequeno=False, aba=False):
     """PNG com supersampling. area = fração do lado ocupada pelos 64 de viewBox."""
     S = 4; W = tam * S; lado = W * area; off = (W - lado) / 2; u = lado / 64
     T = lambda p: (off + p[0] * u, off + p[1] * u)
@@ -79,7 +80,15 @@ def png(tam, fundo=None, area=1.0, pequeno=False):
         d.rectangle([T((x, y)), T((x + 29, y + 29))], fill=c[k])
     pts = [T(p) for p in _pontos(g)]
     d.polygon(pts, fill=CORPO)
-    if pequeno:
+    if pequeno and aba:   # aba: sem corte da mitra; a mira vira um anel grosso na cabeça
+        x, y = T((CX, ABA_Y)); r = 4.4 * u; e = (3.4 if tam <= 16 else 2.6) * u
+        if tam <= 16:   # 16 px: não cabe anel, vira um ponto de mira, bem aceso
+            d.ellipse([x - 3.6 * u, y - 3.6 * u, x + 3.6 * u, y + 3.6 * u], fill=c['mira'])
+        else:
+            d.ellipse([x - r - e / 2, y - r - e / 2, x + r + e / 2, y + r + e / 2], fill=c['mira'])
+            d.ellipse([x - r + e / 2, y - r + e / 2, x + r - e / 2, y + r - e / 2], fill=CORPO)
+            d.ellipse([x - 1.3 * u, y - 1.3 * u, x + 1.3 * u, y + 1.3 * u], fill=c['mira'])
+    elif pequeno:
         a, b = _P(g, 1, (2.5, 42)), _P(g, 1, (15.2, 25)); w = 2.4 * u
         d.line([T(a), T(b)], fill=LINHA, width=round(w))
         for p in (a, b): x, y = T(p); d.ellipse([x - w / 2, y - w / 2, x + w / 2, y + w / 2], fill=LINHA)
@@ -112,6 +121,7 @@ if __name__ == '__main__':
     ICONES = [('icone-v3-192.png', 192, .78), ('icone-v3-512.png', 512, .78), ('icone-mascara-v3-512.png', 512, .62),   # máscara: zona segura de 80%
               ('apple-touch-icon-v3.png', 180, .78)]
     for nome, t, a in ICONES: png(t, ESCURO, a).save(nome)
-    ico = [png(16, None, 1.06, pequeno=True), png(32, None, 1.06, pequeno=True), png(48, None, 1.06)]
+    ico = [png(16, None, 1.06, pequeno=True, aba=True), png(32, None, 1.06, pequeno=True, aba=True), png(48, None, 1.06)]
     ico[2].save('favicon.ico', sizes=[(16, 16), (32, 32), (48, 48)], append_images=ico[:2])
+    ico[0].save('favicon-16.png'); ico[1].save('favicon-32.png')   # a aba pede 16 ou 32 (tela de alta definição)
     print('ok')
