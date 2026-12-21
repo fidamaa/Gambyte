@@ -14,7 +14,10 @@
   window.gambyteAnuncio = function (ins) {
     if (!ins || ins.dataset.pedido) return;
     const pedir = () => {
-      if (ins.dataset.pedido || ins.offsetWidth === 0) return false;
+      // Só depois da carga: o Google mede o espaço depois de pedido, e no celular a
+      // página ainda esconde os espaços (tela de app) enquanto monta: dava o erro
+      // "No slot size for availableWidth=0" (desde e60cfef).
+      if (ins.dataset.pedido || document.readyState !== 'complete' || ins.offsetWidth === 0) return false;
       ins.dataset.pedido = '1';
       try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) { /* bloqueador de anúncio */ }
       return true;

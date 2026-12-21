@@ -380,7 +380,7 @@
 .rd-fraco .rd-pt{stroke:#e88a6f}
 .rd-eixo-g.rd-fraco:hover .rd-pt,.rd-eixo-g.rd-fraco:focus .rd-pt,.rd-eixo-g.rd-fraco.on .rd-pt{fill:#e88a6f}
 .dna-radar-info.aberta{border-left:1px solid var(--linha); background:rgba(255,255,255,.02)}
-/* Treinador: o cubo do Pro é a foto dele */
+/* Treinador: o selo do Pro (o bispo neon) é a foto dele */
 .tr-ico{width:44px; height:44px; background:none; border-radius:0}
 .tr-ico img{width:44px; height:44px; display:block}
 .dna-radar-info .ri-l{display:grid; grid-template-columns:118px minmax(0,1fr); gap:10px; align-items:baseline}.dna-radar-info .ri-l i{min-width:0; margin:0}

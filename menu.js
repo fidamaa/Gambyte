@@ -505,7 +505,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
     const links = nav && nav.querySelector('.info-links');
     if (!nav || !links || nav.dataset.montada) return;
     nav.dataset.montada = '1';
-    // Cubo desenhado na hora (sem esperar a imagem carregar depois do texto)
+    // Logo desenhada na hora (sem esperar a imagem carregar depois do texto)
     const marca = nav.querySelector('.info-brand img[src*="logo.png"]');
     if (marca) marca.outerHTML = LOGO;
     // Páginas de artigo: "Aprender" fica marcado como atual.
