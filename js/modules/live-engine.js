@@ -21,9 +21,10 @@ const LiveEngine = (() => {
   const MAX_PLIES  = 10;      // lances mostrados na linha prevista
   const cache = new Map();    // fen → { cp, pv, depth }  (cp do ponto de vista de quem joga)
   const CACHE_MAX = 400;
-  // Posição nova: a seta, a barra e a linha só aparecem depois deste tempo,
-  // já com as primeiras correções. Resultado guardado e fundo aparece na hora.
-  const ESPERA_MS = 500, PRONTO = 14;
+  // A seta do melhor lance só aparece firme: vinda de uma busca desta posição
+  // (nunca da prévia) com profundidade SETA_PROF, e não antes de SETA_MS. A
+  // barra, a linha e a nota não esperam. Resultado já guardado sai na hora.
+  const SETA_MS = 800, SETA_PROF = 14;
   const DESVANTAGEM_CLARA = 150; // centipeões: abaixo de −1,50 repetir para empatar é aceitável
 
   // Posição inicial já calculada (Stockfish 18, motor recém-aberto), para o
@@ -38,7 +39,9 @@ const LiveEngine = (() => {
 
   let token = 0;
   let timer = null;
-  let revelar = null;
+  let setaTimer = null;
+  let setaDe = null;     // resultado mais novo que já pode virar seta
+  let setaDesde = 0;     // quando a posição apareceu
   let modo = { arrow: true, evalBar: true };
 
   const $ = id => document.getElementById(id);
@@ -98,13 +101,19 @@ const LiveEngine = (() => {
     return (cpW > 0 ? '+' : cpW < 0 ? '−' : '') + (abs / 100).toFixed(2).replace('.', ',');
   }
 
-  // Barra e número apagados enquanto a posição nova não tem resultado (a
-  // barra fica onde estava, sem pular para o meio e voltar).
-  function neutro(sim) {
-    const barra = $('eval-bar-wrapper'), num = $('free-play-eval');
-    if (barra) { barra.style.transition = 'opacity .15s'; barra.style.opacity = sim ? '.4' : ''; }
-    for (const id of ['eval-bar-top-label', 'eval-bar-bot-label']) { const l = $(id); if (l) l.style.visibility = sim ? 'hidden' : ''; }
-    if (num && sim) { num.textContent = '…'; num.classList.remove('neg'); }
+  function setas(r) {
+    EngineSuggestion.updateArrow(r && r.pv && r.pv[0] ? r.pv[0] : null);
+    if (EngineSuggestion.updateAlts) EngineSuggestion.updateAlts((r && r.alts) || null);
+  }
+
+  function semSeta() { clearTimeout(setaTimer); setaTimer = null; setaDe = null; }
+
+  function apontar(r) {
+    if (r.depth < SETA_PROF) return;
+    setaDe = r;
+    const falta = setaDesde + SETA_MS - performance.now();
+    if (falta <= 0) setas(r);
+    else if (!setaTimer) setaTimer = setTimeout(() => { setaTimer = null; setas(setaDe); }, falta);
   }
 
   function mostrar(fen, r, previa) {
@@ -112,10 +121,8 @@ const LiveEngine = (() => {
     if (!r) {
       if (linhaEl) linhaEl.textContent = 'Calculando…';
       if (profEl) profEl.textContent = '';
-      if (modo.arrow) { EngineSuggestion.updateArrow(null); if (EngineSuggestion.updateAlts) EngineSuggestion.updateAlts(null); }
       return;
     }
-    neutro(false);
     const brancasJogam = fen.split(' ')[1] === 'w';
     const cpW = brancasJogam ? r.cp : -r.cp;
     const mate = Math.abs(cpW) >= 29000;
@@ -129,10 +136,7 @@ const LiveEngine = (() => {
       const n = mate ? Math.max(1, 30000 - Math.abs(cpW)) : 0;
       EvalBar.update(mate ? 0 : cpW, mate, mate ? (cpW > 0 ? n : -n) : 0);
     }
-    if (modo.arrow) {
-      EngineSuggestion.updateArrow(r.pv && r.pv[0] ? r.pv[0] : null);
-      if (EngineSuggestion.updateAlts) EngineSuggestion.updateAlts(r.alts || null);
-    }
+    if (modo.arrow && !previa) apontar(r);
   }
 
   /**
@@ -147,7 +151,8 @@ const LiveEngine = (() => {
     const tok = ++token;
     modo = { arrow: opts.arrow !== false, evalBar: opts.evalBar !== false };
     if (timer) clearTimeout(timer);
-    clearTimeout(revelar);
+    semSeta();
+    if (modo.arrow) setas(null);
 
     // Repetição (Modo Livre): o motor recebe a linha jogada até aqui, para
     // enxergar as posições repetidas. Se algum lance repetiria a posição
@@ -167,18 +172,16 @@ const LiveEngine = (() => {
         previa = true;
       }
     }
-    let segurar = (modo.arrow || modo.evalBar) && !(r && r.depth >= PRONTO);
-    let guardado = r, ePrevia = previa;
-    const ver = (res, p) => { guardado = res; ePrevia = p; if (!segurar) mostrar(fen, res, p); };
-    if (segurar) {
-      mostrar(fen, null);
-      neutro(true);
-      revelar = setTimeout(() => {
-        if (tok !== token) return;
-        segurar = false;
-        if (guardado) mostrar(fen, guardado, ePrevia);   // nada ainda: aparece no primeiro resultado
-      }, ESPERA_MS);
-    } else mostrar(fen, r, previa);
+    // vista: profundidade já mostrada. Quando outra busca fura a fila, a ao
+    // vivo recomeça do zero, e esses resultados rasos não voltam para a tela.
+    let vista = r && !previa ? r.depth : 0;
+    setaDesde = vista >= SETA_PROF ? -Infinity : performance.now();
+    mostrar(fen, r, previa);
+    const ver = res => {
+      if (res.depth < Math.max(8, vista)) return;
+      vista = res.depth;
+      mostrar(fen, res, false);
+    };
 
     // 2) Busca ao vivo (pequena espera para juntar cliques rápidos)
     const profundidade = alvo();
@@ -193,14 +196,14 @@ const LiveEngine = (() => {
         if (alts && u.linhas && u.linhas.length > 1) { res.alts = u.linhas; res.pedido = u.linhas.length; }
         ultimo = res;
         guardar(k, res);
-        ver(res, false);
+        ver(res);
       }, { movesUCI: hist ? hist.lances : [], multiPV: alts ? linhas : 1, ...extra });
       if (!alts || !pr) return pr;
       // Fim da busca: as linhas extras viram as setas das alternativas.
       return pr.then(fim => {
         if (tok === token && fim && !fim.cancelled && fim.pvLines && ultimo) {
           const lista = fim.pvLines.map((pv, i) => ({ uci: pv ? pv.split(' ')[0] : null, ev: fim.evals ? fim.evals[i] : null })).filter(a => a.uci);
-          if (lista.length > 1) { ultimo.alts = lista; ultimo.pedido = linhas; guardar(k, ultimo); ver(ultimo, false); }
+          if (lista.length > 1) { ultimo.alts = lista; ultimo.pedido = linhas; guardar(k, ultimo); ver(ultimo); }
         }
         return fim;
       });
@@ -272,8 +275,7 @@ const LiveEngine = (() => {
     aviso(null);
     token++;
     if (timer) clearTimeout(timer);
-    clearTimeout(revelar);
-    neutro(false);
+    semSeta();
     const linhaEl = $('live-line'), profEl = $('live-depth'), evalEl = $('free-play-eval');
     if (linhaEl) linhaEl.textContent = texto || '';
     if (profEl) profEl.textContent = '';

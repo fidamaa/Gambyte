@@ -460,12 +460,10 @@ const FreePlay = (() => {
   }
 
   // ── Classificação em tempo real do lance ─────────────────────
-  // Uma nota por vez, e só depois de ESPERA_NOTA_MS sem lance novo: em
-  // sequência rápida nada é calculado nem fica na fila. Primeiro o lance
-  // mostrado, depois os pulados, já na profundidade final. No grátis a nota
-  // sai uma vez só; no Pro, uma prévia em BRANCH_QUICK_DEPTH antes da 18.
-  const ESPERA_NOTA_MS       = 500;
-  const BRANCH_QUICK_DEPTH   = 14;
+  // Uma nota por vez. Primeiro o lance mostrado: prévia rápida (a nota pode
+  // mudar) e depois a final. Depois os lances pulados, já na final. Lance
+  // novo cancela tudo que estiver calculando (_pararNotas).
+  const BRANCH_QUICK_DEPTH   = 12;
   const BRANCH_REFINE_FREE   = 14;
   const BRANCH_REFINE_PRO    = 18;
   const GRUPO_NOTAS          = 'nota-do-lance';
@@ -479,7 +477,6 @@ const FreePlay = (() => {
     const vez = ++_vez;
     const viva = p => movesData[p.i] === p.entry;   // saiu da linha: não interessa mais
     const feita = p => { _pendentes = _pendentes.filter(x => x !== p); };
-    await new Promise(ok => setTimeout(ok, ESPERA_NOTA_MS));
     while (vez === _vez && active) {
       _pendentes = _pendentes.filter(viva);
       if (!_pendentes.length) return;
