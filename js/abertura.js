@@ -1,10 +1,11 @@
-/* Abertura da página inicial (vinheta de marca, ~4 s).
-   A logo é um cubo 2×2×2. Ele cai no canto de um chão escuro de 8×8 casas,
-   visto de lado, e rola em zigue-zague, duas casas por vez: cada lugar em
-   que encosta vira 4 casas do tabuleiro, nas cores que a pessoa escolheu em
-   "Cor do tabuleiro". Com o tabuleiro pintado, o cubo cai pela borda, o
-   tabuleiro gira até ficar reto, as peças assentam e ele voa até o lugar do
-   tabuleiro da página, onde o tabuleiro de verdade assume.
+/* Abertura da página inicial (vinheta de marca, ~4,4 s).
+   O bispo é a logo e "observa": a tela fica no escuro, com um meio de
+   partida apagado, e uma mira de franco-atirador (lente que aumenta o
+   tabuleiro, anel girando) procura pelas peças pretas, trava na dama de g7
+   e atira. O tiro sai do bispo de b2 e corre a diagonal; a mira se afasta,
+   a luz volta e o bispo toma a casa. As peças vão para a posição inicial e
+   o tabuleiro voa até o lugar do tabuleiro da página, onde o de verdade
+   assume. Só transform e opacity; o CSS fica em css/redesign.css.
 
    Carregado no <head> (síncrono e pequeno) para decidir ANTES da primeira
    pintura se a vinheta roda: só na primeira visita da sessão, nunca para
@@ -100,7 +101,7 @@
     removeEventListener('keydown', fim);
   }
   addEventListener('keydown', fim);
-  if (!teste) setTimeout(fim, 6000);   // garantia: nunca prende o site
+  if (!teste) setTimeout(fim, 6400);   // garantia: nunca prende o site
 
   // Cores do tabuleiro escolhidas em "Cor do tabuleiro"
   // (mesma lista de js/modules/tabuleiro-cores.js).
@@ -110,31 +111,28 @@
   };
   var cores = TEMAS.esmeralda;
   try { cores = TEMAS[localStorage.getItem('gambyte_tabuleiro_v1')] || cores; } catch (e) { /* padrão */ }
-  // Cores da logo (o cubo): topo, lado esquerdo e lado direito
-  var LUZ = [[0x14, 0xa3, 0x72], [0x3f, 0xd6, 0x9a], [0x8f, 0xf0, 0xc4]];
-  var CHAO = '#0f1517';
-
   // Tempos (ms)
-  var T_CAI = 120, CAI = 300;           // o cubo cai no canto
-  var T_ROLA = T_CAI + CAI + 40;        // e começa a rolar
-  var ROLAS = [], tRola = T_ROLA;       // 15 rolagens, cada uma um pouco mais rápida
-  for (var k = 0; k < 15; k++) { ROLAS.push([tRola, 138 - 5.5 * k]); tRola += 138 - 5.5 * k; }
-  // No fim o cubo tomba pela borda e cai para fora do tabuleiro, girando.
-  var T_FORA = tRola, TOMBA = 160, QUEDA = 400;
-  var T_GIRA = T_FORA + TOMBA + 240, GIRA = 500;   // o tabuleiro fica reto
-  var T_PECAS = T_GIRA + 400;  // as peças assentam nas casas iniciais
-  var T_SETA = T_PECAS + 320;  // seta do melhor lance (1.e4) e as barras do lado
-  var T_VOO = T_SETA + 360, VOO = 530, SAI = 300;
+  var FOGO = 2200;                       // o tiro
+  var T_GIRA = 2400, GIRA = 350;         // a mira sai e o tabuleiro aparece inteiro
+  var T_PECAS = 2950;                    // as peças assentam nas casas iniciais
+  var T_SETA = T_PECAS + 320, T_VOO = T_SETA + 360, VOO = 530, SAI = 300;
   var SUAVE = 'cubic-bezier(.25,.1,.25,1)';
-  // Vista de lado: a mesma do CSS em .ab-cam (escala, rotateX, rotateZ)
-  var ESC = .78, RX = 60 * Math.PI / 180, RZ = 45 * Math.PI / 180;
-  var INCLINADO = 'scale(' + ESC + ') rotateX(60deg) rotateZ(45deg)', RETO = 'scale(1) rotateX(0deg) rotateZ(0deg)';
-
-  // Caminho do cubo: 4×4 lugares de 2×2 casas, em zigue-zague, de cima para baixo;
-  // termina no canto da esquerda, para cair pela borda da frente
-  var CAMINHO = [];
-  for (var lin = 3; lin >= 0; lin--) for (var j = 0; j < 4; j++) CAMINHO.push([(3 - lin) % 2 ? 3 - j : j, lin]);
-  CAMINHO.reverse();
+  var ZOOM = 1.8;
+  // Meio de partida: o bispo de b2 tem a dama de g7 na diagonal.
+  var MEIO = 'Kg1 Qd1 Rf1 Ra1 Bb2 Nf3 Pa2 Pb3 Pc4 Pe3 Pf2 Pg2 Ph2 kh8 qg7 rf8 ra8 bb7 nc6 pa7 pb6 pd5 pe6 pf7 pg6 ph7'.split(' ');
+  var NOME = { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' };
+  // Por onde a mira passa (centro da casa, em casas a partir do centro do tabuleiro)
+  function casa(s) { return [s.charCodeAt(0) - 97 - 3.5, 4.5 - +s[1]]; }
+  var CENTRO = [0, 0], REI = casa('h8'), CAVALO = casa('c6'), DAMA = casa('g7');
+  var PASSOS = [   // [ms, ponto, escala, opacidade, easing até o próximo]
+    [0, CENTRO, 1.5, 0, 'cubic-bezier(.2,.7,.3,1)'], [450, CENTRO, 1, 1, 'linear'], [550, CENTRO, 1, 1, 'cubic-bezier(.6,0,.3,1)'],
+    [950, REI, 1, 1, 'linear'], [1050, REI, 1, 1, 'cubic-bezier(.6,0,.3,1)'],
+    [1400, CAVALO, 1, 1, 'linear'], [1480, CAVALO, 1, 1, 'cubic-bezier(.6,0,.2,1)'],
+    [1820, [DAMA[0] + .12, DAMA[1] - .12], 1, 1, 'ease-in-out'], [1920, DAMA, 1, 1, 'linear'],
+    [FOGO, DAMA, 1, 1, 'ease-out'], [FOGO + 60, [DAMA[0], DAMA[1] - .22], 1, 1, 'ease-in-out'], [FOGO + 200, DAMA, 1, 1, 'cubic-bezier(.5,0,.8,.4)'],
+    [T_GIRA + GIRA, DAMA, 1.7, 0, 'linear']];
+  var DUR = T_GIRA + GIRA;
+  function quadros(f) { return PASSOS.map(function (p) { var q = f(p); q.offset = p[0] / DUR; q.easing = p[4]; return q; }); }
 
   function rodarVinheta() {
     var tab = document.getElementById('ab-tab');
@@ -142,141 +140,77 @@
     var voo = document.getElementById('ab-voo');
     var fundo = el.querySelector('.ab-fundo');
     var todas = [];
-    function anima(alvo, quadros, op) { var a = alvo.animate(quadros, op); todas.push(a); return a; }
-
+    function anima(alvo, q, op) { var a = alvo.animate(q, op); todas.push(a); return a; }
+    function cubo() { /* sem canvas: tudo é animação de transform/opacity */ }
     try { history.scrollRestoration = 'manual'; } catch (e) { /* ok */ }
     window.scrollTo(0, 0);
 
-    // O tabuleiro começa visto de lado e fica reto depois de pintado.
-    anima(cam, [{ transform: INCLINADO }, { transform: INCLINADO }], { duration: T_GIRA, fill: 'both' });
-    anima(cam, [{ transform: INCLINADO }, { transform: RETO }], { duration: GIRA, delay: T_GIRA, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' });
-
-    // O chão: 64 casas escuras; cada uma é pintada quando o cubo encosta nela.
-    var pintaEm = {};
-    CAMINHO.forEach(function (lugar, n) {
-      var t = n === 0 ? T_CAI + CAI : ROLAS[n - 1][0] + ROLAS[n - 1][1];
-      for (var a = 0; a < 2; a++) for (var b2 = 0; b2 < 2; b2++) pintaEm[(lugar[0] * 2 + a) + ',' + (lugar[1] * 2 + b2)] = t;
-    });
-    for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) {
-      var q = document.createElement('i');
-      q.style.left = (c * 12.5) + '%';
-      q.style.top = (r * 12.5) + '%';
-      tab.appendChild(q);
-      var casa = (r + c) % 2 === 0 ? cores[0] : cores[1];
-      anima(q, [{ opacity: 0, background: CHAO }, { opacity: 1, background: CHAO }], { duration: 200, delay: (r + c) * 6, fill: 'both' });
-      anima(q, [{ background: CHAO, filter: 'brightness(1)' }, { background: casa, filter: 'brightness(1.25)', offset: .6 }, { background: casa, filter: 'brightness(1)' }],
-        { duration: 260, delay: pintaEm[c + ',' + r], easing: 'ease-out', fill: 'forwards' });
-    }
-
-    // O cubo, desenhado num canvas por cima, na mesma vista do tabuleiro inclinado.
-    var tela = document.createElement('canvas');
-    tela.className = 'ab-cubo';
-    voo.appendChild(tela);
-    var ctx = tela.getContext('2d');
-    // Nítido: um pixel do canvas para cada pixel da tela (sem limite de densidade)
-    // e o canvas encaixado na grade de pixels do aparelho, sem reamostrar.
-    var rv = voo.getBoundingClientRect(), lado = rv.width || 300, dpr = window.devicePixelRatio || 1;
-    tela.width = tela.height = Math.ceil(lado * 2 * dpr);
-    var tam = tela.width / dpr;
-    var offL = Math.round((rv.left + (lado - tam) / 2) * dpr) / dpr - rv.left;
-    var offT = Math.round((rv.top + (rv.height - tam) / 2) * dpr) / dpr - rv.top;
-    tela.style.cssText = 'left:' + offL + 'px;top:' + offT + 'px;width:' + tam + 'px;height:' + tam + 'px';
-    var cx0 = (lado / 2 - offL) * dpr, cy0 = (rv.height / 2 - offT) * dpr;   // centro do tabuleiro, em pixels do canvas
-    var cosX = Math.cos(RX), sinX = Math.sin(RX), cosZ = Math.cos(RZ), sinZ = Math.sin(RZ);
-    function projeta(u, v, z) {   // casas do tabuleiro (0..8) e altura em casas → pixels do canvas
-      var k2 = lado / 8 * ESC * dpr, x = (u - 4) * k2, y = (v - 4) * k2, zz = z * k2;
-      var x1 = x * cosZ - y * sinZ, y1 = x * sinZ + y * cosZ;
-      return [cx0 + x1, cy0 + y1 * cosX - zz * sinX];
-    }
-    function tela3(n) {   // normal no espaço da tela: [x, y, z para quem olha]
-      var x1 = n[0] * cosZ - n[1] * sinZ, y1 = n[0] * sinZ + n[1] * cosZ;
-      return [x1, y1 * cosX - n[2] * sinX, y1 * sinX + n[2] * cosX];
-    }
-    function cor(n) {   // luz de cima à esquerda: topo claro, esquerda verde, direita escura
-      var d = -.4 * n[0] - .8 * n[1] + .45 * n[2], m = d < .275 ? [0, (d + .29) / .565] : [1, (d - .275) / .643];
-      var f = Math.max(0, Math.min(1, m[1])), A = LUZ[m[0]], B = LUZ[m[0] + 1];
-      return 'rgb(' + [0, 1, 2].map(function (i) { return Math.round(A[i] + (B[i] - A[i]) * f); }).join(',') + ')';
-    }
-    // 6 faces do cubo (lado 2), cada uma com 2×2 quadradinhos: os 8 cubinhos da logo
-    var FACES = [
-      [[0, 0, 2], [1, 0, 0], [0, 1, 0], [0, 0, 1]], [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, -1]],
-      [[0, 2, 0], [1, 0, 0], [0, 0, 1], [0, 1, 0]], [[0, 0, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0]],
-      [[2, 0, 0], [0, 1, 0], [0, 0, 1], [1, 0, 0]], [[0, 0, 0], [0, 1, 0], [0, 0, 1], [-1, 0, 0]]];
-    var FOLGA = .07;
-    function cubo(t) {
-      ctx.clearRect(0, 0, tela.width, tela.height);
-      if (t < T_CAI || t >= T_FORA + TOMBA + QUEDA) return;
-      var n = 0, ang = 0, eixo = null, sobe = 0, alfa = 1, solto = null;
-      if (t < T_CAI + CAI) {   // caindo
-        var f = (t - T_CAI) / CAI; sobe = 7 * (1 - f * f); alfa = Math.min(1, f * 3);
-      } else {
-        for (var i = 0; i < ROLAS.length; i++) {
-          if (t >= ROLAS[i][0] + ROLAS[i][1]) { n = i + 1; continue; }
-          if (t >= ROLAS[i][0]) {
-            var g = (t - ROLAS[i][0]) / ROLAS[i][1]; g = g < .5 ? 2 * g * g : 1 - 2 * (1 - g) * (1 - g);
-            ang = g * Math.PI / 2; n = i;
-            var de = CAMINHO[i], para = CAMINHO[i + 1];
-            eixo = para[0] !== de[0] ? [0, para[0] > de[0] ? 1 : -1] : [1, para[1] > de[1] ? 1 : -1];
-          }
-          break;
-        }
-        if (t >= T_FORA) {   // tomba pela borda v = 8 e cai em queda livre
-          n = CAMINHO.length - 1; eixo = [1, 1];
-          var w0 = Math.PI / 2 / TOMBA;   // velocidade de giro ao soltar (rad/ms)
-          if (t < T_FORA + TOMBA) { var s = (t - T_FORA) / TOMBA; ang = Math.PI / 4 * s * s; }
-          else {
-            var dt = t - T_FORA - TOMBA;
-            ang = Math.PI / 4 + w0 * dt;
-            solto = [8 + Math.SQRT2 * w0 * dt, Math.SQRT2 - 1.3e-4 * dt * dt / 2];   // centro: v e altura
-            alfa = Math.max(0, Math.min(1, (QUEDA - dt) / 140));
-          }
-        }
+    // Monta casas e peças do meio de partida num tabuleiro; devolve as peças por casa.
+    function montar(no, lente) {
+      var pecas = {};
+      for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) {
+        var q = document.createElement('i');
+        q.style.left = (c * 12.5) + '%'; q.style.top = (r * 12.5) + '%';
+        q.style.background = (r + c) % 2 === 0 ? cores[0] : cores[1];
+        if (lente) q.style.opacity = 1;
+        no.appendChild(q);
+        if (!lente) anima(q, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: (r + c) * 12, fill: 'both' });
       }
-      var u0 = CAMINHO[n][0] * 2, v0 = CAMINHO[n][1] * 2;
-      var ca = Math.cos(ang), sa = Math.sin(ang);
-      function pos(p) {   // ponto do cubo (0..2) → tabuleiro, com a rolagem
-        var q = [p[0] + u0, p[1] + v0, p[2] + sobe];
-        if (solto) {   // gira em volta do próprio centro, que cai
-          var a0 = p[1] - 1, z0 = p[2] - 1;
-          q[1] = solto[0] + a0 * ca + z0 * sa; q[2] = solto[1] - a0 * sa + z0 * ca;
-        } else if (eixo) {
-          var ax = eixo[0], sg = eixo[1], piv = (ax ? v0 : u0) + (sg > 0 ? 2 : 0), a = q[ax] - piv, z = q[2];
-          q[ax] = piv + a * ca + sg * z * sa; q[2] = -sg * a * sa + z * ca;
-        }
-        return q;
-      }
-      function gira(nv) {
-        if (!eixo) return nv;
-        var ax = eixo[0], sg = eixo[1], r2 = nv.slice();
-        r2[ax] = nv[ax] * ca + sg * nv[2] * sa; r2[2] = -sg * nv[ax] * sa + nv[2] * ca;
-        return r2;
-      }
-      ctx.globalAlpha = alfa;
-      FACES.forEach(function (fc) {
-        var ns = tela3(gira(fc[3]));
-        if (ns[2] <= 1e-3) return;   // de costas para quem olha
-        ctx.fillStyle = cor(ns);
-        for (var a = 0; a < 2; a++) for (var b = 0; b < 2; b++) {
-          ctx.beginPath();
-          [[a + FOLGA, b + FOLGA], [a + 1 - FOLGA, b + FOLGA], [a + 1 - FOLGA, b + 1 - FOLGA], [a + FOLGA, b + 1 - FOLGA]].forEach(function (s2, k3) {
-            var p = [0, 1, 2].map(function (i) { return fc[0][i] + fc[1][i] * s2[0] + fc[2][i] * s2[1]; });
-            var w = pos(p), xy = projeta(w[0], w[1], w[2]);
-            if (k3) ctx.lineTo(xy[0], xy[1]); else ctx.moveTo(xy[0], xy[1]);
-          });
-          ctx.closePath(); ctx.fill();
+      MEIO.forEach(function (m) {
+        var b = document.createElement('b'), img = document.createElement('img'), s = m.slice(1);
+        b.style.left = ((s.charCodeAt(0) - 97) * 12.5) + '%'; b.style.top = ((8 - +s[1]) * 12.5) + '%';
+        if (lente) b.style.opacity = 1;
+        img.alt = ''; img.src = dirPecas + NOME[m[0].toLowerCase()] + '-' + (m[0] === m[0].toUpperCase() ? 'w' : 'b') + '.svg';
+        b.appendChild(img); no.appendChild(b); pecas[s] = b;
+        if (!lente) {
+          anima(b, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 80, fill: 'both' });
+          anima(b, [{ opacity: 0 }], { duration: 200, delay: T_PECAS - 100, fill: 'forwards' });
         }
       });
-      ctx.globalAlpha = 1;
+      // o tiro: a dama some num anel de luz
+      anima(pecas.g7, [{ opacity: 0, transform: 'scale(1.5)' }], { duration: 180, delay: FOGO + 30, easing: 'ease-out', fill: 'forwards' });
+      var anel = document.createElement('div');
+      anel.className = 'ab-impacto'; anel.style.left = '75%'; anel.style.top = '12.5%';
+      no.appendChild(anel);
+      anima(anel, [{ opacity: .95, transform: 'scale(.2)' }, { opacity: 0, transform: 'scale(2.4)' }], { duration: 420, delay: FOGO + 30, easing: 'ease-out', fill: 'forwards' });
+      return pecas;
     }
-    if (!teste) {
-      var t0 = performance.now();
-      (function quadro() {
-        if (acabou) return;
-        var t = performance.now() - t0;
-        cubo(t);
-        if (t < T_FORA + TOMBA + QUEDA + 50) requestAnimationFrame(quadro);
-      })();
-    }
+    var pecas = montar(tab, false);
+
+    // O resto da tela fica no escuro: só a mira mostra o tabuleiro.
+    var sombra = document.createElement('div');
+    sombra.className = 'ab-sombra';
+    var palco = document.createElement('div');
+    palco.className = 'ab-palco';
+    palco.innerHTML = '<div class="ab-mira"><div class="ab-alvo"><div class="ab-lente"><div class="ab-tab"></div><div class="ab-vidro"></div><div class="ab-flash"></div></div>' +
+      '<svg class="ab-giro" viewBox="-60 -60 120 120" aria-hidden="true"><circle r="55" fill="none" stroke="#3fd69a" stroke-opacity=".5" stroke-width="1.1" stroke-dasharray="1.1 4.66"/>' +
+      '<circle r="58.5" fill="none" stroke="#3fd69a" stroke-width="2.2" stroke-dasharray="38 84.5" stroke-linecap="round"/></svg>' +
+      '<svg viewBox="-60 -60 120 120" aria-hidden="true"><g fill="none" stroke="#3fd69a" stroke-linecap="round"><circle r="50" stroke-width="1.6"/>' +
+      '<path stroke-width=".9" d="M-50 0H-7M7 0H50M0-50V-7M0 7V50"/><path stroke-width="2.6" d="M-50 0H-34M34 0H50M0-50V-34M0 34V50"/></g>' +
+      '<g fill="#3fd69a"><circle r="1.1"/><circle cx="-16" r=".9"/><circle cx="16" r=".9"/><circle cy="-16" r=".9"/><circle cy="16" r=".9"/><circle cx="-25" r=".9"/><circle cx="25" r=".9"/><circle cy="25" r=".9"/></g></svg>' +
+      '<svg class="ab-trava" viewBox="-60 -60 120 120" aria-hidden="true"><path fill="none" stroke="#b4ffdf" stroke-width="2.4" stroke-linecap="round" d="M-24-14V-24H-14M14-24H24V-14M24 14V24H14M-14 24H-24V14"/></svg></div></div>';
+    el.appendChild(sombra); el.appendChild(palco);
+    var alvo = palco.querySelector('.ab-alvo'), lenteTab = palco.querySelector('.ab-lente .ab-tab');
+    montar(lenteTab, true);
+
+    anima(sombra, [{ opacity: 0, easing: 'ease-out' }, { opacity: .9, offset: 350 / DUR }, { opacity: .9, offset: T_GIRA / DUR, easing: 'ease-in-out' }, { opacity: 0 }], { duration: DUR, fill: 'both' });
+    var K = 12.5 / .52;   // uma casa, em % da mira
+    anima(alvo, quadros(function (p) { return { opacity: p[3], transform: 'translate(' + p[1][0] * K + '%,' + p[1][1] * K + '%) scale(' + p[2] + ')' }; }), { duration: DUR, fill: 'both' });
+    anima(lenteTab, quadros(function (p) { return { transform: 'scale(' + ZOOM + ') translate(' + -p[1][0] * 12.5 + '%,' + -p[1][1] * 12.5 + '%)' }; }), { duration: DUR, fill: 'both' });
+    // o anel de fora gira como um carregador e acelera ao travar
+    anima(palco.querySelector('.ab-giro'), [{ transform: 'rotate(0deg) scale(1)' }, { transform: 'rotate(300deg) scale(1)', offset: 1820 / FOGO, easing: 'ease-in' },
+      { transform: 'rotate(840deg) scale(.88)' }], { duration: FOGO, fill: 'both' });
+    anima(palco.querySelector('.ab-trava'), [{ opacity: 0, transform: 'scale(1.6)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 180, delay: 1900, easing: 'ease-out', fill: 'both' });
+    anima(palco.querySelector('.ab-flash'), [{ opacity: 0 }, { opacity: .85, offset: .2 }, { opacity: 0 }], { duration: 200, delay: FOGO, fill: 'both' });
+
+    // Com a mira saindo, o rastro corre a diagonal e o bispo toma a casa da dama.
+    var traco = document.createElement('div');
+    traco.className = 'ab-traco'; traco.style.left = '18.75%'; traco.style.top = '81.25%'; traco.style.width = (5 * Math.SQRT2 * 12.5) + '%';
+    // o tiro sai do bispo de b2 e corre a diagonal no escuro até a mira
+    alvo.parentNode.insertBefore(traco, alvo);
+    anima(traco, [{ opacity: 1, transform: 'rotate(-45deg) scaleX(0)' }, { opacity: 1, transform: 'rotate(-45deg) scaleX(1)' }], { duration: 130, delay: FOGO - 130, easing: 'ease-in', fill: 'both' });
+    anima(traco, [{ opacity: 0 }], { duration: 320, delay: FOGO + 40, fill: 'forwards' });
+    anima(pecas.b2, [{ transform: 'none' }, { transform: 'translate(500%,-500%)' }], { duration: 260, delay: T_GIRA + 20, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'both' });
 
     // As peças assentam nas casas iniciais, em cascata a partir do centro.
     var NOMES = ['rook', 'knight', 'bishop', 'queen', 'king', 'bishop', 'knight', 'rook'];

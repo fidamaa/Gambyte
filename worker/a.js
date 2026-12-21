@@ -44,7 +44,7 @@ export async function onRequestGet({ request }) {
   const i = (q.get('i') || '').split('_'), pos = i.slice(0, 8).join('_');
   const aw = acc(i[8]), ab = acc(i[9]);
   const desc = (aw && ab ? `Precisão: brancas ${aw} · pretas ${ab}. ` : '') + 'Veja a análise lance a lance no Gambyte, de graça.';
-  const img = casas(pos) ? `${url.origin}/og?b=${encodeURIComponent(pos)}` : `${url.origin}/og-image.png?v=3`;
+  const img = casas(pos) ? `${url.origin}/og?b=${encodeURIComponent(pos)}` : `${url.origin}/og-image.png?v=4`;
   const quadrado = img.includes('/og?');
 
   const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">

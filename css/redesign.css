@@ -29,9 +29,9 @@ body::before{
 
 /* ══════════════════════════════════════════════════════════════
    VINHETA DE ABERTURA (uma vez por sessão; js/abertura.js anima)
-   O byte da logo surge bit a bit, vira casas de tabuleiro e se abre para
-   o lado e duas vezes para cima até as 64 casas; o tabuleiro voa até o
-   lugar do tabuleiro da página, nas cores escolhidas pela pessoa.
+   Uma mira de franco-atirador procura pelo tabuleiro, trava na dama e o
+   bispo atira pela diagonal; o tabuleiro voa até o lugar do tabuleiro da
+   página, nas cores escolhidas pela pessoa.
    ══════════════════════════════════════════════════════════════ */
 .abertura{display:none}
 /* F5 sem vinheta: a página aparece de uma vez, já montada (js/abertura.js) */
@@ -43,7 +43,18 @@ html.abertura-rodando body{overflow:hidden}
 .ab-voo,.ab-cam{width:var(--t); height:var(--t); will-change:transform}
 .ab-cam{transform-origin:50% 50%}
 .ab-voo{position:relative}
-.ab-cubo{position:absolute; left:-50%; top:-50%; width:200%; height:200%; pointer-events:none}
+/* A mira do bispo: escuro em volta, lente que aumenta o tabuleiro, anel que gira */
+.ab-sombra{position:absolute;inset:0;background:#05090a;opacity:0;pointer-events:none}
+.ab-mira{position:relative;width:var(--t);height:var(--t)}
+.ab-alvo{position:absolute;left:24%;top:24%;width:52%;height:52%;opacity:0;will-change:transform,opacity}
+.ab-lente{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:#0b0f11;transform:translateZ(0)}
+.ab-lente .ab-tab{position:absolute;width:192.3077%;height:192.3077%;left:-46.1538%;top:-46.1538%;will-change:transform}
+.ab-vidro{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(0,0,0,.55),inset 0 0 28px 10px rgba(0,0,0,.6)}
+.ab-flash{position:absolute;inset:0;background:#effff8;opacity:0}
+.ab-alvo svg{position:absolute;left:-10%;top:-10%;width:120%;height:120%;overflow:visible}
+.ab-trava{opacity:0}
+.ab-impacto{position:absolute;width:12.5%;height:12.5%;border-radius:50%;border:2px solid #b4ffdf;box-sizing:border-box;opacity:0}
+.ab-traco{position:absolute;height:1.2%;margin-top:-.6%;border-radius:2px;background:linear-gradient(90deg,rgba(180,255,223,0),#b4ffdf 75%,#fff);box-shadow:0 0 10px 2px rgba(63,214,154,.7);transform-origin:0 50%;opacity:0}
 .ab-tab{position:relative; width:100%; height:100%}
 .ab-tab i{position:absolute; width:calc(12.5% + .6px); height:calc(12.5% + .6px); opacity:0}
 .ab-tab b{position:absolute; width:12.5%; height:12.5%; opacity:0}
