@@ -1448,6 +1448,10 @@ body.pos-ed-aberto{overflow:hidden}
   .pos-ed-rodape{bottom:-18px;margin:0 -14px -18px;padding:0 14px 18px}
   .pos-ed-corpo{grid-template-columns:1fr}
   .pos-ed-img{max-height:160px}
+  /* A imagem enviada vai acima do tabuleiro, para comparar sem rolar */
+  .pos-ed-dir{display:contents}
+  .pos-ed-img,.pos-ed-foto,.pos-ed-dica{order:-1}
+  .pos-ed-foto>canvas#pos-ed-cv{width:auto;max-width:100%;max-height:30vh;margin:auto}
 }
 .pos-ed-fenrow{display:flex;align-items:center;gap:8px;margin-top:12px}
 .pos-ed-fenrow label{font-size:11.5px;letter-spacing:.04em;font-weight:600;color:var(--text3)}
