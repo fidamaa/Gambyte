@@ -60,6 +60,24 @@ const BotPersonagens = (() => {
       empate: ['Empate justo. Boa partida.'],
       desiste: ['Desisto com respeito. Parabéns!']
     },
+    gambitista: Object.assign({}, NORMAL, {
+      inicio: ['Um peão a menos? Vale pela iniciativa.', 'Vamos movimentar esses peões.'],
+      captura: ['Aceitou o gambito? Agora sofra.', 'Peça a mais, e o ataque continua.'],
+      perdePeca: ['Tudo bem, a iniciativa é minha.', 'Dei material, não a vontade de atacar.'],
+      ganhando: ['A iniciativa deu resultado.'], perdendo: ['O gambito não saiu como eu queria.']
+    }),
+    trocador: Object.assign({}, NORMAL, {
+      inicio: ['Prepare-se para muitas trocas.', 'Vou simplificar a partida.'],
+      captura: ['Troca feita. A partida fica mais simples.', 'Menos peças, menos riscos.'],
+      perdePeca: ['Uma troca a menos para mim.'],
+      ganhando: ['Simplificando, o final me favorece.'], perdendo: ['Vou trocar tudo e buscar o empate.']
+    }),
+    tatico: Object.assign({}, NORMAL, {
+      inicio: ['Vou procurar tática em cada lance.', 'Fique atento: aqui tem jogada escondida.'],
+      xeque: ['Xeque! Tem mais por vir.', 'Xeque tático, com um motivo.'],
+      captura: ['A tática funcionou.', 'Captura calculada.'],
+      ganhando: ['A tática está do meu lado.'], perdendo: ['Procurando uma tática para virar...']
+    }),
     abertura: Object.assign({}, NORMAL, {
       inicio: ['Vamos treinar: {ab}.', 'Hoje é dia de {ab}.', 'Treino de abertura: {ab}.'],
       livro: ['Ainda na teoria: {ab}.', 'Lance de livro.', 'Até aqui, tudo como manda a teoria.'],

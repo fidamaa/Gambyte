@@ -39,7 +39,7 @@
   let nivel = NIVEIS_BOTOES.includes(pref.nivel) ? pref.nivel : 1200;
   let corPedida = ['w', 'b', 'x'].includes(pref.cor) ? pref.cor : 'w';
   // Estilo: '' (normal), 'agressivo', 'solido' ou 'abertura' (com a abertura escolhida).
-  let estilo = ['agressivo', 'solido', 'abertura'].includes(pref.estilo) ? pref.estilo : '';
+  let estilo = ['agressivo', 'solido', 'gambitista', 'trocador', 'tatico', 'abertura'].includes(pref.estilo) ? pref.estilo : '';
   let aberturaId = typeof pref.abertura === 'string' ? pref.abertura : '';
   const escolha = () => ({ nivel, bot: null });
 
@@ -946,6 +946,9 @@
     '': 'Joga no nível escolhido, sem preferência de lance.',
     agressivo: 'Prefere capturas, xeques e ataque ao rei.',
     solido: 'Prefere lances quietos e seguros.',
+    gambitista: 'Joga com os peões na frente e evita trocas; mantém a tensão.',
+    trocador: 'Troca peças sempre que pode e leva a partida para o final.',
+    tatico: 'Prefere xeques, capturas e jogadas diretas contra o rei.',
     abertura: 'Começa pela abertura escolhida e depois joga no nível normal.'
   };
   function guardarPref() { try { localStorage.setItem(CHAVE_PREF, JSON.stringify({ nivel, cor: corPedida, estilo, abertura: aberturaId })); } catch (e) { /* ok */ } }

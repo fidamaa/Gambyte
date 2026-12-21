@@ -212,7 +212,11 @@ const BotEngine = (() => {
   // o nível sorteou (ver _porCategoria), então não mudam a força do nível.
   const ESTILOS = {
     agressivo: { captura: 1.8, xeque: 2.5, ataque: 1.8, rei: 2, recuo: .4, troca: .8 },
-    solido: { captura: .8, xeque: .6, ataque: .6, rei: .7, recuo: 1.4, troca: 1.6, roque: 3, dama: .6 }
+    solido: { captura: .8, xeque: .6, ataque: .6, rei: .7, recuo: 1.4, troca: 1.6, roque: 3, dama: .6 },
+    // 2026-12-21: mais três. Gambitista: peões na frente, evita trocar, mantém a tensão.
+    gambitista: { peao: 1.9, ataque: 1.5, troca: .5, dama: .7, xeque: 1.3, recuo: .6 },
+    trocador: { troca: 3.2, captura: 1.5, dama: 1.2, xeque: .8, ataque: .7 },
+    tatico: { xeque: 3, captura: 1.8, rei: 1.5, troca: .7, recuo: .6, dama: 1.2 }
   };
   function pesoEstilo(estilo, f) {
     if (!estilo) return 1;
