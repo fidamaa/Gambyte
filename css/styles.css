@@ -1387,7 +1387,7 @@ canvas#chart{height:150px}
 .foto-lock[hidden]{display:none}
 .foto-lock strong{color:var(--accent);font-size:14px}
 .foto-lock span{font-size:13px;color:var(--text2);line-height:1.5}
-.foto-status{margin:10px 0 0;font-size:13px;color:var(--text2);min-height:1em}
+.foto-status{margin:0 40px 10px 0;font-size:13px;color:var(--text2);min-height:1em}
 .foto-status:empty{display:none}
 .foto-status .carregador{--s:24px;margin-block:-3px}
 .foto-status.erro{color:var(--red)}
@@ -1412,7 +1412,7 @@ body.pos-ed-aberto{overflow:hidden}
 .pos-ed-sq.es{background:#6f8c80}
 .pos-ed-sq:hover{filter:brightness(1.08)}
 .pos-ed-sq img{width:88%;height:88%;pointer-events:none;user-select:none}
-.pos-ed-sq.duvida{box-shadow:inset 0 0 0 3px #4fe0a6}
+.pos-ed-sq.duvida{box-shadow:inset 0 0 0 3px #e8b93c}
 .pos-ed-cf,.pos-ed-cr{position:absolute;font-style:normal;font-size:10px;font-weight:600;color:rgba(0,0,0,.45);pointer-events:none}
 .pos-ed-cf{right:3px;bottom:1px}
 .pos-ed-cr{left:3px;top:1px}
@@ -1436,11 +1436,16 @@ body.pos-ed-aberto{overflow:hidden}
 .pos-ed-aviso{min-height:1.2em;margin:12px 0 0;font-size:13px;color:var(--red)}
 .pos-ed-aviso.leve{color:var(--text2)}
 .pos-ed-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+/* Analisar e o aviso ficam sempre à vista, sem rolar até o fim */
+.pos-ed-rodape{position:sticky;bottom:-16px;z-index:2;background:var(--bg2);margin:0 -18px -16px;padding:0 18px 16px;border-top:1px solid var(--border2)}
+.pos-ed-rodape .pos-ed-aviso{margin-top:10px}
+.pos-ed-rodape .pos-ed-aviso:empty{display:none}
 .pos-ed-foot .btn-primary:disabled{opacity:.45;cursor:not-allowed}
 .move-item.move-vazio{color:var(--text3);cursor:default}
 @media(max-width:760px){
   .pos-editor-fundo{padding:0;align-items:stretch}
-  .pos-editor{border-radius:0;max-height:100vh;padding:14px 14px 18px}
+  .pos-editor{border-radius:0;max-height:100dvh;padding:14px 14px 18px}
+  .pos-ed-rodape{bottom:-18px;margin:0 -14px -18px;padding:0 14px 18px}
   .pos-ed-corpo{grid-template-columns:1fr}
   .pos-ed-img{max-height:160px}
 }
@@ -1464,6 +1469,7 @@ body.pos-ed-aberto{overflow:hidden}
 .foto-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 10px;font-size:14px}
 .foto-btn svg{width:18px;height:18px;flex:none}
 .foto-zona .foto-dica{margin:0;font-size:12px;color:var(--text3);text-align:center}
+@media(hover:none){.foto-zona .foto-dica{display:none}}
 .foto-nota{margin:8px 0 0;font-size:12px;line-height:1.5;color:var(--text3)}
 .foto-box[data-compacta] .foto-dica,.foto-box[data-compacta] .foto-nota{display:none}
 .foto-box[data-compacta] .foto-zona{padding:12px;gap:10px}

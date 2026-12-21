@@ -8,7 +8,7 @@
 <title>Gambyte — Analise suas partidas de xadrez com Stockfish 18</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=39">
+<link rel="stylesheet" href="css/styles.css?v=40">
 <meta name="google-adsense-account" content="ca-pub-7858747311725137"><script src="/js/anuncios.js"></script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7858747311725137" crossorigin="anonymous"></script>
 <!-- Veiculação de anúncios desativada durante a preparação para avaliação. -->
 <link rel="stylesheet" href="site-info.css?v=49"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#07090b"><link rel="apple-touch-icon" href="/apple-touch-icon-v3.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
@@ -55,6 +55,7 @@
     <section class="trazer hero-painel" id="trazer" aria-label="Partidas e foto">
       <button type="button" class="hero-fechar" id="hero-fechar" aria-label="Fechar">&times;</button>
       <div class="trazer-pane foto-box" id="foto-box" data-pane="foto" hidden>
+            <p class="foto-status" id="foto-status" role="status"></p>
             <div class="foto-zona" id="foto-zona">
               <div class="foto-zona-topo">
                 <span class="foto-zona-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
@@ -83,7 +84,6 @@
                 <a class="btn-secondary" href="gambyte-login" data-foto-entrar>Entrar ou criar conta</a>
               </div>
             </div>
-            <p class="foto-status" id="foto-status" role="status"></p>
             <input type="file" id="foto-camera" accept="image/*" capture="environment" hidden>
             <input type="file" id="foto-arquivo" accept="image/*" hidden>
           </div>
@@ -729,7 +729,7 @@
 <script src="js/modules/game-import.js?v=6"></script>
 <script src="js/modules/board-scan.js"></script>
 <script src="js/modules/board-photo.js"></script>
-<script src="js/modules/photo-position.js?v=4"></script>
+<script src="js/modules/photo-position.js?v=5"></script>
 
 <!-- Controlador de UI (precisa que o DOM acima já exista) -->
 <script src="js/modules/selos.js?v=6"></script>

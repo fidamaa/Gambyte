@@ -149,7 +149,7 @@ const PhotoPosition = (() => {
         const r = await BoardScan.lerPrint(dataUrl);
         if (!r.ok) {
           status(r.motivo, 'erro');
-          abrirEditor(null, dataUrl, 'print', true);
+          abrirEditor(null, dataUrl, 'print', r.motivo);
           return;
         }
         status('');
@@ -157,8 +157,9 @@ const PhotoPosition = (() => {
       } else {
         const r = await lerFotoModelo(dataUrl);
         if (!r || !r.ok) {
-          status((r && r.motivo) || 'Não encontrei um tabuleiro nesta foto.', 'erro');
-          abrirEditor(null, dataUrl, 'foto', true);
+          const motivo = (r && r.motivo) || 'Não encontrei um tabuleiro nesta foto.';
+          status(motivo, 'erro');
+          abrirEditor(null, dataUrl, 'foto', motivo);
           return;
         }
         status('');
@@ -207,7 +208,7 @@ const PhotoPosition = (() => {
           <button type="button" class="pos-ed-x" data-ed="fechar" aria-label="Fechar">×</button>
         </div>
         ${origem === 'foto' && !vazio ? '<p class="pos-ed-beta"><b>Experimental</b> A leitura de fotos de tabuleiro ainda está aprendendo e pode errar várias peças. Confira tudo antes de analisar. Ela melhora com as fotos que os jogadores autorizam enviar.</p>' : ''}
-        <p class="pos-ed-sub">${vazio ?'Não deu para ler esta imagem. Monte a posição abaixo olhando a imagem ao lado.' : 'Compare com a imagem. Para corrigir uma casa, escolha a peça abaixo e clique na casa.'}${ed.duvidas.size ? ' As casas com contorno amarelo merecem um segundo olhar.' : ''}</p>
+        <p class="pos-ed-sub">${vazio ? vazio + ' Você também pode montar a posição aqui, olhando a imagem.' : 'Compare com a imagem. Para corrigir uma casa, escolha a peça abaixo e clique na casa.'}${ed.duvidas.size ? ' As casas com contorno amarelo merecem um segundo olhar.' : ''}</p>
         <div class="pos-ed-corpo">
           <div class="pos-ed-esq">
             <div class="pos-ed-board" id="pos-ed-board"></div>
@@ -215,7 +216,7 @@ const PhotoPosition = (() => {
           </div>
           <div class="pos-ed-dir">
             ${origem === 'foto'
-              ? '<div class="pos-ed-foto"><canvas id="pos-ed-cv" aria-label="Foto com os cantos do tabuleiro"></canvas></div><p class="pos-ed-dica">Arraste os pontos verdes até os 4 cantos do tabuleiro.</p>'
+              ? `<div class="pos-ed-foto"><canvas id="pos-ed-cv" aria-label="Foto com os cantos do tabuleiro"></canvas></div><p class="pos-ed-dica">${ed.cantos.length ? 'Confira os pontos verdes nos 4 cantos do tabuleiro (arraste se precisar).' : 'Toque nos 4 cantos do tabuleiro na foto.'} Eles só ajudam o leitor a aprender; a posição você corrige no tabuleiro.</p>`
               : `<img class="pos-ed-img" alt="Imagem enviada" src="${dataUrl}">`}
             <div class="pos-ed-grupo">
               <span class="pos-ed-rot">Vez de jogar</span>
@@ -248,10 +249,12 @@ const PhotoPosition = (() => {
           <button type="button" class="btn-secondary" data-ed="copiar">Copiar</button>
         </div>
         ${origem === 'foto' ? `<label class="pos-ed-treino"><input type="checkbox" id="pos-ed-treino" data-treino-foto ${treinoAutorizado() ? 'checked' : ''}> <span><strong>Ajudar a melhorar o leitor de fotos</strong>Ao analisar, enviar esta foto com a posição que você conferiu, para treinar o leitor do Gambyte. Ela fica num armazenamento privado, sem seu nome ou e-mail, e é usada só para isso.</span></label>${SAIBA_MAIS}` : ''}
+        <div class="pos-ed-rodape">
         <p class="pos-ed-aviso" id="pos-ed-aviso" role="alert"></p>
         <div class="pos-ed-foot">
           <button type="button" class="btn-secondary" data-ed="fechar">Cancelar</button>
           <button type="button" class="btn-primary" data-ed="analisar">Analisar posição</button>
+        </div>
         </div>
       </div>`;
     document.body.appendChild(el);
@@ -619,15 +622,16 @@ const PhotoPosition = (() => {
   }
 
   async function relerComoFoto() {
-    const dataUrl = ed.dataUrl;
-    fecharEditor();
+    // O editor continua aberto enquanto lê: se falhar, nada se perde.
+    const meu = ed, dataUrl = meu.dataUrl;
+    aviso('Lendo a imagem como foto…', true);
     try {
-      const r = await lerFotoModelo(dataUrl);
-      if (!r || !r.ok) { status((r && r.motivo) || 'Não encontrei um tabuleiro nesta imagem.', 'erro'); return; }
-      status('');
+      const r = await BoardPhoto.lerFoto(dataUrl);
+      if (ed !== meu) return;              // fechou enquanto lia
+      if (!r || !r.ok) { aviso((r && r.motivo) || 'Não encontrei um tabuleiro nesta imagem.'); return; }
       abrirEditor(r, dataUrl, 'foto');
     } catch (e) {
-      status(e.message, 'erro');
+      if (ed === meu) aviso(e.message);
     }
   }
 
