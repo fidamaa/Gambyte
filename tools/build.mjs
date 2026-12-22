@@ -467,6 +467,32 @@ for (const [k, d] of Object.entries(DNAB.D)) {
 }
 for (const k of Object.keys(DNAT.CAT)) if (!DNAB.D[k]) falha('dna-biblioteca.js', `o diagnóstico ${k} do DNA não leva a nenhum guia`);
 for (const sl of Object.keys(DNAB.GUIAS)) if (!porSlug[sl]) falha('dna-biblioteca.js', `GUIAS: guia inexistente ${sl}`);
+/* Dicas dos guias para o painel "Corrigir este problema" do DNA (js/data/guias-dicas.js).
+   Nada é escrito à mão: cada trecho vem da seção que o mapa aponta (lista numerada,
+   quadro de dica ou primeiro parágrafo), e o que tiver lance inline [[l ...]] é pulado. */
+{
+  const txt = h => h.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+  const corta = (s, n) => { if (s.length <= n) return s; const c = s.slice(0, n), i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('; ')); return i > n * 0.5 ? c.slice(0, i + 1) : c.replace(/\s+\S*$/, '') + '…'; };
+  const limpa = h => (h.includes('[[') ? '' : txt(h));
+  const t = {};
+  for (const ref of new Set(Object.values(DNAB.D).flatMap(d => d.ler || []))) {
+    const [sl, h] = ref.split('#');
+    const bruto = fs.readFileSync(path.join(SRC, sl + '.html'), 'utf8').replace(/\r\n/g, '\n').replace(/^<!--meta[\s\S]*?-->\n?/, '');
+    let sec = bruto, titulo = '';
+    if (h) { const i = bruto.indexOf(`id="${h}"`), ini = bruto.lastIndexOf('<h2', i), fim = bruto.indexOf('<h2', i + 5); sec = bruto.slice(ini, fim < 0 ? undefined : fim); titulo = txt(sec.match(/<h2[^>]*>([\s\S]*?)<\/h2>/)[1]); }
+    const e = { t: titulo };
+    const ol = (sec.match(/<ol>([\s\S]*?)<\/ol>/) || [])[1];
+    const p = ol ? ol.split('</li>').map(limpa).filter(Boolean).map(x => corta(x, 170)).slice(0, 4) : [];
+    if (p.length >= 2) e.p = p;
+    const dm = sec.match(/<div class="ap-dica"><strong>([\s\S]*?)<\/strong><p>([\s\S]*?)<\/p>/);
+    if (dm && limpa(dm[2])) e.d = [txt(dm[1]), corta(txt(dm[2]), 230)];
+    const p1 = limpa(((sec.replace(/<h2[\s\S]*?<\/h2>/, '').match(/<p>([\s\S]*?)<\/p>/) || [])[1]) || '');
+    const r = corta(p1, 220), ok = x => /[.!?]$/.test(x) && x.length >= 40;
+    e.r = h && ok(r) ? r : porSlug[sl].meta.descricao;   // sem parágrafo aproveitável, o que o guia cobre
+    t[ref] = e;
+  }
+  fs.writeFileSync(path.join(ROOT, 'js/data/guias-dicas.js'), `/* Gerado por tools/build.mjs: não editar. Trechos dos guias que o DNA mostra em "Corrigir este problema". */\nconst GuiasDicas = ${JSON.stringify({ aulas: RAPIDAS.map(r => r.guia), t })};\n`);
+}
 const nomeDiag = k => k.startsWith('ctx.') ? null : DNAT.CAT[k.split('.')[0]].nome;
 function treinarHTML(slug) {
   const ts = DNAB.treinoDoGuia(slug);

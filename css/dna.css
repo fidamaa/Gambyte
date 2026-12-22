@@ -616,3 +616,51 @@
 @media (min-width:1200px){
   .dp-ex{grid-template-columns:150px minmax(0,1fr)}
 }
+
+/* ── Corrigir este problema: a área aberta pelo botão do card "O que mais custa" ── */
+.dna-corrigir{margin:0 0 16px; padding:24px 28px; border-radius:20px; border:1px solid rgba(63,214,154,.4); background:radial-gradient(ellipse 50% 100% at 0% 0%, rgba(63,214,154,.10), transparent 70%), rgba(12,16,19,.55); scroll-margin-top:110px}
+.dna-corrigir[hidden]{display:none}
+.dc-cab{display:flex; justify-content:space-between; align-items:flex-start; gap:16px}
+.dc-rot{font:600 11.5px/1.2 'Outfit',sans-serif; letter-spacing:.1em; text-transform:uppercase; color:#8ff0c4}
+.dc-cab h2{margin:6px 0 4px; font:400 clamp(24px,2.6vw,32px)/1.2 'DM Serif Display',Georgia,serif; color:#f3f7f5}
+.dc-peso{margin:0; font-size:14.5px; color:var(--text2)}
+.dc-fechar{flex:none; min-height:36px; padding:0 14px; border:1px solid var(--border2,rgba(255,255,255,.14)); border-radius:10px; background:none; color:var(--text2); font:500 14px 'Outfit',sans-serif; cursor:pointer}
+.dc-fechar:hover{color:#f3f7f5}
+.dc-corpo{display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:0 40px; grid-template-areas:"sol via" "pratica via"; grid-template-rows:auto 1fr; margin-top:20px; padding-top:20px; border-top:1px solid var(--linha,rgba(255,255,255,.07))}
+.dna-corrigir h3{margin:0 0 8px; font:600 11.5px/1.3 'Outfit',sans-serif; letter-spacing:.1em; text-transform:uppercase; color:var(--text3)}
+.dc-frase{margin:0; font:500 clamp(20px,2vw,25px)/1.3 'Outfit',sans-serif; color:#f3f7f5; text-wrap:balance}
+.dc-habito{margin:14px 0 0; padding:12px 14px; border-left:3px solid var(--accent); background:rgba(63,214,154,.06); border-radius:0 10px 10px 0; font-size:15px; line-height:1.55; color:#e3ebe7}
+.dc-habito b{font-weight:600; color:#8ff0c4}
+.dc-sol{grid-area:sol} .dc-via{grid-area:via} .dc-pratica{grid-area:pratica; margin-top:20px}
+.dc-lista{margin:0; padding-left:20px; font-size:14.5px; line-height:1.55; color:var(--text2)}
+.dc-lista li+li{margin-top:6px}
+.dc-dica{margin:0; font-size:14.5px; line-height:1.55; color:var(--text2)}
+.dc-dica b{font-weight:500; color:#e3ebe7}
+.dc-fonte{margin:12px 0 0; font-size:13px; color:var(--text3)}
+.dc-fonte a,.dc-dicas a{color:#8ff0c4}
+.dc-via ol{list-style:none; margin:0; padding:0; counter-reset:dcp}
+.dc-via li{display:flex; align-items:center; gap:10px 14px; flex-wrap:wrap; padding:12px 0; border-bottom:1px solid var(--linha,rgba(255,255,255,.07)); counter-increment:dcp}
+.dc-via li:first-child{padding-top:0}
+.dc-via li>span{flex:1 1 200px; min-width:0; display:grid; grid-template-columns:24px minmax(0,1fr); column-gap:4px}
+.dc-via li>span::before{content:counter(dcp); grid-row:1 / 3; font:600 15px/1.4 'JetBrains Mono',monospace; color:#8ff0c4}
+.dc-via b{font:500 15.5px/1.35 'Outfit',sans-serif; color:#f3f7f5}
+.dc-via small{font-size:13.5px; line-height:1.4; color:var(--text2)}
+.dc-via .dna-btn{flex:none; min-height:40px; padding:0 16px; border:0; font:600 14px 'Outfit',sans-serif; text-decoration:none; cursor:pointer}
+.dc-via .dna-btn-sec{border:1px solid var(--border2,rgba(255,255,255,.14))}
+.dc-dicas{margin-top:20px; padding-top:18px; border-top:1px solid var(--linha,rgba(255,255,255,.07))}
+.dc-dicas ul{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 40px}
+.dc-dicas li{display:flex; flex-direction:column; gap:3px; font-size:14px; line-height:1.5}
+.dc-dicas li>a:first-child{font:500 15px/1.35 'Outfit',sans-serif}
+.dc-dicas li span{color:var(--text2)}
+.dc-aula{align-self:flex-start; margin-top:2px; padding:2px 10px; border:1px solid rgba(63,214,154,.4); border-radius:999px; font-size:12.5px; text-decoration:none}
+.dc-rodape{margin:18px 0 0}
+.dc-ver{padding:0; border:0; background:none; color:#8ff0c4; font:500 14px 'Outfit',sans-serif; text-decoration:underline; text-underline-offset:3px; cursor:pointer}
+.rs-card .rs-corrigir{align-self:flex-start; margin-top:8px; min-height:40px; padding:0 16px; border:0; border-radius:10px; background:var(--accent); color:#05110c; font:600 14.5px 'Outfit',sans-serif; cursor:pointer}
+.rs-card .rs-corrigir:hover{filter:brightness(1.08)}
+@media (max-width:900px){
+  .dna-corrigir{padding:18px 16px}
+  .dc-corpo{grid-template-columns:minmax(0,1fr); grid-template-areas:"sol" "via" "pratica"; grid-template-rows:auto; gap:20px 0}
+  .dc-pratica{margin-top:0}
+  .dc-dicas ul{grid-template-columns:minmax(0,1fr)}
+  .dc-via .dna-btn{width:100%; justify-content:center}
+}

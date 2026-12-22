@@ -156,14 +156,14 @@
       const passo = PASSO[fraco.k];
       // Principal deficiência: o ponto nº 1 do diagnóstico (o que mais custa); sem ele, a nota mais baixa
       const treinar = v1
-        ? `<b>${esc(v1.nome)}</b><small>${Math.round(v1.parte * 100)}% do que você deixa escapar nas partidas vem daqui.</small>${barra(v1.parte * 100)}<a href="#dna-plano" data-ir-diag>Ver como corrigir</a>`
+        ? `<b>${esc(v1.nome)}</b><small>${Math.round(v1.parte * 100)}% do que você deixa escapar nas partidas vem daqui.</small>${barra(v1.parte * 100)}<button type="button" class="rs-corrigir" data-corrigir>Corrigir este problema</button>`
         : fraco.v < 75 && passo
           ? `<b>${esc(NOME_LONGO[fraco.k] || fraco.nome)}</b><small>${esc(PORQUE[fraco.k] || '')} ${esc(passo[0])}</small><a href="${passo[1]}">Guia: ${esc(passo[2])}</a>`
           : `<b>Nenhuma clara</b><small>Nenhum ponto fraco se destaca. Jogue contra adversários mais fortes.</small>`;
       const tend = tendencia(d);
       // no celular cada cartão é uma linha que abre ao toque
       const cel = matchMedia('(max-width: 760px)').matches;
-      const card = (cls, rot, h) => cel ? `<details class="rs-card ${cls}"><summary><span>${rot}</span>${h.replace('</b>', '</b></summary>')}</details>` : `<div class="rs-card ${cls}"><span>${rot}</span>${h}</div>`;
+      const card = (cls, rot, h) => cel ? `<details class="rs-card ${cls}"${cls === 'rs-fraco' && h.includes('data-corrigir') ? ' open' : ''}><summary><span>${rot}</span>${h.replace('</b>', '</b></summary>')}</details>` : `<div class="rs-card ${cls}"><span>${rot}</span>${h}</div>`;
       cards = `<div class="rs-cards">
         ${card('rs-bom', 'Ponto forte', `<b>${esc(NOME_LONGO[forte.k] || forte.nome)}</b><small>Nota ${forte.v} de 100, a mais alta das suas.</small>${barra(forte.v)}`)}
         ${card('rs-fraco', cel ? 'O que treinar' : 'O que mais custa', treinar)}
@@ -186,7 +186,8 @@
       <div class="dna-stats">${nums}</div>
       ${cards}
       ${typeof DNACartao !== 'undefined' && !PlayerDNA.emExemplo() ? '<button type="button" class="dc-abrir" id="dna-cartao-bt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg>Compartilhar meu DNA</button>' : ''}`;
-    box.querySelector('[data-ir-diag]')?.addEventListener('click', e => { e.preventDefault(); const p = $('dna-plano'); if (!p) return; p.querySelector('[data-vaz][aria-expanded="false"]')?.click(); p.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    // abre a área "Corrigir este problema" (js/pages/dna-plano.js); sem ela, vai ao diagnóstico
+    box.querySelector('[data-corrigir]')?.addEventListener('click', () => { if (!(typeof DNAPlano !== 'undefined' && DNAPlano.corrigir())) $('dna-plano')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     // Cartão para o story: os mesmos números e frases do resumo
     $('dna-cartao-bt')?.addEventListener('click', e => {
       const forte = temPerfil ? ax[0] : null, fraco = temPerfil ? ax[ax.length - 1] : null;

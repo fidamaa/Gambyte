@@ -160,6 +160,64 @@ const DNAPlano = (() => {
         ${leiaTb ? `<p class="dp-leia">Outros guias: ${leiaTb}</p>` : ''}
       </div></div>`;
   }
+  /* "Corrigir este problema": o ponto nº 1 numa área só. Solução em uma frase,
+     o caminho em ordem (guia, aulinha, suas posições, puzzles) e as dicas dos
+     guias. Tudo vem do mapa (dna-biblioteca.js) e dos trechos reais dos guias
+     (guias-dicas.js, gerado pelo build); nada é escrito aqui. */
+  let corrigirAberto = false;
+  function corrigirHTML(v) {
+    const Bi = B(), G = typeof GuiasDicas !== 'undefined' ? GuiasDicas : { aulas: [], t: {} };
+    if (!Bi) return '';
+    const sub1 = (v.sub[0] || [])[0], diag = Bi.de(v.k, sub1), ids = ctx.idsPorK[v.k] || [];
+    const tr = r => G.t[r] || {}, aula = r => G.aulas.includes(r.split('#')[0]);
+    const nomeG = r => esc(Bi.titulo(r));
+    const principal = diag.ler[0], tp = principal ? tr(principal) : {};
+    // a rotina do guia principal: a lista numerada dele, ou o quadro de dica
+    const rotina = tp.p ? `<h3>Na prática</h3><ol class="dc-lista">${tp.p.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`
+      : tp.d ? `<h3>Na prática</h3><p class="dc-dica"><b>${esc(tp.d[0])}.</b> ${esc(tp.d[1])}</p>` : '';
+    const fonte = principal ? `<p class="dc-fonte">Do guia <a href="${linkGuia(principal, v.k)}">${nomeG(principal)}</a></p>` : '';
+    // o caminho, em ordem: ler, ver, treinar
+    const T = Bi.TEMAS || {}, temas = diag.treinar.filter(t => T[t]);
+    const aulas = [...new Set(diag.ler.filter(aula).map(r => r.split('#')[0]))].slice(0, 2);
+    const passos = [];
+    if (principal) passos.push(`<li><span><b>Leia o guia</b><small>${nomeG(principal)}</small></span><a class="dna-btn" href="${linkGuia(principal, v.k)}">Ler o guia</a></li>`);
+    if (aulas.length) passos.push(`<li><span><b>Veja a aulinha</b><small>${aulas.map(s => esc(Bi.titulo(s))).join(' · ')}, passo a passo no tabuleiro</small></span>${aulas.map(s => `<a class="dna-btn dna-btn-sec" href="/aprender/aula-${s}">${aulas.length > 1 ? esc(Bi.titulo(s)) : 'Ver a aulinha'}</a>`).join('')}</li>`);
+    if (diag.treinar.includes('posicoes') && ids.length) passos.push(`<li><span><b>Treine com as suas posições</b><small>${ids.length === 1 ? '1 posição' : ids.length + ' posições'} das suas partidas em que você errou assim</small></span><a class="dna-btn dna-btn-sec" href="${linkTreino(v.k)}">Treinar</a></li>`);
+    if (temas.length) passos.push(`<li><span><b>Pratique o tema</b><small>Puzzles reais: ${esc(temas.map(t => T[t].toLowerCase()).slice(0, 3).join(', '))}</small></span><a class="dna-btn dna-btn-sec" href="/puzzles?tema=${temas[0]}">Puzzles</a></li>`);
+    else if (diag.treinar.includes('aberturas')) passos.push('<li><span><b>Pratique a abertura</b><small>Treino de aberturas</small></span><a class="dna-btn dna-btn-sec" href="/aberturas">Treinar</a></li>');
+    // dicas dos outros guias que ajudam (uma linha de cada, do próprio guia)
+    const dicas = diag.ler.slice(1, 5).map(r => {
+      const t = tr(r), x = t.d ? t.d[1] : t.p ? t.p[0] : t.r || '';
+      return `<li><a href="${linkGuia(r, v.k)}">${nomeG(r)}</a>${x ? `<span>${esc(x)}</span>` : ''}${aula(r) ? `<a class="dc-aula" href="/aprender/aula-${r.split('#')[0]}">aulinha</a>` : ''}</li>`;
+    }).join('');
+    return `<div class="dc-cab"><div><span class="dc-rot">Corrigir este problema</span><h2>${esc(v.nome)}</h2>
+        <p class="dc-peso">${pctTxt(v.parte)} do que você deixa escapar nas partidas vem daqui, ${dec(v.porPartida)} por partida.</p></div>
+        <button type="button" class="dc-fechar" data-fechar-corrigir>Fechar</button></div>
+      <div class="dc-corpo">
+        <div class="dc-sol"><h3>A solução, em uma frase</h3><p class="dc-frase">${esc(diag.habilidade)}</p>
+          <p class="dc-habito"><b>Hábito:</b> ${esc(v.habito)}</p></div>
+        <div class="dc-via"><h3>Como resolver, em ordem</h3><ol>${passos.join('')}</ol></div>
+        ${rotina ? `<div class="dc-pratica">${rotina}${fonte}</div>` : ''}
+      </div>
+      ${dicas ? `<div class="dc-dicas"><h3>Dicas dos guias que ajudam</h3><ul>${dicas}</ul></div>` : ''}
+      <p class="dc-rodape"><button type="button" class="dc-ver" data-ver-diag>Ver o diagnóstico completo, com exemplos das suas partidas</button></p>`;
+  }
+  function renderCorrigir() {
+    const box = $('dna-corrigir');
+    if (!box) return;
+    const v = pf && pf.n >= MIN && ctx && pf.vazamentos[0];
+    box.innerHTML = v ? corrigirHTML(v) : '';
+    box.hidden = !(v && corrigirAberto);
+  }
+  // O botão do card "O que mais custa" abre a área e leva até ela; false se não há o que mostrar
+  function corrigir() {
+    const box = $('dna-corrigir');
+    if (!box || !box.innerHTML) return false;
+    corrigirAberto = true;
+    box.hidden = false;
+    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return true;
+  }
   let ctx = null; // o que a lista e o detalhe precisam, montado em render()
   function renderPontos() {
     const lista = $('dp-vaz');
@@ -186,14 +244,14 @@ const DNAPlano = (() => {
     if (!box || typeof DNATreino === 'undefined') return;
     const ps = partidas();
     pf = DNATreino.perfil(ps, exemplo() ? { descartados: foraEx } : undefined);
-    if (!ps.length) { box.hidden = true; return; }
+    if (!ps.length) { box.hidden = true; ctx = null; renderCorrigir(); return; }
     box.hidden = false;
     const topo = `<header class="dp-topo"><h2>Onde você mais perde</h2>
       <p>Cada erro das suas partidas foi conferido no tabuleiro: o que aconteceu, em que fase e com quanto tempo no relógio. Aqui estão os que mais custam, em ordem, cada um com o caminho para corrigir.</p></header>${exemplo() ? '<p class="dp-ex-pro">No exemplo, tudo aberto. Na sua conta grátis, o ponto nº 1 fica aberto; os marcados com <span class="tab-pro" role="img" aria-label="Pro"></span> são do <a href="/gambyte-premium">Gambyte Pro</a>.</p>' : ''}`;
     if (pf.n < MIN) {
       const f = MIN - pf.n;
       box.innerHTML = `${topo}<p class="dp-falta">O plano aparece com ${MIN} partidas analisadas com o diagnóstico novo. ${f === 1 ? 'Falta 1' : 'Faltam ' + f}.${typeof DNASync !== 'undefined' ? ' As suas partidas mais recentes das contas vinculadas são reanalisadas sozinhas.' : ''}</p>`;
-      return;
+      ctx = null; renderCorrigir(); return;
     }
     const livre = liberado();
     const foco = DNATreino.foco(pf);
@@ -215,6 +273,7 @@ const DNAPlano = (() => {
       ${quando || fortes ? `<div class="dp-extra">${quando ? `<div><h3>Quando acontece</h3><ul>${quando}</ul></div>` : ''}${fortes ? `<div><h3>O que já funciona</h3><ul>${fortes}</ul></div>` : ''}</div>` : ''}
       <button type="button" class="dp-tudo" aria-expanded="${box.classList.contains('tudo')}">${box.classList.contains('tudo') ? 'Ver menos' : 'Ver tudo: outros pontos e detalhes'}</button>`;
     renderPontos();
+    renderCorrigir();
     // os Puzzles usam as mesmas partidas (as das contas vinculadas)
     if (!exemplo()) { try { localStorage.setItem('gambyte_treino_ctx_v1', JSON.stringify({ sites: PlayerDNA.sitesAtivos() || [], nomes: PlayerDNA.meusNomes() })); } catch (e) { /* ok */ } }
   }
@@ -262,6 +321,16 @@ const DNAPlano = (() => {
         return;
       }
     });
+    const cor = $('dna-corrigir');
+    if (cor) cor.addEventListener('click', e => {
+      if (e.target.closest('[data-fechar-corrigir]')) {
+        corrigirAberto = false; cor.hidden = true;
+        $('dna-identidade')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else if (e.target.closest('[data-ver-diag]')) {
+        const v = pf && pf.vazamentos[0];
+        if (v) { aberto = v.k; renderPontos(); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      }
+    });
     const atualizar = () => { try { render(); } catch (e) { console.warn('[Plano]', e); } };
     if (typeof AuthSystem !== 'undefined' && AuthSystem.onChange) AuthSystem.onChange(atualizar);
     window.addEventListener('dna:nomes', atualizar);
@@ -270,5 +339,5 @@ const DNAPlano = (() => {
     atualizar();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-  return { render };
+  return { render, corrigir };
 })();
