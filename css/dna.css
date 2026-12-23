@@ -100,7 +100,7 @@
 .dna-tip b{color:#f8f5f6; font-family:'JetBrains Mono',monospace}
 .dna-legenda{display:flex; align-items:center; gap:8px; margin:10px 0 0; font-size:12.5px; color:var(--text3)}
 .dna-l-ponto{width:7px; height:7px; border-radius:50%; background:rgba(241,236,238,.55)}
-.dna-l-linha{width:18px; height:2px; border-radius:2px; background:var(--marca,#a52a4c); margin-left:10px}
+.dna-l-linha{width:18px; height:2px; border-radius:2px; background:#f6c3bd; margin-left:10px}
 
 .dna-barras{display:flex; flex-direction:column; gap:14px}
 .db-linha{display:grid; grid-template-columns:118px 1fr 52px; align-items:center; gap:12px; font-size:14px; color:var(--text2)}
@@ -108,14 +108,6 @@
 .db-barra{height:100%; border-radius:99px; background:var(--c); width:0; transition:width .9s var(--ease)}
 .db-num{font:600 14px 'JetBrains Mono',monospace; color:#f8f5f6; text-align:right}
 
-.dna-aberturas{display:flex; flex-direction:column}
-.da-linha{display:grid; grid-template-columns:minmax(0,1fr) 46px 64px 58px; gap:10px; align-items:center; padding:10px 0; border-top:1px solid var(--linha); font-size:14px}
-.da-linha:first-child{border-top:0}
-.da-nome{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--text)}
-.da-cor{display:inline-block; width:9px; height:9px; margin-right:8px; border-radius:2px; border:1px solid rgba(255,255,255,.4); vertical-align:0}
-.da-cor-w{background:#f5f0f2}.da-cor-b{background:#111}
-.da-linha span{font-family:'JetBrains Mono',monospace; color:var(--text2); text-align:right; font-size:13px}
-.da-cab{font:500 11px/1 'Outfit',sans-serif!important; letter-spacing:.1em; text-transform:uppercase; color:var(--text3)!important}
 .dna-vazio-txt{font-size:14px; color:var(--text3)}
 
 /* método */
@@ -144,11 +136,9 @@
 @media (max-width:420px){
   .dna{width:calc(100% - 32px)}
   .db-linha{grid-template-columns:96px 1fr 44px}
-  .da-linha{grid-template-columns:minmax(0,1fr) 34px 54px 48px; gap:6px}
 }
 @media (prefers-reduced-motion:reduce){.dna-vazio-radar{animation:none}.rd-area,.db-barra{transition:none}}
 .dna-quem[hidden],.dna-vazio[hidden],.dna-corpo[hidden]{display:none}
-.da-linha .da-nome{text-align:left; font-family:"Outfit",sans-serif; font-size:14px; color:var(--text)}
 
 /* Explicação contextual do radar */
 .dna-radar-info.aberta{display:grid; gap:6px; text-align:left; padding:14px 16px; margin-top:10px; border-radius:12px; border:1px solid var(--linha); border-left:3px solid var(--accent); background:rgba(246,195,189,.04); animation:hub-entra .3s cubic-bezier(.2,.75,.2,1)}
@@ -384,9 +374,8 @@
 .dna-btn{background:var(--marca,#a52a4c); box-shadow:none}
 .dna-btn-sec{background:transparent}
 .dc-ok{box-shadow:none}
-.di-rot,.da-cab,.tr-rot,.ri-l i,.h-evo-resumo span,.hc-cab,.dna-rot,.tr-plano>summary,.tr-prios p i,.di-passo-rot{text-transform:none; letter-spacing:0}
+.di-rot,.tr-rot,.ri-l i,.h-evo-resumo span,.hc-cab,.dna-rot,.tr-plano>summary,.tr-prios p i,.di-passo-rot{text-transform:none; letter-spacing:0}
 .di-rot,.tr-rot,.h-evo-resumo span{font-size:13px}
-.da-cab,.hc-cab{font-size:12px!important}
 .rr-barra i{background:rgba(246,195,189,.4)}
 .rr-geral .rr-barra i{background:rgba(254,202,196,.55)}
 .rr-barra b{box-shadow:none; border:2px solid #0a0507}
@@ -444,7 +433,7 @@
 .dp-v-nome small{font-size:13.5px; color:var(--text3)}
 .dp-v-parte{display:flex; align-items:center; gap:10px}
 .dp-v-parte i{display:block; height:8px; border-radius:4px; background:var(--marca,#a52a4c); opacity:.75}
-.dp-v-parte em{font:600 14px/1 'JetBrains Mono',monospace; font-style:normal; color:var(--text2)}
+.dp-v-parte em{order:-1; flex:none; width:36px; text-align:right; font:600 14px/1 'JetBrains Mono',monospace; font-style:normal; color:var(--text2)}
 .dp-tend{margin-left:6px; padding:1px 7px; border-radius:6px; font-size:12px; border:1px solid var(--linha)}
 .dp-tend.dp-bom{color:#8ff0c4}
 .dp-tend.dp-mau{color:#f3b4b4}
@@ -773,3 +762,11 @@
   .dg-ac .dg-como{min-height:44px; padding:0; line-height:44px}
   .vg-lado{grid-template-columns:minmax(0,1fr)}
 }
+/* A linha de cada erro mostra que abre */
+.dp-vaz .dp-v-cab{position:relative; padding-right:36px}
+.dp-vaz .dp-v-cab::after{content:""; position:absolute; right:10px; top:50%; width:8px; height:8px; margin-top:-7px; border:solid var(--text3); border-width:0 2px 2px 0; transform:rotate(45deg)}
+.dp-vaz .dp-v-cab[aria-expanded="true"]::after{margin-top:-2px; transform:rotate(225deg)}
+@media (max-width:640px){.dp-vaz .dp-v-parte em{text-align:left}}
+.dp-grade .dp-sec>.dp-pz{margin-top:14px}
+.dp-vaz+.dp-irpz{margin-top:22px; background:none}
+.dp-vaz+.dp-irpz .dp-irpz-bt{background:none; border:1px solid rgba(246,195,189,.35); color:#f8f5f6}

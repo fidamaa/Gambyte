@@ -240,6 +240,14 @@
     if (eixoAtivo) { const g = Array.from(svg.querySelectorAll('.rd-eixo-g')).find(x => x.classList.contains('on')); g && g.dispatchEvent(new Event('focus')); }
   }
 
+  // Marcas do eixo em números redondos: o menor passo que cabe em até 5 intervalos
+  function escala(min, max, passos) {
+    const p = passos.find(x => Math.ceil(max / x) - Math.floor(min / x) <= 5) || passos[passos.length - 1];
+    const lo = Math.floor(min / p) * p, hi = Math.max(lo + p, Math.ceil(max / p) * p), marcas = [];
+    for (let v = lo; v <= hi; v += p) marcas.push(v);
+    return { lo, hi, marcas };
+  }
+
   /* ── Evolução ────────────────────────────────────────────── */
   function renderEvolucao(d) {
     const svg = $('dna-evo'); svg.innerHTML = '';
@@ -255,21 +263,18 @@
     const val = p => serie === 'acc' ? p.acc : p.nivel;
     const med = p => serie === 'acc' ? p.accMedia : p.nivelMedia;
     const vs = ev.map(val);
-    let lo = Math.min(...vs), hi = Math.max(...vs);
-    const folga = serie === 'acc' ? 5 : 150;
-    lo = Math.max(serie === 'acc' ? 0 : 100, Math.floor((lo - folga) / folga) * folga);
-    hi = Math.min(serie === 'acc' ? 100 : 3200, Math.ceil((hi + folga) / folga) * folga);
+    const { lo, hi, marcas } = escala(Math.min(...vs), Math.max(...vs), serie === 'acc' ? [5, 10, 20] : [100, 200, 500, 1000]);
     const X = i => pad.l + i / (ev.length - 1) * (W - pad.l - pad.r);
     const Y = v => pad.t + (1 - (v - lo) / (hi - lo || 1)) * (H - pad.t - pad.b);
     const defs = el('defs', {}, svg);
     const g = el('linearGradient', { id: 'ev-grad', x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
     el('stop', { offset: '0', 'stop-color': '#f6c3bd', 'stop-opacity': '.22' }, g);
     el('stop', { offset: '1', 'stop-color': '#f6c3bd', 'stop-opacity': '0' }, g);
-    for (let k = 0; k <= 4; k++) {
-      const v = lo + (hi - lo) * k / 4, y = Y(v);
+    for (const v of marcas) {
+      const y = Y(v);
       el('line', { class: 'ev-grade', x1: pad.l, x2: W - pad.r, y1: y, y2: y }, svg);
       const t = el('text', { class: 'ev-rot', x: pad.l - 8, y: y + 4, 'text-anchor': 'end' }, svg);
-      t.textContent = serie === 'acc' ? Math.round(v) + '%' : Math.round(v);
+      t.textContent = serie === 'acc' ? v + '%' : v;
     }
     const linha = ev.map((p, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(med(p)).toFixed(1)}`).join('');
     el('path', { class: 'ev-area', d: linha + `L${X(ev.length - 1)},${H - pad.b}L${X(0)},${H - pad.b}Z` }, svg);
@@ -310,19 +315,13 @@
     alvo.addEventListener('pointerleave', () => { tip.hidden = true; cursor.setAttribute('visibility', 'hidden'); pts.forEach(c => c.classList.remove('on')); });
   }
 
-  /* ── Erros e aberturas ───────────────────────────────────── */
+  /* ── Erros por partida ───────────────────────────────────── */
   function renderErros(d) {
     const itens = [['Gafes', d.erros.blunder, 'var(--blunder)'], ['Erros', d.erros.mistake, 'var(--mistake)'], ['Golpes que passaram', d.erros.miss, 'var(--miss)'], ['Imprecisões', d.erros.inaccuracy, 'var(--inaccuracy)']];
     const mx = Math.max(4, ...itens.map(i => i[1]));
     // (os números já são por 40 lances seus, o tamanho de uma partida típica)
     $('dna-erros').innerHTML = itens.map(([n, v, c]) => `<div class="db-linha"><span>${n}</span><div class="db-trilho"><div class="db-barra" style="--c:${c}" data-w="${(v / mx * 100).toFixed(1)}"></div></div><span class="db-num">${num(v)}</span></div>`).join('');
     requestAnimationFrame(() => requestAnimationFrame(() => $('dna-erros').querySelectorAll('.db-barra').forEach(b => { b.style.width = b.dataset.w + '%'; })));
-  }
-  function renderAberturas(d) {
-    const box = $('dna-aberturas');
-    if (!d.aberturas.length) { box.innerHTML = '<p class="dna-vazio-txt">As aberturas aparecem quando a partida é reconhecida pelo livro de aberturas.</p>'; return; }
-    box.innerHTML = `<div class="da-linha"><span class="da-nome da-cab" style="text-align:left">Abertura</span><span class="da-cab">Jogos</span><span class="da-cab">Pontos</span><span class="da-cab">Precisão</span></div>` +
-      d.aberturas.slice(0, 5).map(a => `<div class="da-linha"><span class="da-nome" title="${esc(a.nome)}"><i class="da-cor da-cor-${a.cor}" title="${a.cor === 'w' ? 'de brancas' : 'de pretas'}"></i>${esc(a.nome)}</span><span>${a.n}</span><span>${a.pontos == null ? '—' : Math.round(a.pontos * 100) + '%'}</span><span>${a.acc == null ? '—' : Math.round(a.acc) + '%'}</span></div>`).join('');
   }
 
   /* ── Tudo ────────────────────────────────────────────────── */
@@ -352,7 +351,6 @@
     renderRadar(mostrado, comp);
     renderEvolucao(todas);
     renderErros(todas);
-    renderAberturas(todas);
   }
 
   document.querySelectorAll('[data-recorte]').forEach(b => b.addEventListener('click', () => {
@@ -376,6 +374,6 @@
   window.addEventListener('dna:nomes', () => { try { renderIdentidade(PlayerDNA.calcular(PlayerDNA.meusNomes())); } catch (e) { /* sem partidas */ } });
   let t = 0;
   window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(render, 200); });
-  window.DNAPagina = { render, tendencia, NOME_LONGO, PASSO };
+  window.DNAPagina = { render, tendencia, NOME_LONGO, PASSO, escala };
   render();
 })();

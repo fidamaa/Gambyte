@@ -120,13 +120,13 @@
     resumo.innerHTML = `
       <div><span>Ponto de partida</span><b>${comeco.valor}</b><small>${dataDe(comeco)}</small></div>
       <div class="h-evo-seta" aria-hidden="true">→</div>
-      <div><span>Agora</span><b>${agora.valor}</b><small>${dataDe(agora)}</small></div>
+      <div><span>Agora</span><b>${agora.valor}</b><small>${ps.length > JANELA ? `últimas ${JANELA} partidas` : dataDe(agora)}</small></div>
       <div class="h-evo-dif ${dif > 0 ? 'sobe' : dif < 0 ? 'desce' : ''}"><span>Evolução</span><b>${dif > 0 ? '+' : ''}${dif}</b><small>em ${ev.length} partidas</small></div>
       <div><span>Tempo</span><b>${duracao(agora.t - comeco.t)}</b><small>${dataLonga(comeco)} a ${dataLonga(agora)}</small></div>
       <div><span>Melhor momento</span><b>${melhor.valor}</b><small>${dataDe(melhor)}</small></div>`;
-    let lo = Math.min(...pts.map(e => e.valor)), hi = Math.max(...pts.map(e => e.valor));
-    if (hi - lo < 160) { const m = (hi + lo) / 2; lo = m - 80; hi = m + 80; }
-    lo = Math.max(100, Math.floor((lo - 40) / 50) * 50); hi = Math.ceil((hi + 40) / 50) * 50;
+    let menor = Math.min(...pts.map(e => e.valor)), maior = Math.max(...pts.map(e => e.valor));
+    if (maior - menor < 160) { const m = (maior + menor) / 2; menor = m - 80; maior = m + 80; }
+    const { lo, hi, marcas } = DNAPagina.escala(menor, maior + 20, [50, 100, 200, 500]);
     const pos = k => porTempo ? (pts[k].t - t0) / (t1 - t0) : k / (pts.length - 1);
     const X = k => pad.l + pos(k) * (W - pad.l - pad.r);
     // Marcas do tempo embaixo: dias, meses ou anos, conforme o período
@@ -139,10 +139,10 @@
       }
     }
     const Y = v => pad.t + (1 - (v - lo) / (hi - lo || 1)) * (H - pad.t - pad.b);
-    for (let k = 0; k <= 4; k++) {
-      const v = lo + (hi - lo) * k / 4, y = Y(v);
+    for (const v of marcas) {
+      const y = Y(v);
       el('line', { class: 'ev-grade', x1: pad.l, x2: W - pad.r, y1: y, y2: y }, svg);
-      el('text', { class: 'ev-rot', x: pad.l - 8, y: y + 4, 'text-anchor': 'end' }, svg).textContent = Math.round(v);
+      el('text', { class: 'ev-rot', x: pad.l - 8, y: y + 4, 'text-anchor': 'end' }, svg).textContent = v;
     }
     const P = pts.map((e, k) => [X(k), Y(e.valor)]);
     const caminho = curva(P);
@@ -292,9 +292,9 @@
       ['Rating estimado', antes.rating.valor, agora.rating.valor, v => String(v), 1, 25],
       ['Precisão', antes.precisao, agora.precisao, v => pct(v), 1, 1],
       ['Pontos', antes.pontos == null ? null : antes.pontos * 100, agora.pontos == null ? null : agora.pontos * 100, v => v == null ? '—' : Math.round(v) + '%', 1, 5],
-      ['Gafes / 40 lances', antes.erros.blunder, agora.erros.blunder, v => num(v), -1, .15],
-      ['Erros / 40 lances', antes.erros.mistake, agora.erros.mistake, v => num(v), -1, .2],
-      ['Lance único achado', antes.tatica.pct == null ? null : antes.tatica.pct * 100, agora.tatica.pct == null ? null : agora.tatica.pct * 100, v => v == null ? '—' : Math.round(v) + '%', 1, 5],
+      ['Gafes por partida', antes.erros.blunder, agora.erros.blunder, v => num(v), -1, .15],
+      ['Erros por partida', antes.erros.mistake, agora.erros.mistake, v => num(v), -1, .2],
+      ['Achou o único lance bom', antes.tatica.pct == null ? null : antes.tatica.pct * 100, agora.tatica.pct == null ? null : agora.tatica.pct * 100, v => v == null ? '—' : Math.round(v) + '%', 1, 5],
     ];
     box.innerHTML = `<div class="hc-cab"><span></span><span>Antes</span><span>Agora</span></div>` + linhas.map(([n, a, b, f, bom, min]) => {
       const d = a == null || b == null ? null : b - a;
@@ -338,10 +338,10 @@
       l: M.guia ? ['/aprender/' + M.guia, 'Ler o guia'] : M.id ? ['/aberturas#' + M.id, 'Treinar as linhas'] : null });
     if (melhor && melhor.s >= .7 && melhor !== pior) out.push({ t: 'bom', h: `A ${melhor.nome} funciona para você`, d: `${Math.round(melhor.s * 100)}% dos pontos em ${melhor.n} partidas.` });
     // ritmo
-    const rit = new Map();
+    const rit = new Map(), no = r => (/a$/.test(r) ? 'na ' : 'no ') + r;
     ps.forEach(p => { const r = PlayerDNA.ritmoDe(p.ritmo); if (!r || p.eu.acc == null) return; (rit.get(r) || rit.set(r, []).get(r)).push(p.eu.acc); });
     const rs = Array.from(rit, ([r, v]) => ({ r, n: v.length, a: med(v) })).filter(x => x.n >= 3).sort((a, c) => c.a - a.a);
-    if (rs.length >= 2 && rs[0].a - rs[rs.length - 1].a >= 4) out.push({ t: 'info', h: `Mais preciso no ${rs[0].r}`, d: `${num(rs[0].a)}% de precisão no ${rs[0].r} e ${num(rs[rs.length - 1].a)}% no ${rs[rs.length - 1].r}.` });
+    if (rs.length >= 2 && rs[0].a - rs[rs.length - 1].a >= 4) out.push({ t: 'info', h: `Mais precisão ${no(rs[0].r)}`, d: `${num(rs[0].a)}% ${no(rs[0].r)} e ${num(rs[rs.length - 1].a)}% ${no(rs[rs.length - 1].r)}.` });
     // saída do livro
     const saidas = ps.filter(p => p.saida).map(p => Math.floor(p.saida.ply / 2) + 1);
     if (saidas.length >= 3) out.push({ t: 'info', h: `Você sai da teoria por volta do lance ${Math.round(med(saidas))}`, d: 'Média das partidas com os lances guardados. Na aba Aberturas, dá para ver exatamente onde.' });
@@ -367,7 +367,7 @@
     if (filtro === 'd') lista = lista.filter(p => p.pontos === 0);
     if (filtro === 'w' || filtro === 'b') lista = lista.filter(p => p.cor === filtro);
     const pro = ehPro();
-    $('h-lista').innerHTML = lista.length ? lista.map(p => {
+    $('h-lista').innerHTML = lista.length ? '<li class="hl-cab" aria-hidden="true"><span>Data</span><span></span><span>Adversário e abertura</span><span></span><span>Precisão</span><span>Nível</span></li>' + lista.map(p => {
       const d = new Date(p.quando);
       const res = p.pontos === 1 ? ['v', 'V'] : p.pontos === 0 ? ['d', 'D'] : p.pontos === .5 ? ['e', 'E'] : ['s', '–'];
       const ab = aberta === p.id;
@@ -386,7 +386,7 @@
           <div class="hl-fases">${fase('opening', 'Abertura')}${fase('midgame', 'Meio-jogo')}${fase('endgame', 'Final')}<span>Gafes <b>${(p.eu.cont && p.eu.cont.blunder) || 0}</b></span><span>Erros <b>${(p.eu.cont && p.eu.cont.mistake) || 0}</b></span></div>
           ${dif != null ? `<p class="hl-comp">Precisão ${dif >= 0 ? `<em class="melhor">${num(dif)} pontos acima</em>` : `<em class="pior">${num(-dif)} pontos abaixo</em>`} da sua média (${pct(todos.precisao)}).</p>` : ''}
           <div class="hl-acoes">${p.temPgn ? (pro ? `<a class="dna-btn" href="/?abrir=${p.id}">Abrir a análise</a>` : `<a class="dna-btn dna-btn-sec" href="/gambyte-premium">Reabrir a análise é do Pro</a>`) : '<span class="dna-sub">Partida antiga: os lances não foram guardados.</span>'}
-          ${p.inicio ? `<button type="button" class="dna-btn dna-btn-sec" data-ver-abertura="${p.id}">Ver em Suas aberturas</button>` : ''}</div>
+          ${p.inicio ? `<button type="button" class="dna-btn dna-btn-sec" data-ver-abertura="${p.id}">Ver na aba Aberturas</button>` : ''}</div>
         </div>` : ''}
       </li>`;
     }).join('') : '<li class="hp-vazio"><span>Nenhuma partida com esse filtro.</span></li>';
@@ -445,10 +445,9 @@
   function aberturasDe(ps) {
     const m = new Map();
     ps.filter(p => p.cor === exCor && p.minha).forEach(p => {
-      const a = m.get(p.minha) || { nome: p.minha, eco: p.eco, n: 0, pts: 0, nPts: 0, acc: [], comLances: 0, contra: new Map() };
+      const a = m.get(p.minha) || { nome: p.minha, eco: p.eco, n: 0, pts: 0, nPts: 0, comLances: 0, contra: new Map() };
       if (p.deles) a.contra.set(p.deles, (a.contra.get(p.deles) || 0) + 1);
       a.n++; if (p.pontos != null) { a.pts += p.pontos; a.nPts++; }
-      if (p.eu.fases && p.eu.fases.opening != null) a.acc.push(p.eu.fases.opening);
       if (p.inicio) a.comLances++;
       if (!a.eco && p.eco) a.eco = p.eco;
       m.set(p.minha, a);
@@ -470,16 +469,16 @@
   }
 
   function renderListaAberturas() {
-    const abs = aberturasDe(partidas());
+    const ps = partidas(), abs = aberturasDe(ps), V = DNAVisao.aberturas(ps);
+    const selo = n => [['pior', 'a que mais custa'], ['melhor', 'a melhor']].filter(([k]) => V[k] && V[k].cor === exCor && V[k].nome === n).map(([k, t]) => ` <em class="ex-ab-${k}">${t}</em>`).join('');
     if (!exSel || !abs.some(a => a.nome === exSel)) { exSel = abs[0] ? abs[0].nome : null; exCaminho = null; }
     const mx = Math.max(1, ...abs.map(a => a.n));
     $('ex-aberturas').innerHTML = abs.length ? abs.map(a => {
       const p = a.nPts ? Math.round(100 * a.pts / a.nPts) : null;
-      const acc = a.acc.length ? Math.round(a.acc.reduce((s, x) => s + x, 0) / a.acc.length) : null;
       return `<li><button type="button" class="ex-ab${a.nome === exSel ? ' on' : ''}" data-ab="${esc(a.nome)}">
-        <span class="ex-ab-nome">${esc(a.nome)}</span>
+        <span class="ex-ab-nome">${esc(a.nome)}${selo(a.nome)}</span>
         <span class="ex-ab-freq"><i style="width:${(100 * a.n / mx).toFixed(0)}%"></i></span>
-        <span class="ex-ab-num">${a.n} ${a.n === 1 ? 'jogo' : 'jogos'} · ${p == null ? '—' : p + '% pts'}${acc == null ? '' : ' · ' + acc + '%'}</span>
+        <span class="ex-ab-num">${a.n} ${a.n === 1 ? 'jogo' : 'jogos'} · ${p == null ? '—' : p + '% dos pontos'}</span>
         ${contraTxt(a)}
       </button></li>`;
     }).join('') : `<li class="dna-sub">Nenhuma partida de ${exCor === 'w' ? 'brancas' : 'pretas'} com a abertura reconhecida.</li>`;
@@ -498,14 +497,18 @@
     $('ex-nome').textContent = exSel || 'Nenhuma abertura';
     const qtd = `${ps.length} ${ps.length === 1 ? 'partida sua' : 'partidas suas'}`;
     const ecos = [...new Set(ps.map(p => p.eco).filter(Boolean))];
-    $('ex-eco').textContent = ecos.length === 1 ? `${ecos[0]} · ${qtd}` : qtd;
-    // Linha principal: a do livro com esse nome (as aberturas de brancas
-    // pelos seus lances não têm uma; o tabuleiro começa do início).
+    const accs = ps.map(p => p.eu.fases && p.eu.fases.opening).filter(x => x != null);
+    const prec = accs.length ? ` · precisão na abertura ${Math.round(accs.reduce((s, x) => s + x, 0) / accs.length)}%` : '';
+    $('ex-eco').textContent = (ecos.length === 1 ? `${ecos[0]} · ${qtd}` : qtd) + prec;
+    const M = exSel ? DNAVisao.materialAb({ cor: exCor, nome: exSel }) : {};
+    $('ex-acoes').innerHTML = (M.id ? `<a class="dna-btn" href="/aberturas#${M.id}">Treinar as linhas</a>` : '') + (M.guia ? `<a class="dna-btn dna-btn-sec" href="/aprender/${M.guia}">Ler o guia</a>` : '');
+    // Linha principal: a do livro com esse nome (as aberturas de brancas pelos
+    // seus lances não têm uma; o tabuleiro começa no caminho que a pessoa mais joga).
     const principal = linhaPrincipal(exSel);
     const comLances = ps.filter(p => p.inicio);
     if (exCaminho == null) {
       const ok = principal.length && comLances.some(p => principal.every((m, i) => p.inicio[i] === m));
-      exCaminho = ok ? principal.slice() : [];
+      exCaminho = ok ? principal.slice() : DNAVisao.caminhoAb(ps).sans;
     }
     const st = desenharTabuleiro(exCaminho);
 

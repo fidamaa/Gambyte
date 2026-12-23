@@ -8,7 +8,6 @@
     ['#dna-estilo', 'Seu estilo'], ['[aria-labelledby="dna-erros-tit"]', 'Erros por partida'],
     ['.h-rating-bloco', 'Sua evolução no rating', 1], ['[aria-labelledby="h-comp-tit"]', 'Comparar períodos'],
     ['.h-lista-bloco', 'Partidas analisadas'], ['[aria-labelledby="h-pad-tit"]', 'Padrões que se repetem'],
-    ['[aria-labelledby="dna-ab-tit"]', 'Suas aberturas', 1],
   ];
   const mq = matchMedia('(max-width: 760px)');
   const abrir = (cx, sim) => { cx.classList.toggle('aberta', sim); cx.firstChild.setAttribute('aria-expanded', sim); };

@@ -44,18 +44,20 @@ const DNAVisao = (() => {
     const G = GuiasDicas, guia = g || (id && G.ab[id]) || '', sl = guia.split('#')[0];
     return { id: id || '', guia, titulo: sl ? G.planos[sl].t : '', planos: (sl && G.planos[sl][a.cor]) || [], aula: sl && G.aulas.includes(sl) ? sl : '' };
   }
-  // A posição a que ela mais chega com a abertura (o lance mais jogado, até o 4º)
-  function posicaoAb(a) {
-    let l = a.l.filter(p => p.inicio), st = PGNParser.fenToBoard(PGNParser.INITIAL_FEN);
+  // O começo mais jogado nessas partidas (o lance mais comum, até o 4º de cada lado)
+  function caminhoAb(ps) {
+    let l = ps.filter(p => p.inicio), st = PGNParser.fenToBoard(PGNParser.INITIAL_FEN);
+    const sans = [];
     for (let i = 0; i < 8; i++) {
       const c = {}; l.forEach(p => { const s = p.inicio[i]; if (s) c[s] = (c[s] || 0) + 1; });
       const [s, n] = Object.entries(c).sort((x, y) => y[1] - x[1])[0] || [];
-      if (!s || n < Math.max(2, a.n / 3)) break;
+      if (!s || n < Math.max(Math.min(2, ps.length), ps.length / 3)) break;
       const prox = PGNParser.applyMove(st, s); if (!prox) break;
-      st = prox; l = l.filter(p => p.inicio[i] === s);
+      sans.push(s); st = prox; l = l.filter(p => p.inicio[i] === s);
     }
-    return PGNParser.boardToFen(st);
+    return { sans, fen: PGNParser.boardToFen(st) };
   }
+  const posicaoAb = a => caminhoAb(a.l).fen;
 
   /* ── Os diagnósticos ── */
   // Uma frase por tipo de erro, com o fato primeiro (vale para todos os subtipos)
@@ -242,5 +244,5 @@ const DNAVisao = (() => {
     else if (i) DNAHub.ir(i.dataset.ir, i.dataset.alvo);
     else if (e.target.closest('[data-ver-ab]')) { const a = dados().A.pior; DNAHub.verAbertura(a.cor, a.nome); }
   });
-  return { render, corrigirAbertura, aberturas, materialAb, artigo };
+  return { render, corrigirAbertura, aberturas, materialAb, caminhoAb, artigo };
 })();

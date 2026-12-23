@@ -335,3 +335,20 @@ html.nav-recolhida .dna-hub{top:10px}
 .ri-melhorar a{display:inline-flex; align-items:center; min-height:38px; padding:0 14px; border:1px solid rgba(246,195,189,.45); border-radius:10px; color:#fecac4; font:500 14px 'Outfit',sans-serif; text-decoration:none}
 .ri-melhorar a:first-child{background:rgba(246,195,189,.12); border-color:#f6c3bd}
 .ri-melhorar a:hover{border-color:#f6c3bd; color:#f1ecee}
+/* Aberturas: selo da melhor e da que mais custa, e o que fazer com a escolhida */
+.ex-ab-nome em{margin-left:6px; font:500 12px 'Outfit',sans-serif; white-space:nowrap}
+.ex-ab-pior{color:#f0a48d}.ex-ab-melhor{color:#8ff0c4}
+.ex-acoes{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 16px}
+.ex-acoes:empty{display:none}
+/* Partidas analisadas: o nome das colunas */
+.hl-cab{position:sticky; top:0; z-index:1; display:grid; grid-template-columns:74px 12px minmax(0,1fr) 30px 64px 52px; gap:12px; padding:6px; background:#0f080b; font-size:12px; color:var(--text3)}
+.hl-cab span:nth-last-child(-n+2){text-align:right}
+@media (max-width:760px){.hl-cab{display:none}}
+/* Seu estilo: quatro traços em duas colunas */
+.st-grupo .di-tracos{grid-template-columns:1fr 1fr}
+/* No computador o gráfico ocupa a altura do cartão ao lado */
+@media (min-width:1001px){
+  .st-grade>.dna-evo-bloco{display:flex; flex-direction:column}
+  .st-grade>.dna-evo-bloco .dna-evo-wrap{flex:1; min-height:220px}
+  .st-grade>.dna-evo-bloco .dna-evo{position:absolute; inset:0; height:100%}
+}
