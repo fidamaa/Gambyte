@@ -7,7 +7,7 @@
   const $ = id => document.getElementById(id);
   const NOME = { chesscom: 'Chess.com', lichess: 'Lichess' };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  let sincronizou = false, t = 0, vinculado = false, exemplo = false;
+  let sincronizou = false, t = 0, vinculado = false, exemplo = false, fase = '';
   // Sem conta vinculada, o DNA de exemplo aparece direto (sem clique), até a pessoa sair dele.
   const K_SAIU = 'gambyte_dna_saiu_exemplo';
   let saiuDoExemplo = false;
@@ -21,9 +21,10 @@
       // DNA ainda vazio com conta vinculada: explica que está montando
       if (vinculado && !PlayerDNA.ler().length) {
         const v = $('dna-vazio');
-        v.querySelector('h2').textContent = 'Montando o seu DNA';
-        v.querySelector('p').textContent = 'As suas partidas mais recentes estão sendo analisadas pelo motor, uma por uma. O retrato aparece aqui a partir da primeira e fica mais firme a cada partida.';
-        const ac = v.querySelector('.dna-vazio-acoes'); if (ac) ac.hidden = true;
+        const emDia = fase === 'em-dia';   // já procurou e não achou nada
+        v.querySelector('h2').textContent = emDia ? 'Ainda não há partidas suas aqui' : 'Montando o seu DNA';
+        v.querySelector('p').textContent = emDia ? 'Não achamos partidas recentes nas suas contas. Jogue uma por lá e volte aqui: ela entra sozinha.' : 'As suas partidas mais recentes estão sendo analisadas, uma por uma. O seu nível aparece já na primeira; com 5, o seu pior problema e o treino para ele.';
+        const ac = v.querySelector('.dna-vazio-acoes'); if (ac) ac.hidden = !emDia;
       }
     };
     // a primeira vez é na hora: a página aparece já pronta
@@ -105,6 +106,7 @@
   DNASync.onChange(st => {
     const box = $('dc-status');
     if (!box) return;
+    fase = st.fase;
     const fila = DNASync.fila().length, n = PlayerDNA.ler().length;
     let html = '';
     if (st.fase === 'buscando') html = '<span class="carregador" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><i></i></span>Procurando partidas novas nas suas contas…';

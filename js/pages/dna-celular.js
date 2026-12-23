@@ -1,13 +1,11 @@
 /* DNA no celular: cada bloco vira uma caixa que abre ao toque, com o principal
-   de cada aba já aberto. O CSS está em css/dna-hub.css (.cx). No computador só
+   da seção já aberto. O CSS está em css/dna-hub.css (.cx). No computador só
    o aviso do DNA de exemplo recolhe. Roda antes dos outros scripts do DNA, com a página ainda oculta. */
 (function () {
   const CAIXAS = [
     ['#dna-exemplo>div:first-child', 'Este é um DNA de exemplo'],
-    ['.dna-evo-bloco', 'Evolução', 1], ['.dna-rating-bloco', 'Nível por ritmo'], ['.dna-radar-box', 'Suas notas, de 0 a 100'],
-    ['#dna-estilo', 'Seu estilo'], ['[aria-labelledby="dna-erros-tit"]', 'Erros por partida'],
-    ['.h-rating-bloco', 'Sua evolução no rating', 1], ['[aria-labelledby="h-comp-tit"]', 'Comparar períodos'],
-    ['.h-lista-bloco', 'Partidas analisadas'], ['[aria-labelledby="h-pad-tit"]', 'Padrões que se repetem'],
+    ['.dna-evo-bloco', 'Sua evolução', 1], ['.dna-rating-bloco', 'Seu nível'], ['.dna-radar-box', 'Suas notas, de 0 a 100'],
+    ['[aria-labelledby="h-comp-tit"]', 'Comparar períodos'], ['#dna-estilo', 'Seu estilo'], ['.dna-erros-bloco', 'Erros por partida'],
   ];
   const mq = matchMedia('(max-width: 760px)');
   const abrir = (cx, sim) => { cx.classList.toggle('aberta', sim); cx.firstChild.setAttribute('aria-expanded', sim); };

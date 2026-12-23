@@ -1,8 +1,7 @@
-/* Página /dna: as abas e, nelas, o histórico e as aberturas.
-   Tudo sai dos mesmos resumos do DNA geral (PlayerDNA, só neste aparelho):
-   o histórico alimenta o DNA e nada é guardado duas vezes.
+/* Página /dna: as seções que abrem e fecham e, nelas, a evolução, a lista de partidas e as aberturas.
+   Tudo sai dos mesmos resumos do DNA (PlayerDNA) e nada é guardado duas vezes.
    Depende de: player-dna.js, pgn-parser.js; eco-data.js e
-   opening-detector.js são carregados só quando a aba Aberturas abre. */
+   opening-detector.js são carregados só quando a seção Aberturas abre. */
 (function () {
   const $ = id => document.getElementById(id);
   const NS = 'http://www.w3.org/2000/svg';
@@ -12,75 +11,83 @@
   function el(tag, attrs, pai) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (pai) pai.appendChild(e); return e; }
   const partidas = () => PlayerDNA.partidasDe(PlayerDNA.meusNomes());
 
-  /* ── Abas: Visão geral (o essencial), Erros (diagnóstico e plano), Aberturas, Estatísticas, Histórico ──
-     Cada aba tem endereço (/dna, #plano, #historico...) e o voltar do
-     navegador troca de aba. Endereços antigos continuam valendo:
-     #dna-plano e
-     #dna-puzzles (o rating de puzzles, que agora fica em /puzzles) abrem Erros. */
-  const abas = Array.from(document.querySelectorAll('[data-hub]'));
-  const ABAS = ['visao', 'erros', 'aberturas', 'estatisticas', 'historico'];
-  const ALIAS = { dna: 'visao', plano: 'erros', 'dna-plano': 'erros', 'dna-puzzles': 'erros' };
-  function rolarPara(id) {
-    requestAnimationFrame(() => { const e = $(id); if (e) e.scrollIntoView({ behavior: reduzir ? 'auto' : 'smooth', block: 'start' }); });
-  }
-  function mostrar(pedido, empurrar, semRolar) {
-    let qual = ALIAS[pedido] || pedido;
-    if (!ABAS.includes(qual)) qual = 'visao';
-    const mudou = document.body.dataset.hub !== qual;
+  /* ── Seções que abrem e fecham: uma por vez (<details name>) ──
+     Cada uma tem endereço (#erros, #aberturas, #evolucao, #metodo), então o F5
+     e a volta de um guia acham a mesma seção aberta. Os endereços das abas de
+     antes continuam valendo. Só a seção aberta é desenhada. */
+  const secoes = Array.from(document.querySelectorAll('.dna-sec'));
+  const ALIAS = { plano: 'erros', 'dna-plano': 'erros', 'dna-puzzles': 'erros', estatisticas: 'evolucao', historico: 'evolucao', partidas: 'evolucao', dna: '', visao: '' };
+  const PARTE = { historico: '#sec-partidas', partidas: '#sec-partidas' };   // endereço de uma parte da seção
+  const raiz = document.documentElement;
+  const conhece = h => h in ALIAS || secoes.some(s => s.dataset.sec === h);
+  const secao = q => secoes.find(s => s.dataset.sec === q);
+  function mostrar(pedido) {
+    const qual = pedido in ALIAS ? ALIAS[pedido] : secao(pedido) ? pedido : '';
     document.body.dataset.hub = qual;
-    abas.forEach(b => { const on = b.dataset.hub === qual; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; });
-    // no celular a barra rola de lado: deixa a aba escolhida à vista
-    const barra = document.querySelector('.dna-hub'), ativa = abas.find(b => b.dataset.hub === qual);
-    if (barra && ativa && barra.scrollWidth > barra.clientWidth) barra.scrollLeft = ativa.offsetLeft - (barra.clientWidth - ativa.offsetWidth) / 2;
-    const vazio = !partidas().length;
-    document.querySelectorAll('[data-hub-sec]').forEach(s => { s.hidden = vazio || s.dataset.hubSec !== qual; });
-    if (empurrar && mudou) { try { history.pushState(null, '', qual === 'visao' ? location.pathname : '#' + qual); } catch (e) { /* ok */ } }
-    // os gráficos medem a largura: desenham de novo quando a aba aparece
+    secoes.forEach(s => { s.open = s.dataset.sec === qual; });
+    // os gráficos medem a largura: desenham com a seção já aberta
     if (window.DNAPagina) DNAPagina.render();
-    if (vazio) return;
-    if (qual === 'historico') renderHistorico();
+    if (!partidas().length) return;
+    if (qual === 'evolucao') { renderNivel(); renderLista(partidas()); }
     if (qual === 'aberturas') abrirExplorador();
-    if (semRolar) return;
-    else if (empurrar && mudou) {
-      // trocou de aba lá embaixo: volta para o começo da aba
-      const hub = document.querySelector('.dna-hub');
-      if (hub && hub.getBoundingClientRect().top < 0) rolarPara('dna-corpo');
-    }
   }
-  // Leva da Visão geral ao ponto certo de outra aba (no celular, abre a caixa dele)
+  const url = q => location.pathname + location.search + (q ? '#' + q : '');
+  const estado = (novo, q) => { try { history.replaceState(Object.assign({}, history.state, novo), '', q == null ? location.href : url(q)); } catch (e) { /* ok */ } };
+  // O que foi tocado fica no mesmo lugar da tela, e com o foco, enquanto a página muda em volta
+  function noLugar(achar, mudar) {
+    const antes = achar(), y = antes.getBoundingClientRect().top, foco = document.activeElement === antes;
+    raiz.classList.add('dna-parado');   // sem a âncora do navegador, que contaria duas vezes
+    mudar();
+    const e = achar();
+    if (e) {
+      if (foco) e.focus({ preventScroll: true });
+      // o título da seção aberta pode estar preso no alto: vale o lugar da seção
+      const s = e.matches('summary') && e.parentElement;
+      scrollBy({ top: (s ? s.getBoundingClientRect().top + s.clientTop : e.getBoundingClientRect().top) - y, behavior: 'instant' });
+    }
+    requestAnimationFrame(() => requestAnimationFrame(() => raiz.classList.remove('dna-parado')));
+  }
+  function rolarAte(e) { if (e) e.scrollIntoView({ behavior: 'instant', block: 'start' }); }
+  // Leva a um ponto de uma seção (no celular, abre a caixa dele); o voltar desfaz
   function ir(qual, alvo) {
-    mostrar(qual, true, true);
-    const e = alvo && document.querySelector(alvo);
-    if (!e) { scrollTo(0, 0); return; }
+    estado({ y: scrollY });
+    if (document.body.dataset.hub !== qual) { try { history.pushState({}, '', url(qual)); } catch (e) { /* ok */ } }
+    mostrar(qual);
+    const e = (alvo && document.querySelector(alvo)) || secao(qual);
     const cx = e.closest('.cx:not(.aberta)');
     if (cx) cx.firstChild.click();
-    requestAnimationFrame(() => (e.closest('.cx') || e).scrollIntoView({ block: 'start' }));
+    rolarAte(e.closest('.cx') || e);
+    const foco = e.closest('button') || secao(qual).firstElementChild;
+    foco.focus({ preventScroll: true });
   }
-  function verAbertura(cor, nome) {
-    exCor = cor; exSel = nome; exCaminho = null;
+  function verAbertura(cor, nome, caminho) {
+    exCor = cor; exSel = nome; exCaminho = caminho || null;
     document.querySelectorAll('[data-ex-cor]').forEach(x => x.setAttribute('aria-pressed', x.dataset.exCor === cor ? 'true' : 'false'));
     ir('aberturas', '.ex-palco');
   }
-  window.DNAHub = { mostrar, ir, verAbertura };
-  abas.forEach((b, i) => {
-    b.addEventListener('click', () => mostrar(b.dataset.hub, true));
-    b.addEventListener('keydown', e => {
-      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-      if (!d) return;
-      e.preventDefault(); const p = abas[(i + d + abas.length) % abas.length]; p.focus(); mostrar(p.dataset.hub, true);
+  secoes.forEach(s => {
+    const tit = s.firstElementChild;
+    tit.addEventListener('click', e => {
+      e.preventDefault();
+      const qual = s.open ? '' : s.dataset.sec;
+      s.classList.add('tocada');   // só anima quando a pessoa abre
+      noLugar(() => tit, () => mostrar(qual));
+      estado({}, qual);
     });
+    s.addEventListener('animationend', e => { if (e.target === s.lastElementChild) s.classList.remove('tocada'); });
+    // aberta pelo próprio navegador (a busca na página abre a seção que tem a palavra)
+    s.addEventListener('toggle', () => { if (s.open && document.body.dataset.hub !== s.dataset.sec) { mostrar(s.dataset.sec); estado({}, s.dataset.sec); } });
   });
-  window.addEventListener('dna:nomes', () => mostrar(document.body.dataset.hub || 'visao'));
+  document.addEventListener('click', e => { if (e.target.closest('a[href="#metodo"]')) { e.preventDefault(); ir('metodo'); } });
 
-  /* ══ HISTÓRICO ═══════════════════════════════════════════════ */
-  let tamComp = 10, compEscolhido = false, filtro = 'todas', aberta = null;
+  /* ══ EVOLUÇÃO E PARTIDAS ═════════════════════════════════════ */
+  const LOTE = 10;   // partidas na lista antes do "Mostrar mais"
+  let tamComp = 10, compEscolhido = false, filtro = 'todas', aberta = null, quantas = LOTE;
 
-  function renderHistorico() {
+  function renderNivel() {
     const ps = partidas();
     renderRating(ps);
     renderComparacao(ps);
-    renderPadroes(ps);
-    renderLista(ps);
   }
 
   // Evolução do rating: em cada ponto, o rating estimado com as 10 partidas
@@ -113,17 +120,11 @@
     // Pontos do desenho: partidas juntadas em grupos e média leve, para a linha
     // mostrar a tendência sem degraus. Início e Agora ficam com o valor real.
     const pts = suavizar(ev, porTempo);
-    const melhor = pts.reduce((m, e) => e.valor > m.valor ? e : m, pts[0]);
+    const melhor = pts.reduce((m, e) => e.valor > m.valor ? e : m, pts[0]), nMelhor = Math.round(melhor.valor / 25) * 25;   // de 25 em 25, como todo nível
     const dif = agora.valor - comeco.valor;
-    const dataDe = e => { const d = new Date(e.t); return !e.t || isNaN(d) ? '' : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' }); };
-    const dataLonga = e => { const d = new Date(e.t); return !e.t || isNaN(d) ? '?' : d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/ de /g, ' ').replace('.', ''); };
-    resumo.innerHTML = `
-      <div><span>Ponto de partida</span><b>${comeco.valor}</b><small>${dataDe(comeco)}</small></div>
-      <div class="h-evo-seta" aria-hidden="true">→</div>
-      <div><span>Agora</span><b>${agora.valor}</b><small>${ps.length > JANELA ? `últimas ${JANELA} partidas` : dataDe(agora)}</small></div>
-      <div class="h-evo-dif ${dif > 0 ? 'sobe' : dif < 0 ? 'desce' : ''}"><span>Evolução</span><b>${dif > 0 ? '+' : ''}${dif}</b><small>em ${ev.length} partidas</small></div>
-      <div><span>Tempo</span><b>${duracao(agora.t - comeco.t)}</b><small>${dataLonga(comeco)} a ${dataLonga(agora)}</small></div>
-      <div><span>Melhor momento</span><b>${melhor.valor}</b><small>${dataDe(melhor)}</small></div>`;
+    const mes = e => { const d = new Date(e.t); return !e.t || isNaN(d) ? '' : d.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }); };
+    const tempo = duracao(agora.t - comeco.t);
+    resumo.innerHTML = `Nas ${ps.length > JANELA ? `suas últimas ${JANELA} partidas` : 'suas partidas até agora'}${nomeR ? ' de ' + nomeR.toLowerCase() : ''}, você jogou no nível <b>${agora.valor}</b>: ${Math.abs(dif) < 25 ? 'o mesmo do começo' : `<b class="${dif > 0 ? 'sobe' : 'desce'}">${Math.abs(dif)} ${dif > 0 ? 'acima' : 'abaixo'}</b> do começo`}${tempo === 'hoje' ? '' : `, há ${tempo}`}.${melhor.valor > agora.valor + 25 && mes(melhor) ? ` O melhor momento foi em ${mes(melhor)}: ${nMelhor}.` : ''}`;
     let menor = Math.min(...pts.map(e => e.valor)), maior = Math.max(...pts.map(e => e.valor));
     if (maior - menor < 160) { const m = (maior + menor) / 2; menor = m - 80; maior = m + 80; }
     const { lo, hi, marcas } = DNAPagina.escala(menor, maior + 20, [50, 100, 200, 500]);
@@ -167,7 +168,7 @@
     };
     const kMelhor = pts.indexOf(melhor);
     marca(0, `Início ${comeco.valor}`, 'ini');
-    if (kMelhor !== 0 && kMelhor !== pts.length - 1 && melhor.valor > agora.valor) marca(kMelhor, `Melhor ${melhor.valor}`, 'top');
+    if (kMelhor !== 0 && kMelhor !== pts.length - 1 && melhor.valor > agora.valor) marca(kMelhor, `Melhor ${nMelhor}`, 'top');
     marca(pts.length - 1, `Agora ${agora.valor}`, 'fim');
     const cursor = el('line', { class: 'ev-cursor', y1: pad.t, y2: H - pad.b, visibility: 'hidden' }, svg);
     const pt = el('circle', { class: 'ev-pt on', r: 5, visibility: 'hidden' }, svg);
@@ -182,7 +183,7 @@
       const desde = g.valor - comeco.valor;
       const quem = g.n > 1 ? `${g.n} partidas${nomeR ? ' de ' + nomeR : ''}` : `Partida ${g.i + 1}${nomeR ? ' de ' + nomeR : ''}`;
       const res = g.n > 1 ? '' : ` · contra ${esc(p.adv.nome)} · ${p.pontos === 1 ? 'vitória' : p.pontos === 0 ? 'derrota' : p.pontos === .5 ? 'empate' : 'sem resultado'}`;
-      tip.innerHTML = `${quem} · ${isNaN(d) ? '' : d.toLocaleDateString('pt-BR')}<br>Rating estimado <b>${g.valor}</b><br>${desde ? `${desde > 0 ? '+' : ''}${desde} desde o início` : 'igual ao início'}${res}`;
+      tip.innerHTML = `${quem} · ${isNaN(d) ? '' : d.toLocaleDateString('pt-BR')}<br>Nível estimado <b>${g.valor}</b><br>${desde ? `${desde > 0 ? '+' : ''}${desde} desde o início` : 'igual ao início'}${res}`;
       tip.style.left = (P[k][0] / W * r.width) + 'px'; tip.style.top = (P[k][1] / H * r.height) + 'px'; tip.hidden = false;
     };
     alvo.addEventListener('pointermove', mover); alvo.addEventListener('pointerdown', mover);
@@ -289,7 +290,7 @@
     const sub = arr => { const ids = new Set(arr.map(p => p.id)); return PlayerDNA.calcular(nomes, todos.filter(x => ids.has(x.id))); };
     const agora = sub(ps.slice(-tamComp)), antes = sub(ps.slice(-tamComp * 2, -tamComp));
     const linhas = [
-      ['Rating estimado', antes.rating.valor, agora.rating.valor, v => String(v), 1, 25],
+      ['Nível', antes.rating.valor, agora.rating.valor, v => String(v), 1, 25],
       ['Precisão', antes.precisao, agora.precisao, v => pct(v), 1, 1],
       ['Pontos', antes.pontos == null ? null : antes.pontos * 100, agora.pontos == null ? null : agora.pontos * 100, v => v == null ? '—' : Math.round(v) + '%', 1, 5],
       ['Gafes por partida', antes.erros.blunder, agora.erros.blunder, v => num(v), -1, .15],
@@ -302,53 +303,6 @@
       const seta = cls === 'igual' ? '=' : d > 0 ? '▲' : '▼';
       return `<div class="hc-linha ${cls}"><span>${n}</span><span>${f(a)}</span><span><b>${f(b)}</b><i aria-label="${cls}">${seta}</i></span></div>`;
     }).join('');
-  }
-
-  // Padrões que só aparecem somando partidas
-  function renderPadroes(ps) {
-    const out = [];
-    const soma = (lista, f) => lista.reduce((s, p) => s + (f(p) || 0), 0);
-    const med = lista => lista.length ? lista.reduce((s, x) => s + x, 0) / lista.length : null;
-    // por cor
-    const w = ps.filter(p => p.cor === 'w' && p.pontos != null), b = ps.filter(p => p.cor === 'b' && p.pontos != null);
-    if (w.length >= 3 && b.length >= 3) {
-      const pw = med(w.map(p => p.pontos)) * 100, pb = med(b.map(p => p.pontos)) * 100;
-      if (Math.abs(pw - pb) >= 15) out.push({ t: pw > pb ? 'bom' : 'atencao', h: `Você rende mais de ${pw > pb ? 'brancas' : 'pretas'}`, d: `${Math.round(Math.max(pw, pb))}% dos pontos, contra ${Math.round(Math.min(pw, pb))}% de ${pw > pb ? 'pretas' : 'brancas'} (${w.length} e ${b.length} partidas).` });
-    }
-    // fase mais fraca
-    const fase = k => { const v = ps.map(p => p.eu.fases && p.eu.fases[k]).filter(x => x != null); return v.length >= 3 ? med(v) : null; };
-    const fs = [['abertura', fase('opening')], ['meio-jogo', fase('midgame')], ['final', fase('endgame')]].filter(x => x[1] != null).sort((a, c) => a[1] - c[1]);
-    const ART = { abertura: ['A abertura', 'na abertura'], 'meio-jogo': ['O meio-jogo', 'no meio-jogo'], final: ['O final', 'no final'] };
-    if (fs.length >= 2 && fs[fs.length - 1][1] - fs[0][1] >= 4) out.push({ t: 'atencao', h: `${ART[fs[0][0]][0]} é a fase mais fraca`, d: `${num(fs[0][1])}% de precisão, contra ${num(fs[fs.length - 1][1])}% ${ART[fs[fs.length - 1][0]][1]}.` });
-    // erros graves com vantagem e no fim
-    const graves = soma(ps, p => p.eu.pad && p.eu.pad.graves);
-    if (graves >= 4) {
-      const vant = soma(ps, p => p.eu.pad && p.eu.pad.vant), fim = soma(ps, p => p.eu.pad && p.eu.pad.fim);
-      if (vant / graves >= .4) out.push({ t: 'atencao', h: 'Erros graves quando já estava melhor', d: `${Math.round(100 * vant / graves)}% dos seus ${graves} erros graves vieram com a posição a seu favor. Na frente, troque peças (não peões) e ache a ameaça dele antes de cada lance.`, l: ['/puzzles?tema=final', '5 puzzles de finais'] });
-      if (fim / graves >= .5) out.push({ t: 'atencao', h: 'Os erros se concentram no fim', d: `${Math.round(100 * fim / graves)}% dos erros graves aconteceram no último terço das partidas, o que costuma indicar pressão do relógio.` });
-    }
-    // aberturas
-    const ab = new Map();
-    ps.forEach(p => { if (!p.minha || p.pontos == null) return; const a = ab.get(p.minha) || { n: 0, s: 0, w: 0 }; a.n++; a.s += p.pontos; a.w += p.cor === 'w'; ab.set(p.minha, a); });
-    const abs = Array.from(ab, ([nome, a]) => ({ nome, n: a.n, s: a.s / a.n, cor: a.w * 2 >= a.n ? 'w' : 'b' })).filter(a => a.n >= 3);
-    const pior = abs.slice().sort((a, c) => a.s - c.s)[0], melhor = abs.slice().sort((a, c) => c.s - a.s)[0];
-    // o guia da abertura, do lado em que a pessoa a joga; sem guia, o treino das linhas
-    const M = pior && DNAVisao.materialAb(pior);
-    if (pior && pior.s <= .35) out.push({ t: 'atencao', h: `Dificuldade n${DNAVisao.artigo(pior.nome)} ${pior.nome}`, d: `${Math.round(pior.s * 100)}% dos pontos em ${pior.n} partidas. Veja onde você sai da teoria na aba Aberturas.`,
-      l: M.guia ? ['/aprender/' + M.guia, 'Ler o guia'] : M.id ? ['/aberturas#' + M.id, 'Treinar as linhas'] : null });
-    if (melhor && melhor.s >= .7 && melhor !== pior) out.push({ t: 'bom', h: `A ${melhor.nome} funciona para você`, d: `${Math.round(melhor.s * 100)}% dos pontos em ${melhor.n} partidas.` });
-    // ritmo
-    const rit = new Map(), no = r => (/a$/.test(r) ? 'na ' : 'no ') + r;
-    ps.forEach(p => { const r = PlayerDNA.ritmoDe(p.ritmo); if (!r || p.eu.acc == null) return; (rit.get(r) || rit.set(r, []).get(r)).push(p.eu.acc); });
-    const rs = Array.from(rit, ([r, v]) => ({ r, n: v.length, a: med(v) })).filter(x => x.n >= 3).sort((a, c) => c.a - a.a);
-    if (rs.length >= 2 && rs[0].a - rs[rs.length - 1].a >= 4) out.push({ t: 'info', h: `Mais precisão ${no(rs[0].r)}`, d: `${num(rs[0].a)}% ${no(rs[0].r)} e ${num(rs[rs.length - 1].a)}% ${no(rs[rs.length - 1].r)}.` });
-    // saída do livro
-    const saidas = ps.filter(p => p.saida).map(p => Math.floor(p.saida.ply / 2) + 1);
-    if (saidas.length >= 3) out.push({ t: 'info', h: `Você sai da teoria por volta do lance ${Math.round(med(saidas))}`, d: 'Média das partidas com os lances guardados. Na aba Aberturas, dá para ver exatamente onde.' });
-
-    $('h-padroes').innerHTML = out.length
-      ? out.map(p => `<li class="hp-${p.t}"><b>${esc(p.h)}</b><span>${esc(p.d)}${p.l ? ` <a href="${p.l[0]}">${esc(p.l[1])}</a>` : ''}</span></li>`).join('')
-      : '<li class="hp-vazio"><span>Ainda não há padrões claros. Eles aparecem com mais partidas analisadas.</span></li>';
   }
 
   function ehPro() {
@@ -367,7 +321,7 @@
     if (filtro === 'd') lista = lista.filter(p => p.pontos === 0);
     if (filtro === 'w' || filtro === 'b') lista = lista.filter(p => p.cor === filtro);
     const pro = ehPro();
-    $('h-lista').innerHTML = lista.length ? '<li class="hl-cab" aria-hidden="true"><span>Data</span><span></span><span>Adversário e abertura</span><span></span><span>Precisão</span><span>Nível</span></li>' + lista.map(p => {
+    $('h-lista').innerHTML = lista.length ? '<li class="hl-cab" aria-hidden="true"><span>Data</span><span></span><span>Adversário e abertura</span><span></span><span>Precisão</span><span>Nível</span></li>' + lista.slice(0, quantas).map(p => {
       const d = new Date(p.quando);
       const res = p.pontos === 1 ? ['v', 'V'] : p.pontos === 0 ? ['d', 'D'] : p.pontos === .5 ? ['e', 'E'] : ['s', '–'];
       const ab = aberta === p.id;
@@ -375,30 +329,32 @@
       const fase = (k, n) => p.eu.fases && p.eu.fases[k] != null ? `<span>${n} <b>${Math.round(p.eu.fases[k])}%</b></span>` : '';
       return `<li class="hl${ab ? ' aberta' : ''}">
         <button type="button" class="hl-btn" data-partida="${p.id}" aria-expanded="${ab}">
-          <span class="hl-data">${isNaN(d) ? '' : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' })}${PlayerDNA.ritmoRotulo && PlayerDNA.ritmoRotulo(p.ritmo) ? `<small class="hl-ritmo">${esc(PlayerDNA.ritmoRotulo(p.ritmo).split(' · ')[0])}</small>` : ''}</span>
+          <span class="hl-data">${isNaN(d) ? '' : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' })}${PlayerDNA.ritmoRotulo(p.ritmo) ? `<small class="hl-ritmo">${esc(PlayerDNA.ritmoRotulo(p.ritmo).split(' · ')[0])}</small>` : ''}</span>
           <span class="hl-cor hl-${p.cor}" title="${p.cor === 'w' ? 'Você de brancas' : 'Você de pretas'}"></span>
           <span class="hl-adv">${esc(p.adv.nome)}${p.adv.elo ? ` <small>${p.adv.elo}</small>` : ''}<small class="hl-ab">${esc(p.minha || '')}${p.deles && p.deles !== p.minha ? ` · contra ${esc(p.deles)}` : ''}</small></span>
-          <span class="hl-res hl-res-${res[0]}">${res[1]}</span>
+          <span class="hl-res hl-res-${res[0]}" title="${{ v: 'Vitória', d: 'Derrota', e: 'Empate', s: 'Sem resultado' }[res[0]]}">${res[1]}</span>
           <span class="hl-num">${pct(p.eu.acc)}</span>
           <span class="hl-num hl-niv">${p.eu.nivel || '—'}</span>
         </button>
         ${ab ? `<div class="hl-det">
-          <div class="hl-fases">${fase('opening', 'Abertura')}${fase('midgame', 'Meio-jogo')}${fase('endgame', 'Final')}<span>Gafes <b>${(p.eu.cont && p.eu.cont.blunder) || 0}</b></span><span>Erros <b>${(p.eu.cont && p.eu.cont.mistake) || 0}</b></span></div>
-          ${dif != null ? `<p class="hl-comp">Precisão ${dif >= 0 ? `<em class="melhor">${num(dif)} pontos acima</em>` : `<em class="pior">${num(-dif)} pontos abaixo</em>`} da sua média (${pct(todos.precisao)}).</p>` : ''}
+          <div class="hl-fases"><span class="hl-so-cel">${isNaN(d) ? '' : d.toLocaleDateString('pt-BR')}${PlayerDNA.ritmoRotulo(p.ritmo) ? ' · ' + esc(PlayerDNA.ritmoRotulo(p.ritmo)) : ''}</span><span class="hl-so-cel">Nível <b>${p.eu.nivel || '—'}</b></span>${fase('opening', 'Abertura')}${fase('midgame', 'Meio-jogo')}${fase('endgame', 'Final')}<span>Gafes <b>${(p.eu.cont && p.eu.cont.blunder) || 0}</b></span><span>Erros <b>${(p.eu.cont && p.eu.cont.mistake) || 0}</b></span></div>
+          ${dif && Math.abs(dif) >= .05 ? `<p class="hl-comp">Precisão ${dif >= 0 ? `<em class="melhor">${num(dif)} pontos acima</em>` : `<em class="pior">${num(-dif)} pontos abaixo</em>`} da sua média (${pct(todos.precisao)}).</p>` : ''}
           <div class="hl-acoes">${p.temPgn ? (pro ? `<a class="dna-btn" href="/?abrir=${p.id}">Abrir a análise</a>` : `<a class="dna-btn dna-btn-sec" href="/gambyte-premium">Reabrir a análise é do Pro</a>`) : '<span class="dna-sub">Partida antiga: os lances não foram guardados.</span>'}
-          ${p.inicio ? `<button type="button" class="dna-btn dna-btn-sec" data-ver-abertura="${p.id}">Ver na aba Aberturas</button>` : ''}</div>
+          ${p.inicio ? `<button type="button" class="dna-btn dna-btn-sec" data-ver-abertura="${p.id}">Ver a abertura</button>` : ''}</div>
         </div>` : ''}
       </li>`;
-    }).join('') : '<li class="hp-vazio"><span>Nenhuma partida com esse filtro.</span></li>';
+    }).join('') + (lista.length > quantas ? `<li class="hl-mais"><button type="button" class="dna-btn dna-btn-sec" data-mais>Mostrar mais ${Math.min(30, lista.length - quantas)}</button></li>` : '') : '<li class="dna-sub">Nenhuma partida com esse filtro.</li>';
   }
 
   $('h-lista').addEventListener('click', e => {
+    if (e.target.closest('[data-mais]')) { quantas += 30; renderLista(partidas()); return; }
     const v = e.target.closest('[data-ver-abertura]');
-    if (v) { const p = partidas().find(x => String(x.id) === v.dataset.verAbertura); if (p) { exCor = p.cor; exSel = p.minha; exCaminho = (p.inicio || []).slice(0, p.saida ? p.saida.ply + 1 : 8); mostrar('aberturas', true); } return; }
+    if (v) { const p = partidas().find(x => String(x.id) === v.dataset.verAbertura); if (p) { verAbertura(p.cor, p.minha, (p.inicio || []).slice(0, p.saida ? p.saida.ply + 1 : 8)); } return; }
     const b = e.target.closest('[data-partida]');
     if (!b) return;
-    aberta = aberta === +b.dataset.partida ? null : +b.dataset.partida;
-    renderLista(partidas());
+    const id = b.dataset.partida;
+    aberta = aberta === +id ? null : +id;
+    noLugar(() => $('h-lista').querySelector(`[data-partida="${id}"]`), () => renderLista(partidas()));
   });
   document.querySelectorAll('[data-comp]').forEach(b => b.addEventListener('click', () => {
     tamComp = +b.dataset.comp; compEscolhido = true;
@@ -406,7 +362,7 @@
     renderComparacao(partidas());
   }));
   document.querySelectorAll('[data-filtro]').forEach(b => b.addEventListener('click', () => {
-    filtro = b.dataset.filtro;
+    filtro = b.dataset.filtro; quantas = LOTE;
     document.querySelectorAll('[data-filtro]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
     renderLista(partidas());
   }));
@@ -455,33 +411,41 @@
     return Array.from(m.values()).sort((a, b) => b.n - a.n);
   }
 
-  function linhaPrincipal(nome) {
-    if (typeof ECO_RAW === 'undefined') return [];
-    const cand = ECO_RAW.filter(e => e[2] === nome);
-    if (!cand.length) return [];
-    cand.sort((a, b) => (a[3] ? 1 : 0) - (b[3] ? 1 : 0) || a[0].length - b[0].length);
-    return cand[0][0].split(' ');
-  }
-
-  function abrirExplorador() {
+  function abrirExplorador(escolheu) {
+    // quem só joga de uma cor já cai nela
+    const outra = exCor === 'w' ? 'b' : 'w', ps = partidas(), tem = c => ps.some(p => p.cor === c && p.minha);
+    if (!escolheu && !tem(exCor) && tem(outra)) { exCor = outra; exSel = exCaminho = null; document.querySelectorAll('[data-ex-cor]').forEach(x => x.setAttribute('aria-pressed', x.dataset.exCor === exCor ? 'true' : 'false')); }
     renderListaAberturas();
     garantirEco().then(renderPalco, renderPalco);
   }
 
   function renderListaAberturas() {
     const ps = partidas(), abs = aberturasDe(ps), V = DNAVisao.aberturas(ps);
-    const selo = n => [['pior', 'a que mais custa'], ['melhor', 'a melhor']].filter(([k]) => V[k] && V[k].cor === exCor && V[k].nome === n).map(([k, t]) => ` <em class="ex-ab-${k}">${t}</em>`).join('');
+    const selo = n => [['pior', 'sua pior'], ['melhor', 'sua melhor']].filter(([k]) => V[k] && V[k].cor === exCor && V[k].nome === n).map(([k, t]) => ` <em class="ex-ab-${k}">${t}</em>`).join('');
     if (!exSel || !abs.some(a => a.nome === exSel)) { exSel = abs[0] ? abs[0].nome : null; exCaminho = null; }
     const mx = Math.max(1, ...abs.map(a => a.n));
+    $('ex-cor-txt').textContent = corTxt(ps);
     $('ex-aberturas').innerHTML = abs.length ? abs.map(a => {
       const p = a.nPts ? Math.round(100 * a.pts / a.nPts) : null;
       return `<li><button type="button" class="ex-ab${a.nome === exSel ? ' on' : ''}" data-ab="${esc(a.nome)}">
         <span class="ex-ab-nome">${esc(a.nome)}${selo(a.nome)}</span>
         <span class="ex-ab-freq"><i style="width:${(100 * a.n / mx).toFixed(0)}%"></i></span>
-        <span class="ex-ab-num">${a.n} ${a.n === 1 ? 'jogo' : 'jogos'} · ${p == null ? '—' : p + '% dos pontos'}</span>
+        <span class="ex-ab-num">${a.n} ${a.n === 1 ? 'partida' : 'partidas'} · ${p == null ? '—' : p + '% dos pontos'}</span>
         ${contraTxt(a)}
       </button></li>`;
-    }).join('') : `<li class="dna-sub">Nenhuma partida de ${exCor === 'w' ? 'brancas' : 'pretas'} com a abertura reconhecida.</li>`;
+    }).join('') : `<li class="dna-sub">Nenhuma partida sua de ${exCor === 'w' ? 'brancas' : 'pretas'}${ps.some(p => p.cor === exCor) ? ' com a abertura reconhecida' : ' até agora'}.</li>`;
+  }
+
+  // A diferença entre as cores e até onde vai a teoria, somando todas as partidas
+  function corTxt(ps) {
+    const med = l => l.reduce((s, x) => s + x, 0) / l.length, pts = c => ps.filter(p => p.cor === c && p.pontos != null).map(p => p.pontos), w = pts('w'), b = pts('b'), out = [];
+    if (w.length >= 3 && b.length >= 3) {
+      const pw = Math.round(med(w) * 100), pb = Math.round(med(b) * 100);
+      if (Math.abs(pw - pb) >= 15) out.push(`Você rende mais de ${pw > pb ? 'brancas' : 'pretas'}: ${Math.max(pw, pb)}% dos pontos, contra ${Math.min(pw, pb)}%.`);
+    }
+    const saidas = ps.filter(p => p.saida).map(p => Math.floor(p.saida.ply / 2) + 1);
+    if (saidas.length >= 3) out.push(`Suas partidas seguem a teoria (os lances já estudados) até o lance ${Math.round(med(saidas))}, em média.`);
+    return out.join(' ');
   }
 
   // "contra Philidor 2, Siciliana 1": o que o adversário jogou nessas partidas.
@@ -493,23 +457,18 @@
   }
 
   function renderPalco() {
+    document.querySelector('.ex-palco').hidden = !exSel;
     const ps = partidas().filter(p => p.cor === exCor && p.minha === exSel);
-    $('ex-nome').textContent = exSel || 'Nenhuma abertura';
-    const qtd = `${ps.length} ${ps.length === 1 ? 'partida sua' : 'partidas suas'}`;
+    $('ex-nome').textContent = exSel || '';
     const ecos = [...new Set(ps.map(p => p.eco).filter(Boolean))];
-    const accs = ps.map(p => p.eu.fases && p.eu.fases.opening).filter(x => x != null);
-    const prec = accs.length ? ` · precisão na abertura ${Math.round(accs.reduce((s, x) => s + x, 0) / accs.length)}%` : '';
-    $('ex-eco').textContent = (ecos.length === 1 ? `${ecos[0]} · ${qtd}` : qtd) + prec;
+    $('ex-eco').textContent = (exCor === 'w' ? 'De brancas' : 'De pretas') + (ecos.length === 1 ? ` · ${ecos[0]}` : '');
+    $('ex-resumo').innerHTML = exSel ? DNAVisao.resumoAb(partidas(), exCor, exSel) : '';
     const M = exSel ? DNAVisao.materialAb({ cor: exCor, nome: exSel }) : {};
-    $('ex-acoes').innerHTML = (M.id ? `<a class="dna-btn" href="/aberturas#${M.id}">Treinar as linhas</a>` : '') + (M.guia ? `<a class="dna-btn dna-btn-sec" href="/aprender/${M.guia}">Ler o guia</a>` : '');
-    // Linha principal: a do livro com esse nome (as aberturas de brancas pelos
-    // seus lances não têm uma; o tabuleiro começa no caminho que a pessoa mais joga).
-    const principal = linhaPrincipal(exSel);
+    $('ex-acoes').innerHTML = (M.id ? `<a class="dna-btn" href="/aberturas#${M.id}">Treinar as linhas</a>` : '') + (M.guia ? `<a class="dna-btn dna-btn-sec" href="/aprender/${M.guia}">Ler o guia</a>` : '') + (M.aula ? `<a class="dna-btn dna-btn-sec" href="/aprender/aula-${M.aula}">Ver a aulinha</a>` : '');
+    $('ex-planos').innerHTML = M.planos && M.planos.length ? `<h3 class="dna-rot">Os planos ${exCor === 'w' ? 'das brancas' : 'das pretas'}</h3><ul class="dc-lista">${M.planos.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+    // o tabuleiro começa no caminho que a pessoa mais joga
     const comLances = ps.filter(p => p.inicio);
-    if (exCaminho == null) {
-      const ok = principal.length && comLances.some(p => principal.every((m, i) => p.inicio[i] === m));
-      exCaminho = ok ? principal.slice() : DNAVisao.caminhoAb(ps).sans;
-    }
+    if (exCaminho == null) exCaminho = DNAVisao.caminhoAb(ps).sans;
     const st = desenharTabuleiro(exCaminho);
 
     // caminho clicável
@@ -523,10 +482,9 @@
       if (typeof OpeningDetector !== 'undefined' && exCaminho.length) {
         const dentro = OpeningDetector.isBookPosition(PGNParser.boardToFen(st));
         const nome = OpeningDetector.detect(exCaminho);
-        livro = `<span class="ex-selo ${dentro ? 'dentro' : 'fora'}">${dentro ? 'Teoria' : 'Fora da teoria'}</span>${nome ? `<span class="ex-var">${esc(typeof AberturaPT !== 'undefined' ? AberturaPT.nome(nome.name) : nome.name)}${nome.variation ? ': ' + esc(nome.variation) : ''}</span>` : ''}`;
+        livro = `<span class="ex-selo ${dentro ? 'dentro' : 'fora'}">${dentro ? 'Teoria' : 'Fora da teoria'}</span>${nome ? `<span class="ex-var">${esc(typeof AberturaPT !== 'undefined' ? AberturaPT.nome(nome.name) : nome.name)}${nome.variation ? ': ' + esc(typeof AberturaPT !== 'undefined' ? AberturaPT.variante(nome.variation) : nome.variation) : ''}</span>` : ''}`;
       }
     } catch (e) { /* sem livro */ }
-    if (principal.length) livro += `<p class="ex-princ"><span class="dna-rot">Linha principal</span> ${principal.map((m, i) => `${i % 2 === 0 ? (i / 2 + 1) + '.' : ''}<button type="button" data-linha="${i + 1}">${esc(m)}</button>`).join(' ')}</p>`;
     $('ex-livro').innerHTML = livro;
 
     // próximos lances das suas partidas a partir daqui
@@ -540,6 +498,7 @@
     });
     const lista = Array.from(prox.values()).sort((a, b) => b.n - a.n);
     const mx = Math.max(1, ...lista.map(a => a.n));
+    document.querySelector('.ex-dica').hidden = !lista.length;
     $('ex-prox').innerHTML = lista.length ? lista.map(a => {
       const p = a.nPts ? Math.round(100 * a.pts / a.nPts) : null;
       return `<li><button type="button" data-prox="${esc(a.san)}"><b>${esc(a.san)}</b><span class="ex-quem">${a.meu ? 'você' : 'adversário'}</span>
@@ -561,17 +520,18 @@
 
   $('ex-aberturas').addEventListener('click', e => {
     const b = e.target.closest('[data-ab]'); if (!b) return;
+    const foco = document.activeElement === b;
     exSel = b.dataset.ab; exCaminho = null; renderListaAberturas(); renderPalco();
+    if (foco) $('ex-aberturas').querySelector('.on').focus({ preventScroll: true });
   });
   document.querySelectorAll('[data-ex-cor]').forEach(b => b.addEventListener('click', () => {
     exCor = b.dataset.exCor; exSel = null; exCaminho = null;
     document.querySelectorAll('[data-ex-cor]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
-    abrirExplorador();
+    abrirExplorador(true);
   }));
   $('sec-aberturas').addEventListener('click', e => {
     const ir = e.target.closest('[data-ir]'); if (ir) { exCaminho = exCaminho.slice(0, +ir.dataset.ir); renderPalco(); return; }
     const pr = e.target.closest('[data-prox]'); if (pr) { exCaminho = exCaminho.concat(pr.dataset.prox); renderPalco(); return; }
-    const li = e.target.closest('[data-linha]'); if (li) { exCaminho = linhaPrincipal(exSel).slice(0, +li.dataset.linha); renderPalco(); return; }
     const sa = e.target.closest('[data-saida]');
     if (sa) { const p = partidas().find(x => String(x.id) === sa.dataset.saida); if (p && p.inicio) { exCaminho = p.inicio.slice(0, p.saida.ply + 1); renderPalco(); } }
   });
@@ -579,15 +539,39 @@
   $('ex-inicio').addEventListener('click', () => { exCaminho = []; renderPalco(); });
 
   let t = 0;
-  window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (document.body.dataset.hub === 'historico') renderRating(partidas()); }, 200); });
+  window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (document.body.dataset.hub === 'evolucao') renderRating(partidas()); }, 200); });
 
-  // Estado pelo endereço, também ao trocar só o "#" e no voltar do navegador
-  // (um "#" de outra coisa, como #metodo, não troca de aba)
-  const peloEndereco = () => {
-    const h = location.hash.replace('#', '');
-    if (h && !ABAS.includes(h) && !ALIAS[h]) { if (!document.body.dataset.hub) mostrar('visao', false); return; }
-    mostrar(h, false);
-  };
-  window.addEventListener('hashchange', peloEndereco);
-  peloEndereco();
+  // A linha da seção fechada: o nível de agora contra o do começo (a mesma conta do gráfico)
+  function resumo(ps) {
+    const n = ps.length, em = i => PlayerDNA.rating(ps.slice(Math.max(0, i - JANELA + 1), i + 1)).valor;
+    const agora = em(n - 1), lista = `${n} ${n === 1 ? 'partida' : 'partidas'}.`;
+    if (n < 6) return `Nível ${agora} até agora. ${lista}`;   // com tão poucas, não há começo para comparar
+    const dif = agora - em(2);
+    return `Nível ${agora} ${n > JANELA ? `nas últimas ${JANELA}` : 'até agora'}, ${Math.abs(dif) < 25 ? 'o mesmo do começo' : `${Math.abs(dif)} ${dif > 0 ? 'acima' : 'abaixo'} do começo`}. ${lista}`;
+  }
+  window.DNAHub = { mostrar, ir, verAbertura, noLugar, estado, resumo };
+
+  // Seção pelo endereço: ao chegar, no voltar do navegador e ao trocar só o "#"
+  const pedido = () => { const h = location.hash.slice(1); return conhece(h) ? h : ''; };
+  const alvo = h => document.querySelector(PARTE[h] || 'x-nada') || secao(document.body.dataset.hub);
+  window.addEventListener('popstate', e => {
+    mostrar(pedido());
+    if (e.state && e.state.y != null) scrollTo({ top: e.state.y, behavior: 'instant' });
+    else if (pedido()) rolarAte(alvo(pedido()));
+  });
+  // Para onde a página rola ao aparecer: o mesmo lugar de antes (F5 e voltar) ou a
+  // seção do link. Vale enquanto as partidas da conta chegam e a pessoa não mexe.
+  const K_LUGAR = 'gambyte_dna_lugar', nav = performance.getEntriesByType('navigation')[0];
+  let rolar = null;
+  if (nav && nav.type !== 'navigate') {
+    try { const [url, y] = JSON.parse(sessionStorage.getItem(K_LUGAR)); if (url === location.href) rolar = () => scrollTo({ top: y, behavior: 'instant' }); } catch (e) { /* o navegador devolve o lugar */ }
+  } else if (pedido()) rolar = () => rolarAte(alvo(pedido()));
+  window.addEventListener('pagehide', () => { try { sessionStorage.setItem(K_LUGAR, JSON.stringify([location.href, scrollY])); } catch (e) { /* ok */ } });
+  ['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach(t => window.addEventListener(t, () => { rolar = null; }, { once: true, passive: true, capture: true }));
+  window.addEventListener('dna:nomes', () => {
+    mostrar(document.body.dataset.hub || '');
+    // no quadro seguinte, quando o alto da página já foi escrito
+    if (rolar && !document.body.classList.contains('dna-carregando')) requestAnimationFrame(() => { if (rolar) rolar(); });
+  });
+  mostrar(pedido());
 })();

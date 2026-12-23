@@ -6,7 +6,7 @@
   background:radial-gradient(ellipse 60% 40% at 75% 0%, rgba(246,195,189,.08), transparent 60%), radial-gradient(ellipse 50% 40% at 0% 60%, rgba(217,138,141,.05), transparent 60%)}
 .dna{position:relative; z-index:1; width:min(1180px, calc(100% - 40px)); margin:0 auto; padding:56px 0 20px}
 .dna h2,.dna h3{margin:0}
-.dna-rot{display:block; font:500 12px/1.2 'Outfit',sans-serif; letter-spacing:.14em; text-transform:uppercase; color:var(--text3)}
+.dna-rot{display:block; font:500 14px/1.3 'Outfit',sans-serif; letter-spacing:.14em; text-transform:uppercase; color:var(--text3)}
 
 /* topo */
 .dna-topo{max-width:760px; margin-bottom:34px}
@@ -89,7 +89,7 @@
 .dna-evo-wrap{position:relative}
 .dna-evo{width:100%; height:240px; display:block; overflow:visible}
 .ev-grade{stroke:rgba(255,255,255,.05)}
-.ev-rot{fill:#92878b; font:11px 'JetBrains Mono',monospace}
+.ev-rot{fill:#a6989d; font:12px 'JetBrains Mono',monospace}
 .ev-area{fill:url(#ev-grad)}
 .ev-linha{fill:none; stroke:#f6c3bd; stroke-width:2.2; stroke-linejoin:round; stroke-linecap:round; filter:drop-shadow(0 0 8px rgba(246,195,189,.4))}
 .ev-pt{fill:rgba(241,236,238,.55); transition:r .15s}
@@ -98,7 +98,7 @@
 .ev-cursor{stroke:rgba(255,255,255,.18); stroke-dasharray:3 4}
 .dna-tip{position:absolute; pointer-events:none; transform:translate(-50%,-110%); padding:8px 10px; border-radius:10px; background:#191013; border:1px solid var(--border2); box-shadow:0 12px 30px rgba(0,0,0,.5); font-size:12.5px; line-height:1.45; color:var(--text2); white-space:nowrap}
 .dna-tip b{color:#f8f5f6; font-family:'JetBrains Mono',monospace}
-.dna-legenda{display:flex; align-items:center; gap:8px; margin:10px 0 0; font-size:12.5px; color:var(--text3)}
+.dna-legenda{display:flex; align-items:center; gap:8px; margin:10px 0 0; font-size:13.5px; color:var(--text3)}
 .dna-l-ponto{width:7px; height:7px; border-radius:50%; background:rgba(241,236,238,.55)}
 .dna-l-linha{width:18px; height:2px; border-radius:2px; background:#f6c3bd; margin-left:10px}
 
@@ -112,7 +112,6 @@
 
 /* método */
 .dna-metodo{margin-top:48px; padding-top:34px; border-top:1px solid var(--linha)}
-.dna-metodo>h2{font:400 32px/1.2 'DM Serif Display',Georgia,serif; margin-bottom:22px}
 .dna-metodo-grade{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:26px 40px}
 .dna-metodo h3{font-size:17px; font-weight:600; color:#f8f5f6; margin-bottom:8px}
 .dna-metodo p{font-size:15.5px; line-height:1.75; color:var(--text2); margin:0 0 12px}
@@ -138,7 +137,7 @@
   .db-linha{grid-template-columns:96px 1fr 44px}
 }
 @media (prefers-reduced-motion:reduce){.dna-vazio-radar{animation:none}.rd-area,.db-barra{transition:none}}
-.dna-quem[hidden],.dna-vazio[hidden],.dna-corpo[hidden]{display:none}
+.dna-quem[hidden],.dna-vazio[hidden],.dna-vazio-acoes[hidden],.dna-corpo[hidden]{display:none}
 
 /* Explicação contextual do radar */
 .dna-radar-info.aberta{display:grid; gap:6px; text-align:left; padding:14px 16px; margin-top:10px; border-radius:12px; border:1px solid var(--linha); border-left:3px solid var(--accent); background:rgba(246,195,189,.04); animation:hub-entra .3s cubic-bezier(.2,.75,.2,1)}
@@ -216,9 +215,10 @@
 .di-estilo{display:flex; flex-wrap:wrap; gap:6px 14px; margin:8px 0 0; font-size:13px; color:var(--text3)}
 .di-estilo b{color:#fecac4; font-family:'JetBrains Mono',monospace; font-weight:600; margin-left:3px}
 .di-tracos{list-style:none; margin:10px 0 0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:6px 18px}
-.di-tracos li{display:grid; grid-template-columns:1fr auto; align-items:center; gap:2px 8px; font-size:12.5px; color:var(--text2)}
+.di-tracos li{display:grid; grid-template-columns:1fr auto; align-items:baseline; align-content:start; gap:3px 8px; font-size:14.5px; color:var(--text)}
+.di-tracos small{grid-column:1 / -1; font-size:13.5px; line-height:1.35; color:var(--text3)}
 .di-tracos i{grid-column:1 / -1; grid-row:2; height:4px; border-radius:99px; background:linear-gradient(90deg,#5f74c9,#b9c9ff)}
-.di-tracos b{font:600 12px 'JetBrains Mono',monospace; color:var(--text)}
+.di-tracos b{font:600 14px 'JetBrains Mono',monospace; color:var(--text)}
 
 /* O título e o texto da página ficam no fim, antes de "Como o DNA é calculado" */
 .dna-topo{margin-bottom:18px}
@@ -279,7 +279,7 @@
 .dna-ritmos{display:flex; flex-direction:column; gap:9px; margin:16px 0 4px}
 .rr{display:grid; grid-template-columns:78px minmax(0,1fr) 54px; gap:12px; align-items:center}
 .rr-nome{font-size:14px; color:var(--text); line-height:1.15}
-.rr-nome small{display:block; font-size:11.5px; color:var(--text3)}
+.rr-nome small{display:block; font-size:13px; color:var(--text3)}
 .rr-barra{position:relative; height:10px; border-radius:6px; background:rgba(255,255,255,.05)}
 .rr-barra i{position:absolute; top:0; bottom:0; border-radius:6px; background:linear-gradient(90deg,rgba(246,195,189,.35),rgba(246,195,189,.6))}
 .rr-barra b{position:absolute; top:50%; width:14px; height:14px; margin:-7px 0 0 -7px; border-radius:50%; background:#fff6f9; box-shadow:0 0 0 3px rgba(246,195,189,.35)}
@@ -287,7 +287,7 @@
 .rr-geral .rr-nome{color:#fecac4; font-weight:500}
 .rr-geral .rr-barra i{background:linear-gradient(90deg,rgba(254,202,196,.45),rgba(254,202,196,.8))}
 .rr-pouco .rr-falta{grid-column:2 / -1; font-size:13px; color:var(--text3)}
-.rr-escala{display:flex; justify-content:space-between; margin:0 54px 0 90px; font:500 11px 'JetBrains Mono',monospace; color:var(--text3)}
+.rr-escala{display:flex; justify-content:space-between; margin:0 54px 0 90px; font:500 12px 'JetBrains Mono',monospace; color:var(--text3)}
 .dna-ritmos-info{margin:8px 0 0; font-size:13.5px; line-height:1.5; color:var(--text2)}
 .dna-ritmos-info:empty{display:none}
 .dna-3col .dna-nota{padding-top:12px}
@@ -334,12 +334,6 @@
 .dna-estilo[hidden]{display:none}
 .dna-estilo h2{margin:0 0 6px}
 .dna-estilo .dna-sub:last-child{margin:12px 0 0; font-size:13px; color:var(--text3)}
-.dna-metodo-det>summary{cursor:pointer; list-style:none}
-.dna-metodo-det>summary::-webkit-details-marker{display:none}
-.dna-metodo-det>summary h2{display:inline}
-.dna-metodo-det>summary::after{content:' +'; font:400 26px 'Outfit',sans-serif; color:var(--text3)}
-.dna-metodo-det[open]>summary::after{content:' −'}
-.dna-metodo-det .dna-metodo-grade{margin-top:20px}
 @media (max-width:640px){.dna-sintese{padding:18px}}
 
 /* Rating de puzzles */
@@ -364,7 +358,8 @@
 /* Treinador: o selo do Pro (o bispo neon) é a foto dele */
 .tr-ico{width:44px; height:44px; background:none; border-radius:0}
 .tr-ico img{width:44px; height:44px; display:block}
-.dna-radar-info .ri-l{display:grid; grid-template-columns:118px minmax(0,1fr); gap:10px; align-items:baseline}.dna-radar-info .ri-l i{min-width:0; margin:0}
+.dna-radar-info .ri-l{display:grid; grid-template-columns:110px minmax(0,1fr); gap:10px; align-items:baseline; font-size:14.5px}.dna-radar-info .ri-l i{min-width:0; margin:0; font-size:13.5px; font-weight:500}
+@media (max-width:760px){.dna-radar-info .ri-l{grid-template-columns:minmax(0,1fr); gap:0}}
 
 /* ── Painel (v3): sem luz verde nem brilho; números no topo, cartões em lista, notas em lista ── */
 .dna-page::before{display:none}
@@ -379,9 +374,9 @@
 .rr-barra i{background:rgba(246,195,189,.4)}
 .rr-geral .rr-barra i{background:rgba(254,202,196,.55)}
 .rr-barra b{box-shadow:none; border:2px solid #0a0507}
-.di-tracos i{background:#8b9bd9}
+.di-tracos i{background:#d98a8d}
 .dc-barra i{background:var(--marca,#a52a4c)}
-.dna-hub button,.dna-seg button,.dna-quem-nomes button{transition:color .2s, background-color .2s}
+.dna-seg button,.dna-quem-nomes button{transition:color .2s, background-color .2s}
 .dna-radar-topo{flex-wrap:wrap}
 .dna-sintese .rs-frase{margin-top:0; font-size:clamp(26px,3.2vw,40px)}
 
@@ -394,7 +389,7 @@
 .dna-notas button>i>i{display:block; height:100%; border-radius:3px; background:#7e7377}
 .dna-notas .forte>i>i{background:#3fd69a} .dna-notas .fraco>i>i{background:#e88a6f}
 .dna-notas b{font:600 14px 'JetBrains Mono',monospace; color:#f8f5f6; text-align:right}
-.dna-notas small{font-size:12.5px; color:var(--text3)}
+.dna-notas small{font-size:13.5px; color:var(--text3)}
 .dna-notas .forte small{color:#8ff0c4} .dna-notas .fraco small{color:#f0a48d}
 
 .ev-area{fill:rgba(246,195,189,.05)}
@@ -417,7 +412,6 @@
 
 /* ── Plano de treino (js/pages/dna-plano.js) ───────────────── */
 .dna-plano{margin-top:18px; padding:24px 26px; border:1px solid var(--linha); border-radius:18px; background:rgba(21,13,16,.4)}
-.dp-topo h2{margin:0 0 6px; font:400 clamp(22px,2.4vw,28px)/1.2 'DM Serif Display',Georgia,serif; color:#f8f5f6}
 .dp-topo p,.dp-base,.dp-falta{margin:0; font-size:15px; line-height:1.55; color:var(--text2); max-width:72ch}
 .dp-base{margin-top:10px; font-size:13.5px; color:var(--text3)}
 .dp-falta{margin-top:12px}
@@ -447,7 +441,7 @@
 .dp-ex .tab .c[data-r]::before,.dp-ex .tab .c[data-f]::after{display:none}
 .tab .c.dp-de{background-image:linear-gradient(rgba(246,195,189,.35),rgba(246,195,189,.35))}
 .dp-ex figcaption{display:flex; flex-direction:column; gap:6px; min-width:0}
-.dp-ex-rot{font-size:12.5px; color:var(--text3)}
+.dp-ex-rot{font-size:13.5px; color:var(--text3)}
 .dp-ex p{margin:0; font-size:14px; line-height:1.5; color:#eee7e9}
 .dp-ex a{font-size:13px; color:#fecac4}
 .dp-ex-links{display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px}
@@ -494,18 +488,6 @@
   .dp-acoes .dna-btn{width:100%; justify-content:center}
 }
 
-/* Atalho do plano para o treino com as suas posições, nos Puzzles */
-.dp-irpz{display:flex; align-items:center; justify-content:space-between; gap:16px; margin:14px 0 0; padding:14px 18px; border-radius:14px; border:1px solid rgba(246,195,189,.35); background:rgba(246,195,189,.07); text-decoration:none; transition:border-color .2s, background .2s}
-.dp-irpz:hover{border-color:rgba(246,195,189,.7); background:rgba(246,195,189,.11)}
-.dp-irpz:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
-.dp-irpz-txt{display:flex; flex-direction:column; gap:3px; min-width:0}
-.dp-irpz-txt b{font:600 16px/1.3 'Outfit',sans-serif; color:#f8f5f6}
-.dp-irpz-txt small{font-size:13.5px; line-height:1.45; color:var(--text2)}
-.dp-irpz-txt small b{font-size:inherit; font-weight:600}
-.dp-irpz-bt{flex:none; display:inline-flex; align-items:center; gap:6px; padding:10px 16px; border-radius:10px; background:var(--marca,#a52a4c); color:#fff1ea; font:600 14.5px 'Outfit',sans-serif; white-space:nowrap}
-.dp-irpz-bt svg{width:16px; height:16px}
-@media (max-width:640px){.dp-irpz{flex-direction:column; align-items:stretch}.dp-irpz-bt{justify-content:center}}
-
 /* Diagnóstico e plano (js/pages/dna-plano.js): lista que abre no lugar */
 .dp-v.dp-prio .dp-n{color:var(--accent)}
 .dp-prio-rot{font-style:normal; color:#fecac4}
@@ -524,8 +506,6 @@
 .dp-leia a,.dp-acoes a.dna-btn-sec{text-decoration:none}
 .dp-leia a{color:#fecac4}
 @media (max-width:760px){.dp-porque{grid-template-columns:minmax(0,1fr)}}
-.dp-mais summary{width:max-content; padding:4px 0; font-size:14px; color:#fecac4; cursor:pointer}
-.dp-mais[open] summary{margin-bottom:10px}
 /* Ponto aberto: seções em ordem (erro, exemplo, causa, como corrigir) e linhas de treino */
 .dp-sec{padding:14px 0; border-bottom:1px solid var(--linha,rgba(255,255,255,.07))}
 .dp-sec:first-child{padding-top:4px}
@@ -533,20 +513,10 @@
 .dp-sec>p,.dp-sec ul{margin:0; font-size:14.5px; line-height:1.55; color:var(--text2); max-width:72ch}
 .dp-sec ul{padding-left:18px}
 .dp-sec .dp-hip{margin-top:6px; font-size:13px; color:var(--text3)}
-.dp-sec .dp-mais{margin-top:8px}
 .dp-c1 b{font-weight:500; color:#eee7e9}
 .dp-habito b{display:inline!important; margin:0!important}
 .dp-v-cab .dp-prio-rot{align-self:center; padding:3px 10px; border-radius:999px; background:rgba(246,195,189,.1); font-size:12.5px; white-space:nowrap}
 .dp-det .dp-acoes .dna-btn{width:100%; justify-content:center}
-.dp-linhas{list-style:none; margin:12px 0 0; padding:0; max-width:980px}
-.dp-linhas li{border-bottom:1px solid var(--linha,rgba(255,255,255,.07))}
-.dp-linhas a,.dp-linhas summary{display:flex; justify-content:space-between; align-items:center; gap:12px; padding:11px 2px; text-decoration:none; font-size:14.5px; color:#f8f5f6; cursor:pointer; list-style:none}
-.dp-linhas summary::-webkit-details-marker{display:none}
-.dp-linhas em{font-style:normal; font-size:13.5px; color:#fecac4; white-space:nowrap}
-.dp-linhas a:hover span,.dp-linhas summary:hover span{color:#fecac4}
-.dp-prog-det[open] summary em{visibility:hidden}
-.dp-prog-det .dp-progp{margin:0 0 12px; padding-top:0; border-top:0}
-.dp-prog-det .dp-progp p+p{margin-top:8px}
 .dp-prio .dp-v-cab{grid-template-columns:28px minmax(0,1fr) auto minmax(90px,200px)}
 @media (max-width:760px){
   .dp-prio .dp-v-cab{grid-template-columns:22px minmax(0,1fr)}
@@ -578,80 +548,54 @@
   .dp-ex{grid-template-columns:150px minmax(0,1fr)}
 }
 
-/* ── Corrigir este problema: a área aberta pelo botão do card "O que mais custa" ── */
-.dna-corrigir{margin:0 0 16px; padding:24px 28px; border-radius:20px; border:1px solid rgba(246,195,189,.4); background:radial-gradient(ellipse 50% 100% at 0% 0%, rgba(246,195,189,.10), transparent 70%), rgba(21,13,16,.55); scroll-margin-top:110px}
-.dna-corrigir[hidden]{display:none}
-.dc-cab{display:flex; justify-content:space-between; align-items:flex-start; gap:16px}
-.dc-rot{font:600 11.5px/1.2 'Outfit',sans-serif; letter-spacing:.1em; text-transform:uppercase; color:#fecac4}
-.dc-cab h2{margin:6px 0 4px; font:400 clamp(24px,2.6vw,32px)/1.2 'DM Serif Display',Georgia,serif; color:#f8f5f6}
-.dc-peso{margin:0; font-size:14.5px; color:var(--text2)}
-.dc-fechar{flex:none; min-height:36px; padding:0 14px; border:1px solid var(--border2,rgba(255,255,255,.14)); border-radius:10px; background:none; color:var(--text2); font:500 14px 'Outfit',sans-serif; cursor:pointer}
-.dc-fechar:hover{color:#f8f5f6}
-.dc-corpo{display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:0 40px; grid-template-areas:"sol via" "pratica via"; grid-template-rows:auto 1fr; margin-top:20px; padding-top:20px; border-top:1px solid var(--linha,rgba(255,255,255,.07))}
-.dna-corrigir h3{margin:0 0 8px; font:600 11.5px/1.3 'Outfit',sans-serif; letter-spacing:.1em; text-transform:uppercase; color:var(--text3)}
-.dc-frase{margin:0; font:500 clamp(20px,2vw,25px)/1.3 'Outfit',sans-serif; color:#f8f5f6; text-wrap:balance}
-.dc-habito{margin:14px 0 0; padding:12px 14px; border-left:3px solid var(--accent); background:rgba(246,195,189,.06); border-radius:0 10px 10px 0; font-size:15px; line-height:1.55; color:#eee7e9}
-.dc-habito b{font-weight:600; color:#fecac4}
-.dc-sol{grid-area:sol} .dc-via{grid-area:via} .dc-pratica{grid-area:pratica; margin-top:20px}
-.dc-lista{margin:0; padding-left:20px; font-size:14.5px; line-height:1.55; color:var(--text2)}
+/* ── O caminho de cada problema (seção Seus erros), a rotina e as dicas dos guias ── */
+.dc-lista{margin:0; padding-left:20px; font-size:15px; line-height:1.55; color:var(--text2)}
 .dc-lista li+li{margin-top:6px}
-.dc-dica{margin:0; font-size:14.5px; line-height:1.55; color:var(--text2)}
+.dc-dica{margin:0; font-size:15px; line-height:1.55; color:var(--text2)}
 .dc-dica b{font-weight:500; color:#eee7e9}
-.dc-fonte{margin:12px 0 0; font-size:13px; color:var(--text3)}
-.dc-fonte a,.dc-dicas a{color:#fecac4}
 .dc-via ol{list-style:none; margin:0; padding:0; counter-reset:dcp}
 .dc-via li{display:flex; align-items:center; gap:10px 14px; flex-wrap:wrap; padding:12px 0; border-bottom:1px solid var(--linha,rgba(255,255,255,.07)); counter-increment:dcp}
 .dc-via li:first-child{padding-top:0}
 .dc-via li>span{flex:1 1 200px; min-width:0; display:grid; grid-template-columns:24px minmax(0,1fr); column-gap:4px}
 .dc-via li>span::before{content:counter(dcp); grid-row:1 / 3; font:600 15px/1.4 'JetBrains Mono',monospace; color:#fecac4}
-.dc-via b{font:500 15.5px/1.35 'Outfit',sans-serif; color:#f8f5f6}
-.dc-via small{font-size:13.5px; line-height:1.4; color:var(--text2)}
-.dc-via .dna-btn{flex:none; min-height:40px; padding:0 16px; border:0; font:600 14px 'Outfit',sans-serif; text-decoration:none; cursor:pointer}
+.dc-via b{font:500 16px/1.35 'Outfit',sans-serif; color:#f8f5f6}
+.dc-via small{font-size:14px; line-height:1.4; color:var(--text2)}
+.dc-via .dna-btn{box-sizing:border-box; flex:none; min-height:44px; padding:0 16px; border:0; font:600 14.5px 'Outfit',sans-serif; text-decoration:none; cursor:pointer}
 .dc-via .dna-btn-sec{border:1px solid var(--border2,rgba(255,255,255,.14))}
-.dc-dicas{margin-top:20px; padding-top:18px; border-top:1px solid var(--linha,rgba(255,255,255,.07))}
-.dc-dicas ul{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 40px}
-.dc-dicas li{display:flex; flex-direction:column; gap:3px; font-size:14px; line-height:1.5}
-.dc-dicas li>a:first-child{font:500 15px/1.35 'Outfit',sans-serif}
-.dc-dicas li span{color:var(--text2)}
-.dc-aula{align-self:flex-start; margin-top:2px; padding:2px 10px; border:1px solid rgba(246,195,189,.4); border-radius:999px; font-size:12.5px; text-decoration:none}
-.dc-rodape{margin:18px 0 0}
-.dc-ver{padding:0; border:0; background:none; color:#fecac4; font:500 14px 'Outfit',sans-serif; text-decoration:underline; text-underline-offset:3px; cursor:pointer}
-@media (max-width:900px){
-  .dna-corrigir{padding:18px 16px}
-  .dc-corpo{grid-template-columns:minmax(0,1fr); grid-template-areas:"sol" "via" "pratica"; grid-template-rows:auto; gap:20px 0}
-  .dc-pratica{margin-top:0}
-  .dc-dicas ul{grid-template-columns:minmax(0,1fr)}
-  .dc-via .dna-btn{width:100%; justify-content:center}
-}
+.dna-erros-bloco{box-sizing:border-box}
+@media (min-width:761px){.dna-erros-bloco .dna-barras{display:grid; grid-template-columns:1fr 1fr; gap:14px 40px}}
+.dna-corpo .cx:has(.dna-erros-bloco){margin-top:12px!important}
+#ex-planos .dna-rot{margin:18px 0 8px}
 
-/* ── Visão geral (js/pages/dna.js e dna-visao.js): quem você é, os diagnósticos
-   em ordem e, ao lado, o treino de hoje e poucos números ── */
-#sec-visao.corrigindo :is(.vg-eu,.vg-grade){display:none}
-.vg-eu{position:relative; display:flex; justify-content:space-between; align-items:center; gap:4px 32px; margin:0 0 16px}
-:is(.vg-eu,.vg,.vg-numeros,.vg-abas):empty{display:none}
+/* ── Visão geral (js/pages/dna.js e dna-visao.js): quem você é, três números
+   e os diagnósticos em ordem; o primeiro traz o treino de hoje ── */
+:is(.vg-eu,.vg,.vg-numeros):empty{display:none}
+.vg-topo{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px 40px; margin:0 0 20px}
+.vg-eu{position:relative; display:flex; flex:1 1 420px; align-items:center; gap:8px 24px}
 .vg-eu .rs-frase{margin:0; font-size:clamp(26px,2.4vw,32px)}
-.vg-eu .rs-desc{display:inline; margin:0}
-.vg-quem{max-width:900px}
-.vg-forte{display:inline; margin:0 0 0 6px; font-size:15px; line-height:1.5; color:var(--text2)}
+.vg-forte{margin:4px 0 0; font-size:15.5px; line-height:1.5; color:var(--text2)}
 .vg-forte span{color:#8ff0c4; font-weight:500; margin-right:4px}
 .vg-forte b{color:#f8f5f6; font-weight:600}
-.vg-forte.vg-sem{margin-left:0}
-.vg-eu .dc-abrir{flex:none; margin:0; min-height:40px; font-size:14px}
-.vg-grade{display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:32px; align-items:start}
-.dg{list-style:none; margin:0; padding:0; display:grid; gap:0 16px}
-.dg-i{display:grid; grid-template-columns:132px minmax(0,1fr) 176px 190px; grid-template-areas:"des txt num ac" "des oq num ac"; grid-template-rows:auto 1fr; gap:4px 22px; align-items:center; padding:18px 0; border-bottom:1px solid var(--linha)}
-.dg-des{grid-area:des} .dg-txt{grid-area:txt; align-self:end} .dg-num{grid-area:num} .dg-oq{grid-area:oq; align-self:start} .dg-ac{grid-area:ac}
+.vg-eu .dc-abrir{flex:none; margin:0; min-height:44px; font-size:14.5px}
+.vg-numeros ul{list-style:none; margin:0; padding:0; display:flex; gap:0 28px}
+.vg-numeros li{display:grid; align-content:start; gap:2px}
+.vg-numeros li+li{padding-left:28px; border-left:1px solid var(--linha)}
+.vg-numeros span{font-size:14px; color:var(--text2)}
+.vg-numeros b{font:600 25px/1.15 'JetBrains Mono',monospace; letter-spacing:-.04em; color:#f8f5f6}
+.vg-numeros small{font-size:13.5px; line-height:1.35; color:var(--text3)}
+.dg{list-style:none; margin:0; padding:0; display:grid; gap:16px}
+.dg-i{display:grid; grid-template-columns:minmax(0,1fr) 124px; grid-template-areas:"txt des" "num des" "oq oq" "ac ac"; grid-template-rows:auto auto 1fr auto; gap:8px 18px; padding:20px; border:1px solid var(--linha); border-radius:20px; background:rgba(21,13,16,.4)}
+.dg-des{grid-area:des} .dg-txt{grid-area:txt} .dg-num{grid-area:num} .dg-oq{grid-area:oq} .dg-ac{grid-area:ac}
 .dg-txt span{font:500 14px/1.3 'Outfit',sans-serif; color:var(--text3)}
 .dg-i h2{margin:2px 0 0; font:400 23px/1.18 'DM Serif Display',Georgia,serif; color:#f8f5f6; text-wrap:balance}
 .dg-num{margin:0}
 .dg-num b{display:block; font:600 27px/1.1 'JetBrains Mono',monospace; letter-spacing:-.05em; color:#f0a48d; white-space:nowrap}
-.dg-num span{display:block; margin-top:3px; font-size:14px; line-height:1.35; color:var(--text2)}
+.dg-num span{display:block; margin-top:3px; font-size:14.5px; line-height:1.35; color:var(--text2)}
 .dg-oq p{margin:0; max-width:60ch; font-size:15px; line-height:1.45; color:var(--text2)}
-.dg-ac{display:flex; flex-direction:column; align-items:stretch; gap:2px}
-.dg-ac .dna-btn,.dg-falta .dna-btn{box-sizing:border-box; justify-content:center; min-height:42px; padding:0 14px; border:0; box-shadow:none; font:600 14.5px/1.2 'Outfit',sans-serif; text-align:center}
+.dg-ac{display:flex; flex-wrap:wrap; gap:8px}
+.dg-ac .dna-btn,.dg-falta .dna-btn{box-sizing:border-box; justify-content:center; min-height:44px; padding:0 16px; border:0; font:600 14.5px/1.2 'Outfit',sans-serif; text-align:center; cursor:pointer}
+.dg-ac .dna-btn{flex:1 1 auto}
 .dg-ac .dna-btn-sec{border:1px solid var(--border2)}
-.dg-como{min-height:36px; padding:0; border:0; background:none; color:#fecac4; font:500 14.5px/36px 'Outfit',sans-serif; text-align:center; text-decoration:underline; text-decoration-color:rgba(254,202,196,.35); text-underline-offset:4px; cursor:pointer}
-.dg-como:hover{text-decoration-color:currentColor}
 .dg-des .tab{display:grid; grid-template-columns:repeat(8,1fr); aspect-ratio:1; border-radius:8px; overflow:hidden}
 .dg-des .c{cursor:default}
 .dg-des .c[data-r]::before,.dg-des .c[data-f]::after{display:none!important}
@@ -661,106 +605,78 @@
 .dg-quadros i.on{background:#f0a48d}
 .dg-barras{display:grid; grid-auto-flow:column; grid-auto-columns:auto; justify-content:space-between; height:104px}
 .dg-barras div{display:grid; grid-template-rows:minmax(0,1fr) auto; align-items:end; gap:6px; text-align:center}
-.dg-barras i{display:block; width:32px; margin:0 auto; border-radius:4px 4px 0 0; background:rgba(255,255,255,.14)}
-.dg-barras span{font-size:13px; line-height:1.2; color:var(--text2); white-space:nowrap}
+.dg-barras i{display:block; width:28px; margin:0 auto; border-radius:4px 4px 0 0; background:rgba(255,255,255,.14)}
+.dg-barras span{font-size:13px; line-height:1.2; letter-spacing:-.02em; color:var(--text2); white-space:nowrap}
 .dg-barras .on i{background:#f0a48d} .dg-barras .on span{color:#f8f5f6}
-/* o nº 1 em destaque */
-.dg-1{grid-template-columns:216px minmax(0,1fr); grid-template-areas:"des txt" "des num" "des oq" "des ac"; grid-template-rows:auto auto auto 1fr; gap:10px 26px; padding:20px; border:1px solid rgba(246,195,189,.32); border-radius:20px; background:rgba(28,15,20,.7)}
-.dg-1 .dg-des{align-self:start}
-.dg-1 h2{font-size:clamp(27px,2.5vw,34px)}
-.dg-1 .dg-num{display:flex; align-items:baseline; gap:12px}
-.dg-1 .dg-num b{font-size:32px}
-.dg-1 .dg-num span{margin:0; font-size:15.5px}
+/* o nº 1 em destaque, com o treino de hoje */
+.dg-1{border-color:rgba(246,195,189,.32); background:rgba(28,15,20,.7)}
+.dg-1 h2{font-size:27px}
+.dg-1 .dg-txt span{color:#f0a48d}
 .dg-1 .dg-hab{margin-top:6px; color:#e2dadd}
 .dg-hab b{margin-right:4px; font-weight:500; color:#fecac4}
-.dg-1 .dg-ac{flex-direction:row; flex-wrap:wrap; align-items:center; align-self:end; gap:8px 12px}
-.dg-1 .dg-como{padding:0 6px}
-:is(.dg-1,.dg-ab) .dg-txt span{color:#f0a48d}
-.dg-falta{display:block; padding:22px; border:1px solid var(--linha); border-radius:20px; background:rgba(21,13,16,.4)}
+.dg-1 .dg-ac .dna-btn{flex:0 1 auto}
+.vg-dose{grid-column:1 / -1; padding:14px; border-radius:16px; background:rgba(165,42,76,.2)}
+.vg-dose h3{margin:0 0 10px; font:500 16.5px/1.3 'Outfit',sans-serif; color:#f8f5f6}
+.vg-dose ol{list-style:none; margin:0; padding:0; display:grid; gap:8px; counter-reset:dose}
+.vg-dose li{counter-increment:dose}
+.vg-dose a{display:grid; grid-template-columns:20px minmax(0,1fr) 18px; align-items:center; gap:4px; min-height:56px; padding:6px 12px; border:1px solid rgba(246,195,189,.28); border-radius:12px; text-decoration:none; color:inherit}
+.vg-dose a::before{content:counter(dose); font:600 15px 'JetBrains Mono',monospace; color:#fecac4}
+.vg-dose b{display:block; font:500 16px/1.3 'Outfit',sans-serif; color:#f8f5f6}
+.vg-dose small{font-size:14px; color:#dccdd1}
+.vg-dose p{margin:10px 2px 0; font-size:14px; color:var(--text2)}
+.vg-dose svg{width:18px; height:18px; color:#fecac4}
+.vg-dose li:first-child a{border-color:transparent; background:var(--marca,#a52a4c)}
+.vg-dose li:first-child a::before,.vg-dose li:first-child small,.vg-dose li:first-child svg{color:#fff1ea}
+.vg-dose a:hover{border-color:#f6c3bd}
+.dg-falta{display:block; padding:22px}
 .dg-falta h2{font-size:28px}
 .dg-falta p{margin:8px 0 16px; max-width:60ch; font-size:16px; line-height:1.5; color:var(--text2)}
 .dg-falta p b{margin-right:4px; font-weight:500; color:#fecac4}
 .dg-falta .dna-btn{display:inline-flex}
-.vg-lado{display:grid; gap:24px}
-.vg-lado h2{margin:0; font:500 17px/1.3 'Outfit',sans-serif; color:#f8f5f6}
-.vg-lado :is(ol,ul){list-style:none; margin:0; padding:0}
-.vg-dose{padding:16px 18px 8px; border-radius:20px; background:rgba(165,42,76,.2)}
-.vg-dose[hidden]{display:none}
-.vg-dose ol{margin-top:4px; counter-reset:dose}
-.vg-dose li{counter-increment:dose}
-.vg-dose li+li{border-top:1px solid rgba(246,195,189,.14)}
-.vg-dose a{display:grid; grid-template-columns:22px minmax(0,1fr) 18px; align-items:center; min-height:58px; text-decoration:none; color:inherit}
-.vg-dose a::before{content:counter(dose); font:600 15px 'JetBrains Mono',monospace; color:#fecac4}
-.vg-dose b{display:block; font:500 16px/1.3 'Outfit',sans-serif; color:#f8f5f6}
-.vg-dose small{font-size:14px; color:var(--text2)}
-.vg-dose p{margin:4px 0 10px; font-size:14px; color:var(--text2)}
-.vg-dose a:hover b,.vg-abas button:hover b{color:#fecac4}
-.vg-lado button svg,.vg-lado a svg{width:18px; height:18px; color:var(--text3)}
-.vg-numeros{padding:0 2px}
-.vg-numeros li{display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:0 12px; align-items:center; padding:9px 0; border-bottom:1px solid var(--linha)}
-.vg-numeros li>span{font-size:15px; color:#e2dadd}
-.vg-numeros li>b{grid-column:3; font:500 20px/1.2 'JetBrains Mono',monospace; letter-spacing:-.03em; color:#f8f5f6}
-.vg-numeros li>small{grid-column:1 / -1; font-size:14px; line-height:1.35; color:var(--text3)}
-.vg-numeros li>svg{grid-area:1/2; width:84px; height:26px; overflow:visible}
-.vg-numeros polyline{fill:none; stroke:#fecac4; stroke-width:2; stroke-linejoin:round; stroke-linecap:round}
-.vg-numeros circle{fill:#fecac4}
-.vg-abas button{display:grid; grid-template-columns:80px minmax(0,1fr) 18px; gap:8px; align-items:center; width:100%; min-height:46px; padding:6px 2px; border:0; border-top:1px solid var(--linha); background:none; text-align:left; cursor:pointer}
-.vg-abas span{font:400 14px 'Outfit',sans-serif; color:var(--text3)}
-.vg-abas b{font:400 14.5px/1.35 'Outfit',sans-serif; color:#e2dadd}
-#sec-visao :is(a,button):focus-visible{outline:2px solid #fecac4; outline-offset:2px; border-radius:8px}
-.dc-sol .dc-dica{margin-top:10px}
-.dc-via .dna-btn{box-sizing:border-box}
-.h-padroes a{color:#fecac4; white-space:nowrap}
+#sec-visao :is(a,button):focus-visible{outline:2px solid #fecac4; outline-offset:2px}
 /* contas em dia: uma linha só, para o essencial subir na tela */
 .dc-status:has(.dc-ok){display:block}
 .dc-status .dc-ok{display:inline-block; margin-right:8px}
-@media (min-width:761px){.dna-contas:has(.dc-ok){flex-direction:row; align-items:center; gap:18px; margin-top:0}.dna-page .dna-topo:has(.dc-ok){max-width:none}}
-/* monitor largo: a mesma largura da Analisar; o problema e a abertura lado a lado */
-@media (min-width:1600px){
-  .dna{width:min(1760px, calc(100% - 40px))}
-  .vg-grade{grid-template-columns:minmax(0,1fr) 360px; gap:40px}
-  .dg{grid-template-columns:repeat(6,minmax(0,1fr)); gap:0 28px}
-  .dg-i{grid-column:span 6}
-  .dg-1:has(+.dg-ab),.dg-ab{grid-column:span 3}
-  .dg:is(.dg-m2,.dg-m3,.dg-m4) .dg-i:not(.dg-1,.dg-ab){grid-column:span 3; grid-template-columns:minmax(0,1fr) 132px; grid-template-areas:"txt des" "num des" "oq oq" "ac ac"; grid-template-rows:auto auto auto 1fr; align-content:start; gap:10px 18px; padding:22px 2px}
-  .dg.dg-m3 .dg-i:not(.dg-1,.dg-ab){grid-column:span 2}
-  .dg:is(.dg-m2,.dg-m3,.dg-m4) .dg-i:not(.dg-1,.dg-ab) .dg-des{align-self:start}
-  .dg:is(.dg-m2,.dg-m3,.dg-m4) .dg-i:not(.dg-1,.dg-ab) .dg-ac{flex-direction:row; align-items:center; align-self:end; gap:16px}
-  .dg-ab{grid-template-columns:216px minmax(0,1fr); grid-template-areas:"des txt" "des num" "des oq" "des ac"; grid-template-rows:auto auto auto 1fr; gap:10px 26px; padding:20px; border:1px solid rgba(246,195,189,.32); border-radius:20px; background:rgba(28,15,20,.7)}
-  .dg-ab .dg-des{align-self:start}
-  .dg-ab h2{font-size:34px}
-  .dg-ab .dg-num{display:flex; align-items:baseline; gap:12px}
-  .dg-ab .dg-num b{font-size:32px}
-  .dg-ab .dg-num span{margin:0; font-size:15.5px}
-  .dg-ab .dg-ac{flex-direction:row; align-self:end; align-items:center; gap:12px}
+@media (min-width:761px){
+  .dna-contas:has(.dc-ok){flex-direction:row; align-items:center; gap:18px; margin-top:0}.dna-page .dna-topo:has(.dc-ok){max-width:none}
+  .dg{grid-template-columns:repeat(2,minmax(0,1fr))}
+  :is(.dg-1,.dg-falta),.dg-m1 .dg-i,.dg-momento .dg-i{grid-column:1 / -1}
+  .dg-1:not(.dg-falta){grid-template-columns:200px minmax(0,1fr) minmax(250px,320px); grid-template-areas:"des txt dose" "des num dose" "des oq dose" "des ac dose"; grid-template-rows:auto auto auto 1fr; gap:10px 28px; padding:24px}
+  .dg-1 .vg-dose{grid-area:dose; align-self:start}
+  .dg-1 h2{font-size:clamp(27px,2.5vw,34px)}
+  .dg-1 .dg-num{display:flex; align-items:baseline; gap:12px}
+  .dg-1 .dg-num b{font-size:32px}
+  .dg-1 .dg-num span{margin:0; font-size:15.5px}
+  .dg-1 .dg-ac{align-self:end}
 }
-@media (max-width:1100px){
-  .vg-grade{grid-template-columns:minmax(0,1fr); gap:24px}
-  .vg-lado{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .vg-abas{grid-column:1 / -1}
+/* tablet: o treino desce, em linha */
+@media (min-width:761px) and (max-width:1000px){
+  .dg-1:not(.dg-falta){grid-template-columns:200px minmax(0,1fr); grid-template-areas:"des txt" "des num" "des oq" "des ac" "dose dose"; grid-template-rows:auto auto auto 1fr auto}
+  .dg-1 .vg-dose{align-self:auto}
+  .dg-1 .vg-dose ol{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
 }
+@media (min-width:1200px){
+  .dg-1:not(.dg-falta){grid-template-columns:248px minmax(0,1fr) 360px}
+}
+/* monitor largo: a mesma largura da Analisar */
+@media (min-width:1600px){.dna{width:min(1760px, calc(100% - 40px))}}
 @media (max-width:760px){
   .dna-page .dna-contas{margin-top:4px; gap:6px}
+  .vg-topo{display:block; margin:0 0 14px}
   .vg-eu{display:block; margin:0 2px 12px}
   .vg-eu .rs-frase.rs-frase{margin:0; padding-right:48px; font-size:23px}
-  .vg-eu .rs-desc{display:none}
-  .vg-forte{display:block; margin:2px 0 0}
   .vg-eu .dc-abrir{position:absolute; top:-4px; right:-2px; width:44px; min-height:44px; padding:0; justify-content:center; border-color:var(--border2); background:none}
   .vg-eu .dc-abrir span{display:none}
-  .dg-i.dg-i:not(.dg-falta){grid-template-columns:minmax(0,1fr) 112px; grid-template-areas:"txt des" "num des" "oq oq" "ac ac"; grid-template-rows:auto 1fr auto auto; gap:6px 14px; padding:16px 2px}
-  .dg-i.dg-1:not(.dg-falta){padding:16px}
-  .dg-i.dg-i .dg-des{align-self:start}
+  .vg-numeros ul{display:grid; grid-template-columns:repeat(3,auto); justify-content:space-between; gap:0 10px; margin:0 2px}
+  .vg-numeros li+li{padding-left:12px}
+  .vg-numeros b{font-size:22px} .vg-numeros small{font-size:13px}
+  .dg{gap:12px}
+  .dg-i{grid-template-columns:minmax(0,1fr) 112px; padding:16px; gap:6px 14px}
   .dg-des small{display:none}
-  .dg-i h2{font-size:23px} .dg-1 h2{font-size:27px}
-  .dg-i.dg-i .dg-num{display:block; align-self:start}
-  .dg-i.dg-i .dg-num span{margin-top:2px; font-size:14.5px}
-  .dg-barras{height:92px} .dg-barras i{width:24px} .dg-barras span{letter-spacing:-.03em}
-  .vg-numeros .dg-como{min-height:44px; line-height:44px}
-  .dg-i.dg-i .dg-ac{display:grid; grid-template-columns:minmax(0,1fr) 106px; align-items:center; gap:8px 10px; margin-top:4px}
-  .dg-1 .dna-btn:first-child:not(:nth-last-child(2)){grid-column:1 / -1}
-  .dg-ac .dna-btn{min-height:46px; padding:0 8px; font-size:15px}
-  .dg-ac .dg-como{min-height:44px; padding:0; line-height:44px}
-  .vg-lado{grid-template-columns:minmax(0,1fr)}
+  .dg-barras{height:92px} .dg-barras i{width:24px}
+  .dg-ac{margin-top:6px}
+  .dg-1 .dg-ac .dna-btn{flex:1 1 auto}
+  .vg-dose{margin-top:6px}
 }
 /* A linha de cada erro mostra que abre */
 .dp-vaz .dp-v-cab{position:relative; padding-right:36px}
@@ -768,5 +684,43 @@
 .dp-vaz .dp-v-cab[aria-expanded="true"]::after{margin-top:-2px; transform:rotate(225deg)}
 @media (max-width:640px){.dp-vaz .dp-v-parte em{text-align:left}}
 .dp-grade .dp-sec>.dp-pz{margin-top:14px}
-.dp-vaz+.dp-irpz{margin-top:22px; background:none}
-.dp-vaz+.dp-irpz .dp-irpz-bt{background:none; border:1px solid rgba(246,195,189,.35); color:#f8f5f6}
+/* Títulos e textos dentro do problema aberto, sem mais nada para abrir */
+.dp-det h5{margin:14px 0 6px; font:500 15px/1.35 'Outfit',sans-serif; color:#eee7e9}
+.dp-tambem{margin:14px 0 0; font-size:15px; line-height:1.6; color:var(--text2)}
+.dp-tambem a{color:#fecac4}
+.dp-g-acoes>h4{margin-top:18px}
+.dp-g-acoes .dp-progp{margin-top:0; padding-top:0; border-top:0}
+.dp-g-acoes .dp-progp p+p{margin-top:8px}
+.dp-outro{box-sizing:border-box; min-height:44px; margin-top:12px; border:1px solid var(--border2); font:600 14.5px 'Outfit',sans-serif; cursor:pointer}
+.dg-momento{margin-top:20px}
+/* cartão deitado: o desenho, o texto e o botão numa linha */
+@media (min-width:761px){
+  :is(.dg-m1 .dg-i:not(.dg-1),.dg-momento .dg-i){grid-template-columns:112px minmax(0,1fr) auto; grid-template-areas:"des txt ac" "des num ac" "des oq ac"; grid-template-rows:auto; align-content:center; align-items:center; gap:4px 24px; padding:16px 24px}
+  :is(.dg-m1,.dg-momento) .dg-i:not(.dg-1) .dg-num{display:flex; align-items:baseline; gap:10px}
+  :is(.dg-m1,.dg-momento) .dg-i:not(.dg-1) .dg-num span{margin:0}
+  :is(.dg-m1,.dg-momento) .dg-i:not(.dg-1) .dg-des small{display:none}
+}
+@media (min-width:761px) and (max-width:1000px){.dg-momento .dg-ac{flex-direction:column}}
+@media (min-width:1001px){
+  :is(.dg-m1 .dg-i:not(.dg-1),.dg-momento .dg-i){grid-template-columns:112px minmax(0,1.1fr) minmax(0,1fr) auto; grid-template-areas:"des txt num ac" "des txt oq ac"; grid-template-rows:1fr 1fr; column-gap:28px}
+  :is(.dg-m1,.dg-momento) .dg-num{align-self:end}
+  :is(.dg-m1,.dg-momento) .dg-i:not(.dg-1) .dg-oq{align-self:start}
+}
+/* celular: o alto fica curto, para as seções aparecerem logo */
+@media (max-width:760px){
+  .vg-numeros small{line-height:1.25}
+  .dg-i{grid-template-areas:"txt des" "num num" "oq oq" "ac ac"; grid-template-rows:auto}
+  .dg-1 h2{font-size:24px}
+  .dg-num{display:flex; align-items:baseline; gap:8px}
+  .dg-num b{font-size:22px} .dg-num span{margin:0; font-size:15px}
+  .dg-1 .dg-comum{display:none}
+  .dg-i:not(.dg-1){grid-template-columns:minmax(0,1fr) 92px}
+  .dg-momento .dg-i.dg-i{grid-template-columns:minmax(0,1fr) 124px}
+  .dg-i:not(.dg-1) h2{font-size:21px}
+  .dg-i:not(.dg-1) .dg-des .tab{width:92px}
+  .vg-dose{padding:12px} .vg-dose h3{margin-bottom:8px} .vg-dose ol{gap:6px}
+  .vg-dose a{min-height:52px; padding:5px 12px} .vg-dose small{display:block; line-height:1.25}
+  .dp-vaz .dp-prio-rot{display:none}   /* é o primeiro da lista, com o número em destaque */
+  .dc-via li{flex-wrap:nowrap} .dc-via li>span{flex:1 1 auto}
+  .dc-via .dna-btn{width:auto; padding:0 14px; font-size:14px}
+}

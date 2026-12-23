@@ -5,7 +5,7 @@
   const num = PlayerDNA.num, pct = PlayerDNA.fmtPct;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const milhar = v => String(Math.round(v));   // rating de xadrez se escreve sem ponto
-  let recorte = 'todas', serie = 'acc', eixoAtivo = null;
+  let recorte = 'todas', serie = 'nivel', eixoAtivo = null;
   let _atual = null;
 
   function el(tag, attrs, pai) {
@@ -54,7 +54,7 @@
     if (!box) return;
     const linhas = [{ nome: 'Todas', n: d.n, r: d.rating, geral: true }].concat(RITMOS.map(([g, nome]) => {
       const ps = d.partidas.filter(p => PlayerDNA.grupoRitmo(p.ritmo) === g).slice(-10);
-      return { nome, n: ps.length, r: ps.length >= MIN_RITMO ? PlayerDNA.rating(ps) : null };
+      return { g, nome, n: ps.length, r: ps.length >= MIN_RITMO ? PlayerDNA.rating(ps) : null };
     }));
     const com = linhas.filter(l => l.r);
     const mostrar = linhas.filter(l => l.n > 0);
@@ -73,9 +73,13 @@
     // O ritmo em que você rende mais e o de menos, quando a diferença é clara
     const firmes = linhas.filter(l => !l.geral && l.r && l.n >= 5).sort((a, b) => b.r.valor - a.r.valor);
     const dif = firmes.length >= 2 ? firmes[0].r.valor - firmes[firmes.length - 1].r.valor : 0;
-    info.textContent = dif >= 150
-      ? `Você rende mais na ${firmes[0].nome} (cerca de ${milhar(dif)} pontos acima do ${firmes[firmes.length - 1].nome}). Compare os erros dos dois ritmos: a diferença mostra o que a pressão do relógio faz no seu jogo.`
-      : firmes.length >= 2 ? 'Seu nível é parecido nos ritmos que você joga.' : '';
+    const no = g => (g === 'rapida' ? 'na rápida' : 'no ' + g), txt = [];
+    if (dif >= 150) txt.push(`Você joga melhor ${no(firmes[0].g)}: cerca de ${milhar(dif)} pontos acima do que faz ${no(firmes[firmes.length - 1].g)}.`);
+    else if (firmes.length >= 2) txt.push('Seu nível é parecido nos ritmos que você joga.');
+    const pr = RITMOS.map(([g]) => { const v = d.partidas.filter(p => PlayerDNA.grupoRitmo(p.ritmo) === g && p.eu.acc != null).map(p => p.eu.acc); return { g, n: v.length, a: v.reduce((s, x) => s + x, 0) / (v.length || 1) }; }).filter(x => x.n >= MIN_RITMO).sort((a, b) => b.a - a.a);
+    const pf = pr[pr.length - 1];
+    if (pr.length >= 2 && pr[0].a - pf.a >= 4) txt.push(`Precisão: ${pct(pr[0].a)} ${no(pr[0].g)} e ${pct(pf.a)} ${no(pf.g)}.`);
+    info.textContent = txt.join(' ');
   }
 
   /* ── Seu perfil ──────────────────────────────────────────────
@@ -132,13 +136,16 @@
     const temPerfil = d.n >= MIN_ESTILO && ax.length >= 2;
     const estilo = temPerfil && E ? sem(E.estilo.nome) : '';
     const frase = estilo ? `Você é um jogador <b>${esc(estilo)}</b>.` : `Seu nível está perto de <b>${milhar(r.valor)}</b>${r.preliminar ? ', por enquanto' : ''}.`;
-    const desc = temPerfil && E ? esc(E.estilo.desc) : '';
-    const forte = temPerfil ? ax[0] : null, fraco = temPerfil ? ax[ax.length - 1] : null;
+    // não elogia o que, logo abaixo, aparece como problema ("deixa passar golpes", "escorrega no final"…)
+    const NOTA = { perdido: 'tatica', tecnica: 'final', abertura: 'abertura', plano: 'meio', pecas: 'seguranca' };
+    let ruins = [];
+    try { ruins = DNATreino.perfil(d.partidas).vazamentos.slice(0, 4).map(v => NOTA[v.k]); } catch (e) { /* sem diagnóstico */ }
+    const forte = temPerfil ? ax.find(e => !ruins.includes(e.k)) : null, fraco = temPerfil ? ax[ax.length - 1] : null;
     const f = MIN_ESTILO - d.n;
     const pontoForte = forte
       ? `<p class="vg-forte"><span>Ponto forte</span> <b>${esc(NOME_LONGO[forte.k] || forte.nome)}</b>, nota ${forte.v} de 100.</p>`
-      : `<p class="vg-forte vg-sem">${f > 0 ? `O seu ponto forte aparece com ${MIN_ESTILO} partidas. ${f === 1 ? 'Falta 1' : 'Faltam ' + f}.` : 'Ainda há poucas partidas em cada fase do jogo para apontar um ponto forte.'}</p>`;
-    box.innerHTML = `<div class="vg-quem"><h2 class="rs-frase">${frase}</h2>${desc ? `<p class="rs-desc">${desc}</p>` : ''}${pontoForte}</div>
+      : (f > 0 || temPerfil ? '' : '<p class="vg-forte">Ainda há poucas partidas em cada fase do jogo para apontar um ponto forte.</p>');
+    box.innerHTML = `<div class="vg-quem"><h2 class="rs-frase">${frase}</h2>${pontoForte}</div>
       ${typeof DNACartao !== 'undefined' && !PlayerDNA.emExemplo() ? '<button type="button" class="dc-abrir" id="dna-cartao-bt" aria-label="Compartilhar meu DNA"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg><span>Compartilhar</span></button>' : ''}`;
     // Cartão para o story: os mesmos números e frases do resumo
     $('dna-cartao-bt')?.addEventListener('click', e => {
@@ -168,12 +175,11 @@
     const E = d.estilo;
     if (!E || d.n < MIN_ESTILO) { box.hidden = true; return; }
     box.hidden = false;
-    const SIG = { agress: 'quanto você parte para o ataque', golpes: 'quanto acha os golpes decisivos', calmo: 'quanto acerta os lances tranquilos', resist: 'quanto resiste quando está pior' };
+    const SIG = { agress: 'quanto você parte para o ataque', golpes: 'quantos lances brilhantes e ótimos você acha', calmo: 'quanto acerta os lances tranquilos', resist: 'quanto aguenta quando está pior' };
     const mix = E.ranking.filter(x => x.pct >= 10).slice(0, 3);
     box.innerHTML = `<h2>Seu estilo</h2>
-      <p class="dna-sub">${mix.length > 1 ? `Mais ${esc(sem(mix[0].nome))}, com um pouco de ${mix.slice(1).map(x => esc(sem(x.nome))).join(' e ')}.` : esc(E.estilo.desc)}</p>
-      <ul class="di-tracos" aria-label="Traços do seu estilo">${Object.entries(E.tracos).filter(([k, v]) => v != null && SIG[k]).map(([k, v]) => `<li title="${esc(SIG[k])}"><span>${esc(E.nomes[k])}</span><i style="width:${Math.max(4, v)}%"></i><b>${v}</b></li>`).join('')}</ul>
-      <p class="dna-sub">De 0 a 100: ${Object.keys(SIG).filter(k => E.tracos[k] != null).map(k => `${esc(sem(E.nomes[k]))} é ${SIG[k]}`).join('; ')}.</p>`;
+      <p class="dna-sub">${esc(E.estilo.desc)}${mix.length > 1 ? ` Com um pouco de ${mix.slice(1).map(x => esc(sem(x.nome))).join(' e ')}.` : ''}</p>
+      <ul class="di-tracos" aria-label="Traços do seu estilo, de 0 a 100">${Object.entries(E.tracos).filter(([k, v]) => v != null && SIG[k]).map(([k, v]) => `<li><span>${esc(E.nomes[k])}</span><i style="width:${Math.max(4, v)}%"></i><b>${v}</b><small>${esc(SIG[k])}</small></li>`).join('')}</ul>`;
   }
 
   /* ── Radar ───────────────────────────────────────────────── */
@@ -216,9 +222,9 @@
         }
         $('dna-radar-info').innerHTML = `<b class="ri-tit">${e.nome}${e.v != null ? ' · ' + rotuloEixo(e.v)[0] + ' (' + e.v + ' de 100)' : ''}</b>
           <span class="ri-l"><i>O que é</i>${esc(e.o || '')}</span>
-          <span class="ri-l"><i>Como foi calculado</i>${esc(e.como || '')}</span>
           <span class="ri-l"><i>Você</i>${esc(e.info)}</span>
-          ${comparar ? `<span class="ri-l"><i>Comparação</i>${esc(comparar)}</span>` : ''}
+          ${comparar ? `<span class="ri-l"><i>Ultimamente</i>${esc(comparar)}</span>` : ''}
+          <span class="ri-l"><i>A conta</i>${esc(e.como || '')}</span>
           ${PASSO[e.k] ? `<span class="ri-l"><i>Como melhorar</i>${esc(PASSO[e.k][0])}</span>
           <span class="ri-melhorar"><a href="${PASSO[e.k][1]}">Guia: ${esc(PASSO[e.k][2])}</a>${TREINO_PZ[e.k] ? `<a href="/puzzles${TREINO_PZ[e.k][0] ? '?tema=' + TREINO_PZ[e.k][0] : ''}">${esc(TREINO_PZ[e.k][1])}</a>` : ''}</span>` : ''}`;
         $('dna-radar-info').classList.add('aberta');
@@ -252,7 +258,7 @@
   function renderEvolucao(d) {
     const svg = $('dna-evo'); svg.innerHTML = '';
     const tip = $('dna-tip'); tip.hidden = true;
-    const ev = d.evolucao.filter(p => serie === 'acc' ? p.acc != null : p.nivel > 0);
+    const ev = d.evolucao.filter(p => p.acc != null);
     const W = Math.max(300, Math.round(svg.clientWidth || 800)), H = Math.round(svg.clientHeight || 240), pad = { l: 44, r: 12, t: 14, b: 26 };
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     if (ev.length < 2) {
@@ -260,10 +266,9 @@
       t.textContent = 'A evolução aparece a partir da segunda partida analisada.';
       return;
     }
-    const val = p => serie === 'acc' ? p.acc : p.nivel;
-    const med = p => serie === 'acc' ? p.accMedia : p.nivelMedia;
+    const val = p => p.acc, med = p => p.accMedia;
     const vs = ev.map(val);
-    const { lo, hi, marcas } = escala(Math.min(...vs), Math.max(...vs), serie === 'acc' ? [5, 10, 20] : [100, 200, 500, 1000]);
+    const { lo, hi, marcas } = escala(Math.min(...vs), Math.max(...vs), [5, 10, 20]);
     const X = i => pad.l + i / (ev.length - 1) * (W - pad.l - pad.r);
     const Y = v => pad.t + (1 - (v - lo) / (hi - lo || 1)) * (H - pad.t - pad.b);
     const defs = el('defs', {}, svg);
@@ -274,7 +279,7 @@
       const y = Y(v);
       el('line', { class: 'ev-grade', x1: pad.l, x2: W - pad.r, y1: y, y2: y }, svg);
       const t = el('text', { class: 'ev-rot', x: pad.l - 8, y: y + 4, 'text-anchor': 'end' }, svg);
-      t.textContent = serie === 'acc' ? v + '%' : v;
+      t.textContent = v + '%';
     }
     const linha = ev.map((p, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(med(p)).toFixed(1)}`).join('');
     el('path', { class: 'ev-area', d: linha + `L${X(ev.length - 1)},${H - pad.b}L${X(0)},${H - pad.b}Z` }, svg);
@@ -317,7 +322,7 @@
 
   /* ── Erros por partida ───────────────────────────────────── */
   function renderErros(d) {
-    const itens = [['Gafes', d.erros.blunder, 'var(--blunder)'], ['Erros', d.erros.mistake, 'var(--mistake)'], ['Golpes que passaram', d.erros.miss, 'var(--miss)'], ['Imprecisões', d.erros.inaccuracy, 'var(--inaccuracy)']];
+    const itens = [['Gafes', d.erros.blunder, 'var(--blunder)'], ['Erros', d.erros.mistake, 'var(--mistake)'], ['Chances perdidas', d.erros.miss, 'var(--miss)'], ['Imprecisões', d.erros.inaccuracy, 'var(--inaccuracy)']];
     const mx = Math.max(4, ...itens.map(i => i[1]));
     // (os números já são por 40 lances seus, o tamanho de uma partida típica)
     $('dna-erros').innerHTML = itens.map(([n, v, c]) => `<div class="db-linha"><span>${n}</span><div class="db-trilho"><div class="db-barra" style="--c:${c}" data-w="${(v / mx * 100).toFixed(1)}"></div></div><span class="db-num">${num(v)}</span></div>`).join('');
@@ -347,10 +352,13 @@
     }
     _atual = todas;
     renderIdentidade(todas);
+    // só a seção aberta é desenhada
+    const aberta = document.body.dataset.hub;
+    if (aberta === 'erros') renderErros(todas);
+    if (aberta !== 'evolucao') return;
     renderRating(todas);
     renderRadar(mostrado, comp);
-    renderEvolucao(todas);
-    renderErros(todas);
+    if (serie === 'acc') renderEvolucao(todas);
   }
 
   document.querySelectorAll('[data-recorte]').forEach(b => b.addEventListener('click', () => {
@@ -361,7 +369,8 @@
   document.querySelectorAll('[data-serie]').forEach(b => b.addEventListener('click', () => {
     serie = b.dataset.serie;
     document.querySelectorAll('[data-serie]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
-    renderEvolucao(PlayerDNA.calcular(PlayerDNA.meusNomes()));
+    ['nivel', 'acc'].forEach(k => { $('ev-' + k).hidden = k !== serie; });
+    DNAHub.mostrar('evolucao');   // os gráficos medem a largura: desenham de novo
   }));
   $('dna-apagar').addEventListener('click', e => {
     const b = e.currentTarget;
