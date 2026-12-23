@@ -201,9 +201,6 @@ html.nav-recolhida .dna-hub{top:10px}
 .dna-corpo .dna-pz{margin:18px 0 0}
 
 /* Visão geral: resumo, diagnóstico e plano */
-.dna-sintese .rs-cards{margin-bottom:0}
-.rs-mini{display:block; width:100%; height:34px; margin:6px 0 2px; overflow:visible}
-.rs-mini polyline{fill:none; stroke:var(--accent); stroke-width:2; vector-effect:non-scaling-stroke; stroke-linejoin:round; stroke-linecap:round; opacity:.85}
 
 /* Plano: o detalhe de cada ponto */
 .dp-progp{margin-top:20px; padding-top:14px; border-top:1px solid var(--linha)}
@@ -253,29 +250,9 @@ html.nav-recolhida .dna-hub{top:10px}
 
 /* ── Plano resumido (js/pages/dna-plano.js): um lance da pessoa e os três
    pontos que mais custam; o resto aparece em "Ver tudo" ── */
-.dna-plano:not(.tudo) :is(.dp-topo p,.dp-base,.dp-extra,.dp-v:nth-child(n+4),.dp-irpz small){display:none}
-.dp-tudo{display:block; width:100%; min-height:46px; margin-top:12px; border:1px solid var(--border2); border-radius:12px; background:none; color:#f1ecee; font:500 15px 'Outfit',sans-serif; cursor:pointer}
-.dp-tudo:hover{border-color:rgba(246,195,189,.5)}
-.dp-tudo:focus-visible{outline:2px solid #fecac4; outline-offset:2px}
-.dna-plano:is(.tudo,.lendo) .dp-gancho,.dp-gancho .dp-nao{display:none}
-.dp-gancho{margin-top:14px}
 .dna-plano{scroll-margin-top:72px}   /* as abas ficam presas no alto */
-.rs-barra{display:block; height:6px; margin:10px 0 6px; border-radius:3px; background:rgba(255,255,255,.07); overflow:hidden}
-.rs-barra i{display:block; height:100%; border-radius:3px; background:var(--marca,#a52a4c)}
-.rs-bom .rs-barra i{background:#3fd69a}.rs-fraco .rs-barra i{background:#f0a48d}
 @media (min-width:900px){
-  .dna-plano:not(.tudo,.lendo):has(.dp-gancho){display:grid; grid-template-columns:auto minmax(0,1fr); grid-template-rows:auto auto auto 1fr; column-gap:32px; align-items:start}
-  .dna-plano:not(.tudo,.lendo) .dp-topo{grid-column:1/-1}
-  .dna-plano:not(.tudo,.lendo) .dp-gancho{grid-area:2/1/span 3}
-  .dna-plano:not(.tudo,.lendo) .dp-vaz{grid-area:2/2; margin-top:14px}
-  .dna-plano:not(.tudo,.lendo) .dp-irpz{grid-area:3/2}
-  .dna-plano:not(.tudo,.lendo) .dp-tudo{grid-area:4/2}
-  .dna-plano:not(.tudo,.lendo) .dp-prio-rot{display:none}
-  .dna-plano:not(.tudo,.lendo) .dp-prio .dp-v-cab{grid-template-columns:28px minmax(0,1fr) minmax(90px,200px)}
   /* tabuleiro maior, texto embaixo; 260 px cabe na altura da lista ao lado */
-  .dp-gancho .dp-ex{grid-template-columns:1fr; width:260px; gap:10px; padding:0; border:0; background:none}
-  .dp-gancho .dp-ex .tab{border-radius:8px}
-  .dp-gancho .dp-ex p{font-size:15px}
 }
 
 /* ── Celular: blocos em caixas (js/pages/dna-celular.js) ── */
@@ -327,20 +304,6 @@ html.nav-recolhida .dna-hub{top:10px}
   .dna-page .dna-plano{margin-top:0; padding:16px 14px}
   .rs-frase.rs-frase{margin:14px 2px 4px; font-size:23px}
   .rs-desc.rs-desc{margin:0 2px 12px; font-size:14px}
-  .rs-cards.rs-cards{display:flex; flex-direction:column; gap:8px}
-  details.rs-card.rs-card{display:block; padding:0}
-  .rs-card>summary{display:grid; grid-template-columns:104px minmax(0,1fr) 18px; gap:8px; align-items:center; min-height:50px; padding:6px 12px; cursor:pointer; list-style:none}
-  .rs-card>summary::-webkit-details-marker{display:none}
-  .rs-card>summary::after{content:""; width:8px; height:8px; border:solid #9e9296; border-width:0 2px 2px 0; transform:rotate(45deg) translate(-2px,-2px)}
-  .rs-card[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
-  .rs-card>summary:focus-visible{outline:2px solid #fecac4; outline-offset:-2px; border-radius:12px}
-  .rs-card>summary span{font:500 13.5px/1.2 'Outfit',sans-serif; color:var(--text2)}
-  .rs-bom>summary span{color:#8ff0c4} .rs-fraco>summary span{color:#f0a48d}
-  .rs-card>summary b{font:600 16px/1.25 'Outfit',sans-serif; color:#f8f5f6}
-  .rs-card>:not(summary){display:block; max-width:calc(100% - 24px); margin:0 12px 12px}
-  .dp-gancho{display:none}
-  .dna-plano:not(.tudo) .dp-irpz{flex-direction:row; align-items:center; margin-top:10px; padding:12px}
-  .dna-plano:not(.tudo) .dp-vaz{margin-top:10px}
 }
 
 /* PC: conteúdo mais alto na tela e caixas lado a lado terminando juntas */
@@ -357,7 +320,7 @@ html.nav-recolhida .dna-hub{top:10px}
 /* Celular: abas maiores, presas no alto sem deixar a página aparecer por cima delas */
 @media (max-width:640px){
   .dna-hub.dna-hub{padding:5px; box-shadow:0 -12px 0 0 #0a0507, 0 6px 18px rgba(0,0,0,.35)}
-  .dna-hub.dna-hub button{font-size:14px; padding:15px 4px; white-space:nowrap}
+  .dna-hub.dna-hub button{flex:1 0 auto; font-size:13.5px; padding:15px 1px; white-space:nowrap}
 }
 
 /* Caixa aberta de "Onde você mais perde": quem abriu quer ler, então o texto cresce (2026-12-18) */

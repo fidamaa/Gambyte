@@ -558,16 +558,16 @@ const DNATreino = (() => {
   const TEMA_SUB = { garfo: 'garfo', cravada: 'cravada', espeto: 'espeto', descoberto: 'descoberto', mate: 'mate', promocao: 'promocao', solta: 'pecasolta', combinacao: 'sacrificio' };
   const CAT = {
     pecas: { nome: 'Peças e peões sem defesa', guia: 'pecas-indefesas', tema: 'pecasolta',
-      habito: 'Antes de soltar a peça: olhe para cada peça sua e pergunte se ela está atacada e se ainda tem defesa depois do lance.',
+      habito: 'Antes de jogar, veja o que o último lance dele ataca e se a peça que você vai mover deixa outra solta.',
       sub: { moveu: 'peça levada para uma casa atacada', defesa: 'lance que tira a defesa de outra peça', ameaca: 'ameaça do adversário que passou despercebida', peao: 'peão deixado sem defesa' } },
     troca: { nome: 'Contas erradas nas trocas', guia: 'valor-das-pecas', tema: 'pecasolta',
-      habito: 'Antes de capturar: conte quantas peças atacam e quantas defendem a casa, e qual vale menos em cada lado.',
+      habito: 'Antes de capturar, conte quantas peças atacam e quantas defendem a casa, e capture com a que vale menos.',
       sub: { troca: 'troca que deixa você com menos material', 'peca-errada': 'captura com a peça errada' } },
     golpe: { nome: 'Golpes do adversário', guia: 'garfo', tema: 'garfo',
-      habito: 'Depois de cada lance do adversário: quais xeques, capturas e ataques ele tem agora? Responda antes de pensar no seu plano.',
+      habito: 'Depois de cada lance dele, ache um por um os xeques e as capturas que ele tem, antes de escolher o seu.',
       sub: { garfo: 'garfo', cravada: 'cravada', espeto: 'espeto', descoberto: 'ataque descoberto', combinacao: 'combinação de alguns lances' } },
     rei: { nome: 'Segurança do rei', guia: 'padroes-de-mate', tema: 'mate',
-      habito: 'Quando as peças do adversário chegam perto do seu rei, procure os xeques dele antes de qualquer outro lance.',
+      habito: 'Com peças dele perto do seu rei, ache todos os xeques que ele tem antes de escolher o lance.',
       sub: { mate: 'mate permitido', ataque: 'ataque com xeques seguidos' } },
     perdido: { nome: 'Golpes que você não viu', guia: 'garfo', tema: 'garfo',
       habito: 'Em todo lance, procure primeiro os seus xeques, depois as capturas, depois as ameaças.',
@@ -576,13 +576,13 @@ const DNATreino = (() => {
       habito: 'Roque até o lance 10, e depois dele os três peões na frente do rei só andam com um motivo claro.',
       sub: { roque: 'roque adiado', 'peoes-rei': 'peão do roque mexido' } },
     conversao: { nome: 'Vantagem que escapa', guia: 'como-estudar-suas-partidas', tema: '',
-      habito: 'Com vantagem: troque peças, corte o contra-jogo e, antes de cada lance, olhe o que o adversário ameaça.',
+      habito: 'Com vantagem, troque peças (não peões) e ache a ameaça dele antes de cada lance.',
       sub: { conversao: 'vantagem desperdiçada' } },
     abertura: { nome: 'Saída da abertura', guia: 'principios-de-abertura', tema: 'abertura',
       habito: 'Nos primeiros dez lances: uma peça nova por lance, roque cedo e nada de mexer a mesma peça duas vezes sem motivo.',
       sub: { roque: 'roque adiado', dama: 'dama na rua cedo', desenvolver: 'peça que ficou em casa', 'peao-flanco': 'lance de peão de flanco', 'peoes-rei': 'peão do roque mexido', forcante: 'lance forçante ignorado', conversao: 'vantagem desperdiçada' } },
     plano: { nome: 'Lances sem plano no meio-jogo', guia: 'estrutura-de-peoes', tema: '',
-      habito: 'Sem tática na posição: ache a sua pior peça e melhore ela; olhe os peões antes de mexer neles.',
+      habito: 'Sem xeque nem captura boa, ache a sua pior peça e leve ela para uma casa melhor.',
       sub: { roque: 'roque adiado', 'peoes-rei': 'peão do roque mexido', forcante: 'lance forçante ignorado', conversao: 'vantagem desperdiçada' } },
     tecnica: { nome: 'Técnica de final', guia: 'finais-de-rei-e-peao', tema: 'final',
       habito: 'No final: o rei vira peça de ataque, peão passado anda, e conte os lances antes de correr.',
@@ -685,7 +685,9 @@ const DNATreino = (() => {
     if (tp != null && ti != null && tp < ti * 0.7) fortes.push({ k: 'resiste', texto: 'Você resiste bem quando a posição fica ruim: erra menos por lance do que nas posições equilibradas.' });
     // Chances perdidas por tipo (o que buscar nos puzzles)
     const chances = Object.entries(op).map(([k, [a, b]]) => ({ k, vistas: a, achadas: b, nome: CAT.perdido.sub[k] || k })).sort((a, b) => b.vistas - a.vistas);
-    return { n, total: todas.length, custo: custoTotal / n, vazamentos: vaz, quando, fortes, chances, lista, desde: lista[0].quando, mediaLances, fora };
+    // erro por lance em cada fase, comparado com a média da pessoa (o desenho da Visão geral)
+    const fases = ['abertura', 'meio', 'final'].map(k => ({ k, vezes: taxa(k) == null || !geral ? null : taxa(k) / geral, parte: ctx[k] ? ctx[k][0] / (custoTotal || 1) : 0 }));
+    return { n, fases, total: todas.length, custo: custoTotal / n, vazamentos: vaz, quando, fortes, chances, lista, desde: lista[0].quando, mediaLances, fora };
   }
 
   // Momentos de uma partida com a posição (FEN); recompõe pelo PGN guardado

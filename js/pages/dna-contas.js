@@ -13,9 +13,9 @@
   let saiuDoExemplo = false;
   try { saiuDoExemplo = sessionStorage.getItem(K_SAIU) === '1'; } catch (e) { /* ok */ }
 
-  function redesenhar() {
+  function redesenhar(ja) {
     clearTimeout(t);
-    t = setTimeout(() => {
+    const desenhar = () => {
       if (window.DNAPagina) DNAPagina.render();
       window.dispatchEvent(new Event('dna:nomes'));
       // DNA ainda vazio com conta vinculada: explica que está montando
@@ -25,7 +25,9 @@
         v.querySelector('p').textContent = 'As suas partidas mais recentes estão sendo analisadas pelo motor, uma por uma. O retrato aparece aqui a partir da primeira e fica mais firme a cada partida.';
         const ac = v.querySelector('.dna-vazio-acoes'); if (ac) ac.hidden = true;
       }
-    }, 200);
+    };
+    // a primeira vez é na hora: a página aparece já pronta
+    if (ja) desenhar(); else t = setTimeout(desenhar, 200);
   }
 
   function fontes(cs) {
@@ -46,6 +48,7 @@
     if (tem) exemplo = false;
     else if (!saiuDoExemplo && window.DNA_EXEMPLO) exemplo = true;
     PlayerDNA.usarExemplo(exemplo ? window.DNA_EXEMPLO : null, 'Bot 1200');
+    const primeira = document.body.classList.contains('dna-carregando');
     document.body.classList.remove('dna-carregando');
     document.body.classList.toggle('dna-vinculado', tem);
     document.body.classList.toggle('dna-sem-conta', !tem && !exemplo);
@@ -66,7 +69,7 @@
       $('dsc-btn').textContent = logado ? 'Vincular meu usuário' : 'Entrar ou criar conta';
       $('dex-btn').textContent = logado ? 'Vincular meu usuário' : 'Criar minha conta grátis';
     }
-    redesenhar();
+    redesenhar(primeira);
   }
 
   // DNA de exemplo: carregado só quando pedido (js/data/dna-exemplo.js)
@@ -109,7 +112,7 @@
     else if (st.fase === 'analisando') {
       const pct = st.total ? Math.round(100 * st.feitas / st.total) : 0;
       html = `<span class="carregador" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><i></i></span><span>Analisando suas partidas: <b>${Math.min(st.feitas + 1, st.total)} de ${st.total}</b>. O DNA se atualiza a cada partida; a análise continua enquanto esta página estiver aberta.</span><span class="dc-barra"><i style="width:${pct}%"></i></span>`;
-    } else if (st.fase === 'em-dia') html = `<span class="dc-ok" aria-hidden="true"></span>Em dia: ${n} ${n === 1 ? 'partida' : 'partidas'} no seu DNA. As novas entram quando você voltar aqui.`;
+    } else if (st.fase === 'em-dia') html = `<span class="dc-ok" aria-hidden="true"></span>Em dia: ${n} ${n === 1 ? 'partida' : 'partidas'}. As novas entram sozinhas.`;
     else if (st.fase === 'parado' && fila) html = `${fila} ${fila === 1 ? 'partida espera' : 'partidas esperam'} análise. <button type="button" class="dc-continuar" data-continuar>Continuar</button>`;
     if (st.erro) html += `<span class="dc-erro">${esc(st.erro)}</span>`;
     box.innerHTML = html;

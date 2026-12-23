@@ -334,16 +334,7 @@
 .rs-frase{margin:8px 0 6px; font:400 clamp(24px,3vw,34px)/1.2 'DM Serif Display',Georgia,serif; color:#f8f5f6; text-wrap:balance}
 .rs-frase b{font-weight:400; color:#fecac4}
 .rs-desc{margin:0 0 18px; font-size:15px; line-height:1.5; color:var(--text2); max-width:80ch}
-.rs-cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-bottom:16px}
-.rs-card{display:flex; flex-direction:column; gap:4px; padding:14px 16px; border-radius:14px; border:1px solid var(--linha); background:rgba(255,255,255,.02)}
-.rs-card>span{font:600 11.5px/1.2 'Outfit',sans-serif; letter-spacing:.1em; text-transform:uppercase; color:var(--text3)}
-.rs-card>b{font:600 19px/1.25 'Outfit',sans-serif; color:#f8f5f6}
-.rs-card small{font-size:14px; line-height:1.45; color:var(--text2)}
-.rs-card a{margin-top:2px; font-size:13.5px; color:#fecac4}
-.rs-bom{border-color:rgba(63,214,154,.35)} .rs-bom>span{color:#8ff0c4}
 .rs-treinar{border-color:rgba(150,170,255,.35); background:rgba(150,170,255,.05)} .rs-treinar>span{color:#b9c9ff}
-.rs-fraco{border-color:rgba(229,125,95,.4)} .rs-fraco>span{color:#f0a48d}
-.rs-medio>span{color:#f0d27a}
 .rs-nums{display:flex; flex-wrap:wrap; gap:8px 26px; font-size:14px; color:var(--text2)}
 .rs-nums span{display:flex; align-items:baseline; gap:8px}
 .rs-nums b{font:600 17px 'JetBrains Mono',monospace; color:#f8f5f6}
@@ -393,8 +384,8 @@
 .dna-btn{background:var(--marca,#a52a4c); box-shadow:none}
 .dna-btn-sec{background:transparent}
 .dc-ok{box-shadow:none}
-.di-rot,.rs-card>span,.da-cab,.tr-rot,.ri-l i,.h-evo-resumo span,.hc-cab,.dna-rot,.tr-plano>summary,.tr-prios p i,.di-passo-rot{text-transform:none; letter-spacing:0}
-.di-rot,.rs-card>span,.tr-rot,.h-evo-resumo span{font-size:13px}
+.di-rot,.da-cab,.tr-rot,.ri-l i,.h-evo-resumo span,.hc-cab,.dna-rot,.tr-plano>summary,.tr-prios p i,.di-passo-rot{text-transform:none; letter-spacing:0}
+.di-rot,.tr-rot,.h-evo-resumo span{font-size:13px}
 .da-cab,.hc-cab{font-size:12px!important}
 .rr-barra i{background:rgba(246,195,189,.4)}
 .rr-geral .rr-barra i{background:rgba(254,202,196,.55)}
@@ -403,19 +394,7 @@
 .dc-barra i{background:var(--marca,#a52a4c)}
 .dna-hub button,.dna-seg button,.dna-quem-nomes button{transition:color .2s, background-color .2s}
 .dna-radar-topo{flex-wrap:wrap}
-.dna-stats{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); margin:0 0 24px; border:1px solid var(--linha); border-radius:14px}
-.dna-stats>div{display:flex; flex-direction:column; gap:4px; padding:16px 20px; border-left:1px solid var(--linha); min-width:0}
-.dna-stats>div:first-child{border-left:0}
-.dna-stats span{font-size:13px; color:var(--text3)}
-.dna-stats b{font:500 30px/1.1 'JetBrains Mono',monospace; color:#f8f5f6; font-variant-numeric:tabular-nums}
-.dna-stats>div:first-child b{color:#fecac4}
-.dna-stats small{font-size:12.5px; color:var(--text3); line-height:1.4}
 .dna-sintese .rs-frase{margin-top:0; font-size:clamp(26px,3.2vw,40px)}
-
-.dna-sintese .rs-cards{grid-template-columns:repeat(3,minmax(0,1fr)); margin:0}
-.rs-card>span{position:relative; padding-left:16px}
-.rs-card>span::before{content:""; position:absolute; left:0; top:.45em; width:7px; height:7px; border-radius:50%; background:currentColor}
-.rs-card>b{font-size:20px; font-weight:500}
 
 .dna-radar{display:none}
 .dna-notas{list-style:none; margin:14px 0 0; padding:0; display:flex; flex-direction:column; gap:2px}
@@ -442,17 +421,10 @@
 .h-lista .hl:nth-child(even) .hl-btn{background:rgba(255,255,255,.015)}
 
 @media (max-width:760px){
-  .dna-stats{grid-template-columns:1fr 1fr}
-  .dna-stats>div:nth-child(3){border-left:0}
-  .dna-stats>div:nth-child(n+3){border-top:1px solid var(--linha)}
-  .dna-stats b{font-size:24px}
-  .dna-stats>div{padding:12px 14px}
   .dna-notas button{grid-template-columns:92px minmax(0,1fr) 28px; gap:10px}
   .dna-notas small{display:none}
 }
 #h-rating path[fill^="url"]{fill:rgba(246,195,189,.05)}
-
-.rs-card small.rs-base{display:block;margin-top:6px;font-size:12px;color:var(--text2);opacity:.9}
 
 /* ── Plano de treino (js/pages/dna-plano.js) ───────────────── */
 .dna-plano{margin-top:18px; padding:24px 26px; border:1px solid var(--linha); border-radius:18px; background:rgba(21,13,16,.4)}
@@ -655,12 +627,149 @@
 .dc-aula{align-self:flex-start; margin-top:2px; padding:2px 10px; border:1px solid rgba(246,195,189,.4); border-radius:999px; font-size:12.5px; text-decoration:none}
 .dc-rodape{margin:18px 0 0}
 .dc-ver{padding:0; border:0; background:none; color:#fecac4; font:500 14px 'Outfit',sans-serif; text-decoration:underline; text-underline-offset:3px; cursor:pointer}
-.rs-card .rs-corrigir{align-self:flex-start; margin-top:8px; min-height:40px; padding:0 16px; border:0; border-radius:10px; background:var(--marca,#a52a4c); color:#fff1ea; font:600 14.5px 'Outfit',sans-serif; cursor:pointer}
-.rs-card .rs-corrigir:hover{filter:brightness(1.08)}
 @media (max-width:900px){
   .dna-corrigir{padding:18px 16px}
   .dc-corpo{grid-template-columns:minmax(0,1fr); grid-template-areas:"sol" "via" "pratica"; grid-template-rows:auto; gap:20px 0}
   .dc-pratica{margin-top:0}
   .dc-dicas ul{grid-template-columns:minmax(0,1fr)}
   .dc-via .dna-btn{width:100%; justify-content:center}
+}
+
+/* ── Visão geral (js/pages/dna.js e dna-visao.js): quem você é, os diagnósticos
+   em ordem e, ao lado, o treino de hoje e poucos números ── */
+#sec-visao.corrigindo :is(.vg-eu,.vg-grade){display:none}
+.vg-eu{position:relative; display:flex; justify-content:space-between; align-items:center; gap:4px 32px; margin:0 0 16px}
+:is(.vg-eu,.vg,.vg-numeros,.vg-abas):empty{display:none}
+.vg-eu .rs-frase{margin:0; font-size:clamp(26px,2.4vw,32px)}
+.vg-eu .rs-desc{display:inline; margin:0}
+.vg-quem{max-width:900px}
+.vg-forte{display:inline; margin:0 0 0 6px; font-size:15px; line-height:1.5; color:var(--text2)}
+.vg-forte span{color:#8ff0c4; font-weight:500; margin-right:4px}
+.vg-forte b{color:#f8f5f6; font-weight:600}
+.vg-forte.vg-sem{margin-left:0}
+.vg-eu .dc-abrir{flex:none; margin:0; min-height:40px; font-size:14px}
+.vg-grade{display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:32px; align-items:start}
+.dg{list-style:none; margin:0; padding:0; display:grid; gap:0 16px}
+.dg-i{display:grid; grid-template-columns:132px minmax(0,1fr) 176px 190px; grid-template-areas:"des txt num ac" "des oq num ac"; grid-template-rows:auto 1fr; gap:4px 22px; align-items:center; padding:18px 0; border-bottom:1px solid var(--linha)}
+.dg-des{grid-area:des} .dg-txt{grid-area:txt; align-self:end} .dg-num{grid-area:num} .dg-oq{grid-area:oq; align-self:start} .dg-ac{grid-area:ac}
+.dg-txt span{font:500 14px/1.3 'Outfit',sans-serif; color:var(--text3)}
+.dg-i h2{margin:2px 0 0; font:400 23px/1.18 'DM Serif Display',Georgia,serif; color:#f8f5f6; text-wrap:balance}
+.dg-num{margin:0}
+.dg-num b{display:block; font:600 27px/1.1 'JetBrains Mono',monospace; letter-spacing:-.05em; color:#f0a48d; white-space:nowrap}
+.dg-num span{display:block; margin-top:3px; font-size:14px; line-height:1.35; color:var(--text2)}
+.dg-oq p{margin:0; max-width:60ch; font-size:15px; line-height:1.45; color:var(--text2)}
+.dg-ac{display:flex; flex-direction:column; align-items:stretch; gap:2px}
+.dg-ac .dna-btn,.dg-falta .dna-btn{box-sizing:border-box; justify-content:center; min-height:42px; padding:0 14px; border:0; box-shadow:none; font:600 14.5px/1.2 'Outfit',sans-serif; text-align:center}
+.dg-ac .dna-btn-sec{border:1px solid var(--border2)}
+.dg-como{min-height:36px; padding:0; border:0; background:none; color:#fecac4; font:500 14.5px/36px 'Outfit',sans-serif; text-align:center; text-decoration:underline; text-decoration-color:rgba(254,202,196,.35); text-underline-offset:4px; cursor:pointer}
+.dg-como:hover{text-decoration-color:currentColor}
+.dg-des .tab{display:grid; grid-template-columns:repeat(8,1fr); aspect-ratio:1; border-radius:8px; overflow:hidden}
+.dg-des .c{cursor:default}
+.dg-des .c[data-r]::before,.dg-des .c[data-f]::after{display:none!important}
+.dg-des small{display:block; margin-top:6px; font-size:13px; line-height:1.35; color:var(--text3)}
+.dg-quadros{display:grid; grid-template-columns:repeat(8,1fr); gap:4px}
+.dg-quadros i{aspect-ratio:1; border-radius:3px; background:rgba(255,255,255,.09)}
+.dg-quadros i.on{background:#f0a48d}
+.dg-barras{display:grid; grid-auto-flow:column; grid-auto-columns:auto; justify-content:space-between; height:104px}
+.dg-barras div{display:grid; grid-template-rows:minmax(0,1fr) auto; align-items:end; gap:6px; text-align:center}
+.dg-barras i{display:block; width:32px; margin:0 auto; border-radius:4px 4px 0 0; background:rgba(255,255,255,.14)}
+.dg-barras span{font-size:13px; line-height:1.2; color:var(--text2); white-space:nowrap}
+.dg-barras .on i{background:#f0a48d} .dg-barras .on span{color:#f8f5f6}
+/* o nº 1 em destaque */
+.dg-1{grid-template-columns:216px minmax(0,1fr); grid-template-areas:"des txt" "des num" "des oq" "des ac"; grid-template-rows:auto auto auto 1fr; gap:10px 26px; padding:20px; border:1px solid rgba(246,195,189,.32); border-radius:20px; background:rgba(28,15,20,.7)}
+.dg-1 .dg-des{align-self:start}
+.dg-1 h2{font-size:clamp(27px,2.5vw,34px)}
+.dg-1 .dg-num{display:flex; align-items:baseline; gap:12px}
+.dg-1 .dg-num b{font-size:32px}
+.dg-1 .dg-num span{margin:0; font-size:15.5px}
+.dg-1 .dg-hab{margin-top:6px; color:#e2dadd}
+.dg-hab b{margin-right:4px; font-weight:500; color:#fecac4}
+.dg-1 .dg-ac{flex-direction:row; flex-wrap:wrap; align-items:center; align-self:end; gap:8px 12px}
+.dg-1 .dg-como{padding:0 6px}
+:is(.dg-1,.dg-ab) .dg-txt span{color:#f0a48d}
+.dg-falta{display:block; padding:22px; border:1px solid var(--linha); border-radius:20px; background:rgba(21,13,16,.4)}
+.dg-falta h2{font-size:28px}
+.dg-falta p{margin:8px 0 16px; max-width:60ch; font-size:16px; line-height:1.5; color:var(--text2)}
+.dg-falta p b{margin-right:4px; font-weight:500; color:#fecac4}
+.dg-falta .dna-btn{display:inline-flex}
+.vg-lado{display:grid; gap:24px}
+.vg-lado h2{margin:0; font:500 17px/1.3 'Outfit',sans-serif; color:#f8f5f6}
+.vg-lado :is(ol,ul){list-style:none; margin:0; padding:0}
+.vg-dose{padding:16px 18px 8px; border-radius:20px; background:rgba(165,42,76,.2)}
+.vg-dose[hidden]{display:none}
+.vg-dose ol{margin-top:4px; counter-reset:dose}
+.vg-dose li{counter-increment:dose}
+.vg-dose li+li{border-top:1px solid rgba(246,195,189,.14)}
+.vg-dose a{display:grid; grid-template-columns:22px minmax(0,1fr) 18px; align-items:center; min-height:58px; text-decoration:none; color:inherit}
+.vg-dose a::before{content:counter(dose); font:600 15px 'JetBrains Mono',monospace; color:#fecac4}
+.vg-dose b{display:block; font:500 16px/1.3 'Outfit',sans-serif; color:#f8f5f6}
+.vg-dose small{font-size:14px; color:var(--text2)}
+.vg-dose p{margin:4px 0 10px; font-size:14px; color:var(--text2)}
+.vg-dose a:hover b,.vg-abas button:hover b{color:#fecac4}
+.vg-lado button svg,.vg-lado a svg{width:18px; height:18px; color:var(--text3)}
+.vg-numeros{padding:0 2px}
+.vg-numeros li{display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:0 12px; align-items:center; padding:9px 0; border-bottom:1px solid var(--linha)}
+.vg-numeros li>span{font-size:15px; color:#e2dadd}
+.vg-numeros li>b{grid-column:3; font:500 20px/1.2 'JetBrains Mono',monospace; letter-spacing:-.03em; color:#f8f5f6}
+.vg-numeros li>small{grid-column:1 / -1; font-size:14px; line-height:1.35; color:var(--text3)}
+.vg-numeros li>svg{grid-area:1/2; width:84px; height:26px; overflow:visible}
+.vg-numeros polyline{fill:none; stroke:#fecac4; stroke-width:2; stroke-linejoin:round; stroke-linecap:round}
+.vg-numeros circle{fill:#fecac4}
+.vg-abas button{display:grid; grid-template-columns:80px minmax(0,1fr) 18px; gap:8px; align-items:center; width:100%; min-height:46px; padding:6px 2px; border:0; border-top:1px solid var(--linha); background:none; text-align:left; cursor:pointer}
+.vg-abas span{font:400 14px 'Outfit',sans-serif; color:var(--text3)}
+.vg-abas b{font:400 14.5px/1.35 'Outfit',sans-serif; color:#e2dadd}
+#sec-visao :is(a,button):focus-visible{outline:2px solid #fecac4; outline-offset:2px; border-radius:8px}
+.dc-sol .dc-dica{margin-top:10px}
+.dc-via .dna-btn{box-sizing:border-box}
+.h-padroes a{color:#fecac4; white-space:nowrap}
+/* contas em dia: uma linha só, para o essencial subir na tela */
+.dc-status:has(.dc-ok){display:block}
+.dc-status .dc-ok{display:inline-block; margin-right:8px}
+@media (min-width:761px){.dna-contas:has(.dc-ok){flex-direction:row; align-items:center; gap:18px; margin-top:0}.dna-page .dna-topo:has(.dc-ok){max-width:none}}
+/* monitor largo: a mesma largura da Analisar; o problema e a abertura lado a lado */
+@media (min-width:1600px){
+  .dna{width:min(1760px, calc(100% - 40px))}
+  .vg-grade{grid-template-columns:minmax(0,1fr) 360px; gap:40px}
+  .dg{grid-template-columns:repeat(6,minmax(0,1fr)); gap:0 28px}
+  .dg-i{grid-column:span 6}
+  .dg-1:has(+.dg-ab),.dg-ab{grid-column:span 3}
+  .dg:is(.dg-m2,.dg-m3,.dg-m4) .dg-i:not(.dg-1,.dg-ab){grid-column:span 3; grid-template-columns:minmax(0,1fr) 132px; grid-template-areas:"txt des" "num des" "oq oq" "ac ac"; grid-template-rows:auto auto auto 1fr; align-content:start; gap:10px 18px; padding:22px 2px}
+  .dg.dg-m3 .dg-i:not(.dg-1,.dg-ab){grid-column:span 2}
+  .dg:is(.dg-m2,.dg-m3,.dg-m4) .dg-i:not(.dg-1,.dg-ab) .dg-des{align-self:start}
+  .dg:is(.dg-m2,.dg-m3,.dg-m4) .dg-i:not(.dg-1,.dg-ab) .dg-ac{flex-direction:row; align-items:center; align-self:end; gap:16px}
+  .dg-ab{grid-template-columns:216px minmax(0,1fr); grid-template-areas:"des txt" "des num" "des oq" "des ac"; grid-template-rows:auto auto auto 1fr; gap:10px 26px; padding:20px; border:1px solid rgba(246,195,189,.32); border-radius:20px; background:rgba(28,15,20,.7)}
+  .dg-ab .dg-des{align-self:start}
+  .dg-ab h2{font-size:34px}
+  .dg-ab .dg-num{display:flex; align-items:baseline; gap:12px}
+  .dg-ab .dg-num b{font-size:32px}
+  .dg-ab .dg-num span{margin:0; font-size:15.5px}
+  .dg-ab .dg-ac{flex-direction:row; align-self:end; align-items:center; gap:12px}
+}
+@media (max-width:1100px){
+  .vg-grade{grid-template-columns:minmax(0,1fr); gap:24px}
+  .vg-lado{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vg-abas{grid-column:1 / -1}
+}
+@media (max-width:760px){
+  .dna-page .dna-contas{margin-top:4px; gap:6px}
+  .vg-eu{display:block; margin:0 2px 12px}
+  .vg-eu .rs-frase.rs-frase{margin:0; padding-right:48px; font-size:23px}
+  .vg-eu .rs-desc{display:none}
+  .vg-forte{display:block; margin:2px 0 0}
+  .vg-eu .dc-abrir{position:absolute; top:-4px; right:-2px; width:44px; min-height:44px; padding:0; justify-content:center; border-color:var(--border2); background:none}
+  .vg-eu .dc-abrir span{display:none}
+  .dg-i.dg-i:not(.dg-falta){grid-template-columns:minmax(0,1fr) 112px; grid-template-areas:"txt des" "num des" "oq oq" "ac ac"; grid-template-rows:auto 1fr auto auto; gap:6px 14px; padding:16px 2px}
+  .dg-i.dg-1:not(.dg-falta){padding:16px}
+  .dg-i.dg-i .dg-des{align-self:start}
+  .dg-des small{display:none}
+  .dg-i h2{font-size:23px} .dg-1 h2{font-size:27px}
+  .dg-i.dg-i .dg-num{display:block; align-self:start}
+  .dg-i.dg-i .dg-num span{margin-top:2px; font-size:14.5px}
+  .dg-barras{height:92px} .dg-barras i{width:24px} .dg-barras span{letter-spacing:-.03em}
+  .vg-numeros .dg-como{min-height:44px; line-height:44px}
+  .dg-i.dg-i .dg-ac{display:grid; grid-template-columns:minmax(0,1fr) 106px; align-items:center; gap:8px 10px; margin-top:4px}
+  .dg-1 .dna-btn:first-child:not(:nth-last-child(2)){grid-column:1 / -1}
+  .dg-ac .dna-btn{min-height:46px; padding:0 8px; font-size:15px}
+  .dg-ac .dg-como{min-height:44px; padding:0; line-height:44px}
+  .vg-lado{grid-template-columns:minmax(0,1fr)}
 }

@@ -12,15 +12,14 @@
   function el(tag, attrs, pai) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (pai) pai.appendChild(e); return e; }
   const partidas = () => PlayerDNA.partidasDe(PlayerDNA.meusNomes());
 
-  /* ── Abas: Visão geral (resumo, diagnóstico e plano), Estatísticas, Histórico, Aberturas ──
+  /* ── Abas: Visão geral (o essencial), Erros (diagnóstico e plano), Aberturas, Estatísticas, Histórico ──
      Cada aba tem endereço (/dna, #plano, #historico...) e o voltar do
      navegador troca de aba. Endereços antigos continuam valendo:
      #dna-plano e
-     #dna-puzzles (o rating de puzzles, que agora fica em /puzzles) abrem o Plano. */
+     #dna-puzzles (o rating de puzzles, que agora fica em /puzzles) abrem Erros. */
   const abas = Array.from(document.querySelectorAll('[data-hub]'));
-  const ABAS = ['visao', 'estatisticas', 'historico', 'aberturas'];
-  // o plano de treino agora fica na Visão geral, logo abaixo do resumo
-  const ALIAS = { dna: 'visao', plano: 'visao', 'dna-plano': 'visao', 'dna-puzzles': 'visao' };
+  const ABAS = ['visao', 'erros', 'aberturas', 'estatisticas', 'historico'];
+  const ALIAS = { dna: 'visao', plano: 'erros', 'dna-plano': 'erros', 'dna-puzzles': 'erros' };
   function rolarPara(id) {
     requestAnimationFrame(() => { const e = $(id); if (e) e.scrollIntoView({ behavior: reduzir ? 'auto' : 'smooth', block: 'start' }); });
   }
@@ -48,7 +47,21 @@
       if (hub && hub.getBoundingClientRect().top < 0) rolarPara('dna-corpo');
     }
   }
-  window.DNAHub = { mostrar };
+  // Leva da Visão geral ao ponto certo de outra aba (no celular, abre a caixa dele)
+  function ir(qual, alvo) {
+    mostrar(qual, true, true);
+    const e = alvo && document.querySelector(alvo);
+    if (!e) { scrollTo(0, 0); return; }
+    const cx = e.closest('.cx:not(.aberta)');
+    if (cx) cx.firstChild.click();
+    requestAnimationFrame(() => (e.closest('.cx') || e).scrollIntoView({ block: 'start' }));
+  }
+  function verAbertura(cor, nome) {
+    exCor = cor; exSel = nome; exCaminho = null;
+    document.querySelectorAll('[data-ex-cor]').forEach(x => x.setAttribute('aria-pressed', x.dataset.exCor === cor ? 'true' : 'false'));
+    ir('aberturas', '.ex-palco');
+  }
+  window.DNAHub = { mostrar, ir, verAbertura };
   abas.forEach((b, i) => {
     b.addEventListener('click', () => mostrar(b.dataset.hub, true));
     b.addEventListener('keydown', e => {
@@ -311,15 +324,18 @@
     const graves = soma(ps, p => p.eu.pad && p.eu.pad.graves);
     if (graves >= 4) {
       const vant = soma(ps, p => p.eu.pad && p.eu.pad.vant), fim = soma(ps, p => p.eu.pad && p.eu.pad.fim);
-      if (vant / graves >= .4) out.push({ t: 'atencao', h: 'Erros graves quando já estava melhor', d: `${Math.round(100 * vant / graves)}% dos seus ${graves} erros graves vieram com a posição a seu favor: hora de conferir as ameaças antes de "fechar" a partida.` });
+      if (vant / graves >= .4) out.push({ t: 'atencao', h: 'Erros graves quando já estava melhor', d: `${Math.round(100 * vant / graves)}% dos seus ${graves} erros graves vieram com a posição a seu favor. Na frente, troque peças (não peões) e ache a ameaça dele antes de cada lance.`, l: ['/puzzles?tema=final', '5 puzzles de finais'] });
       if (fim / graves >= .5) out.push({ t: 'atencao', h: 'Os erros se concentram no fim', d: `${Math.round(100 * fim / graves)}% dos erros graves aconteceram no último terço das partidas, o que costuma indicar pressão do relógio.` });
     }
     // aberturas
     const ab = new Map();
-    ps.forEach(p => { if (!p.minha || p.pontos == null) return; const a = ab.get(p.minha) || { n: 0, s: 0 }; a.n++; a.s += p.pontos; ab.set(p.minha, a); });
-    const abs = Array.from(ab, ([nome, a]) => ({ nome, n: a.n, s: a.s / a.n })).filter(a => a.n >= 3);
+    ps.forEach(p => { if (!p.minha || p.pontos == null) return; const a = ab.get(p.minha) || { n: 0, s: 0, w: 0 }; a.n++; a.s += p.pontos; a.w += p.cor === 'w'; ab.set(p.minha, a); });
+    const abs = Array.from(ab, ([nome, a]) => ({ nome, n: a.n, s: a.s / a.n, cor: a.w * 2 >= a.n ? 'w' : 'b' })).filter(a => a.n >= 3);
     const pior = abs.slice().sort((a, c) => a.s - c.s)[0], melhor = abs.slice().sort((a, c) => c.s - a.s)[0];
-    if (pior && pior.s <= .35) out.push({ t: 'atencao', h: `Dificuldade na ${pior.nome}`, d: `${Math.round(pior.s * 100)}% dos pontos em ${pior.n} partidas. Veja onde você sai da teoria em “Suas aberturas”, no topo desta aba.` });
+    // o guia da abertura, do lado em que a pessoa a joga; sem guia, o treino das linhas
+    const M = pior && DNAVisao.materialAb(pior);
+    if (pior && pior.s <= .35) out.push({ t: 'atencao', h: `Dificuldade n${DNAVisao.artigo(pior.nome)} ${pior.nome}`, d: `${Math.round(pior.s * 100)}% dos pontos em ${pior.n} partidas. Veja onde você sai da teoria na aba Aberturas.`,
+      l: M.guia ? ['/aprender/' + M.guia, 'Ler o guia'] : M.id ? ['/aberturas#' + M.id, 'Treinar as linhas'] : null });
     if (melhor && melhor.s >= .7 && melhor !== pior) out.push({ t: 'bom', h: `A ${melhor.nome} funciona para você`, d: `${Math.round(melhor.s * 100)}% dos pontos em ${melhor.n} partidas.` });
     // ritmo
     const rit = new Map();
@@ -328,10 +344,10 @@
     if (rs.length >= 2 && rs[0].a - rs[rs.length - 1].a >= 4) out.push({ t: 'info', h: `Mais preciso no ${rs[0].r}`, d: `${num(rs[0].a)}% de precisão no ${rs[0].r} e ${num(rs[rs.length - 1].a)}% no ${rs[rs.length - 1].r}.` });
     // saída do livro
     const saidas = ps.filter(p => p.saida).map(p => Math.floor(p.saida.ply / 2) + 1);
-    if (saidas.length >= 3) out.push({ t: 'info', h: `Você sai da teoria por volta do lance ${Math.round(med(saidas))}`, d: 'Média das partidas com os lances guardados. Em “Suas aberturas”, no topo desta aba, dá para ver exatamente onde.' });
+    if (saidas.length >= 3) out.push({ t: 'info', h: `Você sai da teoria por volta do lance ${Math.round(med(saidas))}`, d: 'Média das partidas com os lances guardados. Na aba Aberturas, dá para ver exatamente onde.' });
 
     $('h-padroes').innerHTML = out.length
-      ? out.map(p => `<li class="hp-${p.t}"><b>${esc(p.h)}</b><span>${esc(p.d)}</span></li>`).join('')
+      ? out.map(p => `<li class="hp-${p.t}"><b>${esc(p.h)}</b><span>${esc(p.d)}${p.l ? ` <a href="${p.l[0]}">${esc(p.l[1])}</a>` : ''}</span></li>`).join('')
       : '<li class="hp-vazio"><span>Ainda não há padrões claros. Eles aparecem com mais partidas analisadas.</span></li>';
   }
 
@@ -568,7 +584,6 @@
     const h = location.hash.replace('#', '');
     if (h && !ABAS.includes(h) && !ALIAS[h]) { if (!document.body.dataset.hub) mostrar('visao', false); return; }
     mostrar(h, false);
-    if (ALIAS[h] === 'visao' && h !== 'dna') rolarPara('dna-plano');
   };
   window.addEventListener('hashchange', peloEndereco);
   peloEndereco();

@@ -146,6 +146,32 @@ const DNABiblioteca = (() => {
     'gestao-do-tempo': 'Gestão do tempo',
   };
 
+  /* Abertura do DNA (PlayerDNA.partidasDe, campo minha) → treino de /aberturas
+     (id em tools/aberturas.mjs) e guia. O guia é o do próprio treino (campo guia
+     de aberturas.mjs, que o build copia para GuiasDicas.ab); o 2º item só entra
+     quando o guia certo é outro ou é uma seção. Sem entrada = sem material próprio. */
+  const ABERTURAS = {
+    w: {
+      'Espanhola': ['espanhola'], 'Italiana': ['italiana'], 'Escocesa': ['escocesa'], 'Ponziani': ['ponziani'],
+      'Quatro Cavalos': ['quatro-cavalos'], 'Vienense': ['vienense'], 'Abertura do Bispo': ['abertura-do-bispo'],
+      'Abertura do Centro': ['gambito-dinamarques'], 'Gambito do Rei': ['gambito-do-rei'],
+      'Siciliana Aberta': ['contra-a-siciliana'], 'Siciliana Alapin': ['contra-a-siciliana'],
+      'Siciliana Fechada': ['contra-a-siciliana'], 'Siciliana Grand Prix': ['contra-a-siciliana'],
+      'Anti-Siciliana': ['contra-a-siciliana'], 'Sistema Londres': ['londres'], 'Gambito da Dama': ['gambito-da-dama'],
+      'Trompowsky': ['trompowsky'], 'Sistema Colle': ['trompowsky'], 'Gambito Blackmar-Diemer': ['blackmar-diemer'], 'Inglesa': ['inglesa'], 'Réti': ['reti'],
+    },
+    b: {
+      'Defesa Siciliana': ['siciliana'], 'Defesa Caro-Kann': ['caro-kann'], 'Defesa Francesa': ['francesa'], 'Defesa Escandinava': ['escandinava'],
+      'Defesa Pirc': ['pirc'], 'Defesa Moderna': ['pirc'], 'Defesa Alekhine': ['alekhine'], 'Defesa Petrov': ['petrov'], 'Defesa Philidor': ['philidor'],
+      'Abertura Italiana': ['dois-cavalos', 'abertura-italiana#dois-cavalos'], 'Abertura Espanhola': ['espanhola-pretas', 'abertura-espanhola'],
+      'Defesa Índia do Rei': ['india-do-rei'], 'Defesa Nimzo-Índia': ['nimzo'], 'Defesa Índia da Dama': ['india-da-dama'], 'Defesa Bogo-Índia': ['india-da-dama'],
+      'Defesa Grünfeld': ['grunfeld'], 'Defesa Eslava': ['semi-eslava', 'gambito-da-dama#eslava'], 'Defesa Semi-Eslava': ['semi-eslava'], 'Defesa Tarrasch': ['tarrasch'],
+      'Gambito da Dama': ['', 'gambito-da-dama'], 'Gambito da Dama Recusado': ['', 'gambito-da-dama#recusado'], 'Gambito da Dama Aceito': ['', 'gambito-da-dama#aceito'],
+      'Defesa Holandesa': ['holandesa'], 'Defesa Benoni': ['benoni'], 'Gambito Benko': ['benoni'], 'Gambito Benko Aceito': ['benoni'],
+      'Abertura Inglesa': ['contra-a-inglesa'], 'Sistema Londres': ['', 'sistema-londres#criticas'],
+    },
+  };
+
   // O diagnóstico completo de uma causa (com o subtipo mais comum, se houver)
   function de(k, sub) {
     const base = D[k] || D.plano, s = (sub && D[k + '.' + sub]) || {};
@@ -172,6 +198,6 @@ const DNABiblioteca = (() => {
   }
   const titulo = slug => GUIAS[slug.split('#')[0]] || slug;
   const url = l => { const [s, h] = l.split('#'); return '/aprender/' + s + (h ? '#' + h : ''); };
-  return { D, TEMAS, GUIAS, de, porGuia, treinoDoGuia, titulo, url };
+  return { D, TEMAS, GUIAS, ABERTURAS, de, porGuia, treinoDoGuia, titulo, url };
 })();
 if (typeof module !== 'undefined') module.exports = DNABiblioteca;

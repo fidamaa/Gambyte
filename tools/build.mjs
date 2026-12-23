@@ -491,7 +491,31 @@ for (const sl of Object.keys(DNAB.GUIAS)) if (!porSlug[sl]) falha('dna-bibliotec
     e.r = h && ok(r) ? r : porSlug[sl].meta.descricao;   // sem parágrafo aproveitável, o que o guia cobre
     t[ref] = e;
   }
-  fs.writeFileSync(path.join(ROOT, 'js/data/guias-dicas.js'), `/* Gerado por tools/build.mjs: não editar. Trechos dos guias que o DNA mostra em "Corrigir este problema". */\nconst GuiasDicas = ${JSON.stringify({ aulas: RAPIDAS.map(r => r.guia), t })};\n`);
+  // Aberturas: o guia de cada treino e os planos dele para cada lado (seção "planos" ou "meio-jogo" do guia)
+  const ab = {}, treinos = Object.fromEntries(ABERTURAS.map(a => [a.id, a])), planos = {};
+  for (const [lado, m] of Object.entries(DNAB.ABERTURAS)) for (const [nome, [id, g]] of Object.entries(m)) {
+    if (id && !treinos[id]) falha('dna-biblioteca.js', `${nome}: treino de abertura inexistente ${id}`);
+    const [sl, h] = (g || (id && treinos[id].guia) || '').split('#');
+    if (!sl) continue;
+    if (!porSlug[sl]) { falha('dna-biblioteca.js', `${nome}: guia inexistente ${sl}`); continue; }
+    if (h && !porSlug[sl].corpo.includes(`id="${h}"`)) falha('dna-biblioteca.js', `${nome}: seção inexistente ${g}`);
+    if (id && !g) ab[id] = sl;
+    if (planos[sl]) continue;
+    const bruto = fs.readFileSync(path.join(SRC, sl + '.html'), 'utf8').replace(/\r\n/g, '\n');
+    const sec = bruto.split('<h2').find(x => /^ id="planos"/.test(x)) || bruto.split('<h2').find(x => /^ id="meio-jogo"/.test(x)) || '';
+    const itens = (x, re) => [...x.matchAll(re)].map(y => limpa(y[1])).filter(Boolean).map(y => corta(y, 200)).slice(0, 4);
+    const LI = /<li>([\s\S]*?)<\/li>/g, h3 = c => (sec.split('<h3>').find(x => x.startsWith('Com as ' + c)) || '');
+    const p = { t: porSlug[sl].meta.titulo.split(':')[0] };
+    [['w', 'brancas', 'Brancas', 1], ['b', 'pretas', 'Pretas', 2]].forEach(([c, min, Mai, col]) => {
+      let l = itens(h3(min), LI);
+      if (!l.length && sec.includes(`<th>${Mai}</th>`)) l = itens(sec, col === 1 ? /<tr><td>([\s\S]*?)<\/td>/g : /<tr><td>[\s\S]*?<\/td><td>([\s\S]*?)<\/td>/g);
+      if (!l.length) l = itens(sec, LI).filter(x => x.startsWith(Mai + ':')).map(x => x.slice(Mai.length + 2)).map(x => x[0].toUpperCase() + x.slice(1));
+      if (!l.length && ABERTURAS.some(a => a.guia === sl && a.lado === c) && !/Brancas:|Pretas:|<h3>/.test(sec)) l = itens(sec, LI);
+      if (l.length) p[c] = l;
+    });
+    planos[sl] = p;
+  }
+  fs.writeFileSync(path.join(ROOT, 'js/data/guias-dicas.js'), `/* Gerado por tools/build.mjs: não editar. Trechos dos guias que o DNA mostra em "Corrigir este problema". */\nconst GuiasDicas = ${JSON.stringify({ aulas: RAPIDAS.map(r => r.guia), t, ab, planos })};\n`);
 }
 const nomeDiag = k => k.startsWith('ctx.') ? null : DNAT.CAT[k.split('.')[0]].nome;
 function treinarHTML(slug) {
@@ -857,7 +881,7 @@ ${dadosJS({ guias: guiasJSON })}
       { '@type': 'ListItem', position: 2, name: 'Puzzles', item: url }] }];
   const faixas = Object.keys(faixasPz).map(Number).sort((a, b) => a - b);
   const temas = Object.keys(TEMAS_TREINO).filter(t => Object.values(faixasPz).some(l => l.some(p => p[4].split(' ').includes(t))));
-  fs.writeFileSync(path.join(ROOT, 'puzzles.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/css/puzzles.css?v=8', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=22', '/js/modules/puzzles-radar.js?v=1', '/js/tela-app.js?v=6', '/js/pages/puzzles.js?v=30', '/js/modules/puzzles-nuvem.js?v=5', '/js/modules/player-dna.js?v=12', '/js/modules/dna-treino.js?v=4', '/js/data/pz-dia.js?v=1', '/js/pages/puzzles-posicoes.js?v=12'], cedo: '/js/pz-cedo.js' })}
+  fs.writeFileSync(path.join(ROOT, 'puzzles.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/css/puzzles.css?v=8', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=22', '/js/modules/puzzles-radar.js?v=1', '/js/tela-app.js?v=6', '/js/pages/puzzles.js?v=30', '/js/modules/puzzles-nuvem.js?v=5', '/js/modules/player-dna.js?v=12', '/js/modules/dna-treino.js?v=5', '/js/data/pz-dia.js?v=1', '/js/pages/puzzles-posicoes.js?v=12'], cedo: '/js/pz-cedo.js' })}
 <body class="info-page ap-page pzp-page" data-site="gambyte">
 ${NAV('')}
 <main class="info-content ap-content pzp">
