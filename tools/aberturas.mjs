@@ -299,7 +299,7 @@ export const ABERTURAS = [
     },
   },
   {
-    id: 'vienense', nome: 'Abertura Vienense', lado: 'w',
+    id: 'vienense', nome: 'Abertura Vienense', lado: 'w', guia: 'abertura-vienense',
     resumo: 'Nc3 defende e4 e deixa o peão f livre para atacar. Gambito Vienense e o ataque com Bc4.',
     linhas: [
       { id: 'gambito', nome: 'Gambito Vienense com Nf3', lances: 'e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Nf3 Bg4 Qe2' },
@@ -331,7 +331,7 @@ export const ABERTURAS = [
     },
   },
   {
-    id: 'gambito-do-rei', nome: 'Gambito do Rei', lado: 'w',
+    id: 'gambito-do-rei', nome: 'Gambito do Rei', lado: 'w', guia: 'gambito-do-rei',
     resumo: 'f4 entrega um peão para abrir a coluna f. Kieseritzky, Fischer, Moderna, Clássico e Falkbeer.',
     linhas: [
       { id: 'kieseritzky', nome: 'Gambito Kieseritzky', lances: 'e4 e5 f4 exf4 Nf3 g5 h4 g4 Ne5' },
@@ -614,7 +614,7 @@ export const ABERTURAS = [
     },
   },
   {
-    id: 'pirc', nome: 'Defesa Pirc e Moderna', lado: 'b',
+    id: 'pirc', nome: 'Defesa Pirc e Moderna', lado: 'b', guia: 'defesa-pirc',
     resumo: 'As pretas deixam as brancas montar o centro para atacá-lo depois, com o bispo em g7.',
     linhas: [
       { id: 'austriaco', nome: 'Pirc contra o Ataque Austríaco', lances: 'e4 d6 d4 Nf6 Nc3 g6 f4 Bg7 Nf3 O-O' },
@@ -672,7 +672,7 @@ export const ABERTURAS = [
     },
   },
   {
-    id: 'petrov', nome: 'Defesa Petrov', lado: 'b',
+    id: 'petrov', nome: 'Defesa Petrov', lado: 'b', guia: 'defesa-petrov',
     resumo: '...Nf6 ataca e4 em vez de defender e5. Sólida e simétrica: Clássica e Moderna (d4).',
     linhas: [
       { id: 'classica', nome: 'Clássica com ...Nc6', lances: 'e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 d4 d5 Bd3 Nc6 O-O Be7' },
@@ -716,7 +716,7 @@ export const ABERTURAS = [
     },
   },
   {
-    id: 'dois-cavalos', nome: 'Defesa dos Dois Cavalos', lado: 'b',
+    id: 'dois-cavalos', nome: 'Defesa dos Dois Cavalos', lado: 'b', guia: 'abertura-italiana',
     resumo: '...Nf6 contra a Italiana ataca e4 em vez de proteger f7.',
     linhas: [
       { id: 'ng5', nome: 'Contra Ng5', lances: 'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5 Bb5+ c6 dxc6 bxc6 Be2 h6 Nf3 e4 Ne5 Bd6' },
