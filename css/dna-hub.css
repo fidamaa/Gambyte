@@ -340,6 +340,8 @@ html.nav-recolhida .dna-hub{top:10px}
 .ex-ab-pior{color:#f0a48d}.ex-ab-melhor{color:#8ff0c4}
 .ex-acoes{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 16px}
 .ex-acoes:empty{display:none}
+/* Janela estreita com o tabuleiro ao lado: os lances cabem sem o "você / adversário" */
+@media (min-width:1001px) and (max-width:1180px){.ex-prox button{grid-template-columns:44px 1fr 78px 16px}.ex-quem{display:none}}
 /* Partidas analisadas: o nome das colunas */
 .hl-cab{position:sticky; top:0; z-index:1; display:grid; grid-template-columns:74px 12px minmax(0,1fr) 30px 64px 52px; gap:12px; padding:6px; background:#0f080b; font-size:12px; color:var(--text3)}
 .hl-cab span:nth-last-child(-n+2){text-align:right}
