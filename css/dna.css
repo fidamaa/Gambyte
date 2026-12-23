@@ -16,14 +16,14 @@
 .dna-quem{display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; margin-top:22px}
 .dna-quem-lbl{font-size:13.5px; color:var(--text3)}
 .dna-quem-nomes{display:flex; flex-wrap:wrap; gap:6px}
-.dna-quem-nomes button{display:inline-flex; align-items:center; gap:8px; padding:7px 12px; border-radius:99px; border:1px solid var(--linha); background:rgba(255,255,255,.02); color:var(--text2); font:500 13.5px/1 'Outfit',sans-serif; cursor:pointer; transition:all .2s}
+.dna-quem-nomes button{display:inline-flex; align-items:center; gap:8px; padding:7px 12px; border-radius:99px; border:1px solid var(--linha); background:rgba(255,110,135,0.03); color:var(--text2); font:500 13.5px/1 'Outfit',sans-serif; cursor:pointer; transition:all .2s}
 .dna-quem-nomes button small{font:500 11.5px/1 'JetBrains Mono',monospace; color:var(--text3)}
 .dna-quem-nomes button[aria-pressed="true"]{border-color:rgba(246,195,189,.5); background:rgba(246,195,189,.09); color:#fff6f9}
 .dna-quem-nomes button[aria-pressed="true"] small{color:#fecac4}
 .dna-quem-nomes button:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 
 /* vazio */
-.dna-vazio{position:relative; padding:48px 32px; border:1px solid var(--linha); border-radius:22px; text-align:center; background:linear-gradient(180deg,rgba(24,15,19,.6),rgba(17,9,12,.3)); overflow:hidden}
+.dna-vazio{position:relative; padding:48px 32px; border:1px solid var(--linha); border-radius:22px; text-align:center; background:linear-gradient(180deg,rgba(29,8,12,.6),rgba(17,9,12,.3)); overflow:hidden}
 .dna-vazio-radar{width:150px; height:150px; color:rgba(246,195,189,.35); margin-bottom:10px; animation:dna-gira 40s linear infinite}
 @keyframes dna-gira{to{transform:rotate(360deg)}}
 .dna-vazio h2{font:400 28px/1.2 'DM Serif Display',Georgia,serif; margin-bottom:10px}
@@ -33,7 +33,7 @@
 .dna-btn-sec{background:transparent; color:var(--text); border:1px solid var(--border2); box-shadow:none}
 
 /* palco: rating + radar */
-.dna-palco{display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:0; border:1px solid var(--linha); border-radius:22px; background:linear-gradient(180deg,rgba(24,15,19,.7),rgba(17,9,12,.45)); overflow:hidden}
+.dna-palco{display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:0; border:1px solid var(--linha); border-radius:22px; background:linear-gradient(180deg,rgba(29,8,12,.7),rgba(17,9,12,.45)); overflow:hidden}
 .dna-rating{padding:30px 32px; border-right:1px solid var(--linha); display:flex; flex-direction:column}
 .dna-rating-valor{font:600 clamp(56px,7vw,84px)/1 'JetBrains Mono',monospace; letter-spacing:-.04em; color:#f8f5f6; margin:16px 0 8px; text-shadow:0 0 40px rgba(246,195,189,.18)}
 .dna-rating-valor small{font-size:.32em; color:var(--text3); letter-spacing:0; margin-left:6px}
@@ -52,7 +52,7 @@
 .dna-radar-info{min-height:44px; margin:6px 0 0; text-align:center; font-size:14px; line-height:1.5; color:var(--text2)}
 .dna-radar-info b{color:#f8f5f6}
 
-.dna-seg{display:inline-flex; padding:3px; border-radius:10px; background:rgba(255,255,255,.04); border:1px solid var(--linha)}
+.dna-seg{display:inline-flex; padding:3px; border-radius:10px; background:rgba(255,110,135,0.06); border:1px solid var(--linha)}
 .dna-seg button{border:0; background:none; color:var(--text2); font:500 13px/1 'Outfit',sans-serif; padding:7px 12px; border-radius:8px; cursor:pointer; transition:all .2s}
 .dna-seg button[aria-pressed="true"]{background:rgba(246,195,189,.12); color:#fff6f9}
 .dna-seg button:focus-visible{outline:2px solid var(--accent); outline-offset:1px}
@@ -96,7 +96,7 @@
 .ev-pt.v{fill:#3fd69a} .ev-pt.d{fill:#e57d5f} .ev-pt.e{fill:#c9bec2}
 .ev-pt.on{r:6}
 .ev-cursor{stroke:rgba(255,255,255,.18); stroke-dasharray:3 4}
-.dna-tip{position:absolute; pointer-events:none; transform:translate(-50%,-110%); padding:8px 10px; border-radius:10px; background:#191013; border:1px solid var(--border2); box-shadow:0 12px 30px rgba(0,0,0,.5); font-size:12.5px; line-height:1.45; color:var(--text2); white-space:nowrap}
+.dna-tip{position:absolute; pointer-events:none; transform:translate(-50%,-110%); padding:8px 10px; border-radius:10px; background:#1e090d; border:1px solid var(--border2); box-shadow:0 12px 30px rgba(0,0,0,.5); font-size:12.5px; line-height:1.45; color:var(--text2); white-space:nowrap}
 .dna-tip b{color:#f8f5f6; font-family:'JetBrains Mono',monospace}
 .dna-legenda{display:flex; align-items:center; gap:8px; margin:10px 0 0; font-size:12.5px; color:var(--text3)}
 .dna-l-ponto{width:7px; height:7px; border-radius:50%; background:rgba(241,236,238,.55)}
@@ -104,7 +104,7 @@
 
 .dna-barras{display:flex; flex-direction:column; gap:14px}
 .db-linha{display:grid; grid-template-columns:118px 1fr 52px; align-items:center; gap:12px; font-size:14px; color:var(--text2)}
-.db-trilho{height:8px; border-radius:99px; background:rgba(255,255,255,.05); overflow:hidden}
+.db-trilho{height:8px; border-radius:99px; background:rgba(255,110,135,0.075); overflow:hidden}
 .db-barra{height:100%; border-radius:99px; background:var(--c); width:0; transition:width .9s var(--ease)}
 .db-num{font:600 14px 'JetBrains Mono',monospace; color:#f8f5f6; text-align:right}
 
@@ -175,7 +175,7 @@
 .di-dest{list-style:none; margin:0 0 16px; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 22px}
 .di-dest li{display:grid; grid-template-columns:96px 1fr auto; align-items:center; gap:10px; font-size:14px}
 .di-dn{color:var(--text)}
-.di-db{height:6px; border-radius:99px; background:rgba(255,255,255,.07); overflow:hidden}
+.di-db{height:6px; border-radius:99px; background:rgba(255,110,135,0.105); overflow:hidden}
 .di-db i{display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#d98a8d,#f6c3bd)}
 .di-l-medio .di-db i{background:linear-gradient(90deg,#b8952f,#f0d27a)}
 .di-l-fraco .di-db i{background:linear-gradient(90deg,#b5553f,#f29a86)}
@@ -207,7 +207,7 @@
 .tr-fortes li{font-size:14.5px; line-height:1.45; color:var(--text)}
 .tr-fortes li b{color:#8ff0c4; font-weight:600}
 .tr-prios ol{margin:0; padding:0; list-style:none; counter-reset:tr; display:flex; flex-direction:column; gap:10px}
-.tr-prios li{position:relative; padding:12px 14px 12px 48px; border-radius:12px; border:1px solid var(--linha); background:rgba(255,255,255,.02); counter-increment:tr}
+.tr-prios li{position:relative; padding:12px 14px 12px 48px; border-radius:12px; border:1px solid var(--linha); background:rgba(255,110,135,0.03); counter-increment:tr}
 .tr-prios li::before{content:counter(tr); position:absolute; left:14px; top:12px; width:24px; height:24px; display:grid; place-items:center; border-radius:50%; font:700 13px/1 'Outfit',sans-serif; color:#fff1ea; background:#b9c9ff}
 .tr-prios strong{display:block; margin-bottom:6px; font-size:15.5px; color:#f8f5f6}
 .tr-prios p{margin:0 0 6px; font-size:14px; line-height:1.5; color:var(--text)}
@@ -290,7 +290,7 @@
 .rr{display:grid; grid-template-columns:78px minmax(0,1fr) 54px; gap:12px; align-items:center}
 .rr-nome{font-size:14px; color:var(--text); line-height:1.15}
 .rr-nome small{display:block; font-size:11.5px; color:var(--text3)}
-.rr-barra{position:relative; height:10px; border-radius:6px; background:rgba(255,255,255,.05)}
+.rr-barra{position:relative; height:10px; border-radius:6px; background:rgba(255,110,135,0.075)}
 .rr-barra i{position:absolute; top:0; bottom:0; border-radius:6px; background:linear-gradient(90deg,rgba(246,195,189,.35),rgba(246,195,189,.6))}
 .rr-barra b{position:absolute; top:50%; width:14px; height:14px; margin:-7px 0 0 -7px; border-radius:50%; background:#fff6f9; box-shadow:0 0 0 3px rgba(246,195,189,.35)}
 .rr-val{font:600 15px 'JetBrains Mono',monospace; color:#f8f5f6; text-align:right}
@@ -316,7 +316,7 @@
 .tr-fortes-linha .tr-rot{margin:0 4px 0 0}
 .tr-chip{padding:3px 9px; border-radius:999px; background:rgba(246,195,189,.1); border:1px solid rgba(246,195,189,.28); color:#fededa; font-size:12.5px}
 .tr-prios{display:flex; flex-direction:column; gap:6px; margin:0 0 10px}
-.tr-prio{border:1px solid var(--linha); border-radius:12px; background:rgba(255,255,255,.02)}
+.tr-prio{border:1px solid var(--linha); border-radius:12px; background:rgba(255,110,135,0.03)}
 .tr-prio summary{display:flex; gap:10px; align-items:flex-start; padding:10px 12px; cursor:pointer; list-style:none}
 .tr-prio summary::-webkit-details-marker{display:none}
 .tr-prio summary>b{flex:none; width:22px; height:22px; border-radius:50%; display:grid; place-items:center; background:rgba(155,180,255,.18); color:#c9d6ff; font-size:12px}
@@ -335,7 +335,7 @@
 .rs-frase b{font-weight:400; color:#fecac4}
 .rs-desc{margin:0 0 18px; font-size:15px; line-height:1.5; color:var(--text2); max-width:80ch}
 .rs-cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-bottom:16px}
-.rs-card{display:flex; flex-direction:column; gap:4px; padding:14px 16px; border-radius:14px; border:1px solid var(--linha); background:rgba(255,255,255,.02)}
+.rs-card{display:flex; flex-direction:column; gap:4px; padding:14px 16px; border-radius:14px; border:1px solid var(--linha); background:rgba(255,110,135,0.03)}
 .rs-card>span{font:600 11.5px/1.2 'Outfit',sans-serif; letter-spacing:.1em; text-transform:uppercase; color:var(--text3)}
 .rs-card>b{font:600 19px/1.25 'Outfit',sans-serif; color:#f8f5f6}
 .rs-card small{font-size:14px; line-height:1.45; color:var(--text2)}
@@ -379,7 +379,7 @@
 .rd-fraco .rd-val{fill:#e88a6f}
 .rd-fraco .rd-pt{stroke:#e88a6f}
 .rd-eixo-g.rd-fraco:hover .rd-pt,.rd-eixo-g.rd-fraco:focus .rd-pt,.rd-eixo-g.rd-fraco.on .rd-pt{fill:#e88a6f}
-.dna-radar-info.aberta{border-left:1px solid var(--linha); background:rgba(255,255,255,.02)}
+.dna-radar-info.aberta{border-left:1px solid var(--linha); background:rgba(255,110,135,0.03)}
 /* Treinador: o selo do Pro (o bispo neon) é a foto dele */
 .tr-ico{width:44px; height:44px; background:none; border-radius:0}
 .tr-ico img{width:44px; height:44px; display:block}
@@ -420,9 +420,9 @@
 .dna-radar{display:none}
 .dna-notas{list-style:none; margin:14px 0 0; padding:0; display:flex; flex-direction:column; gap:2px}
 .dna-notas button{width:100%; display:grid; grid-template-columns:104px minmax(0,1fr) 32px 70px; gap:12px; align-items:center; padding:8px 10px; border:0; border-radius:8px; background:none; color:var(--text2); font:400 14px 'Outfit',sans-serif; text-align:left; cursor:pointer; transition:background-color .2s}
-.dna-notas button:hover,.dna-notas button.on{background:rgba(255,255,255,.04); color:var(--text)}
+.dna-notas button:hover,.dna-notas button.on{background:rgba(255,110,135,0.06); color:var(--text)}
 .dna-notas button:focus-visible{outline:2px solid var(--accent); outline-offset:1px}
-.dna-notas button>i{height:6px; border-radius:3px; background:rgba(255,255,255,.06); overflow:hidden}
+.dna-notas button>i{height:6px; border-radius:3px; background:rgba(255,110,135,0.09); overflow:hidden}
 .dna-notas button>i>i{display:block; height:100%; border-radius:3px; background:#7e7377}
 .dna-notas .forte>i>i{background:#3fd69a} .dna-notas .fraco>i>i{background:#e88a6f}
 .dna-notas b{font:600 14px 'JetBrains Mono',monospace; color:#f8f5f6; text-align:right}
@@ -439,7 +439,7 @@
 
 .hl-res{background:none!important; width:auto}
 .h-evo-resumo>div{background:none}
-.h-lista .hl:nth-child(even) .hl-btn{background:rgba(255,255,255,.015)}
+.h-lista .hl:nth-child(even) .hl-btn{background:rgba(255,110,135,0.022)}
 
 @media (max-width:760px){
   .dna-stats{grid-template-columns:1fr 1fr}
@@ -480,7 +480,7 @@
 .dp-subs{margin:0 0 14px; font-size:14px; color:var(--text2)}
 .dna-plano [hidden]{display:none!important}
 .dp-exs{display:flex; flex-direction:column; gap:10px; max-width:760px}
-.dp-ex{margin:0; display:grid; grid-template-columns:120px minmax(0,1fr); gap:16px; align-items:start; padding:12px; border:1px solid var(--linha); border-radius:14px; background:rgba(255,255,255,.02)}
+.dp-ex{margin:0; display:grid; grid-template-columns:120px minmax(0,1fr); gap:16px; align-items:start; padding:12px; border:1px solid var(--linha); border-radius:14px; background:rgba(255,110,135,0.03)}
 .dp-ex .tab{display:grid; grid-template-columns:repeat(8,1fr); aspect-ratio:1; border-radius:6px; overflow:hidden}
 .dp-ex .tab .c{cursor:default}
 .dp-ex .tab .c[data-r]::before,.dp-ex .tab .c[data-f]::after{display:none}
@@ -618,7 +618,7 @@
 }
 
 /* ── Corrigir este problema: a área aberta pelo botão do card "O que mais custa" ── */
-.dna-corrigir{margin:0 0 16px; padding:24px 28px; border-radius:20px; border:1px solid rgba(246,195,189,.4); background:radial-gradient(ellipse 50% 100% at 0% 0%, rgba(246,195,189,.10), transparent 70%), rgba(21,13,16,.55); scroll-margin-top:110px}
+.dna-corrigir{margin:0 0 16px; padding:24px 28px; border-radius:20px; border:1px solid rgba(246,195,189,.4); background:radial-gradient(ellipse 50% 100% at 0% 0%, rgba(246,195,189,.10), transparent 70%), rgba(25,7,10,.55); scroll-margin-top:110px}
 .dna-corrigir[hidden]{display:none}
 .dc-cab{display:flex; justify-content:space-between; align-items:flex-start; gap:16px}
 .dc-rot{font:600 11.5px/1.2 'Outfit',sans-serif; letter-spacing:.1em; text-transform:uppercase; color:#fecac4}

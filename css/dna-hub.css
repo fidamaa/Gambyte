@@ -2,7 +2,7 @@
    explorador de aberturas. Mesma linguagem do css/dna.css. */
 
 /* ── Abas da página ────────────────────────────────────────────── */
-.dna-hub{display:inline-flex; gap:2px; margin-top:26px; padding:4px; border-radius:12px; border:1px solid var(--linha); background:rgba(255,255,255,.02)}
+.dna-hub{display:inline-flex; gap:2px; margin-top:26px; padding:4px; border-radius:12px; border:1px solid var(--linha); background:rgba(255,110,135,0.03)}
 .dna-hub button{position:relative; border:0; background:none; color:var(--text2); font:500 14.5px/1 'Outfit',sans-serif; padding:11px 18px; border-radius:9px; cursor:pointer; transition:color .2s, background .2s}
 .dna-hub button:hover{color:var(--text)}
 .dna-hub button[aria-selected="true"]{color:#f8f5f6; background:rgba(246,195,189,.1)}
@@ -29,7 +29,7 @@
 .h-lista{list-style:none; margin:0; padding:0}
 .hl{border-top:1px solid var(--linha)}
 .hl-btn{width:100%; display:grid; grid-template-columns:74px 12px minmax(0,1fr) 30px 64px 52px; gap:12px; align-items:center; padding:12px 6px; border:0; background:none; color:var(--text); font:400 14px 'Outfit',sans-serif; text-align:left; cursor:pointer; border-radius:8px; transition:background .2s}
-.hl-btn:hover,.hl.aberta .hl-btn{background:rgba(255,255,255,.03)}
+.hl-btn:hover,.hl.aberta .hl-btn{background:rgba(255,110,135,0.045)}
 .hl-btn:focus-visible{outline:2px solid var(--accent); outline-offset:-2px}
 .hl-data{font:500 12.5px 'JetBrains Mono',monospace; color:var(--text3)}
 .hl-cor{width:11px; height:11px; border-radius:3px; border:1px solid rgba(255,255,255,.4)}
@@ -38,7 +38,7 @@
 .hl-adv small{color:var(--text3); font:500 12px 'JetBrains Mono',monospace}
 .hl-adv .hl-ab{display:block; font:400 12.5px 'Outfit',sans-serif; overflow:hidden; text-overflow:ellipsis}
 .hl-res{display:grid; place-items:center; width:26px; height:26px; border-radius:7px; font:700 12px 'Outfit',sans-serif}
-.hl-res-v{background:rgba(63,214,154,.15); color:#8ff0c4} .hl-res-d{background:rgba(229,125,95,.15); color:#f0a48d} .hl-res-e,.hl-res-s{background:rgba(255,255,255,.06); color:var(--text2)}
+.hl-res-v{background:rgba(63,214,154,.15); color:#8ff0c4} .hl-res-d{background:rgba(229,125,95,.15); color:#f0a48d} .hl-res-e,.hl-res-s{background:rgba(255,110,135,0.09); color:var(--text2)}
 .hl-num{font:600 13.5px 'JetBrains Mono',monospace; text-align:right; color:#f8f5f6}
 .hl-niv{color:#fecac4}
 .hl-det{padding:4px 6px 16px 98px; animation:hub-entra .25s cubic-bezier(.2,.75,.2,1)}
@@ -55,10 +55,10 @@
 .ex-lista{display:flex; flex-direction:column; gap:12px}
 .ex-lista ul{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px; max-height:620px; overflow:auto}
 .ex-ab{width:100%; display:grid; gap:6px; padding:11px 12px; border:1px solid transparent; border-radius:12px; background:none; color:var(--text); text-align:left; cursor:pointer; font:400 14px 'Outfit',sans-serif; transition:background .2s, border-color .2s}
-.ex-ab:hover{background:rgba(255,255,255,.03)}
+.ex-ab:hover{background:rgba(255,110,135,0.045)}
 .ex-ab.on{border-color:rgba(246,195,189,.4); background:rgba(246,195,189,.07)}
 .ex-ab-nome{font-weight:500}
-.ex-ab-freq{height:4px; border-radius:2px; background:rgba(255,255,255,.06); overflow:hidden}
+.ex-ab-freq{height:4px; border-radius:2px; background:rgba(255,110,135,0.09); overflow:hidden}
 .ex-ab-freq i{display:block; height:100%; background:var(--marca,#a52a4c); border-radius:2px}
 .ex-ab-num{font:500 12px 'JetBrains Mono',monospace; color:var(--text3)}
 .ex-ab-contra{font-size:12px; line-height:1.35; color:var(--text3)}
@@ -66,7 +66,7 @@
 .ex-topo{display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:16px}
 .ex-topo h2{font:400 26px/1.15 'DM Serif Display',Georgia,serif; color:#f8f5f6; margin:6px 0 0}
 .ex-nav{display:flex; gap:6px}
-.ex-nav button{width:40px; height:40px; display:grid; place-items:center; border-radius:10px; border:1px solid var(--linha); background:rgba(255,255,255,.03); color:var(--text2); cursor:pointer}
+.ex-nav button{width:40px; height:40px; display:grid; place-items:center; border-radius:10px; border:1px solid var(--linha); background:rgba(255,110,135,0.045); color:var(--text2); cursor:pointer}
 .ex-nav button:hover{color:#fff; border-color:rgba(246,195,189,.5)}
 .ex-nav svg{width:18px; height:18px}
 .ex-corpo{display:grid; grid-template-columns:minmax(0,360px) minmax(0,1fr); gap:22px; align-items:start}
@@ -78,7 +78,7 @@
 .ex-info{display:flex; flex-direction:column; gap:12px; min-width:0}
 .ex-caminho{display:flex; flex-wrap:wrap; gap:4px 6px; align-items:center; font:500 13.5px 'JetBrains Mono',monospace}
 .ex-caminho button,.ex-princ button{border:0; background:none; color:var(--text2); font:inherit; padding:3px 4px; border-radius:5px; cursor:pointer}
-.ex-caminho button:hover,.ex-princ button:hover{color:#fff; background:rgba(255,255,255,.05)}
+.ex-caminho button:hover,.ex-princ button:hover{color:#fff; background:rgba(255,110,135,0.075)}
 .ex-caminho button.on{color:#fff1ea; background:var(--marca,#a52a4c)}
 .ex-n{color:var(--text3)}
 .ex-livro{display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:13.5px; color:var(--text2)}
@@ -95,12 +95,12 @@
 .ex-dica{margin:2px 0 8px; font-size:13px; color:var(--text3)}
 .ex-prox b{font:600 14px 'JetBrains Mono',monospace}
 .ex-quem{font-size:12px; color:var(--text3)}
-.ex-bar{height:6px; border-radius:3px; background:rgba(255,255,255,.06); overflow:hidden}
+.ex-bar{height:6px; border-radius:3px; background:rgba(255,110,135,0.09); overflow:hidden}
 .ex-bar i{display:block; height:100%; background:var(--marca,#a52a4c)}
 .ex-pn{font:500 12.5px 'JetBrains Mono',monospace; color:var(--text2); text-align:right}
 .ex-saidas ul{list-style:none; margin:6px 0 0; padding:0; display:flex; flex-direction:column; gap:4px}
 .ex-saidas button{border:0; background:none; color:var(--text2); font:400 13.5px 'Outfit',sans-serif; padding:6px 4px; cursor:pointer; text-align:left; border-radius:6px}
-.ex-saidas button:hover{background:rgba(255,255,255,.04); color:#fff}
+.ex-saidas button:hover{background:rgba(255,110,135,0.06); color:#fff}
 .ex-saidas b{font-family:'JetBrains Mono',monospace; color:#f0c48d}
 
 @media (max-width:1000px){.ex{grid-template-columns:minmax(0,1fr)}.ex-lista,.ex-palco{min-width:0}.ex-lista ul{flex-direction:row; overflow-x:auto; max-height:none}.ex-lista li{flex:0 0 220px}.ex-corpo{grid-template-columns:1fr}.ex-tab{max-width:420px}}
@@ -125,7 +125,7 @@
 .dc-status{display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; font-size:13.5px; line-height:1.5; color:var(--text2)}
 .dc-status:empty{display:none}
 .dc-status b{color:#f8f5f6}
-.dc-barra{flex-basis:100%; height:4px; border-radius:2px; background:rgba(255,255,255,.06); overflow:hidden}
+.dc-barra{flex-basis:100%; height:4px; border-radius:2px; background:rgba(255,110,135,0.09); overflow:hidden}
 .dc-barra i{display:block; height:100%; background:linear-gradient(90deg,#d98a8d,#f1beb8); transition:width .6s cubic-bezier(.2,.75,.2,1)}
 .dc-ok{width:8px; height:8px; border-radius:50%; background:#3fd69a; box-shadow:0 0 10px #3fd69a}
 .dc-erro{flex-basis:100%; color:#f0a48d}
@@ -179,7 +179,7 @@ body.dna-modo-exemplo .dna-quem{display:none}
 /* Evolução do rating: do ponto de partida até agora */
 .h-evo-resumo{display:flex; flex-wrap:wrap; align-items:stretch; gap:10px; margin:12px 0 4px}
 .h-evo-resumo:empty{display:none}
-.h-evo-resumo>div{display:flex; flex-direction:column; gap:2px; padding:9px 14px; border-radius:12px; border:1px solid var(--linha); background:rgba(255,255,255,.02); min-width:96px}
+.h-evo-resumo>div{display:flex; flex-direction:column; gap:2px; padding:9px 14px; border-radius:12px; border:1px solid var(--linha); background:rgba(255,110,135,0.03); min-width:96px}
 .h-evo-resumo span{font-size:11.5px; letter-spacing:.05em; text-transform:uppercase; color:var(--text3)}
 .h-evo-resumo b{font:600 22px 'JetBrains Mono',monospace; color:#f8f5f6}
 .h-evo-resumo small{font-size:12px; color:var(--text3)}
@@ -195,7 +195,7 @@ body.dna-modo-exemplo .dna-quem{display:none}
 @media (max-width:600px){.h-evo-resumo{display:grid; grid-template-columns:1fr 1fr; gap:8px}.h-evo-resumo .h-evo-seta{display:none}.h-evo-resumo>div:last-child{grid-column:1 / -1}.h-evo-resumo>div{min-width:0}.dna-seg{max-width:100%; overflow-x:auto; scrollbar-width:none}.dna-seg button{flex:none}}
 
 /* ── Três abas (2026-12-06): Visão geral, Plano de treino, Estatísticas ── */
-.dna-hub{position:sticky; top:86px; z-index:40; margin:0 0 18px; background:#150c10; box-shadow:0 6px 18px rgba(0,0,0,.35); transition:top .25s}
+.dna-hub{position:sticky; top:86px; z-index:40; margin:0 0 18px; background:#19060a; box-shadow:0 6px 18px rgba(0,0,0,.35); transition:top .25s}
 html.nav-recolhida .dna-hub{top:10px}
 .dna-corpo .hub-sec{scroll-margin-top:150px}
 .dna-corpo .dna-pz{margin:18px 0 0}
@@ -242,7 +242,7 @@ html.nav-recolhida .dna-hub{top:10px}
 .dc-abrir:focus-visible{outline:2px solid #fecac4;outline-offset:2px}
 .dc-abrir svg{width:18px;height:18px}
 .dc-fundo{position:fixed;inset:0;z-index:20000;display:grid;place-items:center;padding:16px;background:rgba(8,3,5,.82);backdrop-filter:blur(4px)}
-.dc-caixa{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;max-height:100%;padding:18px;border-radius:20px;border:1px solid rgba(255,255,255,.08);background:#170e11;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.dc-caixa{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;max-height:100%;padding:18px;border-radius:20px;border:1px solid rgba(255,255,255,.08);background:#1b080b;box-shadow:0 24px 60px rgba(0,0,0,.6)}
 .dc-img{display:block;height:min(68vh,640px);max-width:100%;aspect-ratio:9/16;object-fit:contain;border-radius:14px;border:1px solid rgba(255,255,255,.06)}
 .dc-bts{display:flex;gap:10px;width:100%}
 .dc-bt{flex:1;display:grid;place-items:center;min-height:46px;padding:0 16px;border-radius:12px;border:0;background:var(--marca,#a52a4c);color:#fff1ea;font:600 15px/1 'Outfit',sans-serif;text-decoration:none;cursor:pointer}
@@ -260,7 +260,7 @@ html.nav-recolhida .dna-hub{top:10px}
 .dna-plano:is(.tudo,.lendo) .dp-gancho,.dp-gancho .dp-nao{display:none}
 .dp-gancho{margin-top:14px}
 .dna-plano{scroll-margin-top:72px}   /* as abas ficam presas no alto */
-.rs-barra{display:block; height:6px; margin:10px 0 6px; border-radius:3px; background:rgba(255,255,255,.07); overflow:hidden}
+.rs-barra{display:block; height:6px; margin:10px 0 6px; border-radius:3px; background:rgba(255,110,135,0.105); overflow:hidden}
 .rs-barra i{display:block; height:100%; border-radius:3px; background:var(--marca,#a52a4c)}
 .rs-bom .rs-barra i{background:#3fd69a}.rs-fraco .rs-barra i{background:#f0a48d}
 @media (min-width:900px){
@@ -287,7 +287,7 @@ html.nav-recolhida .dna-hub{top:10px}
 .cx-dentro{display:contents}
 /* aviso do DNA de exemplo: uma linha que abre, em qualquer tela */
 .dna-exemplo.dna-semconta:not([hidden]){display:block; max-width:520px; margin-top:0; padding:0; border:0; background:none}
-.dna-exemplo .cx{display:block; margin-bottom:8px; border:1px solid rgba(240,190,90,.35); border-radius:16px; background:rgba(21,13,16,.6); overflow:hidden}
+.dna-exemplo .cx{display:block; margin-bottom:8px; border:1px solid rgba(240,190,90,.35); border-radius:16px; background:rgba(25,7,10,.6); overflow:hidden}
 .dna-exemplo .cx-bt{display:flex}
 .dna-exemplo .cx-dentro{display:block; height:0; overflow:hidden; visibility:hidden}
 .dna-exemplo .cx.aberta>.cx-dentro{height:auto; visibility:visible}
@@ -302,7 +302,7 @@ html.nav-recolhida .dna-hub{top:10px}
   .dna-exemplo .dsc-acoes .dna-btn{box-sizing:border-box; min-height:56px; padding:8px 20px}
 }
 @media (max-width:760px){
-  .dna-corpo .cx{display:block; min-width:0; margin:0 0 10px!important; border:1px solid var(--linha); border-radius:16px; background:rgba(21,13,16,.6); overflow:hidden}
+  .dna-corpo .cx{display:block; min-width:0; margin:0 0 10px!important; border:1px solid var(--linha); border-radius:16px; background:rgba(25,7,10,.6); overflow:hidden}
   .cx-bt{display:flex}
   /* fechada, a caixa continua com a largura certa: os gráficos são medidos nela */
   .cx-dentro{display:block; height:0; overflow:hidden; visibility:hidden}

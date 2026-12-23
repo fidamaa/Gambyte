@@ -30,7 +30,7 @@
 .salas-vazio{padding:4px 0;font-size:14.5px;line-height:1.5;color:var(--text2)}
 
 /* Faixa: presa ao pé da janela; a página ganha a mesma folga no fim */
-.sala-faixa{position:fixed;left:0;right:0;bottom:0;z-index:59;display:flex;align-items:center;justify-content:center;gap:18px;height:52px;padding:0 16px;border-top:1px solid #7c4c54;background:#25161c;color:#f1ecee;font-family:'Outfit',system-ui,sans-serif}
+.sala-faixa{position:fixed;left:0;right:0;bottom:0;z-index:59;display:flex;align-items:center;justify-content:center;gap:18px;height:52px;padding:0 16px;border-top:1px solid #7c4c54;background:#291015;color:#f1ecee;font-family:'Outfit',system-ui,sans-serif}
 .sala-faixa>div{display:flex;align-items:baseline;gap:12px;min-width:0}
 .sala-faixa :is(strong,span){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sala-faixa strong{font-size:15.5px;font-weight:600}

@@ -54,10 +54,10 @@ body.jg-jogando .jg-intro{display:none}
 .jg-lances-caixa{display:flex;flex-direction:column;gap:8px}
 .jg-lances{list-style:none;margin:0;padding:6px;max-height:300px;min-height:120px;overflow-y:auto;background:var(--bg);border:1px solid var(--border);border-radius:10px;font-family:'JetBrains Mono',monospace;font-size:14px}
 .jg-lances li{display:grid;grid-template-columns:38px 1fr 1fr;gap:4px;padding:4px 6px;border-radius:6px}
-.jg-lances li:nth-child(odd){background:#ffffff05}
+.jg-lances li:nth-child(odd){background:#ff6e8708}
 .jg-n{color:var(--text3);align-self:center}
 .jg-l{font:inherit;color:var(--text);background:none;border:0;border-radius:5px;padding:2px 6px;margin:-2px 0;text-align:left;cursor:pointer;justify-self:start}
-.jg-l:hover{background:#ffffff12}
+.jg-l:hover{background:#ff6e871b}
 .jg-l.atual{color:#fff1ea;background:var(--marca,#a52a4c);font-weight:600}
 .jg-l:focus-visible{outline:2px solid #fecac4;outline-offset:1px}
 .jg-lances-topo{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -75,7 +75,7 @@ body.jg-jogando .jg-intro{display:none}
 .jg-desistir.confirmar{background:#e05c5c22;border-color:var(--red);color:#ffb3b3}
 
 /* Fim da partida */
-.jg-fim{display:flex;flex-direction:column;gap:10px;padding:18px;border-radius:13px;border:1px solid #7c4c54;background:linear-gradient(135deg,#1f1519,#1a1114)}
+.jg-fim{display:flex;flex-direction:column;gap:10px;padding:18px;border-radius:13px;border:1px solid #7c4c54;background:linear-gradient(135deg,#250e12,#1f0a0e)}
 .jg-fim[hidden]{display:none}
 .jg-fim>strong{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:27px;line-height:1.1;color:var(--gold-1,#f1beb8)}
 .jg-fim[data-resultado="derrota"]>strong{color:var(--text)}
@@ -129,10 +129,10 @@ body.jg-jogando .jg-intro{display:none}
 .jg-fim-mais{grid-template-columns:repeat(2,1fr)}
 
 /* ── Faixas dos jogadores (HUD) ── */
-.jg-jogador{position:relative;gap:12px;min-height:52px;margin-left:18px;padding:7px 12px 7px 8px;border-radius:14px;background:linear-gradient(180deg,#ffffff08,#ffffff03);border:1px solid #ffffff0d}
+.jg-jogador{position:relative;gap:12px;min-height:52px;margin-left:18px;padding:7px 12px 7px 8px;border-radius:14px;background:linear-gradient(180deg,#ff6e870c,#ff6e8705);border:1px solid #ffffff0d}
 .jg-jogador .jg-av{width:40px;height:40px;border-radius:12px}
 .jg-nome-linha{display:flex;align-items:center;gap:8px;min-width:0}
-.jg-chip{flex:none;font:600 11.5px/1 'JetBrains Mono',monospace;padding:4px 7px;border-radius:7px;background:#ffffff10;color:var(--text2)}
+.jg-chip{flex:none;font:600 11.5px/1 'JetBrains Mono',monospace;padding:4px 7px;border-radius:7px;background:#ff6e8718;color:var(--text2)}
 .jg-chip[hidden],.jg-chip:empty{display:none}
 .jg-capt{display:flex;align-items:center;gap:6px;min-height:17px;margin-top:2px}
 .jg-capt-g{display:inline-flex}
@@ -169,7 +169,7 @@ body.jg-jogando .jg-intro{display:none}
 .jg-bots button:focus-visible,.jg-niveis button:focus-visible{outline:2px solid #fecac4;outline-offset:2px}
 .jg-niveis{grid-template-columns:repeat(5,1fr)}
 .jg-niveis button{min-height:44px;padding:6px 2px}
-.jg-escolhido{display:flex;gap:13px;align-items:flex-start;padding:13px;border-radius:13px;background:linear-gradient(135deg,#ffffff07,#ffffff02);border:1px solid var(--border)}
+.jg-escolhido{display:flex;gap:13px;align-items:flex-start;padding:13px;border-radius:13px;background:linear-gradient(135deg,#ff6e870b,#ff6e8703);border:1px solid var(--border)}
 .jg-escolhido strong{display:flex;align-items:center;gap:8px;font-size:16.5px;font-weight:600}
 .jg-escolhido p{margin:4px 0 0;font-size:13.5px;line-height:1.5;color:var(--text2)}
 .jg-escolhido p b{color:var(--text);font-weight:600}
@@ -186,19 +186,19 @@ body.jg-jogando .jg-intro{display:none}
 .jg-res-fundo{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:#0b0507cc;backdrop-filter:blur(3px);opacity:0;transition:opacity .18s}
 .jg-res-fundo[hidden]{display:none}
 .jg-res-fundo.aberta{opacity:1}
-.jg-res{position:relative;width:min(400px,100%);display:flex;flex-direction:column;gap:12px;padding:24px 22px 18px;border-radius:20px;background:linear-gradient(160deg,#25191d,#191013 60%);border:1px solid #7c4c54;box-shadow:0 30px 80px #000c;font-family:'Outfit',system-ui,sans-serif;color:var(--text);transform:translateY(10px) scale(.97);transition:transform .2s}
+.jg-res{position:relative;width:min(400px,100%);display:flex;flex-direction:column;gap:12px;padding:24px 22px 18px;border-radius:20px;background:linear-gradient(160deg,#2b1116,#1e090d 60%);border:1px solid #7c4c54;box-shadow:0 30px 80px #000c;font-family:'Outfit',system-ui,sans-serif;color:var(--text);transform:translateY(10px) scale(.97);transition:transform .2s}
 .jg-res-fundo.aberta .jg-res{transform:none}
-.jg-res-fundo[data-resultado="derrota"] .jg-res{border-color:#4a3036;background:linear-gradient(160deg,#1d1517,#191013 60%)}
+.jg-res-fundo[data-resultado="derrota"] .jg-res{border-color:#4a3036;background:linear-gradient(160deg,#230e12,#1e090d 60%)}
 .jg-res-fundo[data-resultado="empate"] .jg-res{border-color:#4e3e44}
 .jg-res-fechar{position:absolute;top:10px;right:12px;width:34px;height:34px;border-radius:50%;border:0;background:none;color:var(--text2);font-size:24px;line-height:1;cursor:pointer}
-.jg-res-fechar:hover{background:#ffffff10;color:var(--text)}
+.jg-res-fechar:hover{background:#ff6e8718;color:var(--text)}
 .jg-res-topo{display:flex;align-items:center;gap:14px;padding-right:26px}
 .jg-res-txt{display:flex;flex-direction:column;gap:3px;min-width:0}
 .jg-res-txt strong{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:31px;line-height:1.05;color:#f1beb8}
 .jg-res-fundo[data-resultado="derrota"] .jg-res-txt strong{color:#f3c1c1}
 .jg-res-fundo[data-resultado="empate"] .jg-res-txt strong{color:var(--text)}
 .jg-res-txt span{font-size:13.5px;color:var(--text2)}
-.jg-res-fala{margin:0;padding:10px 13px;border-radius:4px 14px 14px 14px;background:#ffffff0c;font-size:14.5px;font-style:italic;color:var(--text)}
+.jg-res-fala{margin:0;padding:10px 13px;border-radius:4px 14px 14px 14px;background:#ff6e8712;font-size:14.5px;font-style:italic;color:var(--text)}
 .jg-res-fala[hidden]{display:none}
 .jg-res .btn-primary{min-height:50px;font-size:16.5px;border-radius:13px;cursor:pointer;font-family:inherit;margin-top:2px}
 .jg-res-dois{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -227,7 +227,7 @@ body.jg-jogando .jg-intro{display:none}
 .jg-h-res{font-weight:600}
 .jg-h-res[data-r="vitoria"]{color:#6ee7b4}.jg-h-res[data-r="derrota"]{color:#f09a9a}.jg-h-res[data-r="andamento"]{color:#f5c56b}
 .jg-h-acoes{display:flex;gap:4px;flex:none}
-.jg-h-acoes button{font:500 12.5px 'Outfit',sans-serif;color:var(--text);background:#ffffff0a;border:1px solid var(--border2);border-radius:8px;padding:6px 9px;cursor:pointer}
+.jg-h-acoes button{font:500 12.5px 'Outfit',sans-serif;color:var(--text);background:#ff6e870f;border:1px solid var(--border2);border-radius:8px;padding:6px 9px;cursor:pointer}
 .jg-h-acoes button:hover{border-color:var(--accent)}
 .jg-h-acoes .jg-h-x{padding:6px 8px;color:var(--text3);background:none;border-color:transparent;font-size:16px;line-height:1}
 .jg-h-acoes .jg-h-x:hover{color:#f09a9a;border-color:transparent}

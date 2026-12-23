@@ -32,7 +32,7 @@
 
   function aviso(site, nome, n, varios) {
     const st = document.createElement('style');
-    st.textContent = '.pn-aviso{position:fixed;z-index:55;left:20px;bottom:20px;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 40px);padding:8px 8px 8px 14px;border-radius:12px;border:1px solid #423338;background:#1e1519e8;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 8px 24px #0006;color:#e4d8dc;font:500 14px/1.3 Outfit,system-ui,sans-serif;animation:pn-entra .3s ease-out both}'
+    st.textContent = '.pn-aviso{position:fixed;z-index:55;left:20px;bottom:20px;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 40px);padding:8px 8px 8px 14px;border-radius:12px;border:1px solid #423338;background:#240e12e8;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 8px 24px #0006;color:#e4d8dc;font:500 14px/1.3 Outfit,system-ui,sans-serif;animation:pn-entra .3s ease-out both}'
       + '.pn-aviso b{color:#f6c3bd;font-weight:600}.pn-aviso button{font:inherit;cursor:pointer;border-radius:8px;min-height:36px}'
       + '.pn-ir{padding:0 12px;border:0;background:var(--marca,#a52a4c);color:#fff1ea;font-weight:600}.pn-ir:hover{filter:brightness(1.07)}'
       + '.pn-x{width:36px;border:0;background:none;color:#8d8487;font-size:20px;line-height:1}.pn-x:hover{color:#e4d8dc}'
