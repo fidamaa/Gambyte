@@ -3,8 +3,8 @@
    ============================================================ */
 :root {
   --bg:        #0a0507;
-  --bg2:       #19070a;
-  --bg3:       #210c10;
+  --bg2:       #150d10;
+  --bg3:       #1c1316;
   --border:    #2a2024;
   --border2:   #3a2c31;
   --text:      #f1ecee;
@@ -175,7 +175,7 @@ textarea#pgn-input::placeholder { color:var(--text3); }
 }
 .player-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; }
 .player-card.white::before { background:linear-gradient(90deg,#e8e8e8,#aaa); }
-.player-card.black::before { background:linear-gradient(90deg,#57474b,#3c2125); }
+.player-card.black::before { background:linear-gradient(90deg,#57474b,#36282b); }
 .player-name { font-size:14px; font-weight:600; color:var(--text); margin-bottom:2px; }
 .player-color-badge { font-size:10px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; color:var(--text3); margin-bottom:12px; }
 .player-rating-display { font-family:'DM Serif Display',serif; font-size:38px; color:var(--accent); line-height:1; margin-bottom:2px; }
@@ -392,7 +392,7 @@ canvas#chart { width:100%; height:130px; display:block; }
   width: 18px;
   border-radius: 4px;
   overflow: hidden;
-  background: #3b2025;
+  background: #36272a;
   border: 1px solid var(--border);
   position: relative;
   flex: 1;
@@ -715,7 +715,7 @@ canvas#chart { width:100%; height:130px; display:block; }
 .mie-value.negative { color:var(--red); }
 .move-insight-comment {
   font-size:13px; color:var(--text2); line-height:1.5; padding:10px;
-  background:rgba(255,110,135,0.03); border-radius:var(--radius); border-left:3px solid var(--border2);
+  background:rgba(255,255,255,.02); border-radius:var(--radius); border-left:3px solid var(--border2);
   margin-bottom:10px;
 }
 .move-insight-flags { display:flex; gap:6px; flex-wrap:wrap; }
@@ -764,7 +764,7 @@ canvas#chart { width:100%; height:130px; display:block; }
 .premium-blur-wrap.locked .premium-blur-inner { filter:blur(4px); pointer-events:none; user-select:none; }
 .premium-blur-overlay {
   display:none; position:absolute; inset:0;
-  background:rgba(21,5,7,.6); backdrop-filter:blur(2px);
+  background:rgba(16,8,11,.6); backdrop-filter:blur(2px);
   border-radius:var(--radius-lg); z-index:5;
   flex-direction:column; align-items:center; justify-content:center; gap:8px;
 }

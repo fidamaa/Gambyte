@@ -252,7 +252,7 @@
   function cssPpa() {
     if (document.getElementById('ppa-css')) return;
     document.head.insertAdjacentHTML('beforeend', `<style id="ppa-css">
-.ppa,body.info-page[data-site]>.ppa{position:fixed;right:20px;bottom:16px;z-index:1200;display:flex;align-items:center;gap:14px;width:min(440px,calc(100% - 24px));padding:12px 12px 12px 14px;border:1px solid rgba(246,195,189,.28);border-radius:14px;background:#1d080c;box-shadow:0 14px 40px rgba(0,0,0,.55);font-family:'Outfit',system-ui,sans-serif;animation:ppa-entra .35s cubic-bezier(.2,.8,.2,1)}
+.ppa,body.info-page[data-site]>.ppa{position:fixed;right:20px;bottom:16px;z-index:1200;display:flex;align-items:center;gap:14px;width:min(440px,calc(100% - 24px));padding:12px 12px 12px 14px;border:1px solid rgba(246,195,189,.28);border-radius:14px;background:#180f13;box-shadow:0 14px 40px rgba(0,0,0,.55);font-family:'Outfit',system-ui,sans-serif;animation:ppa-entra .35s cubic-bezier(.2,.8,.2,1)}
 @keyframes ppa-entra{from{opacity:0;transform:translateY(12px)}}
 .ppa-n{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:11px;background:rgba(246,195,189,.12);color:#fecac4;font:600 18px/1 'JetBrains Mono',monospace}
 .ppa-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -261,7 +261,7 @@
 .ppa-ir{flex:none;padding:9px 14px;border:0;border-radius:10px;background:var(--marca,#a52a4c);color:#fff1ea;font:600 13.5px/1 'Outfit',sans-serif;cursor:pointer}
 .ppa-ir:hover{background:#b93558}
 .ppa-x{flex:none;display:grid;place-items:center;width:30px;height:30px;margin-left:-6px;border:0;border-radius:8px;background:none;color:#918589;cursor:pointer}
-.ppa-x:hover{background:rgba(255,110,135,0.09);color:#f1ecee}
+.ppa-x:hover{background:rgba(255,255,255,.06);color:#f1ecee}
 .ppa button:focus-visible{outline:2px solid #fecac4;outline-offset:2px}
 @media(max-width:700px){.ppa,body.info-page[data-site]>.ppa{left:12px;right:12px;width:auto;bottom:calc(84px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){.ppa{animation:none}}

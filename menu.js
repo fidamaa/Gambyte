@@ -692,7 +692,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
 
   function carregarFeedback() {
     if (document.querySelector('script[src^="/feedback.js"]')) return;
-    const sc = document.createElement('script'); sc.src = '/feedback.js?v=5'; sc.defer = true; document.head.appendChild(sc);
+    const sc = document.createElement('script'); sc.src = '/feedback.js?v=6'; sc.defer = true; document.head.appendChild(sc);
   }
 
   // Estatísticas próprias (migração 0018; descritas em privacidade.html).
