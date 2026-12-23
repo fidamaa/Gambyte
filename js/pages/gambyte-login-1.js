@@ -87,6 +87,7 @@ async function doLogin() {
   btn.disabled = false; btn.textContent = 'Entrar na conta';
   if (res.ok) {
     showToast('Login feito.', 'success');
+    if (res.demo) return;   // fica na conta, onde estão o aviso e o prazo da demonstração
     depoisDeEntrar(800);
   } else if (/Confirme seu e-mail/.test(res.msg)) {
     // Conta criada mas ainda não confirmada: manda o link de novo.
@@ -148,6 +149,8 @@ function renderSession(sess) {
     const panel = document.getElementById('logged-in-panel');
     panel.classList.add('visible');
     document.body.classList.add('logado');
+    document.documentElement.classList.toggle('conta-demo', sess.demo);
+    document.getElementById('li-avatar').disabled = sess.demo;
     const initials = (sess.name||sess.email).charAt(0).toUpperCase();
     const av = document.getElementById('li-avatar');
     const atual = av.querySelector('img');
@@ -166,6 +169,7 @@ function renderSession(sess) {
     carregarDev(sess);
   } else {
     document.body.classList.remove('eh-dev');
+    if (AuthSystem.isReady()) document.documentElement.classList.remove('conta-demo');
     document.getElementById('auth-tabs').style.display  = '';
     document.getElementById('auth-forms').style.display = '';
     // Abriu como "logada" (conta-cedo.js) mas o Supabase ainda não respondeu:
@@ -332,7 +336,15 @@ function renderPlano(sess) {
   const st = sess.assinaturaCartao;
   const data = sess.expiresAt ? dataLonga(sess.expiresAt) : '';
 
-  if ((sess.premium || st === 'past_due') && st && ATIVA.includes(st) && !sess.cancelada) {
+  if (sess.demo) {
+    if (!sess.planoConhecido) return;
+    selo.textContent = sess.premium ? 'Pro ativo' : 'Prazo terminado';
+    selo.classList.add(sess.premium ? 'pro' : 'alerta');
+    status.textContent = sess.premium ? 'Demonstração do Gambyte Pro: sem cobrança e sem cartão.'
+      : 'O prazo desta demonstração terminou e o Pro foi desligado. Para continuar, crie a sua conta grátis.';
+    if (sess.premium) mostrarData('Pro até', data);
+    else acoes.append(botaoPlano('Criar a minha conta', 'principal', async () => { await AuthSystem.logout(); switchTab('register'); }));
+  } else if ((sess.premium || st === 'past_due') && st && ATIVA.includes(st) && !sess.cancelada) {
     const pendente = st === 'past_due';
     selo.textContent = pendente ? 'Pagamento pendente' : 'Pro ativo';
     selo.classList.add(pendente ? 'alerta' : 'pro');
@@ -395,7 +407,7 @@ async function carregarDev(sess) {
   const itens = [
     ['Contas', n(dev.contas), `${n(dev.contas_hoje)} hoje · ${n(dev.contas_7d)} em 7 dias`],
     ['Pro pagos', n(dev.pro), `${n(dev.assinaturas)} assinatura(s) no cartão`],
-    ['Pro de presente', n(dev.presentes), 'no prazo'],
+    ['Pro de presente', n(dev.presentes), 'no prazo, com as demonstrações'],
     ['Partidas guardadas', n(dev.partidas), `${n(dev.partidas_7d)} em 7 dias`],
     ['Contas com puzzles', n(dev.com_puzzles), 'progresso salvo'],
     ['Feedbacks', n(dev.feedbacks), `${n(dev.feedbacks_7d)} em 7 dias`]
@@ -415,6 +427,7 @@ async function carregarDev(sess) {
   try { localStorage.setItem('gambyte_nao_medir', '1'); } catch (e) { /* sem armazenamento */ }   // medir.js: este aparelho é do dono
   PainelNumeros.iniciar();
   PainelPresentes.iniciar();
+  PainelDemo.iniciar();
   renderPlano(AuthSystem.currentSession() || sess);
 }
 

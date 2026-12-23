@@ -24,8 +24,16 @@ const AuthSystem = (() => {
     return !!(profile?.premium && profile.proximo_vencimento && Date.parse(profile.proximo_vencimento) > Date.now());
   }
 
+  // Conta de demonstração (marca que só o servidor escreve): várias pessoas usam a
+  // mesma. O usuário de xadrez fica no aparelho, para uma não ver o da outra.
+  const _ehDemo = user => !!(user && user.app_metadata && user.app_metadata.demo);
+  const KEY_DEMO = 'gambyte_demo_linked';
+  const _dominioDemo = email => /@demo\.gambyte\.com\.br$/i.test(String(email || '').trim());
+  const SEM_EMAIL = { ok: false, msg: 'Conta de demonstração não recebe e-mail. Peça outra senha a quem passou o acesso.' };
+
   function _linkedFrom(user) {
-    const md = (user && user.user_metadata) || {};
+    let md = (user && user.user_metadata) || {};
+    if (_ehDemo(user)) { try { md = JSON.parse(localStorage.getItem(KEY_DEMO) || '{}') || {}; } catch (e) { md = {}; } }
     const limpa = v => (typeof v === 'string' && /^[A-Za-z0-9_-]{2,30}$/.test(v)) ? v : '';
     return { chesscom: limpa(md.chesscom), lichess: limpa(md.lichess) };
   }
@@ -93,6 +101,7 @@ const AuthSystem = (() => {
   const _voltarCadastro = () => window.voltaPro ? { emailRedirectTo: _voltar() + '?volta=pro' } : {};
   // Link de acesso por e-mail (entra sem senha). Só para contas que já existem.
   async function linkDeAcesso(email) {
+    if (_dominioDemo(email)) return SEM_EMAIL;
     try {
       const { error } = await supabaseClient.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: _voltar() } });
       if (error) return { ok: false, msg: /signups not allowed|not found|user not/i.test(error.message || '') ? 'Não há conta com esse e-mail. Crie uma na aba Cadastrar.' : _friendlyError(error) };
@@ -100,6 +109,7 @@ const AuthSystem = (() => {
     } catch (err) { return { ok: false, msg: _friendlyError(err) }; }
   }
   async function esqueciSenha(email) {
+    if (_dominioDemo(email)) return SEM_EMAIL;
     try {
       const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: _voltar() });
       if (error) return { ok: false, msg: _friendlyError(error) };
@@ -174,6 +184,8 @@ const AuthSystem = (() => {
   async function _loadProfile(uid) {
     const { data, error } = await supabaseClient
       .from('profiles').select('*').eq('id', uid).single();
+    // Demonstração apagada pelo dono: sai na hora, sem esperar o login vencer.
+    if (error && error.code === 'PGRST116' && _session && _session.uid === uid && _session.demo) { await logout(); return; }
     if (error) { console.error('[AuthSystem] Erro ao carregar perfil:', error); return; }
     if (_session && _session.uid === uid && data) {
       Object.assign(_session, _planoDe(data), { planoConhecido: true });
@@ -213,6 +225,7 @@ const AuthSystem = (() => {
         // Usuários de xadrez vinculados pelo próprio usuário (só leitura de
         // partidas públicas). Ficam nos metadados da conta no Supabase Auth.
         linked:  _linkedFrom(user),
+        demo:    _ehDemo(user),
       };
       if (lembrado) Object.assign(_session, lembrado);
       _notify();
@@ -302,15 +315,20 @@ const AuthSystem = (() => {
 
   async function login(email, password) {
     try {
-      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
       if (error) return { ok: false, msg: _friendlyError(error) };
-      return { ok: true };
+      return { ok: true, demo: _ehDemo(data && data.user) };
     } catch (err) {
       return { ok: false, msg: _friendlyError(err) };
     }
   }
 
-  function logout() { return supabaseClient.auth.signOut(); }
+  // Na demonstração, sair fecha só este aparelho: outras pessoas usam a mesma conta.
+  function logout() {
+    if (!_session || !_session.demo) return supabaseClient.auth.signOut();
+    try { localStorage.removeItem(KEY_DEMO); } catch (e) { /* ok */ }
+    return supabaseClient.auth.signOut({ scope: 'local' });
+  }
 
   /** Salva os usuários de Chess.com/Lichess vinculados à conta. Vazio remove. */
   async function setLinkedAccounts({ chesscom, lichess }) {
@@ -318,6 +336,12 @@ const AuthSystem = (() => {
     const data = {};
     if (chesscom !== undefined) data.chesscom = chesscom || '';
     if (lichess !== undefined) data.lichess = lichess || '';
+    if (_session.demo) {
+      _session.linked = { ..._session.linked, ...data };
+      try { localStorage.setItem(KEY_DEMO, JSON.stringify(_session.linked)); } catch (e) { /* ok */ }
+      _notify();
+      return { ok: true };
+    }
     try {
       const { data: res, error } = await supabaseClient.auth.updateUser({ data });
       if (error) return { ok: false, msg: _friendlyError(error) };

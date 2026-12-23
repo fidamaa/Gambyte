@@ -6,7 +6,7 @@
 // Quem é Pro usa à vontade. Quem tem conta e não é Pro pode usar a foto
 // uma vez por dia (horário de Brasília); o uso conta por conta e também por
 // IP, para que outra conta ou uma guia anônima na mesma rede não libere de
-// novo no mesmo dia. Sem conta, vale um teste só, para sempre, por IP. O IP não é guardado: fica só um resumo
+// novo no mesmo dia. Conta de demonstração com o Pro no prazo: 20 por dia. Sem conta, vale um teste só, para sempre, por IP. O IP não é guardado: fica só um resumo
 // (hash com segredo) num marcador do dia, num armazenamento privado.
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
 
@@ -40,6 +40,7 @@ async function resumo(texto: string): Promise<string> {
   return Array.from(h.slice(0, 16), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+const DEMO_POR_DIA = 20;   // fotos por dia numa conta de demonstração, somando todo mundo que usa
 const MSG_USADA = "Você já usou sua foto grátis de hoje. Volte amanhã ou assine o Pro para usar quantas vezes quiser.";
 const MSG_SEM_CONTA = "Você já usou o teste sem conta. Crie uma conta grátis para usar uma foto por dia, ou assine o Pro para usar quantas vezes quiser.";
 
@@ -96,10 +97,17 @@ Deno.serve(async (req: Request) => {
     const { data: perfil } = await admin.from("profiles").select("*").eq("id", user.id).single();
     const emDia = (d?: string | null) => !!d && new Date(d) > new Date();
     const pro = (!!perfil?.premium && emDia(perfil.proximo_vencimento)) || emDia(perfil?.presente_ate);
-    if (pro) return json({ ok: true, pro: true });
-
     const dia = new Date(Date.now() - 3 * 3600_000).toISOString().slice(0, 10);
     const meta = (user.app_metadata || {}) as Record<string, unknown>;
+    if (pro && meta.demo) {
+      // shortcut: dois envios no mesmo instante podem contar um só; trocar por contador no banco se um dia importar.
+      const usadas = meta.demo_foto_dia === dia ? Number(meta.demo_foto_n || 0) : 0;
+      if (usadas >= DEMO_POR_DIA) return json({ ok: false, motivo: "demo", mensagem: `Esta conta de demonstração já usou as ${DEMO_POR_DIA} fotos de hoje. Amanhã libera de novo.` });
+      if (!soConferir) await admin.auth.admin.updateUserById(user.id, { app_metadata: { ...meta, demo_foto_dia: dia, demo_foto_n: usadas + 1 } });
+      return json({ ok: true, demo: true });
+    }
+    if (pro) return json({ ok: true, pro: true });
+
     if (meta.foto_gratis_dia === dia) return json({ ok: false, motivo: "usada", mensagem: MSG_USADA });
 
     // Marcador do IP no dia: se já existe, alguém nesta rede já usou hoje.

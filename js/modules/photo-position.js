@@ -25,6 +25,9 @@ const PhotoPosition = (() => {
 
   function ehPro() { return typeof AuthSystem !== 'undefined' && AuthSystem.isPremium(); }
 
+  // Demonstração: é Pro, mas com limite de fotos por dia, contado no servidor.
+  function semLimite() { const s = ehPro() && AuthSystem.currentSession(); return !!s && !s.demo; }
+
   function status(msg, tipo) {
     const el = $('foto-status');
     if (!el) return;
@@ -66,18 +69,19 @@ const PhotoPosition = (() => {
 
   async function usarFoto() {
     pendente = false;
-    if (ehPro()) return true;
+    if (semLimite()) return true;
     status('Conferindo seu limite de fotos…', 'lendo');
     const r = await limite('conferir');
     if (r && r.ok) {
-      pendente = !!r.gratis;
-      status(pendente ? 'A foto só é descontada quando você confirmar o tabuleiro.' : '', 'lendo');
+      pendente = !!(r.gratis || r.demo);
+      status(r.gratis ? 'A foto só é descontada quando você confirmar o tabuleiro.' : '', 'lendo');
       return true;
     }
     if (recusou(r)) anotarUso(r);
     status('');
     GameImport.mostrarAba('foto', true);
     if (r && r.motivo === 'usada') mostrarBloqueio('Você já usou sua foto grátis de hoje.', r.mensagem || 'Volte amanhã ou assine o Pro para usar quantas vezes quiser.');
+    else if (r && r.motivo === 'demo') mostrarBloqueio('Limite de fotos de hoje.', r.mensagem);
     else if (r && r.motivo === 'entrar') mostrarBloqueio('Você já usou o teste sem conta.', r.mensagem || 'Crie uma conta grátis para usar uma foto por dia, ou assine o Pro para usar quantas vezes quiser.');
     else status('Não consegui conferir seu teste grátis agora. Verifique a conexão e tente de novo.', 'erro');
     return false;
@@ -85,11 +89,12 @@ const PhotoPosition = (() => {
 
   // Confirmou o tabuleiro: agora sim desconta a foto. Devolve true se pode abrir.
   async function descontarFoto() {
-    if (!pendente || ehPro()) return true;
+    if (!pendente || semLimite()) return true;
     aviso('Confirmando…', true);
     const r = await limite('confirmar');
     if (r && r.ok) { anotarUso(r); pendente = false; return true; }
-    if (recusou(r)) { anotarUso(r); aviso(r.mensagem || 'Você já usou o seu limite de fotos.'); }
+    if (r && r.motivo === 'demo') aviso(r.mensagem);
+    else if (recusou(r)) { anotarUso(r); aviso(r.mensagem || 'Você já usou o seu limite de fotos.'); }
     else aviso('Não consegui confirmar agora. Verifique a conexão e tente de novo.');
     return false;
   }

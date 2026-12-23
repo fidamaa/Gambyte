@@ -9,6 +9,7 @@ Deno.serve(async (req: Request) => {
   try {
     const user = await usuario(req);
     if (!user) return json({ error: "Entre na sua conta para assinar." }, 401);
+    if (user.app_metadata?.demo) return json({ error: "Conta de demonstração não assina o Pro. Saia dela e crie a sua conta grátis para assinar." }, 403);
     const preco = Deno.env.get("STRIPE_PRICE_ID");
     if (!preco || !Deno.env.get("STRIPE_SECRET_KEY")) return json({ error: "Pagamento por cartão ainda não configurado." }, 503);
 

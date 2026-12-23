@@ -21,7 +21,9 @@
       const k = localStorage.key(i);
       if (!/^sb-.*-auth-token$/.test(k)) continue;
       const s = JSON.parse(localStorage.getItem(k));
-      if (s && (s.user || (s.currentSession && s.currentSession.user))) document.documentElement.classList.add('conta-logada');
+      const u = s && (s.user || (s.currentSession && s.currentSession.user));
+      if (u) document.documentElement.classList.add('conta-logada');
+      if (u && u.app_metadata && u.app_metadata.demo) document.documentElement.classList.add('conta-demo');
       return;
     }
   } catch (e) { /* sem armazenamento: segue o normal */ }

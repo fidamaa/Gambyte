@@ -8,11 +8,14 @@ create schema auth; create schema realtime;
 create table auth.users (
   id uuid primary key default gen_random_uuid(), email text unique, created_at timestamptz default now(),
   email_confirmed_at timestamptz, last_sign_in_at timestamptz,
-  raw_user_meta_data jsonb default '{}', raw_app_meta_data jsonb default '{}');
+  raw_user_meta_data jsonb default '{}', raw_app_meta_data jsonb default '{}',
+  phone text, encrypted_password text, recovery_sent_at timestamptz, email_change_sent_at timestamptz, reauthentication_sent_at timestamptz);
 create function auth.uid() returns uuid language sql stable as
   $$ select nullif(current_setting('request.jwt.claims', true)::jsonb ->> 'sub', '')::uuid $$;
 create function auth.role() returns text language sql stable as
-  $$ select current_setting('request.jwt.claims', true)::jsonb ->> 'role' $$;
+  $$ select nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'role' $$;
+create function auth.jwt() returns jsonb language sql stable as
+  $$ select nullif(current_setting('request.jwt.claims', true), '')::jsonb $$;
 create table realtime.messages (id bigint generated always as identity, topic text, extension text, payload jsonb);
 alter table realtime.messages enable row level security;
 create function realtime.topic() returns text language sql stable as $$ select current_setting('realtime.topic', true) $$;
@@ -23,3 +26,6 @@ alter default privileges in schema public grant all on tables to anon, authentic
 alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
 alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
 create table auth.sessions (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users(id) on delete cascade, updated_at timestamptz);
+-- O login do Supabase grava em auth.users com este papel, não com o postgres.
+do $$ begin create role supabase_auth_admin nologin bypassrls; exception when duplicate_object then null; end $$;
+grant usage on schema auth to supabase_auth_admin; grant all on all tables in schema auth to supabase_auth_admin;

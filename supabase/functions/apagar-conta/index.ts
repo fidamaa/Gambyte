@@ -11,6 +11,7 @@
 // Apaga: as fotos autorizadas para treino, a conta, o perfil, as partidas
 // guardadas e o histórico de pagamentos (on delete cascade). Os feedbacks ficam, sem ligação com a conta.
 import { admin, json, preflight, stripe, usuario } from "../_stripe/comum.ts";
+import { apagarFotos } from "../_stripe/fotos.ts";
 
 const ATIVAS = ["active", "trialing", "past_due"];
 const DIA = 24 * 60 * 60 * 1000;
@@ -21,6 +22,7 @@ Deno.serve(async (req: Request) => {
   try {
     const user = await usuario(req);
     if (!user || !user.email) return json({ error: "Entre na sua conta." }, 401);
+    if (user.app_metadata?.demo) return json({ error: "Esta é uma conta de demonstração, usada por mais gente. Só quem criou pode apagar." }, 403);
 
     let confirmar = "";
     try { confirmar = String((await req.json())?.confirmar ?? ""); } catch { /* sem corpo */ }
@@ -44,17 +46,7 @@ Deno.serve(async (req: Request) => {
       catch (err) { console.warn("[apagar-conta] não consegui encerrar a assinatura:", err); }
     }
 
-    // Fotos autorizadas para treino (uma pasta por conta). Se falhar, a conta
-    // não é apagada: sem ela, ninguém acharia mais as fotos.
-    const fotos = admin.storage.from("fotos-treino");
-    for (;;) {
-      const { data, error } = await fotos.list(user.id, { limit: 100 });
-      if (error) throw error;
-      if (!data?.length) break;
-      const { data: fora, error: errFotos } = await fotos.remove(data.map((f) => `${user.id}/${f.name}`));
-      if (errFotos) throw errFotos;
-      if (!fora?.length) throw new Error("as fotos não saíram do armazenamento");
-    }
+    await apagarFotos(user.id);
 
     const { error: errRegistro } = await admin.rpc("registrar_conta_apagada", { p_email: user.email });
     if (errRegistro) throw errRegistro;

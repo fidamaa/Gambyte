@@ -17,4 +17,5 @@ for m in supabase/migrations/*.sql; do
 done
 if [ -n "${EXTRA:-}" ]; then sql -f "$EXTRA"; fi
 sql -f tools/testes-banco/ataques.sql | tee "$D/saida" | grep -v "^$"
+if [[ ! "0019" > "$ATE" ]]; then sql -f tools/testes-banco/demo.sql | tee -a "$D/saida" | grep -v "^$"; fi
 ! grep -q "PASSOU" "$D/saida"
