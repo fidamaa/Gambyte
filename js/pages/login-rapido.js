@@ -59,7 +59,7 @@
     emailInp.value = '';
     $('grupo-email').hidden = false;
     $('conta-escolhida').hidden = true;
-    $('login-sub').textContent = 'Entre com sua conta para acessar análises completas.';
+    $('login-sub').textContent = 'Com conta, seu DNA e seus usuários do Chess.com e do Lichess ficam guardados, e você tem uma foto de tabuleiro por dia.';
     desenharContas();
     emailInp.focus();
   }
