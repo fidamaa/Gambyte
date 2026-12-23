@@ -295,7 +295,7 @@
     box.hidden = false;
     // celular: resultado e precisão no cartão do topo, enquanto nenhum lance está marcado
     const lado = (c, v) => `<span><small>${esc(nome(c))}</small><b>${pc(v)}</b></span>`;
-    placarCel = `<div class="li-placar"><strong>${esc(titulo)}</strong>${lado('white', aW)}${lado('black', aB)}${aviso ? `<em>${aviso}</em>` : ''}</div>`;
+    placarCel = `<div class="li-placar"><strong>${esc(titulo)}</strong>${lado('white', aW)}${lado('black', aB)}<button type="button" data-placar-resumo>Ver o resumo</button>${aviso ? `<em>${aviso}</em>` : ''}</div>`;
     const info = $('lance-info');
     if (info && info.closest('.ta') && !(ultimoIdx >= 0)) info.innerHTML = placarCel;
   }
@@ -453,6 +453,8 @@
     }
     box.innerHTML = html;
   }
+  // celular: do cartão do topo até a aba Resumo (o clique na aba já rola a tela até ela)
+  $('lance-info')?.addEventListener('click', e => { if (e.target.closest('[data-placar-resumo]')) $('side-tab-resumo')?.click(); });
   let ultimoParsed = null, ultimoIdx = -1;
   window.addEventListener('gambyte:lance-atual', e => {
     const d = e.detail || {};

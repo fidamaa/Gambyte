@@ -296,8 +296,26 @@ const InsightsUI = (() => {
       + (dna.patterns.game.length ? `<section class="ins-block"><h4>Sobre a partida</h4><ul class="ins-bullets">${dna.patterns.game.map(t => `<li>${esc(t)}</li>`).join('')}</ul></section>` : '');
   }
 
+  // Convite do Pro no Resumo: o número é a soma das linhas Imprecisão, Erro, Chance Perdida
+  // e Gafe da tabela, do lado escolhido. Sem lance para rever, fica o texto do HTML.
+  let conviteHTML = null;
+  function renderConvite(moves) {
+    const box = document.querySelector('#premium-global-wrap .premium-blur-overlay');
+    if (!box) return;
+    const [tit, txt, bt, preco] = ['strong', 'span', 'button', '.ins-preco'].map(s => box.querySelector(s));
+    conviteHTML ||= [tit.textContent, txt.textContent, bt.textContent];
+    const n = moves.filter(m => cores().includes(m.color) && (m.classification === 'inaccuracy' || GRAVES.includes(m.classification))).length;
+    const rever = `${qtd(n, 'lance', 'lances')} para rever`;
+    [tit.textContent, txt.textContent, bt.textContent] = !n ? conviteHTML : [
+      _pov === 'both' ? `Esta partida tem ${rever}` : `Você tem ${rever} nesta partida`,
+      `O Pro mostra ${n === 1 ? 'qual era o melhor lance' : 'cada um com o melhor lance'}, a fase mais fraca e o que treinar.`,
+      'Ver no Gambyte Pro'];
+    preco?.toggleAttribute('hidden', !n);
+  }
+
   function renderAll() {
     renderFree();
+    renderConvite(_moves);
     renderPro();
     renderMove();
     renderDna();
@@ -336,6 +354,7 @@ const InsightsUI = (() => {
     });
     // O cadeado dos padrões fica no painel do DNA da partida, fora desta seção.
     document.getElementById('side-dna')?.addEventListener('click', e => { if (e.target.closest('[data-ins-pro]')) AuthUI.openPremiumPage(); });
+    window.addEventListener('gambyte:partida', () => renderConvite([]));
     setPov(_pov, false);
     updatePremiumGates();
   }
