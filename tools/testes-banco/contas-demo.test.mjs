@@ -49,7 +49,7 @@ async function chamar(f, quem, corpo = {}, origem = 'https://gambyte.com.br') {
   const r = await F[f](new Request('https://x', { method: 'POST', headers: { Origin: origem, 'x-forwarded-for': '203.0.113.9', ...(quem ? { Authorization: `Bearer ${quem}` } : {}) }, body: JSON.stringify(corpo) }));
   return { status: r.status, ...(await r.json()) };
 }
-const criar = async (nome = 'Clube de Petrópolis') => { const r = await chamar('contas-demo', DEV, { acao: 'criar', nome, dias: 30 }); return { ...r, id: [...b.demo].at(-1) }; };
+const criar = async (nome = 'Clube São João') => { const r = await chamar('contas-demo', DEV, { acao: 'criar', nome, dias: 30 }); return { ...r, id: [...b.demo].at(-1) }; };
 test.beforeEach(() => { b = novo(); });
 
 test('só o desenvolvedor: visitante, grátis, Pro e a própria demonstração são recusados em tudo', async () => {
@@ -65,7 +65,7 @@ test('só o desenvolvedor: visitante, grátis, Pro e a própria demonstração s
 test('criar: já confirmada, marcada, com prazo, login do próprio domínio e senha forte', async () => {
   const r = await criar(), u = b.usuarios[r.id];
   assert.equal(r.status, 200);
-  assert.match(r.email, /^clube-de-petropolis-[a-z2-9]{3}@demo\.gambyte\.com\.br$/);
+  assert.match(r.email, /^clube-sao-joao-[a-z2-9]{3}@demo\.gambyte\.com\.br$/);
   assert.match(r.senha, /^([a-hjkmnp-z2-9]{4}-){2}[a-hjkmnp-z2-9]{4}$/);
   assert.ok(u.email_confirm && u.app_metadata.demo === true && !('demo' in u.user_metadata));
   assert.ok(Math.abs(Date.parse(r.ate) - Date.now() - 30 * 864e5) < 5000);

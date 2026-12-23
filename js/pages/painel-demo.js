@@ -13,7 +13,7 @@ const PainelDemo = (function () {
 
   async function pedir(corpo) {
     try {
-      const { data, error } = await supabaseClient.functions.invoke('contas-demo', { body: corpo });
+      const { data, error } = await supabaseClient.functions.invoke('contas-demo', { body: corpo, signal: AbortSignal.timeout(30000) });
       if (!error && data && !data.error) return data;
       let msg = data && data.error;
       try { const j = error && error.context && await error.context.json(); if (j && j.error) msg = j.error; } catch (e) { /* sem corpo */ }
@@ -62,11 +62,88 @@ const PainelDemo = (function () {
     listar();
   }
 
-  async function copiar() {
-    const t = $('demo-texto');
-    try { await navigator.clipboard.writeText(t.value); $('demo-copiar').textContent = 'Copiado'; }
-    catch (e) { t.focus(); t.select(); $('demo-copiar').textContent = 'Texto selecionado: copie'; }
-    setTimeout(() => { $('demo-copiar').textContent = 'Copiar para o e-mail'; }, 2500);
+  async function copiar(t, btn) {
+    const rotulo = btn.dataset.rotulo ||= btn.textContent;
+    let ok = true;
+    try { await navigator.clipboard.writeText(t.value); btn.textContent = 'Copiado'; }
+    catch (e) { ok = false; t.focus(); t.select(); btn.textContent = 'Texto selecionado: copie'; }
+    setTimeout(() => { btn.textContent = rotulo; }, 2500);
+    return ok;
+  }
+
+  /* ── Várias de uma vez: um nome por linha, uma conta por pedido ── */
+  let rodando = false, copiado = true, prontas = [], tentadas = new Set();   // tentadas: nomes que falharam nesta visita
+  const chave = nome => nome.toLowerCase();
+  const sairSemCopiar = e => { e.preventDefault(); e.returnValue = ''; };
+  function vigiar() {   // o navegador pergunta antes de sair com senha não copiada
+    removeEventListener('beforeunload', sairSemCopiar);
+    if (rodando || !copiado) addEventListener('beforeunload', sairSemCopiar);
+  }
+  function notaLote(msg, erro) {
+    const n = $('lote-nota');
+    n.hidden = !msg; n.textContent = msg || ''; n.className = 'plano-nota' + (erro ? ' erro' : '');
+  }
+  function mostrarLote() {
+    $('lote-pronto').hidden = !prontas.length;
+    $('lote-texto').value = prontas.join('\n');
+  }
+
+  async function criarVarias(e) {
+    e.preventDefault();
+    if (rodando) return;
+    // O ponto e vírgula separa os campos do texto final: no nome, vira vírgula.
+    const vistos = new Set(), nomes = $('lote-nomes').value.split('\n').map(l => l.replace(/;/g, ',').trim().replace(/\s+/g, ' '))
+      .filter(l => l && !vistos.has(chave(l)) && vistos.add(chave(l)));
+    if (!nomes.length) return notaLote('Cole um nome por linha.', true);
+    const tortos = nomes.filter(n => n.length < 2 || n.length > 40);
+    if (tortos.length) return notaLote(`Cada nome precisa ter de 2 a 40 letras. Corrija: ${tortos.join(' · ')}`, true);
+
+    const btn = $('lote-criar'), campos = [$('lote-nomes'), $('lote-dias'), btn];
+    const soltar = () => { rodando = false; vigiar(); campos.forEach(c => { c.disabled = false; }); };
+    rodando = true; vigiar(); campos.forEach(c => { c.disabled = true; });
+    notaLote('Conferindo as contas que já existem…');
+    const antes = await pedir({ acao: 'listar' });
+    if (antes.error) { soltar(); return notaLote('Não consegui conferir as contas que já existem. Nada foi criado agora. Tente de novo.', true); }
+    const existe = new Map((antes.contas || []).map(c => [chave(c.nome), c]));
+    // Já existia antes: não mexe. Se falhou aqui e mesmo assim existe, o pedido chegou e
+    // só a resposta se perdeu: em vez de criar outra, gera uma senha para a mesma conta.
+    const puladas = nomes.filter(n => existe.has(chave(n)) && !tentadas.has(chave(n)));
+    const fila = nomes.filter(n => !puladas.includes(n));
+    const ativas = (antes.contas || []).filter(c => Date.parse(c.ate) > Date.now()).length;
+    const novas = fila.filter(n => !existe.has(chave(n))).length;
+    if (ativas + novas > 30) {
+      soltar();
+      return notaLote(`O limite é de 30 contas ativas. Você tem ${ativas}, então cabem mais ${Math.max(0, 30 - ativas)}, e a lista tem ${novas}. Nada foi criado agora.`, true);
+    }
+
+    const dias = Number($('lote-dias').value), falhas = [];
+    for (const [i, nome] of fila.entries()) {
+      notaLote(`Criando ${i + 1} de ${fila.length}: ${nome}…`);
+      const c = existe.get(chave(nome));
+      const r = await pedir(c ? { acao: 'senha', id: c.id } : { acao: 'criar', nome, dias });
+      if (r.error) { falhas.push(nome); tentadas.add(chave(nome)); if (falhas.length === 1) falhas.motivo = r.error; continue; }
+      const { email, ate } = c || r;
+      tentadas.delete(chave(nome));
+      prontas.push([nome, email, r.senha, new Date(ate).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' })].join(';'));
+      copiado = false; vigiar(); mostrarLote();
+    }
+    soltar();
+    $('lote-nomes').value = falhas.join('\n');   // fica no campo só o que falta
+    btn.textContent = falhas.length ? 'Tentar de novo as que faltam' : 'Criar todas';
+    notaLote([
+      !prontas.length ? '' : prontas.length === 1 ? '1 conta pronta para copiar.' : `${prontas.length} contas prontas para copiar.`,
+      puladas.length ? `Já existiam e não mudei: ${puladas.join(' · ')}. Para outra senha, use “Nova senha” na lista.` : '',
+      falhas.length ? `Faltou criar: ${falhas.join(' · ')}. Motivo: ${falhas.motivo}` : '',
+    ].filter(Boolean).join(' '), !!falhas.length);
+    listar();
+  }
+
+  async function copiarLote() {
+    if (await copiar($('lote-texto'), $('lote-copiar'))) { copiado = true; vigiar(); }
+  }
+  function fecharLote() {
+    if (!copiado && !confirm('Você ainda não copiou as senhas. Fechar mesmo assim? Elas não aparecem de novo.')) return;
+    prontas = []; copiado = true; vigiar(); mostrarLote();
   }
 
   async function listar() {
@@ -96,7 +173,12 @@ const PainelDemo = (function () {
     if (!ligado) {
       ligado = true;
       $('demo-form').addEventListener('submit', criar);
-      $('demo-copiar').addEventListener('click', copiar);
+      $('demo-copiar').addEventListener('click', () => copiar($('demo-texto'), $('demo-copiar')));
+      $('lote-form').addEventListener('submit', criarVarias);
+      $('lote-copiar').addEventListener('click', copiarLote);
+      $('lote-fechar').addEventListener('click', fecharLote);
+      // Copiou à mão o texto inteiro: também vale.
+      $('lote-texto').addEventListener('copy', e => { const t = e.target; if (t.selectionEnd - t.selectionStart === t.value.length) { copiado = true; vigiar(); } });
       $('demo-fechar').addEventListener('click', () => mostrarAcesso(null));
     }
     $('painel-demo').hidden = false;

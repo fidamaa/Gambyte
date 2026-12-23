@@ -450,10 +450,13 @@ body.logado .auth-logo{display:none}
 .li-pro[hidden]{display:none}
 .li-dev{font-size:11px;font-weight:700;letter-spacing:.06em;padding:3px 9px;border-radius:99px;border:1px solid rgba(246,195,189,.45);color:#f6c3bd;background:rgba(246,195,189,.1)}
 .li-dev[hidden]{display:none}
-#painel-dev[hidden],#painel-demo[hidden],#demo-pronto[hidden]{display:none}
-#demo-pronto{margin-top:14px;padding:14px;border:1px solid rgba(246,195,189,.4);border-radius:var(--radius)}
-#demo-pronto textarea{display:block;width:100%;height:232px;resize:vertical;margin:0 0 10px;font-size:14px;line-height:1.5}
-@media (max-width:620px){#demo-lista li div{flex-basis:100%}#demo-lista .link-mini{padding:8px 0;font-size:14px}#demo-pronto textarea{height:375px}}
+#painel-dev[hidden],#painel-demo[hidden],#demo-pronto[hidden],#lote-pronto[hidden]{display:none}
+:is(#demo-pronto,#lote-pronto){margin-top:14px;padding:14px;border:1px solid rgba(246,195,189,.4);border-radius:var(--radius)}
+#painel-demo textarea{display:block;width:100%;height:232px;resize:vertical;margin:0 0 10px;font-size:14px;line-height:1.5}
+#painel-demo #lote-nomes{height:150px;font-size:16px}
+.demo-lote{margin-top:14px}
+.demo-lote summary{padding:10px 0;color:#f6c3bd;font-size:14px;font-weight:500;cursor:pointer}
+@media (max-width:620px){#demo-lista li div{flex-basis:100%}#demo-lista .link-mini{padding:8px 0;font-size:14px}#painel-demo #demo-texto{height:375px}}
 /* Conta de demonstração: nada de foto, nome nem apagar (o servidor também não deixa). */
 .demo-aviso{display:none;margin:0 0 18px;padding:12px 14px;border:1px solid rgba(240,194,122,.45);border-radius:var(--radius);color:var(--text2);font-size:14px;line-height:1.55}
 .conta-demo .demo-aviso{display:block}
@@ -841,7 +844,7 @@ button.num-cartao{cursor:pointer}
         <p class="plano-status">Contas com o Pro liberado por um prazo, para mostrar o site a clubes e parceiros. Escreva para quem é e escolha até quando vale.</p>
         <form id="demo-form" novalidate>
           <div class="dev-campos">
-            <input class="form-input" id="demo-nome" maxlength="40" autocomplete="off" aria-label="Para quem é" placeholder="Ex.: Clube de Petrópolis">
+            <input class="form-input" id="demo-nome" maxlength="40" autocomplete="off" aria-label="Para quem é" placeholder="Ex.: Clube Central">
             <select class="form-input" id="demo-dias" aria-label="Prazo"><option value="7">7 dias</option><option value="15">15 dias</option><option value="30" selected>30 dias</option><option value="60">60 dias</option><option value="90">90 dias</option></select>
           </div>
           <div class="plano-acoes"><button class="plano-btn principal" type="submit" id="demo-criar">Criar conta</button></div>
@@ -852,6 +855,23 @@ button.num-cartao{cursor:pointer}
           <div class="plano-acoes"><button class="plano-btn principal" type="button" id="demo-copiar" aria-live="polite">Copiar para o e-mail</button><button class="plano-btn" type="button" id="demo-fechar">Fechar</button></div>
         </div>
         <p class="plano-nota" id="demo-nota" role="status" hidden></p>
+        <details class="demo-lote">
+          <summary>Criar várias de uma vez</summary>
+          <form id="lote-form" novalidate>
+            <label class="form-label" for="lote-nomes">Um nome por linha</label>
+            <textarea class="form-input" id="lote-nomes" autocomplete="off" spellcheck="false"></textarea>
+            <div class="dev-campos">
+              <select class="form-input" id="lote-dias" aria-label="Prazo de todas"><option value="7">7 dias</option><option value="15">15 dias</option><option value="30">30 dias</option><option value="60" selected>60 dias</option><option value="90">90 dias</option></select>
+              <button class="plano-btn principal" type="submit" id="lote-criar">Criar todas</button>
+            </div>
+          </form>
+          <p class="plano-nota" id="lote-nota" role="status" hidden></p>
+          <div id="lote-pronto" hidden>
+            <p class="plano-status"><strong>As senhas só aparecem agora.</strong> Copie tudo antes de sair desta página.</p>
+            <textarea class="form-input" id="lote-texto" readonly wrap="off" spellcheck="false" aria-label="Contas criadas: nome, login, senha e validade"></textarea>
+            <div class="plano-acoes"><button class="plano-btn principal" type="button" id="lote-copiar" aria-live="polite">Copiar tudo</button><button class="plano-btn" type="button" id="lote-fechar">Fechar</button></div>
+          </div>
+        </details>
         <ul class="dev-lista" id="demo-lista"></ul>
       </section>
       </div>
@@ -909,7 +929,7 @@ button.num-cartao{cursor:pointer}
 <script src="js/modules/supabase-config.js?v=2"></script>
 <script src="js/modules/auth-system.js?v=15"></script>
 <script src="js/pages/painel-presentes.js?v=1"></script>
-<script src="js/pages/painel-demo.js?v=1"></script>
+<script src="js/pages/painel-demo.js?v=2"></script>
 <script src="js/pages/painel-numeros.js?v=2"></script>
 <script src="js/pages/gambyte-login-1.js?v=26"></script>
 <script src="js/pages/gambyte-login-events.js?v=3"></script>
