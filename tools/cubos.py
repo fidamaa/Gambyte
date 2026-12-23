@@ -40,8 +40,10 @@ if __name__ == '__main__':
     open('logo.svg', 'w', encoding='utf-8').write(svg())
     open('logo-pro.svg', 'w', encoding='utf-8').write(svg_pro())
     png(192).save('logo.png')
-    # os nomes sem versão e v2 são de instalações antigas: mesmo desenho
-    for v in ('', '-v2', '-v3'):
+    # LOGO NOVA PEDE NOME NOVO (-v5, -v6...) no manifest, nas páginas e no sw.js; nunca trocar só por cima:
+    # o celular decide se o ícone mudou pelo endereço, e o app instalado fica com o desenho antigo.
+    # Os nomes antigos são de instalações antigas: mesmo desenho, ficam no ar.
+    for v in ('', '-v2', '-v3', '-v4'):
         for t in (192, 512): png(t, FUNDO, .74).save(f'icone{v}-{t}.png', optimize=True)
         png(512, FUNDO, .58).save(f'icone-mascara{v}-512.png', optimize=True)   # máscara: zona segura de 80%
         png(180, FUNDO, .74).save(f'apple-touch-icon{v}.png', optimize=True)
