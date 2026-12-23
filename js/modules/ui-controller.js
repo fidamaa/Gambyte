@@ -677,7 +677,7 @@ const UIController = (() => {
       els.openingEco.textContent      = result.eco;
       els.openingName.dataset.original = result.name;
       els.openingName.textContent     = typeof AberturaPT !== 'undefined' ? AberturaPT.nome(result.name) : result.name;
-      els.openingVariation.textContent = result.variation || '';
+      els.openingVariation.textContent = (typeof AberturaPT !== 'undefined' ? AberturaPT.variante(result.variation) : result.variation) || '';
     } else {
       els.openingEco.textContent      = '—';
       els.openingName.textContent     = 'Fora de livro';

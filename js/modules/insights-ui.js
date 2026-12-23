@@ -146,16 +146,8 @@ const InsightsUI = (() => {
     const box = $('ins-free');
     if (!box) return;
     const acc = { white: InsightsEngine.calcAccuracy(_moves, 'white'), black: InsightsEngine.calcAccuracy(_moves, 'black') };
-    const gafes = cor => _moves.filter(m => m.color === cor && m.classification === 'blunder').length;
-    const outro = _pov === 'white' ? 'black' : 'white';
-    const tiles = _pov === 'both'
-      ? [['Precisão das brancas', pct(acc.white), nome('white')], ['Precisão das pretas', pct(acc.black), nome('black')],
-         ['Gafes', `${gafes('white')} · ${gafes('black')}`, 'brancas · pretas']]
-      : [['Sua precisão', pct(acc[_pov]), LADO[_pov]], ['Precisão do adversário', pct(acc[outro]), LADO[outro]],
-         ['Suas gafes', String(gafes(_pov)), `adversário: ${gafes(outro)}`]];
     const hist = historia(ladoHistoria());
-    box.innerHTML = `<section class="rs-como"><h4>${_pov === 'both' ? 'Como foi a partida?' : 'Como foi sua partida?'}</h4><p>${esc(fraseComoFoi(acc))}</p>${hist ? `<p class="rs-historia">${hist}</p>` : ''}</section>
-      <div class="ins-stats">${tiles.map(t => `<div class="ins-stat"><span class="ins-stat-label">${t[0]}</span><strong>${t[1]}</strong><span class="ins-stat-sub">${esc(t[2])}</span></div>`).join('')}</div>${AuthSystem.isPremium() ? '' : '<p class="rs-prof">Analisada na profundidade 16. No <a href="/gambyte-premium">Gambyte Pro</a>, os lances difíceis vão até a 22.</p>'}`;
+    box.innerHTML = `<section class="rs-como"><h4>${_pov === 'both' ? 'Como foi a partida?' : 'Como foi sua partida?'}</h4><p>${esc(fraseComoFoi(acc))}</p>${hist ? `<p class="rs-historia">${hist}</p>` : ''}</section>${AuthSystem.isPremium() ? '' : '<p class="rs-prof">Analisada na profundidade 16. No <a href="/gambyte-premium">Gambyte Pro</a>, os lances difíceis vão até a 22.</p>'}`;
   }
 
   /* ── Resumo: parte Pro ────────────────────────────────────────── */
@@ -224,15 +216,16 @@ const InsightsUI = (() => {
     if (tat && tat.chances >= 2 && tat.achou / tat.chances >= 0.8) itens.push({ txt: `Achou ${tat.achou} de ${tat.chances} lances únicos.` });
     const fases = InsightsEngine.calcPhaseAccuracy(_moves, cor);
     const melhorFase = Object.keys(FASE_NOME).filter(k => fases[k] != null).sort((a, b) => fases[b] - fases[a])[0];
-    if (melhorFase && fases[melhorFase] >= 85) itens.push({ txt: `${FASE_NOME[melhorFase]} muito precisa (${pct(fases[melhorFase])}).` });
+    if (melhorFase && fases[melhorFase] >= 85) itens.push({ txt: `${FASE_NOME[melhorFase]} muito ${melhorFase === 'opening' ? 'precisa' : 'preciso'} (${pct(fases[melhorFase])}).` });
     if (!meus.some(m => m.classification === 'blunder')) itens.push({ txt: 'Nenhuma gafe na partida.' });
     if (!itens.length && melhorFase) itens.push({ txt: `O melhor trecho foi ${melhorFase === 'opening' ? 'a abertura' : melhorFase === 'midgame' ? 'o meio-jogo' : 'o final'} (${pct(fases[melhorFase])}).` });
     return itens.slice(0, n);
   }
   // Onde perdeu: chances perdidas primeiro, depois os lances que mais custaram.
   function perdeuChance(cor, n) {
-    const lista = InsightsEngine.keyMoments(_moves, cor, 4).map(x => x.move);
-    lista.sort((a, b) => (b.classification === 'miss') - (a.classification === 'miss'));
+    // keyMoments vem na ordem da partida: reordena pelo custo antes de cortar.
+    const lista = InsightsEngine.keyMoments(_moves, cor, 4)
+      .sort((a, b) => (b.move.classification === 'miss') - (a.move.classification === 'miss') || b.loss - a.loss).map(x => x.move);
     return lista.slice(0, n).map(m => ({
       txt: `${InsightsEngine.moveLabel(m)}: ${InsightsEngine.NOMES[m.classification].toLowerCase()}${m.bestMoveUCI && m.bestMoveUCI !== m.playedMoveUCI ? `, o melhor era ${melhor(m)}` : ''}.`,
       ir: m.index, cls: m.classification }));

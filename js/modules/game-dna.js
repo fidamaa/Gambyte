@@ -211,7 +211,7 @@ const GameDNA = (() => {
       <ul class="gd-facs" aria-label="Características desta partida">${principais.map(linha).join('')}</ul>
       <details class="gd-mais-car"${abertaOutra ? ' open' : ''}><summary>Mais características <small>decisões, estratégia e cada fase</small></summary>
         <ul class="gd-facs">${outras.map(linha).join('')}</ul></details>
-      <p class="gd-pe">Toque numa característica para ver como foi calculada · <a href="/dna">Seu DNA</a> junta várias partidas.</p>`);
+      <p class="gd-pe">Toque numa característica para ver como foi calculada.</p>`);
   }
 
   let raf = 0;

@@ -6,7 +6,7 @@
    o nome já vir pronto no F5 em vez de surgir depois.
    ============================================================== */
 const AberturaNome = (() => {
-  const SCRIPTS = ['/js/data/eco-data.js', '/js/modules/opening-detector.js', '/js/modules/abertura-pt.js?v=1'];
+  const SCRIPTS = ['/js/data/eco-data.js', '/js/modules/opening-detector.js', '/js/modules/abertura-pt.js?v=2'];
   const CHAVE = 'gambyte_abertura_nome';
   let carga = null;
   const pronto = () => typeof OpeningDetector !== 'undefined' && typeof AberturaPT !== 'undefined';
@@ -20,7 +20,7 @@ const AberturaNome = (() => {
   // [eco, nome em português, variante] ou null; sai da teoria e mantém o último nome achado.
   function achar(sans) {
     const r = OpeningDetector.detect(sans);
-    return r ? [r.eco, AberturaPT.nome(r.name), r.variation || ''] : null;
+    return r ? [r.eco, AberturaPT.nome(r.name), AberturaPT.variante(r.variation) || ''] : null;
   }
   function pintar(el, a) {
     if (!a) { el.replaceChildren(); el.removeAttribute('title'); return; }

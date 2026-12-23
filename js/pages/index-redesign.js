@@ -284,7 +284,7 @@
       const m = pior;
       linha2 = `O lance que mais pesou foi ${lanceBtn(m)}: ${esc((InsightsEngine.NOMES[m.classification] || '').toLowerCase())} de ${esc(nome(m.color))}.`;
     } else linha2 = 'Nenhum lance isolado decidiu: não houve erro com perda relevante.';
-    const bom = moves.find(m => m && (m.classification === 'brilliant' || m.classification === 'great'));
+    const bom = moves.find(m => m && m.classification === 'brilliant') || moves.find(m => m && m.classification === 'great');
     const linha3 = bom ? `Melhor momento: ${lanceBtn(bom)}, ${esc((InsightsEngine.NOMES[bom.classification] || '').toLowerCase())} de ${esc(nome(bom.color))}.` : '';
     const nTente = typeof TenteDeNovo !== 'undefined' ? TenteDeNovo.momentos().length : 0;
     box.innerHTML = `<div class="vd-texto"><strong class="vd-tit">${esc(titulo)}</strong><p>${linha1} ${linha2}${linha3 ? ' ' + linha3 : ''}</p></div>
