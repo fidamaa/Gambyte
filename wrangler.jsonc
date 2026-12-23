@@ -7,8 +7,6 @@
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
-    // endereço que não existe mostra a 404.html, com status 404
-    "not_found_handling": "404-page",
     "run_worker_first": ["/a", "/og"]
   }
 }
