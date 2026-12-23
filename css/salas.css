@@ -1,5 +1,5 @@
-/* Salas de aula (js/modules/salas.js): lista, criar e entrar, e a faixa de quem está numa sala. */
-.salas{display:flex;flex-direction:column;gap:14px;font-family:'Outfit',system-ui,sans-serif}
+/* Salas de aula (js/modules/salas.js): lista, dar aula e entrar; e a tela de aula (html.em-aula), igual para quem ensina e para quem assiste. */
+.salas{display:grid;gap:28px;font-family:'Outfit',system-ui,sans-serif}
 .salas [hidden]{display:none!important}
 .salas label,.salas legend{font-size:13px;font-weight:500;color:var(--text2)}
 .salas input:is([type=text],[type=search]){width:100%;min-width:0;min-height:44px;padding:0 12px;border:1px solid var(--border2);border-radius:10px;background:var(--bg);color:var(--text);font:16px 'Outfit',sans-serif}
@@ -10,17 +10,14 @@
 .salas-cod .btn-board{min-height:44px;padding:0 18px;justify-content:center;border-color:#7c4c54;background:#f6c3bd1c;color:var(--accent)}
 .salas-erro{margin:0;font-size:14px;line-height:1.45;color:#f5c56b}
 .salas-erro a{color:var(--accent)}
-.salas-criar{min-height:46px;border-radius:11px;font:600 15px 'Outfit',sans-serif;cursor:pointer}
 .salas-nova label[for]:not(:first-child){margin-top:7px}
 .salas-nova fieldset{margin:8px 0 0;padding:0;border:0;min-width:0}
 .salas-nova fieldset label{display:flex;align-items:center;gap:10px;min-height:40px;font-size:14.5px;font-weight:400;color:var(--text);cursor:pointer}
 .salas-nova [type=radio]{flex:none;width:18px;height:18px;margin:0;accent-color:var(--accent)}
-.salas-bts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.salas-bts button{min-height:44px;border-radius:11px;font:600 15px 'Outfit',sans-serif;cursor:pointer}
 .salas-abertas{display:flex;flex-direction:column;gap:10px;padding-top:14px;border-top:1px solid var(--linha,var(--border))}
 .salas-abertas ul{display:grid;gap:8px;margin:0;padding:0;list-style:none}
-.salas-abertas a{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 12px;padding:11px 14px;border:1px solid var(--border2);border-radius:12px;background:var(--bg3);color:var(--text);text-decoration:none;transition:border-color .2s}
-.salas-abertas a:hover{border-color:var(--accent)}
+.salas-abertas li:not(.salas-vazio) a{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 12px;padding:11px 14px;border:1px solid var(--border2);border-radius:12px;background:var(--bg3);color:var(--text);text-decoration:none;transition:border-color .2s}
+.salas-abertas li:not(.salas-vazio) a:hover{border-color:var(--accent)}
 .salas-n{display:flex;align-items:center;gap:7px;min-width:0}
 .salas-n strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15.5px;font-weight:600}
 .salas-n i{flex:none;display:inline-flex;color:#f5c56b}
@@ -29,25 +26,70 @@
 .salas-q{grid-column:2;grid-row:1/3;display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--text2)}
 .salas-vazio{padding:4px 0;font-size:14.5px;line-height:1.5;color:var(--text2)}
 
-/* Faixa: presa ao pé da janela; a página ganha a mesma folga no fim */
-.sala-faixa{position:fixed;left:0;right:0;bottom:0;z-index:59;display:flex;align-items:center;justify-content:center;gap:18px;height:52px;padding:0 16px;border-top:1px solid #7c4c54;background:#25161c;color:#f1ecee;font-family:'Outfit',system-ui,sans-serif}
-.sala-faixa>div{display:flex;align-items:baseline;gap:12px;min-width:0}
-.sala-faixa :is(strong,span){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sala-faixa strong{font-size:15.5px;font-weight:600}
-.sala-faixa span{flex:none;font-size:14px;color:#fecac4}
-.sala-faixa button{flex:none;min-height:36px;padding:0 16px;border:1px solid #8f5c64;border-radius:9px;background:none;color:#f1ecee;font:500 14px 'Outfit',sans-serif;cursor:pointer}
-.sala-faixa button:hover{border-color:#f09a9a;color:#f09a9a}
-.sala-faixa button:focus-visible{outline:2px solid #fecac4;outline-offset:2px}
-body.em-sala{padding-bottom:52px}
-body.em-sala .fb-botao{margin-bottom:52px}
-@media (max-width:760px){
-  .sala-faixa{justify-content:space-between;gap:10px;padding:0 12px}
-  .sala-faixa>div{display:grid;gap:1px}
-  .sala-faixa strong{font-size:14.5px}
-  .sala-faixa span{font-size:12.5px}
-  body:has(.nav-abas) .sala-faixa{bottom:calc(64px + env(safe-area-inset-bottom))}
-  /* na tela de app da análise: no topo, entre o Voltar e os três pontinhos */
-  .ta-topo .sala-faixa{position:absolute;left:var(--esq,96px);right:46px;top:env(safe-area-inset-top);bottom:0!important;z-index:2;height:auto;padding:0 4px;border:0;background:var(--info-bg,#0a0507)}
-  .ta-topo .sala-faixa button{min-height:40px;padding:0 11px}
+.salas>div{display:flex;flex-direction:column;gap:14px;min-width:0}
+.salas h2{margin:0;font:400 24px/1.2 'DM Serif Display',Georgia,serif;color:var(--text)}
+.salas h3{margin:0;font:600 15px 'Outfit',sans-serif;color:var(--text)}
+.salas-dar{padding:22px;border:1px solid #4a2a33;border-radius:16px;background:#1a1014}
+.salas-pro{display:grid;gap:14px;justify-items:start}
+.salas-pro p{margin:0;font-size:15px;line-height:1.5;color:var(--text2)}
+.salas-dar .btn-primary{min-height:48px;padding:0 22px;border-radius:12px;font:600 16px 'Outfit',sans-serif;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.salas-nova .btn-primary{margin-top:8px}
+.salas-nova details{display:grid;gap:7px}
+.salas-nova summary{padding:10px 0;font-size:14.5px;color:var(--accent);cursor:pointer}
+.salas-vazio a{color:var(--accent)}
+.pane-aula .salas-dar{order:-1}
+
+/* ── A tela de aula: ocupa a janela inteira, sem rolar ── */
+html.em-aula{--sl-h:60px;overflow:hidden}
+html.em-aula body{margin:0!important;padding:0!important;overflow:hidden;height:100dvh}
+html.em-aula :is(.info-nav,.nav-abas,.info-footer,.fb-botao,.info-home,.app-faixa,.ta-topo){display:none!important}
+.sl-topo{position:fixed;inset:0 0 auto;z-index:60;box-sizing:border-box;height:var(--sl-h);padding:0 20px;display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;border-bottom:1px solid #2c1c22;background:#12090c;color:#f1ecee;font-family:'Outfit',system-ui,sans-serif}
+.sl-topo [hidden]{display:none!important}
+.sl-sala{display:grid;gap:1px;min-width:0}
+.sl-sala :is(strong,span){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sl-sala strong{font-size:16px;font-weight:600}
+.sl-sala span{font-size:13px;color:#b9adb1}
+.sl-vez{display:flex;align-items:center;justify-content:center;gap:12px;min-height:40px;box-sizing:border-box;padding:4px 18px;border-radius:20px;background:#23161b;font-size:15px;font-weight:500;line-height:1.25;text-align:center}
+.sl-vez[data-tom="aluno"]{background:#4a1c2b;color:#ffe3dc}
+.sl-vez[data-tom="eu"]{background:#a52a4c;color:#fff1ea;font-weight:600}
+.sl-vez[data-tom="certo"]{background:#12352a;color:#7ee2b8;font-weight:600}
+.sl-vez[data-tom="erro"]{background:#3a2a12;color:#f5c56b}
+.sl-topo button{min-height:40px;padding:0 16px;border:1px solid #6d424b;border-radius:11px;background:none;color:#f1ecee;font:500 14.5px 'Outfit',sans-serif;cursor:pointer;white-space:nowrap}
+.sl-vez button{min-height:32px!important;padding:0 12px!important;border-color:#fecac466!important;border-radius:16px!important}
+.sl-topo .sl-convidar{border-color:transparent;background:#a52a4c;color:#fff1ea;font-weight:600}
+.sl-topo button:hover{filter:brightness(1.15)}
+.sl-topo button:focus-visible{outline:2px solid #fecac4;outline-offset:2px}
+.sl-bts{display:flex;justify-content:flex-end;gap:8px}
+
+/* Pessoas na sala */
+.sl-gente{display:grid;align-content:start;gap:2px;margin:0;padding:0;list-style:none}
+.sl-gente li{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:11px;min-height:48px;padding:3px 8px;border-radius:11px}
+.sl-gente li.vez{background:#4a1c2b}
+.sl-gente i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#33222a;color:#f6c3bd;font:600 14px 'Outfit',sans-serif;overflow:hidden}
+.sl-gente .certo i{background:#12352a;color:#7ee2b8}
+.sl-gente span{display:grid;min-width:0}
+.sl-gente :is(b,small){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sl-gente b{font-size:15px;font-weight:500;color:var(--text)}
+.sl-gente small{font-size:13px;color:var(--text2)}
+.sl-gente small:empty{display:none}
+.sl-gente .certo small{color:#3fd69a}
+.sl-gente button{min-height:36px;padding:0 13px;border:1px solid #6d424b;border-radius:10px;background:none;color:#f6c3bd;font:500 14px 'Outfit',sans-serif;cursor:pointer}
+.sl-gente .vez button{border-color:transparent;background:#a52a4c;color:#fff1ea}
+.sl-gente button:focus-visible{outline:2px solid #fecac4;outline-offset:2px}
+
+@media(min-width:900px){
+  .aula-page .salas{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:48px;align-items:start}
+  .aula-page .salas-dar{padding:28px}
 }
-.ta-topo:has(.sala-faixa){position:relative}
+@media(max-width:760px){
+  .salas-dar{padding:18px}
+  html.em-aula{--sl-h:calc(96px + env(safe-area-inset-top))}
+  .sl-topo{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:50px 40px;gap:0 9px;padding:env(safe-area-inset-top) 10px 6px;align-items:center}
+  .sl-topo img{width:26px;height:26px}
+  .sl-sala strong{font-size:15px}
+  .sl-topo button{min-height:38px;padding:0 12px;font-size:14px}
+  .sl-vez{grid-row:2;grid-column:1/-1;border-radius:11px;font-size:14.5px;min-height:40px;padding:3px 12px}
+  .sl-bts{grid-row:1;grid-column:3}
+}
+html.em-aula #toast-container{inset:auto auto 10px 24px!important;width:max-content;max-width:min(620px,calc(100vw - 24px))}
+@media(max-width:760px){html.em-aula #toast-container{inset:auto auto calc(64px + env(safe-area-inset-bottom)) 12px!important}}

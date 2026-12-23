@@ -19,20 +19,18 @@
   const casaOk = c => (CASA.test(c || '') ? c : null);
 
   let q = null;                      // último quadro de quem ensina
-  let canal = null, mesa = null, codigo = '', token = '', nomeSala = '', noBanco = false, profOnline = false;
+  let canal = null, mesa = null, codigo = '', token = '', nomeSala = '', noBanco = false, profOnline = false, conectado = false, profNome = '', alunos = {};
   let selecionada = null, alvos = [], enviado = '';
-  let meuId = '';
-  try { meuId = sessionStorage.getItem('gambyte_aula_id') || ''; } catch (e) { /* sem armazenamento */ }
-  if (!/^v[0-9a-z]{8}$/.test(meuId)) { meuId = 'v' + Math.random().toString(36).slice(2, 10).padEnd(8, '0'); try { sessionStorage.setItem('gambyte_aula_id', meuId); } catch (e) { /* ok */ } }
+  let meuId = '', eu = null;     // eu: Salas.identidade(), com a chave que assina os lances
   let nome = '';
-  try { nome = (localStorage.getItem('gambyte_aula_nome') || '').slice(0, 30); } catch (e) { /* sem armazenamento */ }
+  try { nome = Salas.nomeLimpo(localStorage.getItem('gambyte_aula_nome')); } catch (e) { /* sem armazenamento */ }
 
   const tabuleiro8 = pos => pos.split('/').map(l => {
     const out = [];
     for (const ch of l) { if (/\d/.test(ch)) for (let i = 0; i < +ch; i++) out.push(''); else out.push(ch); }
     return out;
   });
-  const podeMexer = () => !!(q && q.fen && !q.montando && profOnline && (q.mexe === 'todos' || q.mexe === meuId));
+  const podeMexer = () => !!(q && q.fen && !q.montando && conectado && profOnline && (q.mexe === 'todos' || q.mexe === meuId));
 
   // O que chega pelo canal é conferido (casas, FEN, textos) antes de ir ao tabuleiro.
   function limpo(p) {
@@ -51,18 +49,17 @@
       setas: lista(p.setas).filter(a => a && CASA.test(a.from) && CASA.test(a.to)).slice(0, 64),
       marcas: lista(p.marcas).filter(m => m && CASA.test(m.sq)).slice(0, 64),
       ini: FEN_OK(p.ini) ? p.ini : INICIAL, lances, i: Number.isInteger(p.i) ? Math.max(0, Math.min(lances.length, p.i)) : lances.length,
-      motor, aval, selo, mexe: String(p.mexe || 'prof').slice(0, 20), montando: !!p.montando, nome: String(p.nome || '').slice(0, 40), bot: String(p.bot || '').slice(0, 140),
+      motor, aval, selo, mexe: String(p.mexe || 'prof').slice(0, 20), montando: !!p.montando, nome: Salas.nomeLimpo(p.nome), titulo: String(p.titulo || '').slice(0, 70), bot: String(p.bot || '').slice(0, 140), botDe: String(p.botDe || '').slice(0, 20),
       puz: puz && FEN_OK(puz.fen) && /^[\w-]{3,40}$/.test(puz.pid || '') && sol.length >= 2 && sol.length === puz.sol.length ? { pid: puz.pid, fen: puz.fen, sol } : null
     };
   }
 
   // ── Tabuleiro ─────────────────────────────────────────────────
+  // O tabuleiro enche a caixa dele (css/aula.css), que já desconta o topo e o painel.
   function tamanho() {
-    const caixa = document.querySelector('.jg-tab');
-    const largura = caixa && caixa.clientWidth ? caixa.clientWidth : Math.min(innerWidth - 32, 560);
-    const disp = Math.max(200, largura - (innerWidth > 760 ? 20 : 14));
-    const altura = innerWidth > 760 ? Math.max(360, innerHeight - 190) : 9999;
-    return Math.floor(Math.min(1000, disp, altura) / 8) * 8;
+    const c = $('au-tab'), cel = matchMedia('(max-width:760px),(max-width:1100px) and (orientation:portrait)').matches;
+    if (cel) return Math.floor(Math.min(c.clientWidth, c.clientHeight));
+    return Math.max(160, Math.floor(Math.min(c.clientWidth - 20, c.clientHeight - 18, 1100) / 8) * 8);
   }
   function montarTabuleiro() {
     const cv = $('board-canvas');
@@ -102,7 +99,7 @@
   // ── Painel ────────────────────────────────────────────────────
   function atualizar() {
     const lista = $('au-lances');
-    if (!q || !q.lances.length) lista.innerHTML = `<li class="jg-vazio">${q && q.montando ? 'Quem ensina está montando uma posição…' : 'Nenhum lance ainda.'}</li>`;
+    if (!q || !q.lances.length) lista.innerHTML = `<li class="jg-vazio">Os lances aparecem aqui.</li>`;
     else {
       const pretas = q.ini.split(' ')[1] === 'b', n0 = +(q.ini.split(' ')[5] || 1) || 1;
       const l = k => `<span class="jg-l${k + 1 === q.i ? ' atual' : ''}">${q.lances[k]}</span>`;
@@ -114,20 +111,49 @@
       if (atual) { const li = atual.parentNode; if (li.offsetTop < lista.scrollTop || li.offsetTop + li.offsetHeight > lista.scrollTop + lista.clientHeight) lista.scrollTop = li.offsetTop - lista.clientHeight / 2; }
     }
     AberturaNome.mostrar($('au-ab'), q && q.ini === INICIAL ? q.lances.slice(0, q.i) : []);
-    const av = $('au-aval');
-    av.hidden = !(q && q.aval);
+    $('au-aval').classList.toggle('tem', !!(q && q.aval));
     if (q && q.aval) { $('au-aval-b').style.width = q.aval.pct + '%'; $('au-aval-txt').textContent = q.aval.txt || '0.0'; }
-    const el = $('au-status');
-    el.textContent = !q ? 'Esperando quem ensina abrir a sala…' :
-      !profOnline && q.bot ? 'Quem ensina saiu, e o bot rodava naquele aparelho: a partida parou.' :
-      !profOnline ? 'Quem ensina saiu da sala. Se voltar, o tabuleiro volta a mexer sozinho.' :
-      pz ? pz.txt :
-      q.montando ? 'Quem ensina está montando uma posição…' :
-      q.bot ? q.bot + (podeMexer() ? ' Jogue no tabuleiro.' : '') :
-      podeMexer() ? 'Você pode mexer: jogue no tabuleiro.' : '';
-    el.classList.toggle('au-pode', podeMexer());
-    el.hidden = !el.textContent;
+    $('au-assunto').textContent = !q ? 'Aula' : pz ? 'Puzzle' : q.montando ? 'Posição sendo montada' : q.bot ? 'Partida contra o bot' : q.titulo || (q.ini === INICIAL ? 'Tabuleiro livre' : 'Posição montada');
     $('board-canvas').style.cursor = podeMexer() ? 'pointer' : '';
+    mostrarTopo(); mostrarCapa(); mostrarGente();
+  }
+  const prof = () => profNome || 'Quem ensina';
+  // Uma frase no topo: o que está acontecendo e de quem é a vez de mexer.
+  function vez() {
+    if (!conectado) return { txt: q ? 'Sem conexão. Voltando sozinho…' : 'Entrando…', tom: q ? 'erro' : '' };
+    if (!profOnline) return { txt: q ? prof() + ' saiu da sala' : 'Esperando ' + (profNome || 'o professor') };
+    if (!q) return { txt: 'Entrando…' };
+    if (pz) return { txt: pz.txt, tom: pz.fim ? 'certo' : podeMexer() ? 'eu' : '' };
+    if (q.montando) return { txt: prof() + ' está montando uma posição' };
+    if (q.bot) return { txt: podeMexer() ? 'Sua vez contra o bot: jogue no tabuleiro' : q.botDe === meuId ? q.bot.replace(/^Um aluno/, 'Você') : q.bot, tom: podeMexer() ? 'eu' : '' };
+    if (podeMexer()) return { txt: q.mexe === 'todos' ? 'Todos podem mexer: jogue no tabuleiro' : 'Sua vez: jogue no tabuleiro', tom: 'eu' };
+    if (alunos[q.mexe]) return { txt: 'Vez de outro aluno', tom: 'aluno' };
+    return { txt: prof() + ' está com o tabuleiro' };
+  }
+  function mostrarTopo() {
+    if ($('au-sala').hidden) return;
+    const n = Object.keys(alunos).length;
+    Salas.topo({ nome: nomeSala, estado: [profNome && 'com ' + profNome, conectado && n && Salas.alunos(n)].filter(Boolean).join(' · '), vez: vez(), sair: () => { location.href = '/aula'; } });
+  }
+  // Quando a aula para, o tabuleiro apaga e diz por quê: não parece congelado.
+  function mostrarCapa() {
+    const c = $('au-capa');
+    const t = !conectado ? (q ? ['Sem conexão', 'O tabuleiro volta sozinho assim que a internet voltar.'] : null) :
+      profOnline ? null :
+      q && q.bot ? [prof() + ' saiu', 'O bot rodava no aparelho de quem ensina, então a partida parou.'] :
+      q ? [prof() + ' saiu da sala', 'Se voltar, a aula continua daqui, sem você fazer nada.'] :
+      ['A aula ainda não começou', 'Deixe esta página aberta: ela começa sozinha quando quem ensina entrar.'];
+    c.hidden = !t;
+    if (t && c.firstChild.textContent !== t[0]) { c.children[0].textContent = t[0]; c.children[1].textContent = t[1]; }
+    c.lastElementChild.hidden = !conectado;
+  }
+  let trocandoNome = false;
+  function mostrarGente() {
+    const ids = Object.keys(alunos), outros = ids.filter(k => k !== meuId), vezDe = k => q && conectado && profOnline && !pz && q.mexe === k;
+    $('au-gente-t').textContent = ids.length ? `Na sala (${ids.length})` : 'Na sala';
+    Salas.gente($('au-gente'), [...(profOnline ? [{ id: 'prof', nome: prof(), sub: 'professor', tom: q && !pz && !q.bot && !alunos[q.mexe] && q.mexe !== 'todos' ? 'vez' : '' }] : []),
+      ...(alunos[meuId] ? [{ id: meuId, nome: nome || 'Você', sub: nome ? 'você' : '', tom: vezDe(meuId) ? 'vez' : '', bt: ['Mudar nome', () => { trocandoNome = true; porta('Que nome o professor deve ver?', { nome: true }); }] }] : []),
+      ...(outros.length ? [{ id: 'outros', ini: '+' + outros.length, nome: outros.length === 1 ? 'Outro aluno' : `Outros ${outros.length} alunos`, tom: outros.some(vezDe) ? 'vez' : '' }] : [])]);
   }
   function aviso(msg) {
     const t = document.createElement('div');
@@ -137,7 +163,18 @@
   }
 
   // ── Recebendo ─────────────────────────────────────────────────
+  // O nome só sai deste aparelho cifrado para quem ensina, quando a chave dele chega no quadro.
+  let cifra = '', nomeado = '';
+  async function apresentar() {
+    const c = canal, n = nome;
+    if (!c || !conectado) return;
+    const dados = { papel: 'aluno', chave: eu.chave };
+    if (cifra && n) { dados.nome = await Salas.cifrar(cifra, n); dados.ass = await eu.assinar(`${token}|nome|${dados.nome}`); }
+    if (canal === c && nome === n) { nomeado = cifra + n; await c.track(dados); }
+  }
   function receber(bruto) {
+    const nova = bruto && bruto.cifra;
+    if (typeof nova === 'string' && /^[\w+/]{87}=$/.test(nova)) { cifra = nova; if (nome && nomeado !== cifra + nome) { nomeado = cifra + nome; apresentar().catch(() => { nomeado = ''; }); } }
     const novo = limpo(bruto);
     if (!novo) return;
     if (novo.puz) {
@@ -160,7 +197,8 @@
   // ── Puzzle da sala: resolvido aqui mesmo ──────────────────────
   // O quadro (q) passa a ser o do puzzle; quem ensina só recebe se errou ou acertou.
   let pz = null;      // { pid, sol, k, erros, fim, txt }
-  const contarPuzzle = ok => mesa && mesa.send({ type: 'broadcast', event: 'puzzle', payload: { id: meuId, pid: pz.pid, ok, erros: pz.erros } });
+  const mandarMesa = async (evento, dados, texto) => { const m = mesa, ass = await eu.assinar(token + '|' + texto); if (m && m === mesa) m.send({ type: 'broadcast', event: evento, payload: { id: meuId, ...dados, ass } }); };
+  const contarPuzzle = ok => mandarMesa('puzzle', { pid: pz.pid, ok, erros: pz.erros }, `${pz.pid}|${ok}|${pz.erros}`);
   function comecarPuzzle(p, virado) {
     pz = { pid: p.pid, sol: p.sol, k: 0, erros: 0, fim: false, txt: 'Puzzle: veja o lance do adversário.' };
     q = { ...q, pos: p.fen.split(' ')[0], fen: p.fen, ini: p.fen, lances: [], i: 0, de: null, para: null, sel: null, dots: [], motor: null, aval: null, selo: null, mexe: 'prof', montando: false };
@@ -193,7 +231,7 @@
       return;
     }
     pz.fim = mate || pz.k + 1 >= pz.sol.length;
-    if (pz.fim) pz.txt = pz.erros ? 'Resolvido. Espere quem ensina.' : 'Certo, de primeira! Espere quem ensina.';
+    if (pz.fim) pz.txt = pz.erros ? 'Resolvido. Espere o próximo.' : 'Certo, de primeira! Espere o próximo.';
     lanceDoPuzzle(uci, anima);
     if (pz.fim) { contarPuzzle(true); return; }
     const este = pz;
@@ -213,7 +251,7 @@
       selecionada = null; alvos = [];
       if (pz) { tentarNoPuzzle(de + d + (p || ''), !arrastou); return; }
       enviado = q.fen;
-      mesa.send({ type: 'broadcast', event: 'lance', payload: { id: meuId, uci: de + d + (p || ''), fen: q.fen } });
+      mandarMesa('lance', { uci: de + d + (p || ''), fen: q.fen }, `${de + d + (p || '')}|${q.fen}`);
       desenhar();
       setTimeout(() => { if (q && q.fen === enviado && podeMexer()) aviso('Quem ensina não recebeu o lance. Tente de novo.'); }, 4000);
     };
@@ -281,15 +319,14 @@
   }
 
   // ── Canal ─────────────────────────────────────────────────────
-  function mostrarVivo(texto) { Salas.faixa({ nome: nomeSala, papel: 'aluno', estado: texto, sair: () => { location.href = '/aula'; } }); }
   function contar() {
     if (!canal) return;
-    const st = canal.presenceState(), n = Object.keys(st).filter(k => k !== 'prof').length;
+    const st = canal.presenceState();
+    alunos = Salas.presentes(st);
     profOnline = !!st.prof;
-    if (!nomeSala && st.prof && st.prof[0] && st.prof[0].nome) nomeSala = 'Sala de ' + String(st.prof[0].nome).slice(0, 40);
-    if (profOnline) porta(null);
+    if (st.prof && st.prof[0]) profNome = Salas.nomeLimpo(st.prof[0].nome) || profNome;
+    if (!nomeSala && profNome) nomeSala = 'Aula de ' + profNome;
     vigiar();
-    mostrarVivo(profOnline ? Salas.alunos(n) : 'esperando o professor');
     atualizar();
   }
   function conectar(t) {
@@ -300,50 +337,65 @@
     canal.on('presence', { event: 'sync' }, contar);
     canal.subscribe(async st => {
       if (canal !== este) return;
-      if (st === 'SUBSCRIBED') { await este.track({ papel: 'aluno', nome }); contar(); }
-      else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') mostrarVivo('sem conexão, tentando de novo');
+      if (st === 'SUBSCRIBED') { conectado = true; await apresentar(); if (canal === este) contar(); }
+      else { conectado = false; selecionada = null; alvos = []; desenhar(); atualizar(); }
     });
     mesa = supabaseClient.channel('aula:' + token + ':mesa', { config: { private: true } });
     mesa.subscribe();
   }
   function desconectar() {
     const velhos = [canal, mesa];
-    canal = mesa = null; profOnline = false;
+    canal = mesa = null; profOnline = conectado = false; alunos = {};
     for (const c of velhos) if (c) supabaseClient.removeChannel(c);
   }
 
   // ── Porta: código, senha e a espera pelo professor ────────────
   const GUARDA = () => 'gambyte_sala_' + codigo;    // só o canal, nesta aba, para o F5; a senha nunca é guardada
-  let senha = '', espera = 0;
-  function porta(txt, pedeSenha) {
+  let senha = '', espera = 0, apresentado = !!nome, pronta = null;   // pronta: a resposta boa, guardada até a pessoa dizer o nome
+  function porta(txt, pede) {
+    const abriu = !txt && $('au-sala').hidden;
     $('au-porta').hidden = !txt; $('au-sala').hidden = !!txt;
+    if (abriu) montarTabuleiro();
     if (!txt) return;
-    Salas.faixa(null);
+    Salas.topo(null);
+    const nm = !!(pede && pede.nome), se = !!(pede && pede.senha);
     $('au-porta-nome').textContent = nomeSala || 'Sala de aula';
     $('au-porta-txt').textContent = txt;
-    $('au-porta-form').hidden = !pedeSenha;
-    if (pedeSenha) $('au-senha').focus();
+    $('au-porta-form').hidden = !nm && !se;
+    $('au-porta-quem').hidden = !nm; $('au-porta-senha').hidden = !se;
+    $('au-senha').required = se;
+    $('au-nome').value = nome;
+    (nm ? $('au-nome') : $('au-senha')).focus({ preventScroll: true });
+  }
+  function aceitar(r) {
+    pronta = null;
+    try { sessionStorage.setItem(GUARDA(), JSON.stringify({ t: r.token, n: r.nome, p: r.professor })); } catch (e) { /* sem armazenamento */ }
+    porta(null); $('au-senha').value = '';
+    if (r.token !== token || !canal) conectar(r.token);
+    atualizar();
   }
   async function entrar(calado) {
     const r = await Salas.api('sala_entrar', { p_codigo: codigo, p_senha: senha });
-    if (r && r.falta) { if (token !== codigo) conectar(codigo); return; }   // banco sem as salas: o canal é o próprio código
+    if (r && r.falta) { porta(null); if (token !== codigo) conectar(codigo); atualizar(); return; }   // banco sem as salas: o canal é o próprio código
     noBanco = true;
-    if (r && r.nome) nomeSala = r.nome;
+    if (r && r.nome) nomeSala = String(r.nome).slice(0, 40);
+    if (r && r.professor) profNome = Salas.nomeLimpo(r.professor);
+    const com = profNome ? 'Aula com ' + profNome + '. ' : '';
     if (r && r.ok) {
-      try { sessionStorage.setItem(GUARDA(), JSON.stringify({ t: r.token, n: r.nome })); } catch (e) { /* sem armazenamento */ }
-      porta(null); $('au-senha').value = '';
-      if (r.token !== token || !canal) { conectar(r.token); if (!q) mostrarVivo('entrando'); setTimeout(montarTabuleiro); }
+      if (apresentado) aceitar(r); else { pronta = r; porta(com + 'Como você se chama?', { nome: true }); }
       return;
     }
     const e = r && r.erro;
     if (e === 'senha' || e === 'senha_errada') {
       senha = '';
-      if (!profOnline) { desconectar(); token = ''; porta(e === 'senha' ? 'Esta sala pede senha.' : 'Senha errada. Confira com quem ensina.', true); }
-    } else if (e === 'nao_achei') porta('Não achei esta sala. Confira o código com quem ensina.');
+      if (!profOnline) { desconectar(); token = ''; porta(e === 'senha' ? com + 'Esta aula pede senha.' : 'Senha errada. Confira com quem ensina.', { senha: true, nome: !apresentado }); }
+    } else if (e === 'nao_achei') porta('Não achei esta aula. Confira o código com quem ensina.');
     else if (e === 'tentativas') porta('Muitas tentativas erradas. Espere 10 minutos e tente de novo.');
+    else if (e === 'fechada' && !apresentado) porta('A aula ainda não começou. Diga seu nome e espere aqui: ela começa sozinha.', { nome: true });
     else if (!calado || !canal) {
-      mostrarVivo(e === 'fechada' ? 'esperando o professor' : 'sem conexão, tentando de novo');
-      vigiar();
+      porta(null);
+      if (e === 'fechada') conectado = true;      // a internet está bem; falta o professor
+      atualizar(); vigiar();
     }
   }
   // Sem o professor na sala, pergunta ao banco a cada 15 s se ela abriu (de novo).
@@ -354,37 +406,31 @@
   }
 
   // ── Entrada ───────────────────────────────────────────────────
-  function entrarNaSala(cod) {
+  async function entrarNaSala(cod) {
+    eu = await Salas.identidade(); meuId = eu.id;
     codigo = cod;
-    $('au-sala').hidden = false;
-    $('au-nome').value = nome;
-    $('au-nome-form').addEventListener('submit', e => {
-      e.preventDefault();
-      nome = $('au-nome').value.trim().slice(0, 30);
-      try { localStorage.setItem('gambyte_aula_nome', nome); } catch (err) { /* sem armazenamento */ }
-      if (canal) canal.track({ papel: 'aluno', nome });
-      aviso(nome ? 'Pronto: quem ensina vê você como ' + nome + '.' : 'Nome apagado.');
-    });
-    montarTabuleiro();
     ligarPonteiro();
-    atualizar();
-    revelar();
-    let largura = innerWidth;
-    addEventListener('resize', () => { if (innerWidth === largura) return; largura = innerWidth; montarTabuleiro(); });
+    let medida = '';
+    new ResizeObserver(() => { const c = $('au-tab'), m = c.clientWidth + 'x' + c.clientHeight; if (c.clientWidth && m !== medida) { medida = m; montarTabuleiro(); } }).observe($('au-tab'));
     addEventListener('gambyte:pecas', () => desenhar());
     $('au-porta-form').addEventListener('submit', e => {
       e.preventDefault();
+      if (!$('au-porta-quem').hidden) {
+        nome = Salas.nomeLimpo($('au-nome').value); apresentado = true;
+        try { localStorage.setItem('gambyte_aula_nome', nome); } catch (err) { /* sem armazenamento */ }
+      }
+      if (trocandoNome) { trocandoNome = false; porta(null); apresentar().catch(() => {}); atualizar(); return; }
       senha = $('au-senha').value;
-      if (senha) entrar();
+      if (pronta) aceitar(pronta); else entrar();
     });
     let g = null;
     try { g = JSON.parse(sessionStorage.getItem(GUARDA()) || 'null'); } catch (e) { /* sem armazenamento */ }
-    nomeSala = (g && g.n) || '';
-    mostrarVivo('entrando');
-    if (g && /^[0-9a-f]{32}$/.test(g.t)) { noBanco = true; conectar(g.t); }   // F5: volta direto, sem pedir a senha outra vez
-    else entrar();
+    nomeSala = (g && g.n) || ''; profNome = Salas.nomeLimpo(g && g.p);
+    if (g && /^[0-9a-f]{32}$/.test(g.t)) { noBanco = apresentado = true; porta(null); conectar(g.t); atualizar(); revelar(); }   // F5: volta direto, sem pedir a senha outra vez
+    else entrar().then(revelar);      // a página só aparece com a resposta, já na tela certa
   }
   function telaDeEntrada() {
+    document.documentElement.classList.remove('em-aula');
     $('au-entrada').hidden = false;
     document.body.classList.add('au-pronto');
     // A aula usa o tabuleiro da análise: criada a sala, vai para lá.

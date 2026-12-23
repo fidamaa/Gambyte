@@ -3,38 +3,69 @@ body.aula-page:not(.au-pronto)>:is(main,.info-footer){animation:pg-segura 3s ste
 [hidden]{display:none!important}
 
 /* Entrada: dar aula ou assistir */
-.au-entrada{padding:26px 0 8px}
+.au-entrada{max-width:1200px;margin:0 auto;padding:26px 0 8px}
 .au-entrada h1{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:clamp(30px,4vw,42px);line-height:1.1;letter-spacing:-.5px;margin:0 0 10px}
 .au-lead{margin:0 0 22px;max-width:760px;font-size:16.5px;line-height:1.6;color:var(--text2)}
-#au-lobby{max-width:640px}
-/* Senha, ou por que não deu para entrar */
-.au-porta{max-width:440px;margin:48px auto}
-.au-porta h1{margin:0;font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:28px;overflow-wrap:anywhere}
-.au-porta p{margin:0;font-size:15.5px;line-height:1.5;color:var(--text2)}
-.au-porta form{display:grid;gap:8px}
-.au-porta label{font-size:13px;color:var(--text2)}
-.au-porta input{min-height:46px;padding:0 12px;border:1px solid var(--border2);border-radius:10px;background:var(--bg);color:var(--text);font:16px 'Outfit',sans-serif}
-.au-porta form button{min-height:46px;border-radius:11px;font:600 15px 'Outfit',sans-serif;cursor:pointer}
-.au-porta a{font-size:14.5px;color:var(--accent)}
+#au-lobby{margin-bottom:34px}
+/* Porta: uma coisa só no meio da tela */
+html.em-aula .au{width:100%;max-width:none;margin:0;padding:0}
+html.em-aula .jg-sobre{display:none}
+.au-porta{display:grid;justify-items:center;align-content:center;gap:12px;min-height:100dvh;box-sizing:border-box;padding:24px 20px;text-align:center}
+.au-porta h1{margin:6px 0 0;font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:32px;line-height:1.15;overflow-wrap:anywhere}
+.au-porta p{margin:0;max-width:380px;font-size:16px;line-height:1.5;color:var(--text2)}
+.au-porta form{display:grid;gap:14px;width:min(100%,340px);margin-top:10px;text-align:left}
+.au-porta form>div{display:grid;gap:7px}
+.au-porta label{font-size:14px;color:var(--text)}
+.au-porta small{font-size:13px;color:var(--text2)}
+.au-porta input{width:100%;box-sizing:border-box;min-height:50px;padding:0 14px;border:1px solid var(--border2);border-radius:12px;background:var(--bg2);color:var(--text);font:17px 'Outfit',sans-serif}
+.au-porta input:focus-visible,.au-porta a:focus-visible{outline:2px solid #fecac4;outline-offset:2px}
+.au-porta form button{min-height:52px;border-radius:12px;font:600 17px 'Outfit',sans-serif;cursor:pointer}
+.au-porta a{padding:10px;font-size:15px;color:var(--accent)}
 
-/* Avaliação, acima do tabuleiro (a altura fica guardada para ele não pular) */
-.au-faixa{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 4px 0 18px;flex-wrap:wrap}
-
-/* Painel */
-.au-status{margin:0;font-size:14.5px;line-height:1.5;color:var(--text2)}
-.au-status.au-pode{color:var(--accent);font-weight:600}
-/* Avaliação (quando quem ensina liga) */
-.au-aval{display:inline-flex;align-items:center;gap:8px;margin-left:auto;font:600 14px 'JetBrains Mono',monospace;color:var(--text)}
-.au-aval-barra{width:90px;height:10px;border-radius:5px;background:#352b2f;overflow:hidden;border:1px solid var(--border2)}
+/* A sala: tabuleiro no centro, painel do lado (embaixo no celular), tudo numa tela */
+.au-sala{display:grid;grid-template-columns:minmax(0,calc(100dvh - var(--sl-h) - 44px)) minmax(330px,1fr);justify-content:center;gap:28px;height:100dvh;box-sizing:border-box;padding:calc(var(--sl-h) + 14px) 24px 10px;max-width:1700px;margin:0 auto}
+.au-mesa{display:grid;grid-template-rows:minmax(0,1fr) 20px;gap:6px;min-width:0;min-height:0}
+.au-tab{display:flex;justify-content:flex-end;min-width:0;min-height:0}
+.au-tab .board-wrapper{align-self:flex-start}
+.au-aval{display:flex;align-items:center;gap:10px;padding-left:20px;font:600 14px 'JetBrains Mono',monospace;color:var(--text);visibility:hidden}
+.au-aval.tem{visibility:visible}
+.au-aval-barra{flex:1;height:10px;border-radius:5px;background:#352b2f;overflow:hidden}
 .au-aval-barra i{display:block;height:100%;width:50%;background:#f1ecee;transition:width .4s ease}
 /* Selo do lance, em cima da casa de destino (como no analisador) */
 .au-selo{position:absolute;left:0;top:0;z-index:6;transform:translate(-50%,-50%);pointer-events:none;line-height:0}
-.au .jg-lances{max-height:260px;position:relative}
+.au-capa{position:absolute;inset:0 0 auto;aspect-ratio:1;z-index:8;display:grid;align-content:center;justify-items:center;gap:8px;padding:24px;text-align:center;border-radius:4px;background:rgba(10,5,7,.82);color:#f1ecee}
+.au-capa strong{font:400 27px/1.2 'DM Serif Display',Georgia,serif}
+.au-capa p{margin:0;max-width:340px;font-size:16px;line-height:1.5}
+.au-capa a{padding:10px;font-size:15px;color:#f6c3bd}
+.au-painel{display:grid;grid-template-rows:auto minmax(0,1fr) minmax(0,1fr);gap:14px;min-height:0;padding:18px 20px;border:1px solid #2c1c22;border-radius:16px;background:#130b0e}
+.au-assunto{display:grid;gap:4px}
+.au-painel h2{margin:0;font:600 15px 'Outfit',sans-serif;color:var(--text);overflow-wrap:anywhere}
+.au-assunto h2{font:400 24px/1.2 'DM Serif Display',Georgia,serif}
+.au .jg-lances{padding:0;border:0;background:none;max-height:none;min-height:0;position:relative;margin:0;overflow-y:auto}
+.au-gente{display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;min-height:0;padding-top:14px;border-top:1px solid #2c1c22}
+.au-gente ul{overflow-y:auto}
 
-@media(max-width:900px){
-  body.aula-page .jg-painel{order:0}
+@media(max-width:760px),(max-width:1100px) and (orientation:portrait){
+  .au-sala{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:0;padding:var(--sl-h) 0 0}
+  .au-mesa{grid-template-rows:auto 20px}
+  .au-tab{justify-content:center;height:min(100vw,calc(100dvh - var(--sl-h) - 190px),calc(68dvh))}
+  .au-aval{padding:0 12px}
+  .au-painel{grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding:8px 14px calc(8px + env(safe-area-inset-bottom));border:0;border-radius:0;background:none}
+  .au-assunto{grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:10px}
+  .au-assunto h2{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .au-sala .board-coords-files{position:absolute;left:0;right:0;bottom:2px;margin:0;padding:0;text-align:right;pointer-events:none;font-weight:700;color:#ede8ea}
+  .au-sala .board-coords-files>*{padding-right:3px}
+  .au-sala .board-coords-files>:nth-child(even),.au-sala .board-coords-ranks>:nth-child(odd){color:#937b7e}
+  .au-sala .board-coords-ranks{left:3px;display:grid;grid-template-rows:repeat(8,1fr);justify-content:start;pointer-events:none;font-weight:700;color:#ede8ea}
+  .au-sala .board-wrapper canvas{border-radius:0}
+  /* pessoas: uma fileira que rola para o lado */
+  .au-gente{display:block;padding-top:8px}
+  .au-gente h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .au-gente ul{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+  .au-gente li{flex:none;display:flex;gap:8px;min-height:44px;padding:3px 12px 3px 6px;background:#1c1216;max-width:230px}
 }
-@media(max-width:760px){
-  .au-entrada{padding:16px 0 4px}
-  .au-faixa{padding-left:14px}
-}
+
+.au-gente .sl-gente button{border:0;background:none;color:var(--accent);padding:0 4px;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){.au-entrada{padding:16px 0 4px}}
+.au-painel{grid-template-columns:minmax(0,1fr)}
+.au-gente{min-width:0}

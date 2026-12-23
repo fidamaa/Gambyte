@@ -84,7 +84,7 @@ const UIController = (() => {
     const available = Math.max(160, width - bw - lado);
     // No computador, o tabuleiro inteiro (com as letras embaixo) cabe na tela
     // sem rolar: descontamos menu, barra de busca e avisos do motor em cima.
-    const alturaUtil = window.innerWidth > 760 ? Math.max(320, window.innerHeight - 205) : 9999;
+    const alturaUtil = window.innerWidth > 760 ? Math.max(document.documentElement.classList.contains('em-aula') ? 160 : 320, window.innerHeight - (document.documentElement.classList.contains('em-aula') ? 156 : 205)) : 9999;
     return Math.floor(Math.min(1000, available, alturaUtil) / 8) * 8;
   }
 
