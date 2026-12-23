@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Gambyte Pro — análise profunda e ferramentas de estudo</title>
-<meta name="description" content="O Gambyte Pro leva a análise à profundidade 22, comenta cada lance, lê fotos do tabuleiro e tira os anúncios. R$ 9,90 por mês no cartão, cancele quando quiser.">
+<meta name="description" content="O Gambyte Pro mostra os erros que você mais repete e treina cada um, comenta cada lance e leva a análise à profundidade 22. R$ 9,90 por mês no cartão, cancele quando quiser.">
 <link rel="canonical" href="https://gambyte.com.br/gambyte-premium">
-<meta property="og:type" content="website"><meta property="og:image" content="https://gambyte.com.br/og-image.png?v=7"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Gambyte: análise de partidas de xadrez grátis, em português"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://gambyte.com.br/og-image.png?v=7"><meta property="og:title" content="Gambyte Pro — análise profunda e ferramentas de estudo"><meta property="og:description" content="O Gambyte Pro leva a análise à profundidade 22, comenta cada lance, lê fotos do tabuleiro e tira os anúncios. R$ 9,90 por mês no cartão, cancele quando quiser."><meta property="og:url" content="https://gambyte.com.br/gambyte-premium"><meta property="og:locale" content="pt_BR">
+<meta property="og:type" content="website"><meta property="og:image" content="https://gambyte.com.br/og-image.png?v=7"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Gambyte: análise de partidas de xadrez grátis, em português"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://gambyte.com.br/og-image.png?v=7"><meta property="og:title" content="Gambyte Pro — análise profunda e ferramentas de estudo"><meta property="og:description" content="O Gambyte Pro mostra os erros que você mais repete e treina cada um, comenta cada lance e leva a análise à profundidade 22. R$ 9,90 por mês no cartão, cancele quando quiser."><meta property="og:url" content="https://gambyte.com.br/gambyte-premium"><meta property="og:locale" content="pt_BR">
 <link rel="icon" href="favicon.ico?v=8" sizes="16x16 32x32 48x48"><link rel="icon" href="favicon-32.png?v=8" type="image/png" sizes="32x32"><link rel="icon" href="favicon-16.png?v=8" type="image/png" sizes="16x16"><link rel="icon" href="icone-v4-192.png" type="image/png" sizes="192x192">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -139,43 +139,6 @@ header {
   letter-spacing: 2px; text-transform: uppercase;
   color: var(--text3); margin-bottom: 28px;
 }
-
-.pricing-cards {
-  display: grid; grid-template-columns: 1fr 1fr;
-  gap: 16px; max-width: 700px; margin: 0 auto;
-}
-@media (max-width: 600px) { .pricing-cards { grid-template-columns: 1fr; } }
-
-.pricing-card {
-  background: var(--bg2); border: 1px solid var(--border);
-  border-radius: var(--radius-lg); padding: 24px;
-  position: relative; transition: border-color .3s, transform .3s;
-}
-.pricing-card:hover { transform: translateY(-3px); }
-.pricing-card.featured {
-  border-color: rgba(246,195,189,.4);
-  background: linear-gradient(160deg, rgba(246,195,189,.06), rgba(16,8,11,0));
-}
-.pricing-card.featured::before {
-  content: 'MAIS POPULAR';
-  position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
-  background: linear-gradient(135deg, var(--gold), var(--accent2));
-  color: #fff1ea; font-size: 9px; font-weight: 800;
-  letter-spacing: 1.5px; padding: 3px 12px; border-radius: 99px;
-}
-
-.plan-name { font-size: 13px; font-weight: 600; color: var(--text2); margin-bottom: 12px; }
-.plan-price {
-  display: flex; align-items: baseline; gap: 4px; margin-bottom: 6px;
-}
-.plan-currency { font-size: 18px; font-weight: 600; color: var(--text2); }
-.plan-amount   { font-family: 'DM Serif Display', serif; font-size: 44px; color: var(--text); line-height: 1; }
-.plan-period   { font-size: 13px; color: var(--text3); }
-.plan-desc     { font-size: 12px; color: var(--text3); margin-bottom: 18px; }
-.plan-features { list-style: none; display: flex; flex-direction: column; gap: 9px; margin-bottom: 22px; }
-.plan-feature  { display: flex; align-items: flex-start; gap: 9px; font-size: 13px; color: var(--text2); }
-.plan-feature-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
-.plan-feature.locked { color: var(--text3); }
 
 .btn-plan {
   display: block; width: 100%; padding: 12px;
@@ -419,11 +382,6 @@ h2.section-title { margin-top:0; font-family:'DM Serif Display',Georgia,serif; f
 .hero-sub { max-width:600px; }
 .hero-stat { max-width:190px; }
 .hero-stat-label { line-height:1.5; }
-.pricing-card.featured::before { content:'PLANO COMPLETO'; }
-.plan-feature { position:relative; padding-left:22px; line-height:1.45; font-size:13.5px; color:#d9d0d3; }
-.plan-feature::before { content:''; position:absolute; left:2px; top:.42em; width:9px; height:5px; border-left:2px solid var(--green); border-bottom:2px solid var(--green); transform:rotate(-45deg); }
-.plan-feature.locked { color:var(--text3); }
-.plan-feature.locked::before { width:10px; height:0; border-left:0; border-bottom:2px solid var(--text3); transform:none; top:.7em; }
 .btn-plan { font-size:15px; padding:13px; border-radius:10px; }
 .btn-plan.free { color:#d9d0d3; }
 .btn-plan.premium-cta, .btn-pay, .btn-go-analyze { background:var(--marca,#a52a4c); color:#fff1ea; border:1px solid #fecac4; }
@@ -457,19 +415,15 @@ h2.section-title { margin-top:0; font-family:'DM Serif Display',Georgia,serif; f
 .hero-foto:hover{border-color:var(--gold)}
 .hero-foto strong{display:block;color:var(--gold);font-size:16px;margin-bottom:2px}
 .hero-foto-ico{flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:rgba(246,195,189,.18);color:var(--gold)}
-.plan-feature.destaque{color:#fee9e7}
-.plan-feature.destaque strong{color:var(--gold)}
 .pay-cartao{margin-bottom:18px}
 .pay-cartao .btn-pay{margin-top:0}
 .pay-ou{display:flex;align-items:center;gap:10px;margin:18px 0 4px;color:var(--text3,#a29097);font-size:12.5px}
 .pay-ou::before,.pay-ou::after{content:"";flex:1;height:1px;background:var(--border,#3d2a31)}
 /* Loja enxuta: preço e botão no topo, comparação em tabela */
 body::before{display:none}
-.hero{padding:56px 0 40px}
-.hero-sub{margin-bottom:18px}
-.hero-preco{font-size:15px;color:var(--text2);margin-bottom:22px;animation:fadeInDown .5s ease .2s both}
-.hero-preco strong{font-family:'DM Serif Display',serif;font-weight:400;font-size:26px;color:var(--gold);margin-right:4px}
-.btn-plan.hero-cta{display:inline-block;width:auto;padding:14px 34px;animation:fadeInDown .5s ease .26s both}
+.hero-preco{color:var(--text2)}
+.hero-preco strong{font-family:'DM Serif Display',serif;font-weight:400;font-size:34px;color:var(--gold);margin-right:4px}
+.btn-plan.hero-cta{display:inline-block;width:auto;padding:14px 34px}
 .comparar{max-width:720px;margin:0 auto;border:1px solid var(--border);border-radius:var(--radius-lg);background:rgba(21,13,16,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);overflow:hidden}
 .cmp-linha{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);align-items:center;gap:12px;padding:13px 20px;border-top:1px solid var(--border);font-size:14.5px;line-height:1.45}
 .cmp-linha>span:first-child{color:#e2dadd}
@@ -495,7 +449,6 @@ body::before{display:none}
 .faq-answer a{color:var(--accent)}
 .pro-status a{color:var(--gold);font-weight:600;margin-left:6px;white-space:nowrap}
 @media (max-width:600px){
-  .hero{padding:36px 0 28px}
   .cmp-linha{grid-template-columns:minmax(0,1.3fr) minmax(0,.85fr) minmax(0,.85fr);gap:8px;padding:12px 12px;font-size:13.5px}
   .cmp-linha>span:last-child{margin:-12px 0;padding:12px 4px}
   .cmp-cab>span:last-child{margin:-16px 0 -12px;padding:16px 4px 12px}
@@ -510,12 +463,33 @@ body::before{display:none}
 .feature-badge{font-size:11px}
 .pay-section-title,.form-label{font-size:12.5px}
 .cmp-cab{font-size:14px}
-.hero-logo-pro{display:block;width:132px;height:132px;margin:0 auto 18px;filter:drop-shadow(0 10px 28px rgba(246,195,189,.25))}
-.hero-destaques{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:820px;margin:0 auto 26px;padding:0;text-align:left;animation:fadeInDown .5s ease .18s both}
-.hero-destaques li{padding:14px 16px;border:1px solid rgba(246,195,189,.28);border-radius:var(--radius-lg);background:rgba(21,13,16,.82);font-size:13.5px;line-height:1.5;color:var(--text2)}
-.hero-destaques strong{display:block;margin-bottom:4px;font-size:15px;color:var(--gold)}
-@media (max-width:700px){.hero-destaques{grid-template-columns:1fr;gap:8px}.hero-destaques li{padding:12px 14px}}
-@media (prefers-reduced-motion:reduce){.hero-destaques{animation:none}}
+/* O produto na tela: texto, preço e botão de um lado; tela real do outro */
+.container{max-width:1040px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:56px;align-items:center;text-align:left;padding:52px 0 56px}
+.hero-title,.hero-sub{animation:none}
+.hero-marca{display:flex;align-items:center;gap:10px;margin-bottom:18px;font-size:15px;color:var(--gold)}
+.hero-title{font-size:clamp(32px,4.4vw,48px);text-wrap:balance}
+.hero-sub{margin:0 0 24px;max-width:none}
+.hero-preco{margin-bottom:16px;font-size:16px}
+.hero-ou{display:inline-block;margin-left:18px;color:var(--text2);font-size:15px;text-underline-offset:4px}
+.hero-ou:hover{color:var(--text)}
+.hero-seg{margin-top:16px;font-size:14px;line-height:1.6;color:var(--text2)}
+.tela img{display:block;width:100%;height:auto;border:1px solid var(--border2);border-radius:var(--radius-lg)}
+.tela figcaption{margin-top:10px;font-size:13px;line-height:1.5;color:var(--text2)}
+.ver{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:48px;margin-bottom:64px;align-items:start}
+.ver h2{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:25px;margin-bottom:8px}
+.ver p{font-size:15px;line-height:1.6;color:var(--text2);margin-bottom:18px}
+.features-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:800px){
+  .hero{grid-template-columns:minmax(0,1fr);gap:32px;padding:24px 0 40px}
+  .hero-marca{display:none}
+  .hero-title{letter-spacing:-.4px}
+  .btn-plan.hero-cta{display:block;width:100%}
+  .hero-ou{margin:16px 0 0}
+  .ver{grid-template-columns:minmax(0,1fr);gap:40px}
+  .tela{max-width:480px}
+}
+@media (max-width:600px){.features-grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 <link rel="stylesheet" href="site-info.css?v=54"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0a0507"><link rel="apple-touch-icon" href="/apple-touch-icon-v4.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
 
@@ -530,56 +504,57 @@ body::before{display:none}
 
   <!-- Hero -->
   <div class="hero">
-    <img class="hero-logo-pro" src="/logo-pro.svg?v=7" alt="Logo do Gambyte Pro" width="132" height="132">
-    <h1 class="hero-title">Estude suas partidas<br>mais a fundo</h1>
-    <p class="hero-sub">Tudo do grátis, sem anúncios, e mais:</p>
-    <ul class="hero-destaques">
-      <li><strong>Peças fantasmas</strong>Até 3 lances prováveis do adversário jogados no tabuleiro, com a chance de cada um.</li>
-      <li><strong>Plano do DNA completo</strong>Todos os seus erros que mais custam, com exemplos das suas partidas e exercícios que voltam até fixar.</li>
-      <li><strong>Comentário em cada lance</strong>Quanto o lance custou, o que o motor jogaria e onde a partida virou.</li>
-    </ul>
-    <div class="hero-preco"><strong>R$ 9,90</strong> por mês no cartão · cancele quando quiser</div>
-    <button class="btn-plan premium-cta hero-cta" id="btn-subscribe" data-action="assinar">Assinar o Pro</button>
+    <div>
+      <div class="hero-marca"><img src="/logo-pro.svg?v=7" alt="" width="28" height="28">Gambyte Pro</div>
+      <h1 class="hero-title">Veja os erros que você mais repete e treine cada um</h1>
+      <p class="hero-sub">No grátis, o seu DNA abre só o erro que mais custa. No Pro ele abre os outros também, com exemplos das suas partidas e exercícios com as posições em que você errou, que voltam até fixar.</p>
+      <div class="hero-preco"><strong>R$ 9,90</strong> por mês no cartão</div>
+      <button class="btn-plan premium-cta hero-cta" id="btn-subscribe" data-action="assinar">Assinar o Pro</button>
+      <a class="hero-ou" href="dna">Ver um DNA de exemplo, grátis</a>
+      <p class="hero-seg">Cancele quando quiser em Minha conta. Desistiu em até 7 dias? Devolvemos tudo.</p>
+    </div>
+    <figure class="tela"><img src="img/pro-dna.webp" width="704" height="1090" alt="Plano do DNA aberto no erro Golpes do adversário, com o exemplo de uma partida no tabuleiro e o lance que era melhor"><figcaption>Tela do DNA de exemplo. O seu usa as suas partidas do Chess.com ou do Lichess.</figcaption></figure>
   </div>
 
   <!-- Comparação -->
+  <section class="ver" aria-label="O Pro em uso">
+    <div>
+      <h2>Comentário em cada lance</h2>
+      <p>Quanto o lance custou, o que o motor jogaria, onde a partida virou, o maior erro e a sua precisão na abertura, no meio-jogo e no final.</p>
+      <figure class="tela"><img src="img/pro-lance.webp" width="868" height="632" alt="Comentário do lance 15... Nxd7: avaliação antes e depois, quanto custou e o melhor lance"></figure>
+    </div>
+    <div>
+      <h2>Peças fantasmas</h2>
+      <p>Peças translúcidas jogam no tabuleiro a resposta provável do adversário, pelo nível e pelo jeito de jogar dele, e o seu melhor lance. O grátis mostra o caminho mais provável. O Pro mostra até 3, quando a posição tem mais de um, e leva o tabuleiro para a linha escolhida.</p>
+      <figure class="tela"><img src="img/pro-fantasmas.webp" width="900" height="855" alt="Tabuleiro com peças fantasmas e três caminhos: e6 com 25%, d5 com 20% e g6 com 18% de chance"></figure>
+    </div>
+  </section>
+
   <section class="pricing-section" aria-labelledby="t-comparar">
     <h2 class="section-title" id="t-comparar">Grátis ou Pro</h2>
     <div class="comparar" role="table" aria-label="Comparação entre o plano grátis e o Pro">
       <div class="cmp-linha cmp-cab" role="row"><span role="columnheader"></span><span role="columnheader">Grátis<small>R$ 0</small></span><span role="columnheader" class="cmp-pro">Pro<small>R$ 9,90/mês</small></span></div>
-      <div class="cmp-linha" role="row"><span role="rowheader">Peças fantasmas</span><span role="cell">1 caminho</span><span role="cell" class="cmp-sim">Até 3 caminhos</span></div>
       <div class="cmp-linha" role="row"><span role="rowheader">Plano de treino do DNA</span><span role="cell">Só o 1º ponto</span><span role="cell" class="cmp-sim">Completo</span></div>
+      <div class="cmp-linha" role="row"><span role="rowheader">Suas posições para treinar</span><span role="cell">3 por dia</span><span role="cell">10 por dia</span></div>
       <div class="cmp-linha" role="row"><span role="rowheader">Comentário em cada lance e insights</span><span role="cell" class="cmp-nao">Não</span><span role="cell" class="cmp-sim">Sim</span></div>
       <div class="cmp-linha" role="row"><span role="rowheader">Precisão por fase da partida</span><span role="cell" class="cmp-nao">Não</span><span role="cell" class="cmp-sim">Sim</span></div>
+      <div class="cmp-linha" role="row"><span role="rowheader">Peças fantasmas</span><span role="cell">1 caminho</span><span role="cell" class="cmp-sim">Até 3 caminhos</span></div>
       <div class="cmp-linha" role="row"><span role="rowheader">Profundidade da análise</span><span role="cell">16</span><span role="cell">22</span></div>
       <div class="cmp-linha" role="row"><span role="rowheader">Motor ao vivo no tabuleiro</span><span role="cell">18</span><span role="cell">22</span></div>
       <div class="cmp-linha" role="row"><span role="rowheader">Foto do tabuleiro (beta)</span><span role="cell">1 por dia, com conta</span><span role="cell">À vontade</span></div>
-      <div class="cmp-linha" role="row"><span role="rowheader">Suas posições para treinar</span><span role="cell">3 por dia</span><span role="cell">10 por dia</span></div>
       <div class="cmp-linha" role="row"><span role="rowheader">Reabrir análises do histórico</span><span role="cell" class="cmp-nao">Não</span><span role="cell" class="cmp-sim">Sim</span></div>
       <div class="cmp-linha" role="row"><span role="rowheader">Dar aula ao vivo (alunos assistem de graça)</span><span role="cell" class="cmp-nao">Não</span><span role="cell" class="cmp-sim">Sim</span></div>
       <div class="cmp-linha" role="row"><span role="rowheader">PGN anotado e relatório de estudo</span><span role="cell" class="cmp-nao">Não</span><span role="cell" class="cmp-sim">Sim</span></div>
       <div class="cmp-linha" role="row"><span role="rowheader">Precisão, rating e classificação dos lances</span><span role="cell" class="cmp-sim">Sim</span><span role="cell" class="cmp-sim">Sim</span></div>
-      <div class="cmp-linha" role="row"><span role="rowheader">Anúncios</span><span role="cell">Sim</span><span role="cell">Não</span></div>
+      <div class="cmp-linha" role="row"><span role="rowheader">Anúncios</span><span role="cell">Pode ter</span><span role="cell">Não</span></div>
       <div class="cmp-linha cmp-rodape" role="row"><span role="cell"></span><span role="cell"><a class="cmp-gratis" href="/">Usar grátis</a></span><span role="cell"><button class="btn-plan premium-cta" data-action="assinar">Assinar</button></span></div>
     </div>
   </section>
 
   <!-- O que o Pro acrescenta -->
   <section class="features-section" aria-labelledby="t-recursos">
-    <h2 class="section-title" id="t-recursos">O que o Pro acrescenta</h2>
+    <h2 class="section-title" id="t-recursos">Também no Pro</h2>
     <div class="features-grid">
-      <div class="feature-card">
-        <h3 class="feature-title">Peças fantasmas</h3>
-        <p class="feature-desc">Peças translúcidas jogam no tabuleiro os próximos lances: a resposta mais provável do adversário, pelo nível e pelo jeito de jogar dele, e o seu melhor lance. O Pro mostra até 3 caminhos, com a chance de cada um, e leva o tabuleiro para a linha escolhida. Sem o Pro, o caminho mais provável.</p>
-      </div>
-      <div class="feature-card">
-        <h3 class="feature-title">Plano de treino do DNA</h3>
-        <p class="feature-desc">Confere cada erro das suas partidas no tabuleiro, mostra os tipos de erro que mais custam com exemplos das suas partidas e transforma as posições em que você errou em exercícios que voltam até fixar. Sem o Pro, o ponto nº 1 e 3 posições por dia.</p>
-      </div>
-      <div class="feature-card">
-        <h3 class="feature-title">Comentário e insights</h3>
-        <p class="feature-desc">O momento em que a partida virou, o maior erro com a alternativa do motor, um comentário em cada lance e a precisão separada em abertura, meio-jogo e final.</p>
-      </div>
       <div class="feature-card">
         <h3 class="feature-title">Análise Profunda</h3>
         <p class="feature-desc">Três passagens, nas profundidades 14, 18 e 22. Os lances cuja avaliação ainda muda vão até 22, onde aparecem táticas mais longas.</p>
@@ -708,7 +683,7 @@ body::before{display:none}
 
 <script src="js/vendor/supabase-2.118.0.js"></script>
 <script src="js/modules/supabase-config.js"></script>
-<script src="js/modules/auth-system.js?v=13"></script>
+<script src="js/modules/auth-system.js?v=15"></script>
 <script src="js/pages/gambyte-premium-1.js?v=pro-13"></script>
 <script src="js/pages/gambyte-premium-events.js?v=pro-6"></script>
 <footer class="info-footer"><div><strong>Gambyte</strong><p>Projeto independente de Rampini. Aprender com a prática.</p></div><nav aria-label="Informações institucionais"><a href="sobre">Sobre</a><a href="novidades">Novidades</a><a href="aprender/">Biblioteca</a><a href="como-usar">Guia de análise</a><a href="gambyte-premium">Gambyte Pro</a><a href="contato">Contato</a><a href="privacidade">Privacidade</a><a href="termos">Termos de Uso</a><a href="licencas">Créditos e licença</a></nav><small>© 2026 Rampini</small></footer>
