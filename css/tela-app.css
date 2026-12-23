@@ -82,7 +82,7 @@ html.ta-on body .nav-abas{z-index:41;background:#1c1216}
 /* Puzzles, Suas posições e Aberturas */
 .ta-fala :is(.pz-obj,.pz-msg,.pz-dica,.ab-porque,.pz-expl,.pzp-seguinte){margin:0!important}
 .ta-fala .pz-msg{min-height:0;padding:0;border:0;background:none;font-size:16.5px!important;font-weight:500;line-height:1.35!important;color:#f1ecee!important}
-.ta-fala .pz-msg.ok{color:#7fe3b2!important}.ta-fala .pz-msg.erro{color:#f3a6a0!important}.ta-fala .pz-msg.info{color:#b9dbe8!important}
+.ta-fala .pz-msg.ok{align-self:flex-start;padding:6px 12px;border-radius:10px;background:#a52a4c;color:#fff1ea!important}.ta-fala .pz-msg.erro{color:#f3a6a0!important}.ta-fala .pz-msg.info{color:#b9dbe8!important}
 .ta-fala .pz-obj .tab-vez{margin:0}
 .ta-fala:has(.pz-expl:not([hidden],:empty)) .pz-obj{display:none}
 .ta-fala .pz-expl{padding:0;border:0;background:none;font-size:14.5px;line-height:1.4}

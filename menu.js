@@ -588,7 +588,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
   function selos(f) {
     if (window.SeloSeq) { f(window.SeloSeq); return; }
     let sc = document.querySelector('script[src*="sequencia-selos.js"]');
-    if (!sc) { sc = document.createElement('script'); sc.src = '/js/modules/sequencia-selos.js?v=2'; document.head.appendChild(sc); }
+    if (!sc) { sc = document.createElement('script'); sc.src = '/js/modules/sequencia-selos.js?v=3'; document.head.appendChild(sc); }
     sc.addEventListener('load', () => f(window.SeloSeq));
   }
   document.addEventListener('click', e => { if (e.target.closest('.nav-seq')) selos(m => m.abrir()); });
@@ -648,7 +648,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
     const st = document.createElement('style');
     st.id = 'nav-seq-css';
     st.textContent = '.nav-seq{border:0;background:none;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:38px;padding:0 9px;border-radius:10px;color:#8d8487!important;font:600 14px/1 Outfit,system-ui,sans-serif;text-decoration:none!important;transition:color .18s}'
-      + '.nav-seq svg{width:18px;height:18px}.nav-seq.feito{color:#3fd69a!important}.nav-seq.feito svg{fill:#3fd69a33}.nav-seq:hover{color:#fecac4!important}'
+      + '.nav-seq svg{width:18px;height:18px}.nav-seq.feito{color:#e0637f!important}.nav-seq.feito svg{fill:#e0637f66}.nav-seq:hover{color:#fecac4!important}'
       + '.nav-seq:focus-visible{outline:2px solid #fecac4;outline-offset:3px}@media(max-width:900px){.nav-seq{min-height:40px;padding:0 6px}}'
       // !important: a barra já usa o ::after dos links (o traço do item atual)
       + '.info-links>a.pz-novo,.nav-abas>a.pz-novo{position:relative}.info-links>a.pz-novo::after,.nav-abas>a.pz-novo::after{content:""!important;display:block!important;position:absolute!important;width:6px!important;height:6px!important;border-radius:50%!important;background:#f6c3bd!important;opacity:1!important;transform:none!important;bottom:auto!important;pointer-events:none}'

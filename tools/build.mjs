@@ -536,7 +536,7 @@ const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=12'], ce
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site-info.css?v=50"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0a0507"><link rel="apple-touch-icon" href="/apple-touch-icon-v3.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
-<link rel="stylesheet" href="/aprender.css?v=45">${css ? `<link rel="stylesheet" href="${css}">` : ''}${js.some(j => j.startsWith('/js/tela-app.js')) ? '<link rel="stylesheet" href="/css/tela-app.css?v=9">' : ''}${cedo ? `<script src="${cedo}"></script>` : ''}
+<link rel="stylesheet" href="/aprender.css?v=46">${css ? `<link rel="stylesheet" href="${css}">` : ''}${js.some(j => j.startsWith('/js/tela-app.js')) ? '<link rel="stylesheet" href="/css/tela-app.css?v=10">' : ''}${cedo ? `<script src="${cedo}"></script>` : ''}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 
 ${js.map(j => `<script src="${j}" defer></script>`).join('')}
@@ -959,7 +959,7 @@ ${FOOTER}
     `<a href="${href}"${href === atual ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICONES[ic]}</svg><span><strong>${nome}</strong><small>${sub}</small></span></a>`).join('')}</nav>`;
   const semAcento = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const itemLinha = (l, i) => `<li><button type="button" data-i="${i}"${i ? '' : ' aria-current="true"'}><span>${esc(l.nome)}</span><small class="ab-st nova">Nova</small></button></li>`;
-  fs.writeFileSync(path.join(ROOT, 'aberturas.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/aberturas.css?v=5', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=22', '/js/tela-app.js?v=6', '/js/pages/aberturas.js?v=4', '/js/modules/aberturas-nuvem.js?v=1'], cedo: '/js/pz-cedo.js' })}
+  fs.writeFileSync(path.join(ROOT, 'aberturas.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/aberturas.css?v=6', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=22', '/js/tela-app.js?v=6', '/js/pages/aberturas.js?v=4', '/js/modules/aberturas-nuvem.js?v=1'], cedo: '/js/pz-cedo.js' })}
 <body class="info-page ap-page pzp-page abp-page" data-site="gambyte">
 ${NAV('')}
 <main class="info-content ap-content pzp abp">

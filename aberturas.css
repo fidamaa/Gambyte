@@ -32,7 +32,7 @@
 @media (max-width:560px){.est-abas{margin:2px 0 14px}.est-abas a{gap:9px;min-height:54px;padding:8px 10px}.est-abas svg{width:22px;height:22px}.est-abas strong{font-size:14.5px}.est-abas small{display:none}}
 .ab-porque{margin:0!important;padding:10px 13px;border-radius:12px;border:1px solid var(--info-line);background:#180f12;font-size:14.5px!important;line-height:1.5!important;color:#e5dcdf!important}
 .ab-porque[hidden]{display:none}
-.ab-porque.ok{border-color:#2c4a3b}
+.ab-porque.ok{border-color:#a52a4c;background:#22101a}
 .ab-porque.erro{border-color:#6b3a37;background:#1c1212}
 .ab-linhas-tit{margin:0 0 10px!important;font-size:13.5px!important;line-height:1.45!important;color:#b5a7ac!important}
 .ab-lista{display:flex;flex-direction:column;gap:6px;list-style:none;margin:0!important;padding:0!important}

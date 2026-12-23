@@ -31,12 +31,12 @@
 .sq-painel::backdrop{background:rgba(9,4,5,.72)}
 .sq-topo{display:flex;align-items:center;gap:14px}.sq-topo b{font:600 34px/1 'Outfit',sans-serif;color:#f6c3bd}.sq-topo p{margin:0;flex:1;font-size:14.5px;color:#bcb0b4}
 .sq-x{width:36px;height:36px;border:0;border-radius:9px;background:none;color:#a09297;font-size:22px;line-height:1;cursor:pointer}.sq-x:hover{background:rgba(255,255,255,.06);color:#f1ecee}
-.sq-escudos{display:flex;align-items:center;gap:6px;margin:14px 0 4px;font-size:14px}.sq-escudos svg{width:22px;height:22px;color:#5e5256}.sq-escudos svg.ok{color:#3fd69a;fill:#3fd69a33}
+.sq-escudos{display:flex;align-items:center;gap:6px;margin:14px 0 4px;font-size:14px}.sq-escudos svg{width:22px;height:22px;color:#5e5256}.sq-escudos svg.ok{color:#e0637f;fill:#e0637f4d}
 .sq-nota{margin:0 0 14px;font-size:13px;line-height:1.45;color:#a09297}
 .sq-lista{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:0;padding:0;list-style:none}
 .sq-lista .sq-selo{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0;padding:10px 4px;border:1px solid #2f2327;border-radius:12px;text-align:center;font-size:12px;line-height:1.25;color:#85777c}
 .sq-selo img,.sq-selo svg{width:34px;height:34px;opacity:.25}.sq-selo b{font-weight:600}.sq-selo small{font-size:11px}
-.sq-lista .sq-selo.ok{border-color:rgba(63,214,154,.4);background:rgba(63,214,154,.08);color:#e9efed}.sq-selo.ok img,.sq-selo.ok svg{opacity:1;color:#3fd69a}.sq-selo.ok small{color:#8ff0c4}
+.sq-lista .sq-selo.ok{border-color:rgba(224,99,127,.55);background:rgba(224,99,127,.12);color:#f1ecee}.sq-selo.ok img,.sq-selo.ok svg{opacity:1;color:#f28aa2}.sq-selo.ok small{color:#f6c3bd}
 .sq-ir{display:block;margin-top:14px;padding:12px;border-radius:10px;background:var(--marca,#a52a4c);color:#fff1ea!important;font-weight:600;font-size:14.5px;text-align:center;text-decoration:none!important}
 .sq-painel button:focus-visible,.sq-ir:focus-visible,.sq-aviso:focus-visible{outline:2px solid #fecac4;outline-offset:2px}
 .sq-aviso{position:fixed;z-index:1300;left:0;right:0;top:calc(70px + env(safe-area-inset-top));margin:0 auto;width:max-content;max-width:calc(100% - 24px);display:flex;align-items:center;gap:12px;padding:10px 16px 10px 12px;border:1px solid rgba(246,195,189,.45);border-radius:14px;background:#180f13;box-shadow:0 14px 40px rgba(0,0,0,.55);color:#f1ecee;font:500 14.5px/1.3 'Outfit',system-ui,sans-serif;text-align:left;cursor:pointer;animation:sq-entra .35s cubic-bezier(.2,.8,.2,1)}
