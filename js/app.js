@@ -237,6 +237,7 @@ const App = (() => {
     UIController.initMovesList(parsedGame);
     currentMovesData = [];
     // Recursos de exportação do Pro e histórico local usam o resultado pronto.
+    if (parsedGame.parou) UIController.showError(parsedGame.parou.texto);
     ProTools.setGame(parsedGame);
     const btnDeNovo = document.getElementById('btn-reanalisar');
     if (btnDeNovo) btnDeNovo.hidden = true;

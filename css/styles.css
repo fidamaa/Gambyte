@@ -969,11 +969,11 @@ textarea#pgn-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(24
 .pov-seg{display:inline-flex;background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:3px;gap:2px}
 .pov-seg button{border:0;background:none;color:var(--text2);font-family:inherit;font-size:13px;font-weight:500;padding:7px 12px;border-radius:7px;cursor:pointer;transition:background .15s,color .15s}
 .pov-seg button:hover{color:var(--text)}
-.pov-seg button.active{background:linear-gradient(135deg,var(--gold-1),var(--gold-2));color:#fff1ea;font-weight:700}
+.pov-seg button.active{background:var(--marca,#a52a4c);color:#fff1ea;font-weight:700}
 .pov-seg button:focus-visible{outline:2px solid var(--gold-1);outline-offset:2px}
 .pov-hint{margin-top:8px;font-size:12.5px;line-height:1.5;color:var(--text3)}
 .player-card.is-you{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
-.player-card.is-you .player-color-badge::after{content:"Você";margin-left:8px;padding:2px 7px;border-radius:99px;background:var(--accent);color:#fff1ea;font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:none}
+.player-card.is-you .player-color-badge::after{content:"Você";margin-left:8px;padding:2px 7px;border-radius:99px;background:var(--marca,#a52a4c);color:#fff1ea;font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:none}
 
 /* Abas */
 .insights-tabs{margin-bottom:16px;padding:4px;border:1px solid var(--border)}
@@ -1130,7 +1130,7 @@ textarea#pgn-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(24
 .imp-sites{display:inline-flex;background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:3px;gap:2px}
 .imp-sites button{border:0;background:none;color:var(--text2);font-family:inherit;font-size:13px;font-weight:500;padding:7px 14px;border-radius:7px;cursor:pointer}
 .imp-sites button:hover{color:var(--text)}
-.imp-sites button.active{background:linear-gradient(135deg,var(--gold-1),var(--gold-2));color:#fff1ea;font-weight:700}
+.imp-sites button.active{background:var(--marca,#a52a4c);color:#fff1ea;font-weight:700}
 .imp-sites button:focus-visible{outline:2px solid var(--gold-1);outline-offset:2px}
 .imp-row{display:flex;gap:10px;flex-wrap:wrap}
 .imp-input{flex:1 1 240px;min-width:0;background:var(--bg3);border:1px solid var(--border2);border-radius:10px;color:var(--text);font-family:inherit;font-size:14.5px;padding:11px 14px;outline:none;transition:border-color .2s,box-shadow .2s}

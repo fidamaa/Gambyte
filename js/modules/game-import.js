@@ -317,7 +317,8 @@ const GameImport = (() => {
     const m = String(e && e.message || e);
     if (m === 'nao-encontrado') status(onde === 'partida' ? 'Partida não encontrada. Confira o link.' : 'Usuário não encontrado. Confira a grafia.', 'error');
     else if (m === 'limite') status('O site de origem pediu uma pausa nas buscas. Tente de novo em um minuto.', 'error');
-    else status('Não foi possível buscar agora. Verifique a conexão ou cole o PGN manualmente.', 'error');
+    // usuário que não existe no Chess.com chega aqui como falha de rede: as duas causas possíveis
+    else status(onde === 'usuario' ? 'Não foi possível buscar. Confira o nome do usuário e a sua conexão, ou cole o PGN.' : 'Não foi possível buscar agora. Verifique a conexão ou cole o PGN manualmente.', 'error');
   }
 
   async function buscar() {

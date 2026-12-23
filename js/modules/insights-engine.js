@@ -25,7 +25,7 @@ const InsightsEngine = (() => {
   function calcAccuracy(moves, color) {
     const slice = moves.filter(m => m.color === color);
     const acc = _computeAccuracyForSlice(slice);
-    return acc ?? 0;
+    return acc ?? (slice.length ? 100 : 0);   // só livro: 100, como no cartão
   }
 
   // Fases da partida, pelo material no tabuleiro (como nos grandes sites):

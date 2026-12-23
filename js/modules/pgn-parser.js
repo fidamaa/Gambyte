@@ -383,10 +383,12 @@ const PGNParser = (() => {
     movesText = movesText.replace(/1-0|0-1|1\/2-1\/2|\*/g, ''); // results
     movesText = movesText.trim();
 
-    // Step 3: keep only valid SAN tokens — rejects URLs, words, stray garbage
-    const sanList = movesText
-      .split(/\s+/)
-      .filter(s => /^([NBRQK][a-h]?[1-8]?x?[a-h][1-8]|[a-h][1-8]?x?[a-h][1-8]|[a-h][1-8]|O-O-O|O-O|0-0-0|0-0)[+#=a-hNBRQ1-8?!]*$/.test(s));
+    // Step 3: keep only valid SAN tokens — rejects URLs, words, stray garbage.
+    // Um "lance" com casa que não existe (Ke9) não some calado: a leitura para ali.
+    const tokens = movesText.split(/\s+/);
+    const ruim = tokens.findIndex(s => /^([KQRBN][a-h0-9x]{2,5}|[a-h](x[a-h])?\d(=?[QRBN])?)[+#?!]*$/.test(s) && !SAN_OK.test(s));
+    const sanList = (ruim < 0 ? tokens : tokens.slice(0, ruim)).filter(s => SAN_OK.test(s));
+    let parou = ruim < 0 ? null : tokens[ruim];
 
     // Generate FENs
     let state = fenToBoard(INITIAL_FEN);
@@ -400,6 +402,7 @@ const PGNParser = (() => {
       const nextState = applyMove(state, sanList[i]);
       if (!nextState) {
         console.warn(`Could not apply move: ${sanList[i]} at position ${i}`);
+        parou = sanList[i];
         fensBefore.pop(); // remove a entrada "antes" órfã do lance que falhou,
                            // senão fensAfter fica mais curto que moves/fensBefore
         break;
@@ -416,6 +419,7 @@ const PGNParser = (() => {
 
     return {
       headers,
+      parou: parou && { lance: parou, texto: `A leitura do PGN parou no lance ${Math.floor(fensBefore.length / 2) + 1} (${parou}), que não é válido. Analisado só o que veio antes.` },
       moves: sanList.slice(0, fensBefore.length),
       fensBefore,
       fensAfter: positions.slice(1, fensBefore.length + 1),

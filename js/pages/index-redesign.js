@@ -254,7 +254,7 @@
   /* ── Veredito: a conclusão da partida em poucas linhas ──────────
      Quem jogou melhor, onde a partida virou e o melhor momento; o
      resto (fases, treino, leitura do gráfico) fica na aba Resumo. */
-  let lancesAtuais = null, parsedAtual = null;
+  let lancesAtuais = null, parsedAtual = null, placarCel = '';
   window.addEventListener('gambyte:lances', e => { const d = e.detail || {}; lancesAtuais = d.movesData; parsedAtual = d.parsed; });
   function lanceBtn(m) { return `<button type="button" class="vd-lance" data-ir-lance="${m.index}">${esc(rotulo(m))}</button>`; }
   function renderVeredito() {
@@ -290,7 +290,14 @@
     box.innerHTML = `<div class="vd-texto"><strong class="vd-tit">${esc(titulo)}</strong><p>${linha1} ${linha2}${linha3 ? ' ' + linha3 : ''}</p></div>
       <div class="vd-bts">${nTente ? `<button type="button" class="vd-tente" data-vd-tente>Tente de novo <small>${nTente} ${nTente === 1 ? 'momento' : 'momentos'}</small></button>` : ''}<button type="button" class="vd-mais" data-vd-resumo>Ver o resumo completo</button></div>`
       + (nTente && viraramPosicoes() ? '<p class="vd-pos" style="flex-basis:100%;margin:2px 0 0;font-size:13px;color:#a09297">Esses erros já viraram puzzles em <a href="/puzzles?posicoes=1" style="color:#f6c3bd">Suas posições</a>.</p>' : '');
+    const aviso = p && p.parou ? esc(p.parou.texto) : '';
+    if (aviso) box.innerHTML += `<p class="vd-pos" style="flex-basis:100%;margin:2px 0 0;font-size:13px;color:#f6c3bd">${aviso}</p>`;
     box.hidden = false;
+    // celular: resultado e precisão no cartão do topo, enquanto nenhum lance está marcado
+    const lado = (c, v) => `<span><small>${esc(nome(c))}</small><b>${pc(v)}</b></span>`;
+    placarCel = `<div class="li-placar"><strong>${esc(titulo)}</strong>${lado('white', aW)}${lado('black', aB)}${aviso ? `<em>${aviso}</em>` : ''}</div>`;
+    const info = $('lance-info');
+    if (info && info.closest('.ta') && !(ultimoIdx >= 0)) info.innerHTML = placarCel;
   }
   // Os erros desta partida entraram no treino do DNA (Suas posições nos Puzzles)? Só quando o DNA guardou os lances dela.
   function viraramPosicoes() {
@@ -306,9 +313,18 @@
     if (e.target.closest('[data-vd-tente]')) { TenteDeNovo.abrir(); return; }
     if (e.target.closest('[data-vd-resumo]')) { mostrarAbaLateral('resumo', true); $('side-panel')?.scrollIntoView({ behavior: reduzir ? 'auto' : 'smooth', block: 'start' }); }
   });
-  window.addEventListener('gambyte:analise-concluida', () => setTimeout(renderVeredito, 60));
+  // Computador: o veredito nasce acima do tabuleiro e o empurrava para fora da tela.
+  // Quem estava olhando para ele não vê pulo: o tabuleiro fica parado e depois desliza até caber.
+  window.addEventListener('gambyte:analise-concluida', () => setTimeout(() => {
+    const t = $('board-wrapper'), antes = t && t.getBoundingClientRect();
+    renderVeredito();
+    if (!t || t.closest('.ta') || antes.top >= innerHeight || antes.bottom <= 0) return;
+    scrollBy(0, t.getBoundingClientRect().top - antes.top);
+    const r = t.getBoundingClientRect(), falta = Math.min(r.bottom + 12 - innerHeight, r.top - 8);
+    if (falta > 0) scrollBy({ top: falta, behavior: reduzir ? 'auto' : 'smooth' });
+  }, 60));
   window.addEventListener('gambyte:pov', () => { if (!$('veredito')?.hidden) renderVeredito(); });
-  window.addEventListener('gambyte:partida', () => { const v = $('veredito'); if (v) { v.hidden = true; v.innerHTML = ''; } });
+  window.addEventListener('gambyte:partida', () => { placarCel = ''; const v = $('veredito'); if (v) { v.hidden = true; v.innerHTML = ''; } });
   // Digitar um lance testa uma variante na posição mostrada (teclado e leitor de tela).
   const fLance = $('lance-digitado'), iLance = $('lance-texto');
   if (fLance && iLance) {
@@ -403,7 +419,7 @@
     const box = $('lance-info');
     if (!box) return;
     const md = parsed && parsed.movesData && parsed.movesData[idx];
-    if (!parsed || idx < 0 || !md || !parsed.moves || !parsed.moves.length) { box.innerHTML = ''; return; }
+    if (!parsed || idx < 0 || !md || !parsed.moves || !parsed.moves.length) { box.innerHTML = box.closest('.ta') ? placarCel : ''; return; }
     const cls = md.classification;
     const label = cls && typeof MoveClassifier !== 'undefined' ? (MoveClassifier.LABELS[cls] || cls) : '';
     const brancas = md.color === 'white';
