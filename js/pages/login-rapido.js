@@ -195,7 +195,7 @@
     if (!r.ok) { if (!cod.conferido) window.recuperandoSenha = false; showErr('cod-error', r.msg); return; }
     esquecerCodigo();
     showToast('Senha nova salva. Você já está na sua conta.', 'success');
-    setTimeout(() => { location.href = '/'; }, 900);
+    depoisDeEntrar(900);
   });
 
   // Voltou pelo link de "Esqueci minha senha": formulário da senha nova.
@@ -234,7 +234,7 @@
     if (!r.ok) { showErr('nova-error', r.msg); return; }
     window.recuperandoSenha = false;
     showToast('Senha nova salva. Você já está na sua conta.', 'success');
-    setTimeout(() => { location.href = '/'; }, 900);
+    depoisDeEntrar(900);
   });
 
   // Link do e-mail vencido ou já usado.

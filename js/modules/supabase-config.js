@@ -19,4 +19,11 @@ if (/[#&]type=recovery/.test(location.hash) && !/gambyte-login/.test(location.pa
   location.replace('/gambyte-login' + location.hash);
 }
 
+// Link de confirmação que caiu em outra página, de quem criou a conta para
+// assinar o Pro: o login leva de volta ao pagamento (js/pages/conta-cedo.js).
+try {
+  if (/[#&]type=(signup|magiclink)/.test(location.hash) && !/gambyte-login/.test(location.pathname)
+    && Number(localStorage.getItem('gambyte_volta_pro')) > Date.now()) location.replace('/gambyte-login?volta=pro' + location.hash);
+} catch (e) { /* sem armazenamento */ }
+
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);

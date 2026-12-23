@@ -87,6 +87,10 @@ const AuthSystem = (() => {
   }
 
   const _voltar = () => location.origin + '/gambyte-login';
+  // Conta criada para assinar o Pro: o link do e-mail leva o pedido junto e
+  // funciona em outro aparelho. Se o Supabase não aceitar esse endereço, ele
+  // usa o padrão do projeto, como sempre foi.
+  const _voltarCadastro = () => window.voltaPro ? { emailRedirectTo: _voltar() + '?volta=pro' } : {};
   // Link de acesso por e-mail (entra sem senha). Só para contas que já existem.
   async function linkDeAcesso(email) {
     try {
@@ -113,7 +117,7 @@ const AuthSystem = (() => {
   }
   async function reenviarCadastro(email) {
     try {
-      const { error } = await supabaseClient.auth.resend({ type: 'signup', email });
+      const { error } = await supabaseClient.auth.resend({ type: 'signup', email, options: _voltarCadastro() });
       if (error) return { ok: false, msg: _friendlyError(error) };
       return { ok: true };
     } catch (err) { return { ok: false, msg: _friendlyError(err) }; }
@@ -285,7 +289,7 @@ const AuthSystem = (() => {
     try {
       const { data, error } = await supabaseClient.auth.signUp({
         email, password,
-        options: { data: { name: name || '' } },
+        options: { data: { name: name || '' }, ..._voltarCadastro() },
       });
       if (error) return { ok: false, msg: _friendlyError(error) };
       // O perfil em public.profiles é criado pelo trigger handle_new_user

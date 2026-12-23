@@ -68,8 +68,7 @@ function closeCheckout() {
 
 function goToLogin() {
   closeCheckout();
-  sessionStorage.setItem('gambyte_redirect', 'premium'); // volta pra cá depois do login
-  window.location.href = 'gambyte-login.html';
+  window.location.href = '/gambyte-login?volta=pro'; // depois de entrar, volta com ?assinar=1
 }
 
 // Cartão: abre o Checkout do Stripe (ou o portal de quem já assina).
@@ -117,16 +116,11 @@ function renderPlano(sess) {
   }
 }
 
-/* ── Voltou do login para terminar a assinatura ── */
-function checkRedirect(sess) {
-  if (sessionStorage.getItem('gambyte_redirect') !== 'premium') return;
-  sessionStorage.removeItem('gambyte_redirect');
-  if (sess && !sess.premium) setTimeout(openCheckout, 400);
-}
-
 document.addEventListener('DOMContentLoaded', () => {
   // Voltou do Checkout do Stripe.
-  const volta = new URLSearchParams(location.search).get('stripe');
+  const params = new URLSearchParams(location.search);
+  const volta = params.get('stripe');
+  let assinar = params.has('assinar');   // voltou do login para terminar a assinatura
   if (volta === 'ok') {
     showToast('Pagamento recebido. Ativando o seu Pro…', 'success');
     // Confere no Stripe algumas vezes até a assinatura aparecer.
@@ -140,14 +134,13 @@ document.addEventListener('DOMContentLoaded', () => {
     conferir();
   }
   else if (volta === 'cancelado') showToast('Pagamento cancelado. Nada foi cobrado.', 'info');
-  if (volta) history.replaceState(null, '', location.pathname);
-  let redirectChecked = false;
+  if (volta || assinar) history.replaceState(null, '', location.pathname);
   let eraPro = null;
   AuthSystem.onChange(sess => {
     renderPlano(sess);
-    if (!redirectChecked && AuthSystem.isReady()) {
-      redirectChecked = true;
-      checkRedirect(sess);
+    if (assinar && AuthSystem.isReady()) {
+      assinar = false;
+      if (sess && sess.planoConhecido && !sess.premium) openCheckout();
     }
     // O acesso só muda quando o perfil é atualizado no servidor. Se isso
     // acontecer com o checkout aberto, mostra a confirmação na hora.

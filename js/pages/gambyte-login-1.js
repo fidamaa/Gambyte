@@ -58,6 +58,24 @@ function showToast(msg, type='info') {
   setTimeout(()=>t.remove(), 3500);
 }
 
+/* ── Veio do botão "Assinar o Pro" (window.voltaPro, conta-cedo.js) ──
+   Com a conta aberta, volta para o pagamento. Quem já é Pro segue o normal. */
+let idaPro = null;
+function voltarAoPro() {
+  return idaPro ||= (async () => {
+    // O plano chega logo depois da sessão: espera até 3 s para saber se já é Pro.
+    for (let i = 0; i < 30 && !AuthSystem.currentSession()?.planoConhecido; i++) await new Promise(ok => setTimeout(ok, 100));
+    try { localStorage.removeItem('gambyte_volta_pro'); } catch (e) { /* sem armazenamento */ }
+    if (AuthSystem.isPremium()) { window.voltaPro = false; return false; }
+    location.replace('/gambyte-premium?assinar=1');
+    return true;
+  })();
+}
+async function depoisDeEntrar(espera) {
+  if (window.voltaPro && await voltarAoPro()) return;
+  setTimeout(() => { location.href = '/'; }, espera);
+}
+
 async function doLogin() {
   hideErr('login-error');
   const email = document.getElementById('login-email').value.trim();
@@ -69,7 +87,7 @@ async function doLogin() {
   btn.disabled = false; btn.textContent = 'Entrar na conta';
   if (res.ok) {
     showToast('Login feito.', 'success');
-    setTimeout(() => window.location.href = '/', 800);
+    depoisDeEntrar(800);
   } else if (/Confirme seu e-mail/.test(res.msg)) {
     // Conta criada mas ainda não confirmada: manda o link de novo.
     const r = await AuthSystem.reenviarCadastro(email);
@@ -98,7 +116,7 @@ async function doRegister() {
       abrirCodigo(email, 'signup');
     } else {
       showToast('Conta criada com sucesso!', 'success');
-      setTimeout(() => window.location.href = 'index.html', 900);
+      depoisDeEntrar(900);
     }
   } else {
     showErr('register-error', res.msg);
@@ -253,6 +271,14 @@ function init() {
   // mudar — assim o painel não fica preso no estado de quando a página
   // carregou.
   AuthSystem.onChange(renderSession);
+  if (!window.voltaPro) return;
+  document.querySelector('#form-register .form-sub').textContent = 'Crie a conta e siga para o pagamento do Pro. Já tem conta? Toque em Entrar.';
+  document.getElementById('login-sub').textContent = 'Entre e siga para o pagamento do Pro.';
+  if (document.documentElement.classList.contains('abre-cadastro')) {
+    switchTab('register');
+    document.documentElement.classList.remove('abre-cadastro');
+  }
+  AuthSystem.onChange(sess => { if (sess && window.voltaPro && !window.recuperandoSenha) voltarAoPro(); });
 }
 
 
