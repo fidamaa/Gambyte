@@ -1,9 +1,9 @@
-/* Abertura da página inicial (vinheta de marca, ~4,4 s).
+/* Abertura da página inicial (vinheta de marca, ~4,8 s).
    O bispo é a logo e "observa": a tela fica no escuro, com um meio de
    partida apagado, e uma mira de franco-atirador (lente que aumenta o
    tabuleiro, anel girando) procura pelas peças pretas, trava na dama de g7
    e atira. O tiro sai do bispo de b2 e corre a diagonal; a mira se afasta,
-   a luz volta e o bispo toma a casa. As peças vão para a posição inicial e
+   a luz volta e o bispo toma a casa, com o selo "Ótimo". As peças vão para a posição inicial e
    o tabuleiro voa até o lugar do tabuleiro da página, onde o de verdade
    assume. Só transform e opacity; o CSS fica em css/redesign.css.
 
@@ -114,7 +114,8 @@
   // Tempos (ms)
   var FOGO = 2200;                       // o tiro
   var T_GIRA = 2400, GIRA = 350;         // a mira sai e o tabuleiro aparece inteiro
-  var T_PECAS = 2950;                    // as peças assentam nas casas iniciais
+  var T_LANCE = 2340, T_SELO = 2600;     // o bispo toma a dama e ganha o selo "Ótimo"
+  var T_PECAS = 3250;                    // as peças assentam nas casas iniciais
   var T_SETA = T_PECAS + 320, T_VOO = T_SETA + 360, VOO = 530, SAI = 300;
   var SUAVE = 'cubic-bezier(.25,.1,.25,1)';
   var ZOOM = 1.8;
@@ -210,7 +211,32 @@
     alvo.parentNode.insertBefore(traco, alvo);
     anima(traco, [{ opacity: 1, transform: 'rotate(-45deg) scaleX(0)' }, { opacity: 1, transform: 'rotate(-45deg) scaleX(1)' }], { duration: 130, delay: FOGO - 130, easing: 'ease-in', fill: 'both' });
     anima(traco, [{ opacity: 0 }], { duration: 320, delay: FOGO + 40, fill: 'forwards' });
-    anima(pecas.b2, [{ transform: 'none' }, { transform: 'translate(500%,-500%)' }], { duration: 260, delay: T_GIRA + 20, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'both' });
+    anima(pecas.b2, [{ transform: 'none' }, { transform: 'translate(500%,-500%)' }], { duration: 260, delay: T_LANCE, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'both' });
+
+    // Como na análise: origem e destino pintados e o selo no canto de cima, à
+    // direita, da casa de destino (38% da casa, entre 20 e 34 px).
+    [['12.5%', '75%', .45, T_LANCE], ['75%', '12.5%', .58, T_SELO]].forEach(function (h) {
+      var q = document.createElement('i');
+      q.style.left = h[0]; q.style.top = h[1];
+      q.style.background = 'rgba(236,214,92,' + h[2] + ')';
+      tab.insertBefore(q, tab.querySelector('b'));
+      anima(q, [{ opacity: 0 }, { opacity: 1 }], { duration: 100, delay: h[3], fill: 'both' });
+      anima(q, [{ opacity: 0 }], { duration: 200, delay: T_PECAS - 100, fill: 'forwards' });
+    });
+    if (typeof Selos !== 'undefined') {
+      var largura = tab.getBoundingClientRect().width, sq = largura / 8;
+      var lado = Math.max(20, Math.min(34, sq * .38));
+      var selo = document.createElement('div');
+      selo.className = 'ab-selo';
+      selo.style.left = (87.5 - lado * .8 / largura * 100) + '%';
+      selo.style.top = (12.5 - lado * .2 / largura * 100) + '%';
+      selo.style.width = selo.style.height = (lado / largura * 100) + '%';
+      selo.innerHTML = Selos.svg('great', Math.round(lado));
+      tab.appendChild(selo);
+      anima(selo, [{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1)' }],
+        { duration: 220, delay: T_SELO, easing: 'cubic-bezier(.2,.75,.3,1.3)', fill: 'both' });
+      anima(selo, [{ opacity: 0 }], { duration: 200, delay: T_PECAS - 100, fill: 'forwards' });
+    }
 
     // As peças assentam nas casas iniciais, em cascata a partir do centro.
     var NOMES = ['rook', 'knight', 'bishop', 'queen', 'king', 'bishop', 'knight', 'rook'];
