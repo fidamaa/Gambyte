@@ -73,9 +73,9 @@ const CATEGORIAS = [
    guias de referência, fora da trilha. */
 const NIVEIS = [
   ['iniciante', 'Iniciante', 'As regras do jogo em notação, o valor das peças, os primeiros lances e as táticas que mais decidem partidas.',
-    ['notacao-algebrica', 'valor-das-pecas', 'principios-de-abertura', 'pecas-indefesas', 'lances-candidatos', 'garfo', 'padroes-de-mate', 'mates-basicos', 'abertura-italiana', 'abertura-escocesa', 'defesa-escandinava', 'defesa-philidor', 'partida-da-opera']],
+    ['notacao-algebrica', 'valor-das-pecas', 'principios-de-abertura', 'pecas-indefesas', 'lances-candidatos', 'garfo', 'padroes-de-mate', 'mates-basicos', 'abertura-italiana', 'abertura-escocesa', 'defesa-escandinava', 'defesa-philidor', 'defesa-petrov', 'abertura-vienense', 'partida-da-opera']],
   ['intermediario', 'Intermediário', 'Táticas mais finas, os primeiros finais teóricos, aberturas com plano e o uso do relógio.',
-    ['cravada-e-espeto', 'ataque-descoberto', 'desvio-e-sobrecarga', 'seguranca-do-rei', 'finais-de-rei-e-peao', 'converter-vantagem', 'abertura-espanhola', 'gambito-da-dama', 'sistema-londres', 'defesa-siciliana', 'defesa-francesa', 'defesa-caro-kann', 'contra-a-siciliana', 'defesa-india-do-rei', 'gestao-do-tempo']],
+    ['cravada-e-espeto', 'ataque-descoberto', 'desvio-e-sobrecarga', 'seguranca-do-rei', 'finais-de-rei-e-peao', 'converter-vantagem', 'abertura-espanhola', 'gambito-da-dama', 'sistema-londres', 'defesa-siciliana', 'defesa-francesa', 'defesa-caro-kann', 'contra-a-siciliana', 'defesa-india-do-rei', 'defesa-pirc', 'gambito-do-rei', 'gestao-do-tempo']],
   ['avancado', 'Avançado', 'Finais de torre, estrutura de peões, uma partida de ataque clássica e um método para estudar os próprios jogos.',
     ['finais-de-torre', 'estrutura-de-peoes', 'plano-no-meio-jogo', 'defender-posicoes-piores', 'partida-imortal', 'como-estudar-suas-partidas']],
   ['consulta', 'Consulta', 'Guias de referência para consultar quando precisar.',
