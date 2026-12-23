@@ -384,7 +384,7 @@ html.ap-folha-aberta .ap-folha{opacity:1;visibility:visible;transform:none;trans
 .c-folha .c-pega{width:12cqw; height:1.2cqw; border-radius:1cqw; background:#ffffff2a; margin:0 auto 1cqw}
 .c-opcao{display:flex; align-items:center; gap:3cqw; padding:3.2cqw 3.6cqw; border-radius:2.6cqw; background:#ffffff0a; font-size:4.2cqw; color:#f1ecee}
 .c-opcao svg{width:5.4cqw; height:5.4cqw; color:#a6989d; flex:none}
-.c-aviso{position:absolute; left:50%; bottom:8cqw; transform:translateX(-50%); padding:2.6cqw 4.4cqw; border-radius:99px; background:#f1ecee; color:#fff1ea; font-size:4cqw; font-weight:600; white-space:nowrap; z-index:3}
+.c-aviso{position:absolute; left:50%; bottom:8cqw; transform:translateX(-50%); padding:2.6cqw 4.4cqw; border-radius:99px; background:#f1ecee; color:#2a1018; font-size:4cqw; font-weight:600; white-space:nowrap; z-index:3}
 /* dedo: aparece no alvo e aperta (no celular ninguém vê uma seta andando) */
 .d-dedo{position:absolute; left:var(--x); top:var(--y); width:11cqw; height:11cqw; margin:-5.5cqw 0 0 -5.5cqw; border-radius:50%; background:#ffffff40; border:.6cqw solid #ffffffcc; box-shadow:0 0 0 1.6cqw #ffffff22; z-index:4; pointer-events:none; opacity:0}
 .demo.rodando .demo-cena.on .d-dedo{animation:d-dedo-vem .35s ease-out .75s forwards}
