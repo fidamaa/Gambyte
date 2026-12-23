@@ -9,7 +9,7 @@
    ============================================================== */
 const DNACartao = (() => {
   const W = 1080, H = 1920, M = 96;
-  const VERDE = '#3fd69a', CLARO = '#8ff0c4', TXT = '#eef4f1', SUAVE = '#a9b8b3', LINHA = 'rgba(255,255,255,.09)';
+  const VERDE = '#3fd69a', MARCA = '#f6c3bd', CLARO = '#fecac4', TXT = '#f6f1f2', SUAVE = '#bcb0b4', LINHA = 'rgba(255,255,255,.09)';
   const SERIF = "'DM Serif Display', Georgia, serif", SANS = "'Outfit', system-ui, sans-serif";
 
   function caixa(ctx, x, y, w, h, r) {
@@ -47,9 +47,9 @@ const DNACartao = (() => {
     const ctx = cv.getContext('2d');
 
     // Fundo escuro com um brilho verde no alto e a grade fina do site
-    ctx.fillStyle = '#07090b'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#0a0507'; ctx.fillRect(0, 0, W, H);
     const g = ctx.createRadialGradient(W * .75, 260, 40, W * .75, 260, 900);
-    g.addColorStop(0, 'rgba(63,214,154,.20)'); g.addColorStop(1, 'rgba(63,214,154,0)');
+    g.addColorStop(0, 'rgba(246,195,189,.20)'); g.addColorStop(1, 'rgba(246,195,189,0)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     ctx.strokeStyle = 'rgba(255,255,255,.025)'; ctx.lineWidth = 2;
     for (let x = 0; x <= W; x += 60) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
@@ -64,7 +64,7 @@ const DNACartao = (() => {
     // Título: o estilo (ou "Meu nível", sem estilo ainda)
     y = 300;
     ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = VERDE; ctx.font = `600 34px ${SANS}`;
+    ctx.fillStyle = MARCA; ctx.font = `600 34px ${SANS}`;
     ctx.fillText('MEU DNA NO XADREZ', M, y);
     y += 140;
     const titulo = d.estilo ? d.estilo.charAt(0).toUpperCase() + d.estilo.slice(1) : 'Meu nível';
@@ -102,7 +102,7 @@ const DNACartao = (() => {
         ctx.fillStyle = TXT; ctx.font = `600 34px ${SANS}`; ctx.textAlign = 'right'; ctx.fillText(String(v), W - M, y); ctx.textAlign = 'left';
         y += 22;
         caixa(ctx, M, y, W - 2 * M, 14, 7); ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fill();
-        const gb = ctx.createLinearGradient(M, 0, W - M, 0); gb.addColorStop(0, '#14a372'); gb.addColorStop(1, CLARO);
+        const gb = ctx.createLinearGradient(M, 0, W - M, 0); gb.addColorStop(0, '#d98a8d'); gb.addColorStop(1, CLARO);
         caixa(ctx, M, y, Math.max(14, (W - 2 * M) * v / 100), 14, 7); ctx.fillStyle = gb; ctx.fill();
       });
       y += 80;

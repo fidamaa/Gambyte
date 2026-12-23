@@ -4,10 +4,19 @@
 import json, base64
 from PIL import Image
 Q = 50
-CLARA, ESCURA = (0xe4, 0xe9, 0xe3), (0x6f, 0x8c, 0x80)
+CLARA, ESCURA = (0xf1, 0xe6, 0xdf), (0x9a, 0x6d, 0x6c)
+ORIG = (0xe4, 0xe9, 0xe3), (0x6f, 0x8c, 0x80)   # casas em que o JSON foi desenhado
 d = json.load(open('tools/og-sprites.json'))
 nomes = sorted(d)
 crus = {k: base64.b64decode(d[k]) for k in nomes}
+# a mesma peça nas duas casas diz quanto da casa aparece em cada ponto: troca só essa parte
+def repinta(k):
+    a, b = crus[k[0] + '0'], crus[k[0] + '1']; i = int(k[1]); nova = (CLARA, ESCURA)[i]; out = bytearray(crus[k])
+    for j in range(0, len(out), 3):
+        t = min(1, max(0, (a[j] - b[j]) / (ORIG[0][0] - ORIG[1][0])))
+        for c in range(3): out[j + c] = min(255, max(0, round(out[j + c] + t * (nova[c] - ORIG[i][c]))))
+    return bytes(out)
+crus = {k: repinta(k) for k in nomes}
 mosaico = Image.frombytes('RGB', (Q, Q * len(nomes)), b''.join(crus[k] for k in nomes))
 p = mosaico.quantize(254, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).getpalette()[:254 * 3]
 pal = [CLARA, ESCURA] + [tuple(p[i:i + 3]) for i in range(0, len(p), 3)]  # 0 = casa clara, 1 = escura

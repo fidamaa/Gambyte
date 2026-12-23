@@ -136,8 +136,8 @@
     // área com degradê embaixo da linha
     const gid = 'h-evo-grad';
     const defs = el('defs', {}, svg), lg = el('linearGradient', { id: gid, x1: 0, x2: 0, y1: 0, y2: 1 }, defs);
-    el('stop', { offset: '0', 'stop-color': '#3fd69a', 'stop-opacity': '.28' }, lg);
-    el('stop', { offset: '1', 'stop-color': '#3fd69a', 'stop-opacity': '0' }, lg);
+    el('stop', { offset: '0', 'stop-color': '#f6c3bd', 'stop-opacity': '.28' }, lg);
+    el('stop', { offset: '1', 'stop-color': '#f6c3bd', 'stop-opacity': '0' }, lg);
     const area = el('path', { d: `${caminho}L${P[P.length - 1][0].toFixed(1)},${H - pad.b}L${P[0][0].toFixed(1)},${H - pad.b}Z`, fill: `url(#${gid})` }, svg);
     // linha tracejada do ponto de partida, para ver o quanto subiu
     el('line', { x1: pad.l, x2: W - pad.r, y1: Y(comeco.valor), y2: Y(comeco.valor), stroke: 'rgba(255,255,255,.22)', 'stroke-dasharray': '4 5' }, svg);

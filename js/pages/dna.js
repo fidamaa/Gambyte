@@ -312,8 +312,8 @@
     const Y = v => pad.t + (1 - (v - lo) / (hi - lo || 1)) * (H - pad.t - pad.b);
     const defs = el('defs', {}, svg);
     const g = el('linearGradient', { id: 'ev-grad', x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
-    el('stop', { offset: '0', 'stop-color': '#3fd69a', 'stop-opacity': '.22' }, g);
-    el('stop', { offset: '1', 'stop-color': '#3fd69a', 'stop-opacity': '0' }, g);
+    el('stop', { offset: '0', 'stop-color': '#f6c3bd', 'stop-opacity': '.22' }, g);
+    el('stop', { offset: '1', 'stop-color': '#f6c3bd', 'stop-opacity': '0' }, g);
     for (let k = 0; k <= 4; k++) {
       const v = lo + (hi - lo) * k / 4, y = Y(v);
       el('line', { class: 'ev-grade', x1: pad.l, x2: W - pad.r, y1: y, y2: y }, svg);

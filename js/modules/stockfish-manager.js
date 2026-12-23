@@ -454,9 +454,9 @@ const StockfishManager = (() => {
       el.setAttribute('role', 'status');
       el.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;max-width:calc(100% - 24px);' +
         'display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:10px;font:14px/1.35 system-ui,sans-serif;' +
-        'background:#1d2622;color:#e8efe9;border:1px solid #3c5248;box-shadow:0 6px 24px rgba(0,0,0,.35)';
+        'background:#2a2123;color:#e8efe9;border:1px solid #57474b;box-shadow:0 6px 24px rgba(0,0,0,.35)';
       el.innerHTML = '<span>O motor de análise parou e não conseguiu voltar sozinho.</span>' +
-        '<button type="button" style="flex:none;cursor:pointer;border:0;border-radius:7px;padding:6px 10px;font:inherit;font-weight:600;background:#3fa57a;color:#0c1712">Recarregar</button>';
+        '<button type="button" style="flex:none;cursor:pointer;border:0;border-radius:7px;padding:6px 10px;font:inherit;font-weight:600;background:#a52a4c;color:#fff1ea">Recarregar</button>';
       el.querySelector('button').onclick = () => location.reload();
       (document.body || document.documentElement).appendChild(el);
     } catch (e) {}

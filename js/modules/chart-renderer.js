@@ -22,11 +22,11 @@ const ChartRenderer = (() => {
   const MARCAR = new Set(['brilliant', 'great', 'inaccuracy', 'mistake', 'miss', 'blunder']);
 
   const C = {
-    escuro:  '#141c1f',   // lado das pretas
-    claro:   '#e3e9e5',   // lado das brancas
-    meio:    'rgba(140,160,152,.45)',
-    linha:   '#3fd69a',
-    rotulo:  '#7a8a86',
+    escuro:  '#21181b',   // lado das pretas
+    claro:   '#ebe5e7',   // lado das brancas
+    meio:    'rgba(166,150,155,.45)',
+    linha:   '#f6c3bd',
+    rotulo:  '#8e8286',
   };
 
   let _lastW = 0, _lastH = 0;
@@ -125,7 +125,7 @@ const ChartRenderer = (() => {
     ctx.lineTo(pad.l + pw, pad.t + ph);
     ctx.closePath();
     const grad = ctx.createLinearGradient(0, pad.t, 0, pad.t + ph);
-    grad.addColorStop(0, '#f1f5f2'); grad.addColorStop(1, '#c9d4ce');
+    grad.addColorStop(0, '#f7f3f4'); grad.addColorStop(1, '#d8ced1');
     ctx.fillStyle = grad;
     ctx.fill();
 
@@ -133,7 +133,7 @@ const ChartRenderer = (() => {
     ctx.beginPath();
     ctx.moveTo(pad.l, midY);
     for (let i = 0; i < n; i++) ctx.lineTo(x(i), y(evals[i]));
-    ctx.strokeStyle = 'rgba(20,163,114,.95)';
+    ctx.strokeStyle = 'rgba(217,138,141,.95)';
     ctx.lineWidth = 1.6;
     ctx.lineJoin = 'round';
     ctx.stroke();
@@ -147,7 +147,7 @@ const ChartRenderer = (() => {
 
     // Lance sob o mouse: guia vertical suave
     if (_hover >= 0 && _hover < n) {
-      ctx.fillStyle = 'rgba(63,214,154,.18)';
+      ctx.fillStyle = 'rgba(246,195,189,.18)';
       ctx.fillRect(x(_hover) - 1, pad.t, 2, ph);
     }
 
@@ -155,7 +155,7 @@ const ChartRenderer = (() => {
     let ai = -1;
     if (activeIdx !== undefined && activeIdx >= 0) ai = moves.findIndex(m => (m.index ?? m.moveIndex) === activeIdx);
     if (ai >= 0) {
-      ctx.fillStyle = 'rgba(63,214,154,.55)';
+      ctx.fillStyle = 'rgba(246,195,189,.55)';
       ctx.fillRect(x(ai) - 1, pad.t, 2, ph);
     }
 
@@ -170,7 +170,7 @@ const ChartRenderer = (() => {
       ctx.fillStyle = cor;
       ctx.fill();
       ctx.lineWidth = i === ai ? 2.5 : 1.5;
-      ctx.strokeStyle = i === ai ? '#ffffff' : 'rgba(20,22,30,.85)';
+      ctx.strokeStyle = i === ai ? '#ffffff' : 'rgba(29,19,21,.85)';
       ctx.stroke();
     }
     ctx.restore();
@@ -184,13 +184,13 @@ const ChartRenderer = (() => {
       let tx = x(_hover) - tw / 2; tx = Math.max(2, Math.min(W - tw - 2, tx));
       const py = y(evals[_hover]);
       const ty = py - th - 10 < 2 ? py + 10 : py - th - 10;
-      ctx.fillStyle = 'rgba(8,12,14,.92)';
-      ctx.strokeStyle = 'rgba(63,214,154,.55)';
+      ctx.fillStyle = 'rgba(17,9,12,.92)';
+      ctx.strokeStyle = 'rgba(246,195,189,.55)';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.roundRect ? ctx.roundRect(tx, ty, tw, th, 6) : ctx.rect(tx, ty, tw, th);
       ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#e9efed';
+      ctx.fillStyle = '#f1ecee';
       ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       ctx.fillText(txt, tx + 8, ty + th / 2 + .5);
       ctx.textBaseline = 'alphabetic';

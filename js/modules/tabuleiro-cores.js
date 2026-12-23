@@ -7,6 +7,7 @@
 (function () {
   const KEY = 'gambyte_tabuleiro_v1';
   const TEMAS = [
+    { id: 'vinho',     nome: 'Vinho',     claro: '#f1e6df', escuro: '#9a6d6c' },
     { id: 'esmeralda', nome: 'Esmeralda', claro: '#e4e9e3', escuro: '#6f8c80' },
     { id: 'classico',  nome: 'Clássico',  claro: '#f0d9b5', escuro: '#b58863' },
     { id: 'azul',      nome: 'Azul',      claro: '#dee3e6', escuro: '#7d96a8' },
@@ -28,7 +29,7 @@
   const KEY_PECAS = 'gambyte_pecas_v1';
   const lerPecas = () => { try { const v = localStorage.getItem(KEY_PECAS); return PECAS.some(p => p.id === v) ? v : 'classica'; } catch (e) { return 'classica'; } };
   const dirPecas = id => id === 'classica' ? '/pieces/' : `/pieces/${id}/`;
-  const ler = () => { try { return localStorage.getItem(KEY) || 'esmeralda'; } catch (e) { return 'esmeralda'; } };
+  const ler = () => { try { return localStorage.getItem(KEY) || 'vinho'; } catch (e) { return 'vinho'; } };
   const tema = id => TEMAS.find(t => t.id === id) || TEMAS[0];
 
   function aplicar(id) {

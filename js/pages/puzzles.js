@@ -226,7 +226,7 @@
     el.seguinte.hidden = true;
     el.delta.textContent = '';
     // dificuldade em destaque (estilo inline: o CSS dos puzzles é compartilhado por muitas páginas)
-    el.kicker.innerHTML = (dia ? 'Puzzle do dia · ' : revendo ? 'Revendo · ' : '') + `Dificuldade <b style="display:inline-block;margin-left:6px;padding:4px 10px;border-radius:8px;background:rgba(63,214,154,.12);color:#8ff0c4;font:600 18px/1 'JetBrains Mono',monospace;vertical-align:middle">${rating}</b>`;
+    el.kicker.innerHTML = (dia ? 'Puzzle do dia · ' : revendo ? 'Revendo · ' : '') + `Dificuldade <b style="display:inline-block;margin-left:6px;padding:4px 10px;border-radius:8px;background:rgba(246,195,189,.12);color:#fecac4;font:600 18px/1 'JetBrains Mono',monospace;vertical-align:middle">${rating}</b>`;
     el.obj.innerHTML = `<span class="tab-vez pzp-vez"><img src="${G.pecaSrc(meu === 'w' ? 'K' : 'k')}" alt="" width="22" height="22">Você joga de ${meu === 'w' ? 'brancas' : 'pretas'}</span>`;
     if (dia && rever) { el.seguinte.textContent = 'Você já fez o puzzle de hoje. ' + volteAmanha(); el.seguinte.hidden = false; }
     else if (revendo) { el.seguinte.textContent = 'Este puzzle já foi contado: aqui é só para rever.' + (pendente ? ' O Próximo volta para o puzzle que estava aberto.' : ''); el.seguinte.hidden = false; }

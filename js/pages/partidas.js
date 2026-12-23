@@ -230,7 +230,7 @@
     const placar = j1
       ? `<div><strong>${v}</strong><span>vitórias de ${esc(j0.split(',')[0])}</span></div><div><strong>${e}</strong><span>empates</span></div><div><strong>${d}</strong><span>vitórias de ${esc(j1.split(',')[0])}</span></div>`
       : `<div><strong>${num(tot)}</strong><span>partidas</span></div><div><strong>${v}</strong><span>vitórias</span></div><div><strong>${e}</strong><span>empates</span></div><div><strong>${d}</strong><span>derrotas</span></div><div><strong>${pts}%</strong><span>dos pontos</span></div>${ultimoElo ? `<div><strong>${ultimoElo}</strong><span>rating mais recente</span></div>` : ''}`;
-    ficha.innerHTML = `<h2>${esc(j0)}${j1 ? ` <span style="color:#7f958d">contra</span> ${esc(j1)}` : ''}</h2>` +
+    ficha.innerHTML = `<h2>${esc(j0)}${j1 ? ` <span style="color:#9b8a90">contra</span> ${esc(j1)}` : ''}</h2>` +
       `<p>${j1 ? `${num(tot)} ${tot === 1 ? 'partida' : 'partidas'} entre os dois.` : `De brancas em ${num(br)}, de pretas em ${num(tot - br)}.`} Toque num item para filtrar.</p>` +
       `<div class="bp-placar">${placar}</div>` +
       `<div class="bp-ficha-lin">Aberturas: ${top(abs, 5).map(([k, n]) => { const [eco, ab] = k.split('|'); return `<button type="button" class="bp-tag" data-ab="${esc(ab)}" data-eco="${esc(eco)}"><em>${esc(eco)}</em>${esc(PT(ab) || 'sem nome')}<small>${n}</small></button>`; }).join('')}</div>` +

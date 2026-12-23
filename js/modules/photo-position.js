@@ -216,7 +216,7 @@ const PhotoPosition = (() => {
           </div>
           <div class="pos-ed-dir">
             ${origem === 'foto'
-              ? `<div class="pos-ed-foto"><canvas id="pos-ed-cv" aria-label="Foto com os cantos do tabuleiro"></canvas></div><p class="pos-ed-dica">${ed.cantos.length ? 'Confira os pontos verdes nos 4 cantos do tabuleiro (arraste se precisar).' : 'Toque nos 4 cantos do tabuleiro na foto.'} Eles só ajudam o leitor a aprender; a posição você corrige no tabuleiro.</p>`
+              ? `<div class="pos-ed-foto"><canvas id="pos-ed-cv" aria-label="Foto com os cantos do tabuleiro"></canvas></div><p class="pos-ed-dica">${ed.cantos.length ? 'Confira os pontos nos 4 cantos do tabuleiro (arraste se precisar).' : 'Toque nos 4 cantos do tabuleiro na foto.'} Eles só ajudam o leitor a aprender; a posição você corrige no tabuleiro.</p>`
               : `<img class="pos-ed-img" alt="Imagem enviada" src="${dataUrl}">`}
             <div class="pos-ed-grupo">
               <span class="pos-ed-rot">Vez de jogar</span>
@@ -531,11 +531,11 @@ const PhotoPosition = (() => {
       cx.drawImage(img, 0, 0);
       const k = Math.max(2, img.naturalWidth / 260);
       if (ed.cantos.length) {
-        cx.lineWidth = k; cx.strokeStyle = '#3fd69a'; cx.fillStyle = 'rgba(63,214,154,.14)';
+        cx.lineWidth = k; cx.strokeStyle = '#f6c3bd'; cx.fillStyle = 'rgba(246,195,189,.14)';
         cx.beginPath(); ed.cantos.forEach((q, i) => (i ? cx.lineTo(q[0], q[1]) : cx.moveTo(q[0], q[1])));
         if (ed.cantos.length === 4) { cx.closePath(); cx.fill(); }
         cx.stroke();
-        for (const q of ed.cantos) { cx.beginPath(); cx.arc(q[0], q[1], k * 5, 0, 7); cx.fillStyle = '#5bc97a'; cx.fill(); cx.lineWidth = k; cx.strokeStyle = '#07090b'; cx.stroke(); }
+        for (const q of ed.cantos) { cx.beginPath(); cx.arc(q[0], q[1], k * 5, 0, 7); cx.fillStyle = '#5bc97a'; cx.fill(); cx.lineWidth = k; cx.strokeStyle = '#0a0507'; cx.stroke(); }
       }
     };
     img.onload = () => {

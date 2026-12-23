@@ -25,8 +25,8 @@ body.aula-page:not(.au-pronto)>:is(main,.info-footer){animation:pg-segura 3s ste
 .au-status.au-pode{color:var(--accent);font-weight:600}
 /* Avaliação (quando quem ensina liga) */
 .au-aval{display:inline-flex;align-items:center;gap:8px;margin-left:auto;font:600 14px 'JetBrains Mono',monospace;color:var(--text)}
-.au-aval-barra{width:90px;height:10px;border-radius:5px;background:#2b2f33;overflow:hidden;border:1px solid var(--border2)}
-.au-aval-barra i{display:block;height:100%;width:50%;background:#e9efed;transition:width .4s ease}
+.au-aval-barra{width:90px;height:10px;border-radius:5px;background:#352b2f;overflow:hidden;border:1px solid var(--border2)}
+.au-aval-barra i{display:block;height:100%;width:50%;background:#f1ecee;transition:width .4s ease}
 /* Selo do lance, em cima da casa de destino (como no analisador) */
 .au-selo{position:absolute;left:0;top:0;z-index:6;transform:translate(-50%,-50%);pointer-events:none;line-height:0}
 .au .jg-lances{max-height:260px;position:relative}

@@ -106,7 +106,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
     voltar: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
     chama: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
   };
-  const LOGO = '<svg class="info-logo" viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="gl-r"><rect x="3" y="3" width="58" height="58" rx="13"/></clipPath></defs><g clip-path="url(#gl-r)"><path d="M3 3h29v29H3zM32 32h29v29H32z" fill="#b9f7da"/><path d="M32 3h29v29H32zM3 32h29v29H3z" fill="#2fc48c"/><circle cx="32" cy="32" r="24.5" fill="none" stroke="#052019" stroke-width="1.6"/><g stroke="#052019" stroke-width="3.0" stroke-linecap="round"><path d="M32 3.5L32 13"/><path d="M32 51L32 60.5"/><path d="M3.5 32L13 32"/><path d="M51 32L60.5 32"/></g><path d="M32.00 5.76C33.85 5.76 35.29 7.09 35.29 8.89C35.29 10.48 34.33 11.54 33.33 12.07C36.77 15.04 41.75 20.07 41.75 26.17C41.75 29.61 39.95 32.00 37.30 33.80L39.63 34.01C41.43 34.23 41.43 37.09 39.63 37.30L37.72 37.41C36.88 41.01 37.30 46.31 40.48 50.13C42.81 50.44 42.81 53.20 41.12 53.41C44.45 54.26 46.52 55.85 46.52 57.44C46.52 58.18 45.99 58.50 45.14 58.50L32.00 58.50L18.86 58.50C18.01 58.50 17.48 58.18 17.48 57.44C17.48 55.85 19.55 54.26 22.88 53.41C21.19 53.20 21.19 50.44 23.52 50.13C26.70 46.31 27.12 41.01 26.28 37.41L24.37 37.30C22.57 37.09 22.57 34.23 24.37 34.01L26.70 33.80C24.05 32.00 22.25 29.61 22.25 26.17C22.25 20.07 27.23 15.04 30.68 12.07C29.67 11.54 28.71 10.48 28.71 8.89C28.71 7.09 30.14 5.76 32.00 5.76Z" fill="#0e1514" stroke="#f6fbf8" stroke-width="1.5" stroke-linejoin="round"/></g></svg>';
+  const LOGO = '<svg class="info-logo" aria-hidden="true" viewBox="0 0 200 200"><path fill="#f6e6dc" d="M100 4L58 68L72 110L100 121Z"/><path fill="#e0637f" d="M100 4L121 36L100 68Z"/><path fill="#e0637f" d="M128 47L142 68L128 110L100 121L100 87Z"/><path fill="#f6e6dc" d="M66 119L100 132L100 145L73 135Z"/><path fill="#e0637f" d="M134 119L100 132L100 145L127 135Z"/><path fill="#f6e6dc" d="M77 144L100 153L100 192L42 192L50 174L70 166Z"/><path fill="#e0637f" d="M123 144L100 153L100 192L158 192L150 174L130 166Z"/></svg>';
   const svg = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
   const PAGINAS = [
     { id: 'analisar', href: '/', nome: 'Analisar partida', aba: 'Analisar' },
@@ -563,7 +563,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
   }
 
   // Logo do Pro embutida (não <img>): uma imagem recém-posta fica vazia até decodificar e pisca a cada troca de página.
-  const LOGO_PRO = "<svg width=\"20\" height=\"20\" role=\"img\" aria-label=\"Gambyte Pro\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><defs><filter id=\"gpro-n\" x=\"-40%\" y=\"-40%\" width=\"180%\" height=\"180%\" color-interpolation-filters=\"sRGB\"><feGaussianBlur in=\"SourceAlpha\" stdDeviation=\"2.4\" result=\"b\"/><feFlood flood-color=\"#2dffa6\" flood-opacity=\".8\"/><feComposite in2=\"b\" operator=\"in\" result=\"g\"/><feMerge><feMergeNode in=\"g\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter></defs><g transform=\"translate(32 32) scale(0.86) translate(-32 -32)\" filter=\"url(#gpro-n)\" fill=\"none\" stroke=\"#b4ffdf\" stroke-linecap=\"round\"><circle cx=\"32\" cy=\"32\" r=\"22\" stroke-width=\"2.6\"/><g stroke-width=\"1.4\"><path d=\"M32 25L32 11\"/><path d=\"M32 39L32 53\"/><path d=\"M25 32L11 32\"/><path d=\"M39 32L53 32\"/></g><g stroke-width=\"3.6\"><path d=\"M32 17L32 3\"/><path d=\"M32 47L32 61\"/><path d=\"M17 32L3 32\"/><path d=\"M47 32L61 32\"/></g><circle cx=\"32\" cy=\"32\" r=\"2.4\" fill=\"#b4ffdf\" stroke=\"none\"/></g></svg>";
+  const LOGO_PRO = "<svg width=\"20\" height=\"20\" role=\"img\" aria-label=\"Gambyte Pro\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><defs><filter id=\"gpro-n\" x=\"-40%\" y=\"-40%\" width=\"180%\" height=\"180%\" color-interpolation-filters=\"sRGB\"><feGaussianBlur in=\"SourceAlpha\" stdDeviation=\"2.4\" result=\"b\"/><feFlood flood-color=\"#ff5c86\" flood-opacity=\".8\"/><feComposite in2=\"b\" operator=\"in\" result=\"g\"/><feMerge><feMergeNode in=\"g\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter></defs><g transform=\"translate(32 32) scale(0.86) translate(-32 -32)\" filter=\"url(#gpro-n)\" fill=\"none\" stroke=\"#ffd9d2\" stroke-linecap=\"round\"><circle cx=\"32\" cy=\"32\" r=\"22\" stroke-width=\"2.6\"/><g stroke-width=\"1.4\"><path d=\"M32 25L32 11\"/><path d=\"M32 39L32 53\"/><path d=\"M25 32L11 32\"/><path d=\"M39 32L53 32\"/></g><g stroke-width=\"3.6\"><path d=\"M32 17L32 3\"/><path d=\"M32 47L32 61\"/><path d=\"M17 32L3 32\"/><path d=\"M47 32L61 32\"/></g><circle cx=\"32\" cy=\"32\" r=\"2.4\" fill=\"#ffd9d2\" stroke=\"none\"/></g></svg>";
   window.GambyteLogoPro = LOGO_PRO;
 
   /* Sequência de dias de treino: puzzle do dia, puzzles, Suas posições ou
@@ -588,7 +588,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
   function selos(f) {
     if (window.SeloSeq) { f(window.SeloSeq); return; }
     let sc = document.querySelector('script[src*="sequencia-selos.js"]');
-    if (!sc) { sc = document.createElement('script'); sc.src = '/js/modules/sequencia-selos.js?v=1'; document.head.appendChild(sc); }
+    if (!sc) { sc = document.createElement('script'); sc.src = '/js/modules/sequencia-selos.js?v=2'; document.head.appendChild(sc); }
     sc.addEventListener('load', () => f(window.SeloSeq));
   }
   document.addEventListener('click', e => { if (e.target.closest('.nav-seq')) selos(m => m.abrir()); });
@@ -647,11 +647,11 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
   if (!document.getElementById('nav-seq-css')) {
     const st = document.createElement('style');
     st.id = 'nav-seq-css';
-    st.textContent = '.nav-seq{border:0;background:none;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:38px;padding:0 9px;border-radius:10px;color:#7d8a86!important;font:600 14px/1 Outfit,system-ui,sans-serif;text-decoration:none!important;transition:color .18s}'
-      + '.nav-seq svg{width:18px;height:18px}.nav-seq.feito{color:#3fd69a!important}.nav-seq.feito svg{fill:#3fd69a33}.nav-seq:hover{color:#8ff0c4!important}'
-      + '.nav-seq:focus-visible{outline:2px solid #8ff0c4;outline-offset:3px}@media(max-width:900px){.nav-seq{min-height:40px;padding:0 6px}}'
+    st.textContent = '.nav-seq{border:0;background:none;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:38px;padding:0 9px;border-radius:10px;color:#8d8487!important;font:600 14px/1 Outfit,system-ui,sans-serif;text-decoration:none!important;transition:color .18s}'
+      + '.nav-seq svg{width:18px;height:18px}.nav-seq.feito{color:#3fd69a!important}.nav-seq.feito svg{fill:#3fd69a33}.nav-seq:hover{color:#fecac4!important}'
+      + '.nav-seq:focus-visible{outline:2px solid #fecac4;outline-offset:3px}@media(max-width:900px){.nav-seq{min-height:40px;padding:0 6px}}'
       // !important: a barra já usa o ::after dos links (o traço do item atual)
-      + '.info-links>a.pz-novo,.nav-abas>a.pz-novo{position:relative}.info-links>a.pz-novo::after,.nav-abas>a.pz-novo::after{content:""!important;display:block!important;position:absolute!important;width:6px!important;height:6px!important;border-radius:50%!important;background:#3fd69a!important;opacity:1!important;transform:none!important;bottom:auto!important;pointer-events:none}'
+      + '.info-links>a.pz-novo,.nav-abas>a.pz-novo{position:relative}.info-links>a.pz-novo::after,.nav-abas>a.pz-novo::after{content:""!important;display:block!important;position:absolute!important;width:6px!important;height:6px!important;border-radius:50%!important;background:#f6c3bd!important;opacity:1!important;transform:none!important;bottom:auto!important;pointer-events:none}'
       + '.info-links>a.pz-novo::after{top:7px!important;right:5px!important;left:auto!important}.nav-abas>a.pz-novo::after{top:5px!important;left:calc(50% + 14px)!important;right:auto!important}';
     document.head.appendChild(st);
   }
@@ -692,7 +692,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
 
   function carregarFeedback() {
     if (document.querySelector('script[src^="/feedback.js"]')) return;
-    const sc = document.createElement('script'); sc.src = '/feedback.js?v=2'; sc.defer = true; document.head.appendChild(sc);
+    const sc = document.createElement('script'); sc.src = '/feedback.js?v=3'; sc.defer = true; document.head.appendChild(sc);
   }
 
   // Estatísticas próprias (migração 0018; descritas em privacidade.html).

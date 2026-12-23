@@ -106,10 +106,10 @@
   // Cores do tabuleiro escolhidas em "Cor do tabuleiro"
   // (mesma lista de js/modules/tabuleiro-cores.js).
   var TEMAS = {
-    esmeralda: ['#e4e9e3', '#6f8c80'], classico: ['#f0d9b5', '#b58863'], azul: ['#dee3e6', '#7d96a8'],
+    vinho: ['#f1e6df', '#9a6d6c'], esmeralda: ['#e4e9e3', '#6f8c80'], classico: ['#f0d9b5', '#b58863'], azul: ['#dee3e6', '#7d96a8'],
     oliva: ['#ecebd4', '#86a06a'], lavanda: ['#ece6f3', '#9282b0'], grafite: ['#c9ced3', '#5f6b75'],
   };
-  var cores = TEMAS.esmeralda;
+  var cores = TEMAS.vinho;
   try { cores = TEMAS[localStorage.getItem('gambyte_tabuleiro_v1')] || cores; } catch (e) { /* padrão */ }
   // Tempos (ms)
   var FOGO = 2200;                       // o tiro
@@ -183,12 +183,12 @@
     var palco = document.createElement('div');
     palco.className = 'ab-palco';
     palco.innerHTML = '<div class="ab-mira"><div class="ab-alvo"><div class="ab-lente"><div class="ab-tab"></div><div class="ab-vidro"></div><div class="ab-flash"></div></div>' +
-      '<svg class="ab-giro" viewBox="-60 -60 120 120" aria-hidden="true"><circle r="55" fill="none" stroke="#3fd69a" stroke-opacity=".5" stroke-width="1.1" stroke-dasharray="1.1 4.66"/>' +
-      '<circle r="58.5" fill="none" stroke="#3fd69a" stroke-width="2.2" stroke-dasharray="38 84.5" stroke-linecap="round"/></svg>' +
-      '<svg viewBox="-60 -60 120 120" aria-hidden="true"><g fill="none" stroke="#3fd69a" stroke-linecap="round"><circle r="50" stroke-width="1.6"/>' +
+      '<svg class="ab-giro" viewBox="-60 -60 120 120" aria-hidden="true"><circle r="55" fill="none" stroke="#f6c3bd" stroke-opacity=".5" stroke-width="1.1" stroke-dasharray="1.1 4.66"/>' +
+      '<circle r="58.5" fill="none" stroke="#f6c3bd" stroke-width="2.2" stroke-dasharray="38 84.5" stroke-linecap="round"/></svg>' +
+      '<svg viewBox="-60 -60 120 120" aria-hidden="true"><g fill="none" stroke="#f6c3bd" stroke-linecap="round"><circle r="50" stroke-width="1.6"/>' +
       '<path stroke-width=".9" d="M-50 0H-7M7 0H50M0-50V-7M0 7V50"/><path stroke-width="2.6" d="M-50 0H-34M34 0H50M0-50V-34M0 34V50"/></g>' +
-      '<g fill="#3fd69a"><circle r="1.1"/><circle cx="-16" r=".9"/><circle cx="16" r=".9"/><circle cy="-16" r=".9"/><circle cy="16" r=".9"/><circle cx="-25" r=".9"/><circle cx="25" r=".9"/><circle cy="25" r=".9"/></g></svg>' +
-      '<svg class="ab-trava" viewBox="-60 -60 120 120" aria-hidden="true"><path fill="none" stroke="#b4ffdf" stroke-width="2.4" stroke-linecap="round" d="M-24-14V-24H-14M14-24H24V-14M24 14V24H14M-14 24H-24V14"/></svg></div></div>';
+      '<g fill="#f6c3bd"><circle r="1.1"/><circle cx="-16" r=".9"/><circle cx="16" r=".9"/><circle cy="-16" r=".9"/><circle cy="16" r=".9"/><circle cx="-25" r=".9"/><circle cx="25" r=".9"/><circle cy="25" r=".9"/></g></svg>' +
+      '<svg class="ab-trava" viewBox="-60 -60 120 120" aria-hidden="true"><path fill="none" stroke="#ffe5e2" stroke-width="2.4" stroke-linecap="round" d="M-24-14V-24H-14M14-24H24V-14M24 14V24H14M-14 24H-24V14"/></svg></div></div>';
     el.appendChild(sombra); el.appendChild(palco);
     var alvo = palco.querySelector('.ab-alvo'), lenteTab = palco.querySelector('.ab-lente .ab-tab');
     montar(lenteTab, true);

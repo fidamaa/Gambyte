@@ -523,7 +523,7 @@
    cena ganha .clicou (o que muda depois do clique: .d-pos / .d-pre). */
 (function () {
   const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
-  const CURSOR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 2-3 6z" fill="#fff" stroke="#0b1012" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+  const CURSOR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 2-3 6z" fill="#fff" stroke="#150c0f" stroke-width="1.5" stroke-linejoin="round"/></svg>';
   const CLIQUE = 300 + 850 + 80;   // ms até o cursor chegar e clicar (ver aprender.css)
   document.querySelectorAll('.demo').forEach(fig => {
     const palco = fig.querySelector('.demo-palco');

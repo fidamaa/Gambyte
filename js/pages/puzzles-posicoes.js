@@ -252,17 +252,17 @@
   function cssPpa() {
     if (document.getElementById('ppa-css')) return;
     document.head.insertAdjacentHTML('beforeend', `<style id="ppa-css">
-.ppa,body.info-page[data-site]>.ppa{position:fixed;right:20px;bottom:16px;z-index:1200;display:flex;align-items:center;gap:14px;width:min(440px,calc(100% - 24px));padding:12px 12px 12px 14px;border:1px solid rgba(63,214,154,.28);border-radius:14px;background:#0d1412;box-shadow:0 14px 40px rgba(0,0,0,.55);font-family:'Outfit',system-ui,sans-serif;animation:ppa-entra .35s cubic-bezier(.2,.8,.2,1)}
+.ppa,body.info-page[data-site]>.ppa{position:fixed;right:20px;bottom:16px;z-index:1200;display:flex;align-items:center;gap:14px;width:min(440px,calc(100% - 24px));padding:12px 12px 12px 14px;border:1px solid rgba(246,195,189,.28);border-radius:14px;background:#180f13;box-shadow:0 14px 40px rgba(0,0,0,.55);font-family:'Outfit',system-ui,sans-serif;animation:ppa-entra .35s cubic-bezier(.2,.8,.2,1)}
 @keyframes ppa-entra{from{opacity:0;transform:translateY(12px)}}
-.ppa-n{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:11px;background:rgba(63,214,154,.12);color:#8ff0c4;font:600 18px/1 'JetBrains Mono',monospace}
+.ppa-n{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:11px;background:rgba(246,195,189,.12);color:#fecac4;font:600 18px/1 'JetBrains Mono',monospace}
 .ppa-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.ppa-txt b{font-weight:500;font-size:14.5px;line-height:1.3;color:#e9efed}
-.ppa-txt small{font-size:12.5px;line-height:1.3;color:#8a9b95}
-.ppa-ir{flex:none;padding:9px 14px;border:0;border-radius:10px;background:#3fd69a;color:#05130d;font:600 13.5px/1 'Outfit',sans-serif;cursor:pointer}
-.ppa-ir:hover{background:#5fe2ad}
-.ppa-x{flex:none;display:grid;place-items:center;width:30px;height:30px;margin-left:-6px;border:0;border-radius:8px;background:none;color:#7d8d88;cursor:pointer}
-.ppa-x:hover{background:rgba(255,255,255,.06);color:#e9efed}
-.ppa button:focus-visible{outline:2px solid #8ff0c4;outline-offset:2px}
+.ppa-txt b{font-weight:500;font-size:14.5px;line-height:1.3;color:#f1ecee}
+.ppa-txt small{font-size:12.5px;line-height:1.3;color:#a09297}
+.ppa-ir{flex:none;padding:9px 14px;border:0;border-radius:10px;background:var(--marca,#a52a4c);color:#fff1ea;font:600 13.5px/1 'Outfit',sans-serif;cursor:pointer}
+.ppa-ir:hover{background:#b93558}
+.ppa-x{flex:none;display:grid;place-items:center;width:30px;height:30px;margin-left:-6px;border:0;border-radius:8px;background:none;color:#918589;cursor:pointer}
+.ppa-x:hover{background:rgba(255,255,255,.06);color:#f1ecee}
+.ppa button:focus-visible{outline:2px solid #fecac4;outline-offset:2px}
 @media(max-width:700px){.ppa,body.info-page[data-site]>.ppa{left:12px;right:12px;width:auto;bottom:calc(84px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){.ppa{animation:none}}
 .ppa.pzd-faixa,body.info-page[data-site]>.ppa.pzd-faixa{position:static;width:auto;max-width:none;margin:0 0 12px;box-shadow:none;animation:none}
@@ -284,9 +284,9 @@ body.info-page[data-site]>.pzd-faixa .ppa-n{display:none}.pzd-faixa .ppa-txt{gap
     if (exemplo || typeof DNATreino === 'undefined' || typeof PlayerDNA === 'undefined') return 0;
     try { contexto(); pf = DNATreino.perfil(partidas()); return pf.n < MIN ? 0 : hoje().lista.length; } catch (e) { return 0; }
   }
-  document.head.insertAdjacentHTML('beforeend', '<style>.pzm-n{font-variant-numeric:tabular-nums;color:#8a9b95}.pzp-modos button[aria-pressed="true"] .pzm-n{color:#b9c8c3}'
-    + '.pzm-st{display:inline-block;width:10px;margin-left:5px;font-size:11px;font-style:normal;color:#8a9b95;text-align:center}'
-    + '.pzm-st:not(.feito)::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#3fd69a;vertical-align:2px}</style>');
+  document.head.insertAdjacentHTML('beforeend', '<style>.pzm-n{font-variant-numeric:tabular-nums;color:#a09297}.pzp-modos button[aria-pressed="true"] .pzm-n{color:#ccc0c4}'
+    + '.pzm-st{display:inline-block;width:10px;margin-left:5px;font-size:11px;font-style:normal;color:#a09297;text-align:center}'
+    + '.pzm-st:not(.feito)::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#f6c3bd;vertical-align:2px}</style>');
   function rotulos() {
     const bd = document.querySelector('.pzp-modos [data-modo="dia"]'), bp = document.querySelector('.pzp-modos [data-modo="posicoes"]');
     const p = pzDia();

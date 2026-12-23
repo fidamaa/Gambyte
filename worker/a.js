@@ -44,7 +44,7 @@ export async function onRequestGet({ request }) {
   const i = (q.get('i') || '').split('_'), pos = i.slice(0, 8).join('_');
   const aw = acc(i[8]), ab = acc(i[9]);
   const desc = (aw && ab ? `Precisão: brancas ${aw} · pretas ${ab}. ` : '') + 'Veja a análise lance a lance no Gambyte, de graça.';
-  const img = casas(pos) ? `${url.origin}/og?b=${encodeURIComponent(pos)}` : `${url.origin}/og-image.png?v=6`;
+  const img = casas(pos) ? `${url.origin}/og?b=${encodeURIComponent(pos)}` : `${url.origin}/og-image.png?v=7`;
   const quadrado = img.includes('/og?');
 
   const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
@@ -65,8 +65,8 @@ export async function onRequestGet({ request }) {
 <meta property="og:image:alt" content="${quadrado ? 'Posição da partida no tabuleiro' : 'Gambyte'}">
 <meta name="twitter:card" content="${quadrado ? 'summary' : 'summary_large_image'}">
 <meta http-equiv="refresh" content="0;url=${esc(destino.toString())}">
-</head><body style="font-family:system-ui,sans-serif;background:#07090b;color:#eef4f1;padding:24px">
-<p><a style="color:#8ff0c4" href="${esc(destino.toString())}">Abrir a análise no Gambyte</a></p>
+</head><body style="font-family:system-ui,sans-serif;background:#0a0507;color:#f6f1f2;padding:24px">
+<p><a style="color:#fecac4" href="${esc(destino.toString())}">Abrir a análise no Gambyte</a></p>
 </body></html>`;
   return new Response(html, {
     headers: {

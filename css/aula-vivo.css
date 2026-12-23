@@ -14,7 +14,7 @@
 @media(max-width:400px){#side-panel .side-tabs button{font-size:12.5px;padding:1px 4px}}
 .av-link{display:grid;grid-template-columns:1fr auto;gap:8px}
 .av-link input{min-width:0;min-height:42px;padding:0 12px;border:1px solid var(--border2);border-radius:10px;background:var(--bg);color:var(--text);font:13.5px 'JetBrains Mono',monospace}
-.av-link .btn-board{min-height:42px;padding:0 16px;justify-content:center;border-color:#1f6b4f;background:#3fd69a1c;color:var(--accent)}
+.av-link .btn-board{min-height:42px;padding:0 16px;justify-content:center;border-color:#7c4c54;background:#f6c3bd1c;color:var(--accent)}
 .av-alunos{margin:-4px 0 0;font-size:13.5px;line-height:1.45;color:var(--text2)}
 .av-modo,.av-dois{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .av-modo{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
@@ -33,26 +33,26 @@ body.av-bot [inert]{opacity:.4}
 .av-quem{display:grid;gap:2px;max-height:220px;margin:0;padding:0;overflow:auto;list-style:none}
 .av-quem li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--linha,var(--border));font-size:14.5px;color:var(--text)}
 .av-quem span{flex:none;font-size:13.5px;color:var(--text2)}
-.av-quem .certo span{color:var(--accent)}
+.av-quem .certo span{color:#3fd69a}
 .av-modo button,.av-dois button{min-height:42px;font:500 14.5px 'Outfit',sans-serif;color:var(--text);background:var(--bg3);border:1px solid var(--border2);border-radius:10px;cursor:pointer}
-.av-modo button[aria-checked="true"],.av-dois button[aria-checked="true"]{border-color:var(--accent);background:#3fd69a1c;color:var(--accent)}
+.av-modo button[aria-checked="true"],.av-dois button[aria-checked="true"]{border-color:var(--accent);background:#f6c3bd1c;color:var(--accent)}
 .av-montagem{display:flex;flex-direction:column;gap:10px}
 .av-montagem.sob-tabuleiro{margin:8px 0 4px;font-family:'Outfit',system-ui,sans-serif}
 .av-montagem.sob-tabuleiro .av-pecas{margin:0}
 .av-montagem small{font-size:13px;line-height:1.45;color:var(--text2)}
 .av-pecas{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.av-pecas.sob-tabuleiro{grid-template-columns:repeat(13,minmax(0,1fr));gap:4px;margin:8px 0 4px;padding:6px;border:1px solid #1f6b4f;border-radius:12px;background:var(--bg2)}
+.av-pecas.sob-tabuleiro{grid-template-columns:repeat(13,minmax(0,1fr));gap:4px;margin:8px 0 4px;padding:6px;border:1px solid #7c4c54;border-radius:12px;background:var(--bg2)}
 .av-pecas button{aspect-ratio:1;display:grid;place-items:center;padding:3px;background:var(--bg3);border:1px solid var(--border2);border-radius:9px;cursor:grab;color:var(--text2);touch-action:none}
 .av-pecas button img{width:100%;height:100%;display:block;pointer-events:none}
 .av-pecas button svg{width:58%;height:58%}
 .av-pecas:not(.sob-tabuleiro) button[data-peca="k"]{grid-column:1}
-.av-pecas button[aria-checked="true"]{border-color:var(--accent);background:#3fd69a24;box-shadow:inset 0 0 0 1px var(--accent)}
+.av-pecas button[aria-checked="true"]{border-color:var(--accent);background:#f6c3bd24;box-shadow:inset 0 0 0 1px var(--accent)}
 .av-tres{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .av-tres button{min-height:40px;font-size:13.5px;border-radius:10px;cursor:pointer;font-family:inherit;padding:6px 4px}
 .av-usar{min-height:44px;border-radius:11px;font:600 15px 'Outfit',sans-serif;cursor:pointer}
 .av-chk{display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.4;color:var(--text);cursor:pointer;padding-top:14px;border-top:1px solid var(--linha,var(--border))}
 .av-chk .switch{flex:none}
-.pane-aula button:focus-visible,.pane-aula select:focus-visible{outline:2px solid #8ff0c4;outline-offset:2px}
+.pane-aula button:focus-visible,.pane-aula select:focus-visible{outline:2px solid #fecac4;outline-offset:2px}
 .av-fantasma{position:fixed;left:0;top:0;z-index:2000;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
 body.av-montando #board-canvas{touch-action:none;cursor:pointer}
 body.av-montando .board-panel{user-select:none;-webkit-user-select:none}

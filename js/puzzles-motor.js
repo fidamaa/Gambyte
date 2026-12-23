@@ -137,11 +137,11 @@
   }, true);
 
   /* ── Cores: as mesmas do "Cor do tabuleiro" (js/modules/tabuleiro-cores.js) ── */
-  const CORES_TAB = { esmeralda: ['#e4e9e3', '#6f8c80'], classico: ['#f0d9b5', '#b58863'], azul: ['#dee3e6', '#7d96a8'], oliva: ['#ecebd4', '#86a06a'], lavanda: ['#ece6f3', '#9282b0'], grafite: ['#c9ced3', '#5f6b75'] };
+  const CORES_TAB = { vinho: ['#f1e6df', '#9a6d6c'], esmeralda: ['#e4e9e3', '#6f8c80'], classico: ['#f0d9b5', '#b58863'], azul: ['#dee3e6', '#7d96a8'], oliva: ['#ecebd4', '#86a06a'], lavanda: ['#ece6f3', '#9282b0'], grafite: ['#c9ced3', '#5f6b75'] };
   function aplicarCores() {
-    let id = 'esmeralda';
+    let id = 'vinho';
     try { id = localStorage.getItem('gambyte_tabuleiro_v1') || id; } catch (e) { /* sem armazenamento */ }
-    const c = CORES_TAB[id] || CORES_TAB.esmeralda, raiz = document.documentElement.style;
+    const c = CORES_TAB[id] || CORES_TAB.vinho, raiz = document.documentElement.style;
     raiz.setProperty('--tab-cl', c[0]);
     raiz.setProperty('--tab-cd', c[1]);
   }

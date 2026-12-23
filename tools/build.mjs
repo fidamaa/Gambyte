@@ -509,13 +509,13 @@ function treinarHTML(slug) {
 }
 
 /* ── Molde das páginas ─────────────────────────────────────────── */
-const NAV = atual => `<nav class="info-nav" aria-label="Navegação do Gambyte"><a class="info-brand" href="/" aria-label="Gambyte: página inicial"><img src="/logo.png?v=6" alt="" width="32" height="32"><span>Gambyte</span></a><div class="info-links">`
+const NAV = atual => `<nav class="info-nav" aria-label="Navegação do Gambyte"><a class="info-brand" href="/" aria-label="Gambyte: página inicial"><img src="/logo.png?v=7" alt="" width="32" height="32"><span>Gambyte</span></a><div class="info-links">`
   + [['/', 'Analisar partida'], ['/aprender/', 'Biblioteca'], ['/como-usar', 'Guia de análise'], ['/sobre', 'Sobre'], ['/contato', 'Contato']]
     .map(([h, t]) => `<a href="${h}"${h === atual ? ' aria-current="page"' : ''}>${t}</a>`).join('')
   + `<a class="nav-loja" href="/gambyte-premium">Gambyte Pro</a>`
   + `</div><div class="info-nav-side"></div></nav><script src="/menu.js"></script><i id="menu-pronto" hidden></i>`;
 const FOOTER = `<footer class="info-footer"><div><strong>Gambyte</strong><p>Projeto independente de Rampini. Aprender com a prática.</p></div><nav aria-label="Informações institucionais"><a href="/sobre">Sobre</a><a href="/novidades">Novidades</a><a href="/aprender/">Biblioteca</a><a href="/como-usar">Guia de análise</a><a href="/gambyte-premium">Gambyte Pro</a><a href="/contato">Contato</a><a href="/privacidade">Privacidade</a><a href="/termos">Termos de Uso</a><a href="/licencas">Créditos e licença</a></nav><small>© 2026 Rampini</small></footer>`;
-const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=11'], cedo = '', css = '', robots = 'index,follow' }) => `<!doctype html>
+const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=12'], cedo = '', css = '', robots = 'index,follow' }) => `<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
@@ -525,18 +525,18 @@ const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=11'], ce
 <meta name="author" content="Rampini">
 <meta name="robots" content="${robots}">
 <link rel="canonical" href="${url}">
-<meta property="og:type" content="${tipo}"><meta property="og:image" content="https://gambyte.com.br/og-image.png?v=6"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Gambyte: análise de partidas de xadrez grátis, em português"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://gambyte.com.br/og-image.png?v=6">
+<meta property="og:type" content="${tipo}"><meta property="og:image" content="https://gambyte.com.br/og-image.png?v=7"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Gambyte: análise de partidas de xadrez grátis, em português"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://gambyte.com.br/og-image.png?v=7">
 <meta property="og:title" content="${esc(titulo)} | Gambyte">
 <meta property="og:description" content="${esc(descricao)}">
 <meta property="og:url" content="${url}">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="Gambyte">
 <meta name="google-adsense-account" content="ca-pub-7858747311725137"><script src="/js/anuncios.js"></script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7858747311725137" crossorigin="anonymous"></script>
-<link rel="icon" href="/favicon.ico?v=7" sizes="16x16 32x32 48x48"><link rel="icon" href="/favicon-32.png?v=7" type="image/png" sizes="32x32"><link rel="icon" href="/favicon-16.png?v=7" type="image/png" sizes="16x16"><link rel="icon" href="/icone-v3-192.png" type="image/png" sizes="192x192">
+<link rel="icon" href="/favicon.ico?v=8" sizes="16x16 32x32 48x48"><link rel="icon" href="/favicon-32.png?v=8" type="image/png" sizes="32x32"><link rel="icon" href="/favicon-16.png?v=8" type="image/png" sizes="16x16"><link rel="icon" href="/icone-v3-192.png" type="image/png" sizes="192x192">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/site-info.css?v=49"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#07090b"><link rel="apple-touch-icon" href="/apple-touch-icon-v3.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
-<link rel="stylesheet" href="/aprender.css?v=44">${css ? `<link rel="stylesheet" href="${css}">` : ''}${js.some(j => j.startsWith('/js/tela-app.js')) ? '<link rel="stylesheet" href="/css/tela-app.css?v=8">' : ''}${cedo ? `<script src="${cedo}"></script>` : ''}
+<link rel="stylesheet" href="/site-info.css?v=50"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0a0507"><link rel="apple-touch-icon" href="/apple-touch-icon-v3.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
+<link rel="stylesheet" href="/aprender.css?v=45">${css ? `<link rel="stylesheet" href="${css}">` : ''}${js.some(j => j.startsWith('/js/tela-app.js')) ? '<link rel="stylesheet" href="/css/tela-app.css?v=9">' : ''}${cedo ? `<script src="${cedo}"></script>` : ''}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 
 ${js.map(j => `<script src="${j}" defer></script>`).join('')}
@@ -614,7 +614,7 @@ for (const art of artigos) {
     + (pzs.length ? `<a class="ap-chip ap-chip-link" href="#pratique">${ic('alvo')}${pzs.length} ${pzs.length > 1 ? 'exercícios' : 'exercício'}</a>` : '')
     + (art.diagramas ? `<span class="ap-chip">${ic('tabuleiro')}${art.diagramas} ${art.diagramas > 1 ? 'diagramas' : 'diagrama'}</span>` : '')
     + `</div>`;
-  const html = `${head({ titulo: meta.titulo, descricao: meta.descricao, url, tipo: 'article', ld, js: pzs.length ? ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=19', '/aprender.js?v=11'] : undefined })}
+  const html = `${head({ titulo: meta.titulo, descricao: meta.descricao, url, tipo: 'article', ld, js: pzs.length ? ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=22', '/aprender.js?v=12'] : undefined })}
 <body class="info-page ap-page ap-art" data-site="gambyte" data-slug="${meta.slug}">
 ${NAV('/aprender/')}
 <main class="info-content ap-content">
@@ -648,7 +648,7 @@ ${dadosJS({ guias: guiasJSON, pz: Object.fromEntries(pzs.map(p => [p.id, p.dados
    Aula ao vivo: o tabuleiro joga sozinho as etapas de tools/aula-basica.mjs
    (js/pages/aula-basica.js mostra). O resumo por escrito, em cartões com
    diagrama, vem de tools/basico.html. */
-const B5 = 'xadrez-em-5-minutos', B5_CSS = '/basico.css?v=10';
+const B5 = 'xadrez-em-5-minutos', B5_CSS = '/basico.css?v=11';
 const B5_DATA = [ultimaData('tools/basico.html'), ultimaData('tools/aula-basica.mjs')].sort().pop();
 
 /* Uma etapa da aula → os quadros que a página mostra, um por lance:
@@ -692,7 +692,7 @@ const rapidas = RAPIDAS.map(a => {
 /* A tela da aula: tabuleiro, fala, passos, botões e a lista. */
 function paginaAula({ cabeca, aulas, h1, sub, voltar, rotulo, fim, depois, lista, extra }) {
   const a0 = aulas[0];
-  return `${head({ ...cabeca, css: B5_CSS, cedo: '/js/pz-cedo.js', js: ['/js/puzzles-motor.js?v=21', '/js/tela-app.js?v=6', '/js/pages/aula-basica.js?v=6'] })}
+  return `${head({ ...cabeca, css: B5_CSS, cedo: '/js/pz-cedo.js', js: ['/js/puzzles-motor.js?v=22', '/js/tela-app.js?v=6', '/js/pages/aula-basica.js?v=6'] })}
 <body class="info-page ap-page b5-page" data-site="gambyte">
 ${NAV('/aprender/')}
 <main class="info-content ap-content pzp av" data-voltar="${voltar}">
@@ -857,7 +857,7 @@ ${dadosJS({ guias: guiasJSON })}
       { '@type': 'ListItem', position: 2, name: 'Puzzles', item: url }] }];
   const faixas = Object.keys(faixasPz).map(Number).sort((a, b) => a - b);
   const temas = Object.keys(TEMAS_TREINO).filter(t => Object.values(faixasPz).some(l => l.some(p => p[4].split(' ').includes(t))));
-  fs.writeFileSync(path.join(ROOT, 'puzzles.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/css/puzzles.css?v=4', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=19', '/js/modules/puzzles-radar.js?v=1', '/js/tela-app.js?v=6', '/js/pages/puzzles.js?v=29', '/js/modules/puzzles-nuvem.js?v=5', '/js/modules/player-dna.js?v=12', '/js/modules/dna-treino.js?v=4', '/js/data/pz-dia.js?v=1', '/js/pages/puzzles-posicoes.js?v=8'], cedo: '/js/pz-cedo.js' })}
+  fs.writeFileSync(path.join(ROOT, 'puzzles.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/css/puzzles.css?v=5', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=22', '/js/modules/puzzles-radar.js?v=1', '/js/tela-app.js?v=6', '/js/pages/puzzles.js?v=30', '/js/modules/puzzles-nuvem.js?v=5', '/js/modules/player-dna.js?v=12', '/js/modules/dna-treino.js?v=4', '/js/data/pz-dia.js?v=1', '/js/pages/puzzles-posicoes.js?v=9'], cedo: '/js/pz-cedo.js' })}
 <body class="info-page ap-page pzp-page" data-site="gambyte">
 ${NAV('')}
 <main class="info-content ap-content pzp">
@@ -959,7 +959,7 @@ ${FOOTER}
     `<a href="${href}"${href === atual ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICONES[ic]}</svg><span><strong>${nome}</strong><small>${sub}</small></span></a>`).join('')}</nav>`;
   const semAcento = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const itemLinha = (l, i) => `<li><button type="button" data-i="${i}"${i ? '' : ' aria-current="true"'}><span>${esc(l.nome)}</span><small class="ab-st nova">Nova</small></button></li>`;
-  fs.writeFileSync(path.join(ROOT, 'aberturas.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/aberturas.css?v=4', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=20', '/js/tela-app.js?v=6', '/js/pages/aberturas.js?v=4', '/js/modules/aberturas-nuvem.js?v=1'], cedo: '/js/pz-cedo.js' })}
+  fs.writeFileSync(path.join(ROOT, 'aberturas.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/aberturas.css?v=5', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=22', '/js/tela-app.js?v=6', '/js/pages/aberturas.js?v=4', '/js/modules/aberturas-nuvem.js?v=1'], cedo: '/js/pz-cedo.js' })}
 <body class="info-page ap-page pzp-page abp-page" data-site="gambyte">
 ${NAV('')}
 <main class="info-content ap-content pzp abp">

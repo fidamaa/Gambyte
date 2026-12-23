@@ -196,7 +196,7 @@ function fotoPequena(arquivo) {
       const L = 128, c = document.createElement('canvas'); c.width = c.height = L;
       const lado = Math.min(img.naturalWidth, img.naturalHeight);
       const g = c.getContext('2d');
-      g.fillStyle = '#0c1013'; g.fillRect(0, 0, L, L);
+      g.fillStyle = '#150d10'; g.fillRect(0, 0, L, L);
       g.drawImage(img, (img.naturalWidth - lado) / 2, (img.naturalHeight - lado) / 2, lado, lado, 0, 0, L, L);
       let q = .82, dados = c.toDataURL('image/jpeg', q);
       while (dados.length > 11000 && q > .35) { q -= .1; dados = c.toDataURL('image/jpeg', q); }
