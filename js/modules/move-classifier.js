@@ -100,7 +100,12 @@ const MoveClassifier = (() => {
   function isGenuineSacrifice(evalAfter, sacrificeValue, pieceIsHanging, sacrificeIsRecapturable) {
     // Se o próprio jogador recaptura na mesma casa na hora, é só uma troca
     // (o material volta), não importa quão grande pareça o saldo momentâneo.
-    if (sacrificeIsRecapturable) return false;
+    // Com mate forçado depois do lance, só é troca se a recaptura devolver o
+    // material: entregar a dama por um cavalo continua sendo sacrifício
+    // (Imortal, 22.Qf6+). sacrificeIsRecapturable = valor recapturado, ou 0.
+    const devolve = sacrificeIsRecapturable &&
+      !(evalAfter >= 29000 && sacrificeValue - sacrificeIsRecapturable >= BLUNDER_SWING_THRESHOLD);
+    if (devolve) return false;
     if ((sacrificeValue ?? 0) >= BLUNDER_SWING_THRESHOLD && evalAfter >= -50) return true;
     // "Sacrifício de mentirinha": a peça jogada fica geometricamente
     // pendurada (atacável), mas o motor ainda considera o lance ótimo —
@@ -132,8 +137,10 @@ const MoveClassifier = (() => {
     // convenção). Um sacrifício que é justamente o que FORÇA o mate (ex.:
     // abrir o rei com um xeque de torre pra depois dar mate com a dama) é
     // o caso clássico de Brilhante, mesmo com mate já garantido antes dele.
-    const evalBeforeIsMateScore = Math.abs(evalBefore) >= 29000;
-    if (!evalBeforeIsMateScore && Math.abs(evalBefore) >= 600) return false;
+    // Vale também para o sacrifício que passa a forçar o mate (o evalBefore vem
+    // da passada rasa e às vezes ainda não o enxergava), mesmo havendo mate mais curto.
+    const temMate = Math.abs(evalBefore) >= 29000 || evalAfter >= 29000;
+    if (!temMate && Math.abs(evalBefore) >= 600) return false;
     return true;
   }
 

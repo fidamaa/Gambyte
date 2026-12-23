@@ -235,15 +235,17 @@ const AnalysisEngine = (() => {
   // recapturada imediatamente pelo próprio jogador, na mesma casa? Se sim,
   // isso é só uma TROCA (o material volta na hora) — não um sacrifício de
   // verdade, mesmo que o saldo momentâneo (sacrificeValue) pareça alto.
+  // Devolve 0 ou o valor da peça que seria recapturada (ver isGenuineSacrifice).
   // Fixa o falso-positivo de Brilhante em sequências óbvias tipo "abro
   // espaço pro adversário capturar minha dama, mas minha torre recaptura".
   function isRecapturable(fenAfterOurMove, opponentBestMoveUCI, moverIsWhite) {
-    if (!opponentBestMoveUCI || !/^[a-h][1-8][a-h][1-8]/.test(opponentBestMoveUCI)) return false;
+    if (!opponentBestMoveUCI || !/^[a-h][1-8][a-h][1-8]/.test(opponentBestMoveUCI)) return 0;
     const state = PGNParser.fenToBoard(fenAfterOurMove);
     const afterOppState = PGNParser.applyMoveUCI(state, opponentBestMoveUCI);
-    if (!afterOppState) return false;
+    if (!afterOppState) return 0;
     const toSquare = opponentBestMoveUCI.slice(2, 4);
-    return PGNParser.isSquareAttacked(afterOppState.board, toSquare, moverIsWhite);
+    return PGNParser.isSquareAttacked(afterOppState.board, toSquare, moverIsWhite)
+      ? pieceValueAtSquare(fenAfterOurMove, opponentBestMoveUCI.slice(0, 2)) : 0;
   }
 
   function setCallbacks(callbacks) {
