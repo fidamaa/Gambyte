@@ -394,7 +394,7 @@ body[data-site="gambyte"]::after{content:"";position:fixed;inset:0;z-index:-2;po
    Os selos "PRO"/"Pro" viram só a logo (o texto fica para leitores
    de tela).
    ══════════════════════════════════════════════════════════════ */
-:root{--pro-1:#fecac4;--pro-2:#f6c3bd;--pro-3:#d98a8d;--pro-fundo:linear-gradient(135deg,#f1beb8,#d98a8d)}
+:root{--pro-1:#fecac4;--pro-2:#f6c3bd;--pro-3:#d98a8d;--pro-fundo:var(--marca,#a52a4c)}
 body .tab-pro.tab-pro,body .menu-pro.menu-pro{display:inline-block;width:16px;height:16px;padding:0;margin-left:4px;border:0;border-radius:0;vertical-align:-3px;font-size:0;line-height:0;color:transparent;background:url(/logo-pro.svg?v=7) center/contain no-repeat}
 body .hero-pro .hero-pro-logo{display:block;width:20px;height:20px;flex:none}
 body .tr-topo h2 .tab-pro.tab-pro{width:20px;height:20px;vertical-align:-2px}
