@@ -396,7 +396,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
     modalApp.className = 'app-modal-fundo';
     modalApp.innerHTML = `<div class="app-modal" role="dialog" aria-modal="true" aria-labelledby="app-modal-t">
       <button type="button" class="app-modal-x" aria-label="Fechar">${svg('fechar')}</button>
-      <img src="/icone-v3-192.png" alt="" width="64" height="64" class="app-modal-icone">
+      <img src="/icone-v4-192.png" alt="" width="64" height="64" class="app-modal-icone">
       <h2 id="app-modal-t">Baixar o app do Gambyte</h2>
       <p class="app-modal-sub">Grátis, sem loja e sem ocupar espaço: o Gambyte ganha um ícone na tela e abre em tela cheia, como qualquer app.</p>
       <ol class="app-passos">${passos().map(p => `<li>${p}</li>`).join('')}</ol>
@@ -449,7 +449,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
     faixa.className = 'app-faixa';
     faixa.setAttribute('role', 'complementary');
     faixa.setAttribute('aria-label', 'Baixar o app do Gambyte');
-    faixa.innerHTML = `<img src="/icone-v3-192.png" alt="" width="44" height="44"><div class="app-faixa-texto"><strong>${titulo}</strong><span>${texto}</span></div><button type="button" class="app-faixa-btn" data-instalar>Instalar</button><button type="button" class="app-faixa-x" aria-label="Agora não">${svg('fechar')}</button>`;
+    faixa.innerHTML = `<img src="/icone-v4-192.png" alt="" width="44" height="44"><div class="app-faixa-texto"><strong>${titulo}</strong><span>${texto}</span></div><button type="button" class="app-faixa-btn" data-instalar>Instalar</button><button type="button" class="app-faixa-x" aria-label="Agora não">${svg('fechar')}</button>`;
     faixa.querySelector('.app-faixa-x').addEventListener('click', () => fecharFaixa(chave));
     faixa.querySelector('.app-faixa-btn').addEventListener('click', () => { lembrar(chave, Date.now()); setTimeout(() => fecharFaixa(), 0); });
     document.body.appendChild(faixa);
