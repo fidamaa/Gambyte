@@ -93,7 +93,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
     sobre: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
     dna: '<path d="M12 2.5 21 9l-3.4 10.5H6.4L3 9z"/><path d="M12 8.2 15.6 10.8 14.2 15H9.8L8.4 10.8z"/>',
     contato: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
-    pro: '<path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7z"/><path d="M3.5 7 12 11.7 20.5 7"/><path d="M12 11.7v9.8"/>',
+    pro: '<image href="/logo-pro.svg?v=7" width="24" height="24"/>',   // a mira do Pro, a mesma da gaveta do celular
     fechar: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
     seta: '<path d="m6 9 6 6 6-6"/>',
     conta: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
