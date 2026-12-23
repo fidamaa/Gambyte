@@ -81,7 +81,7 @@ export const ABERTURAS = [
     },
   },
   {
-    id: 'escocesa', nome: 'Abertura Escocesa', lado: 'w',
+    id: 'escocesa', nome: 'Abertura Escocesa', lado: 'w', guia: 'abertura-escocesa',
     resumo: 'd4 logo no terceiro lance abre o centro. Clássica, Mieses e Gambito Escocês.',
     linhas: [
       { id: 'classica', nome: 'Clássica (...Bc5)', lances: 'e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Be3 Qf6 c3 Nge7 Bb5' },
@@ -249,7 +249,7 @@ export const ABERTURAS = [
     },
   },
   {
-    id: 'contra-a-siciliana', nome: 'Contra a Siciliana', lado: 'w',
+    id: 'contra-a-siciliana', nome: 'Contra a Siciliana', lado: 'w', guia: 'contra-a-siciliana',
     resumo: 'Sem entrar na teoria da Siciliana aberta: Smith-Morra, Alapin, Fechada, Grand Prix e Rossolimo.',
     linhas: [
       { id: 'morra-d6', nome: 'Gambito Smith-Morra contra ...d6', lances: 'e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 d6 Bc4 a6 O-O' },
@@ -592,7 +592,7 @@ export const ABERTURAS = [
     },
   },
   {
-    id: 'escandinava', nome: 'Defesa Escandinava', lado: 'b',
+    id: 'escandinava', nome: 'Defesa Escandinava', lado: 'b', guia: 'defesa-escandinava',
     resumo: '...d5 ataca e4 no primeiro lance. Com ...Qa5, com ...Qd6 e com ...Nf6.',
     linhas: [
       { id: 'qa5', nome: 'Com ...Qa5', lances: 'e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 Bf5' },
@@ -697,7 +697,7 @@ export const ABERTURAS = [
     },
   },
   {
-    id: 'philidor', nome: 'Defesa Philidor', lado: 'b',
+    id: 'philidor', nome: 'Defesa Philidor', lado: 'b', guia: 'defesa-philidor',
     resumo: '...d6 defende e5 com o peão. Variante Hanham e a troca em d4.',
     linhas: [
       { id: 'hanham', nome: 'Variante Hanham', lances: 'e4 e5 Nf3 d6 d4 Nf6 Nc3 Nbd7 Bc4 Be7 O-O O-O' },
@@ -778,7 +778,7 @@ export const ABERTURAS = [
     },
   },
   {
-    id: 'india-do-rei', nome: 'Defesa Índia do Rei', lado: 'b',
+    id: 'india-do-rei', nome: 'Defesa Índia do Rei', lado: 'b', guia: 'defesa-india-do-rei',
     resumo: 'As pretas deixam as brancas montar o centro e reagem com ...e5 ou ...c5. Clássica, Sämisch, Quatro Peões e Fianqueto.',
     linhas: [
       { id: 'classica', nome: 'Clássica (Mar del Plata)', lances: 'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7' },
