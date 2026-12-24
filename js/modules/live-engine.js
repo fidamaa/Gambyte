@@ -26,10 +26,14 @@ const LiveEngine = (() => {
   // antes disso se na profundidade SETA_JA o mesmo lance já vem há FIRME
   // profundidades. A barra, a linha e a nota não esperam. Resultado já guardado
   // sai na hora.
-  // Depois de aparecer, só troca se o lance novo se mantiver como melhor por
-  // FIRME profundidades, se a avaliação saltar (SALTO de chance de vitória) ou
-  // na profundidade final. Aparelho lento: aos SETA_MAX_MS aceita 12.
-  const SETA_MS = 800, SETA_PROF = 14, SETA_MAX_MS = 1200, FIRME = 3, SALTO = 0.10, SETA_JA = 16;
+  // Aparelho lento: aos SETA_MAX_MS aceita 12.
+  const SETA_MS = 800, SETA_PROF = 14, SETA_MAX_MS = 1200, FIRME = 3, SETA_JA = 16;
+  // Depois de aparecer, só troca se o lance mostrado ficou pior que o novo por
+  // PIOR de chance de vitória, o limite de "Excelente" (ou se há mate e ele não dá). A nota dele vem da
+  // posição depois dele ou das alternativas; enquanto ela não chega, troca só
+  // se a avaliação saltar (SALTO) ou o novo se mantiver por INSISTE
+  // profundidades. Dois lances que valem o mesmo não trocam a seta.
+  const PIOR = 0.02, SALTO = 0.10, INSISTE = 6, NOTA_PROF = 14;
   const mostradas = new Map();   // fen → { uci, cp, depth } da seta que a pessoa viu
   const DESVANTAGEM_CLARA = 150; // centipeões: abaixo de −1,50 repetir para empatar é aceitável
 
@@ -50,6 +54,8 @@ const LiveEngine = (() => {
   let setaDe = null;     // resultado mais novo que já pode virar seta
   let setaDesde = 0;     // quando a posição apareceu
   let seta = null;       // a seta que está na tela
+  let conferir = null;   // pede a nota do lance mostrado (posição depois dele)
+  let finas = null;      // setas alternativas na tela: { lances, fora, prof }
   let fenSeta = '';
   let modo = { arrow: true, evalBar: true };
 
@@ -118,27 +124,65 @@ const LiveEngine = (() => {
       uci = seta.uci;
     }
     EngineSuggestion.updateArrow(uci);
-    if (EngineSuggestion.updateAlts) EngineSuggestion.updateAlts(alts);
+    if (EngineSuggestion.updateAlts) EngineSuggestion.updateAlts(alts && firmarAlts(uci, alts, r));
   }
 
-  function semSeta() { clearTimeout(setaTimer); setaTimer = null; setaDe = null; seta = null; }
+  // Alternativas: cada seta fina fica no lugar e só sai se o lance dela ficar
+  // FIRME profundidades seguidas fora das linhas (ou virar a seta principal).
+  function firmarAlts(uci, alts, r) {
+    const novos = alts.map(a => a.uci).filter(u => u && u !== uci), qtd = r.pedido ? r.pedido - 1 : novos.length;
+    if (!finas) finas = { lances: [], fora: {}, prof: 0 };
+    if (r.altsProf !== finas.prof) {
+      finas.prof = r.altsProf;
+      for (const u of finas.lances) finas.fora[u] = novos.includes(u) ? 0 : (finas.fora[u] || 0) + 1;
+    }
+    const entra = () => novos.find(u => !finas.lances.includes(u));
+    finas.lances = finas.lances.map(u => u === uci || finas.fora[u] >= FIRME ? null : u);
+    finas.lances.forEach((u, i) => { if (!u) { finas.lances[i] = entra() || null; if (finas.lances[i]) finas.fora[finas.lances[i]] = 0; } });
+    finas.lances = finas.lances.filter(Boolean);
+    while (finas.lances.length < qtd && entra()) finas.lances.push(entra());
+    return [{ uci }, ...finas.lances.map(u => ({ uci: u }))];
+  }
+
+  function semSeta() { clearTimeout(setaTimer); setaTimer = null; setaDe = null; seta = null; conferir = null; finas = null; }
+
+  const chance = cp => 1 / (1 + Math.exp(-0.00368208 * cp));
+  const depois = (fen, uci) => { try { return PGNParser.boardToFen(PGNParser.applyMoveUCI(PGNParser.fenToBoard(fen), uci)); } catch (e) { return null; } };
+
+  // Quanto o lance perde para o melhor resultado `r` da posição (null = ainda sem nota).
+  function notaDe(fen, uci, r) {
+    const f = cache.get(depois(fen, uci)), a = r.alts && r.altsProf >= NOTA_PROF && r.alts.find(x => x.uci === uci && x.ev != null);
+    let cp = null, melhor = r.cp, prof = r.altsProf;
+    if (f && f.depth >= NOTA_PROF && !(a && r.altsProf > f.depth)) { cp = -f.cp; prof = f.depth + 1; }
+    else if (a) { cp = a.ev; melhor = Math.max(...r.alts.map(x => x.ev == null ? -Infinity : x.ev)); }
+    if (cp == null) return null;
+    return { perda: melhor >= 29000 && cp < 29000 ? 1 : chance(melhor) - chance(cp), prof: Math.min(prof, r.depth) };
+  }
 
   // Põe a seta no resultado mais novo, ou mantém o lance já mostrado.
   function mirar() {
     const r = setaDe;
     if (!r) return;
-    const lance = r.pv[0], chance = cp => 1 / (1 + Math.exp(-0.00368208 * cp));
+    const lance = r.pv[0];
     let troca = !seta || seta.uci === lance;
     if (!troca) {
-      seta.vistos[r.depth] = lance;
-      let firme = r.depth >= alvo();
-      if (!firme) { firme = true; for (let d = 1; d < FIRME; d++) if (seta.vistos[r.depth - d] !== lance) firme = false; }
-      troca = firme || Math.abs(chance(r.cp) - chance(seta.cp)) >= SALTO;
+      if (conferir) conferir(seta.uci);
+      const nota = notaDe(fenSeta, seta.uci, r);
+      if (nota) troca = nota.perda >= PIOR;
+      else {
+        seta.vistos[r.depth] = lance;
+        troca = r.cp >= 29000 || Math.abs(chance(r.cp) - chance(seta.cp)) >= SALTO;
+        if (!troca) { troca = true; for (let d = 0; d < INSISTE; d++) if (seta.vistos[r.depth - d] !== lance) troca = false; }
+      }
     }
     if (troca) {
-      seta = { uci: lance, cp: r.cp, depth: r.depth, vistos: {} };
+      seta = { uci: lance, cp: r.cp, depth: r.depth, pv: r.pv, vistos: {} };
       if (mostradas.size > CACHE_MAX) mostradas.delete(mostradas.keys().next().value);
       mostradas.set(fenSeta, seta);
+    } else {
+      // Seta mantida: a linha escrita também continua a do lance dela.
+      const el = $('live-line');
+      if (el) el.textContent = linhaSAN(fenSeta, seta.pv) || '—';
     }
     setas(r);
   }
@@ -147,7 +191,7 @@ const LiveEngine = (() => {
     if (r.depth < 12) return;
     setaDe = r;
     const jaFirme = r.depth >= SETA_JA && r.seq >= FIRME;
-    const falta = jaFirme ? 0 : (r.depth >= SETA_PROF ? SETA_MS : SETA_MAX_MS) - (performance.now() - setaDesde);
+    const falta = seta || jaFirme ? 0 : (r.depth >= SETA_PROF ? SETA_MS : SETA_MAX_MS) - (performance.now() - setaDesde);
     clearTimeout(setaTimer);
     if (falta <= 0) mirar();
     else setaTimer = setTimeout(mirar, falta);
@@ -189,18 +233,20 @@ const LiveEngine = (() => {
   };
 
   // Calcula, nos motores livres, as posições de depois destes lances: se um
-  // deles for jogado, a seta sai na hora.
-  const adiantadas = new Set();
-  function adiantar(fen, hist, lances, tok) {
+  // deles for jogado, a seta sai na hora. Serve também de nota do lance mostrado.
+  const adiantadas = new Map();   // posição → profundidade pedida
+  function adiantar(fen, hist, lances, tok, prof = DEPTH_FREE) {
     for (const uci of lances) {
-      let filha = null;
-      try { filha = PGNParser.boardToFen(PGNParser.applyMoveUCI(PGNParser.fenToBoard(fen), uci)); } catch (e) { continue; }
+      const filha = depois(fen, uci);
+      if (!filha) continue;
       const ja = cache.get(filha);
-      if (adiantadas.has(filha) || (ja && ja.depth >= DEPTH_FREE)) continue;
-      adiantadas.add(filha);
+      if (adiantadas.get(filha) >= prof || (ja && ja.depth >= prof)) continue;
+      adiantadas.set(filha, prof);
       let ant = null;
-      StockfishManager.analyzePosition(hist ? hist.inicio : filha, DEPTH_FREE, 1, hist ? [...hist.lances, uci] : [], u => {
-        if (tok === token && u && u.pv && u.pv.length) guardar(filha, ant = comSeq({ cp: u.eval, pv: u.pv, depth: u.depth }, ant));
+      StockfishManager.analyzePosition(hist ? hist.inicio : filha, prof, 1, hist ? [...hist.lances, uci] : [], u => {
+        if (tok !== token || !u || !u.pv || !u.pv.length) return;
+        guardar(filha, ant = comSeq({ cp: u.eval, pv: u.pv, depth: u.depth }, ant));
+        if (seta && seta.uci === uci && setaDe && setaDe.pv[0] !== uci) mirar();
       }, { fundo: true, grupo: GRUPO, chave: filha });
     }
   }
@@ -245,10 +291,15 @@ const LiveEngine = (() => {
     let vista = r && !previa ? r.depth : 0;
     setaDesde = vista >= alvo() || (vista >= SETA_PROF && r.seq >= FIRME) ? -Infinity : performance.now();
     fenSeta = fen;
+    // De volta a uma posição já vista: parte da seta que a pessoa viu nela.
+    if (modo.arrow && !evitar && r && !previa && mostradas.has(fen)) seta = { ...mostradas.get(fen), vistos: {} };
+    // Outro lance passou à frente do mostrado: calcula a posição depois dele. Com
+    // um motor só, isso espera a busca ao vivo acabar e vai menos fundo.
+    if (modo.arrow && !evitar) conferir = uci => adiantar(fen, hist, [uci], tok, temReforco() ? alvo() - 1 : NOTA_PROF + 2);
     mostrar(fen, r, previa);
-    let altLinhas = null;   // alternativas vindas do outro motor
+    let altLinhas = null, altProf = 0;   // alternativas vindas do outro motor
     const ver = res => {
-      if (altLinhas) { res.alts = altLinhas; res.pedido = altLinhas.length; }
+      if (altLinhas) { res.alts = altLinhas; res.altsProf = altProf; res.pedido = linhas; }
       if (res.depth < Math.max(8, vista)) return;
       vista = res.depth;
       mostrar(fen, res, false);
@@ -269,15 +320,18 @@ const LiveEngine = (() => {
       if (modo.arrow && !evitar) prever();
       return;
     }
+    // As linhas chegam uma a uma: só vale o conjunto de uma profundidade inteira.
+    const inteiras = usar => { let ant = null; return u => { if (ant && u.depth > ant.depth && ant.linhas.length > 1) usar(ant.linhas, ant.depth); ant = u; }; };
     // Alternativas em outro motor: a seta sai de uma busca de 1 linha.
     const buscarAlts = (k, extra) => {
-      const lista = l => { altLinhas = l; const r2 = cache.get(k); if (r2) { r2.alts = l; r2.pedido = linhas; if (tok === token) mostrar(fen, r2, false); } };
+      const lista = (l, prof) => { altLinhas = l; altProf = prof; const r2 = cache.get(k); if (r2) { r2.alts = l; r2.altsProf = prof; r2.pedido = linhas; if (tok === token) mostrar(fen, r2, false); } };
+      const chegou = inteiras(lista);
       StockfishManager.analyzePosition(hist ? hist.inicio : fen, profundidade, linhas, hist ? hist.lances : [], u => {
-        if (tok === token && u && u.linhas && u.linhas.length > 1) lista(u.linhas);
+        if (tok === token && u && u.linhas) chegou(u);
       }, { grupo: GRUPO, linhasVivas: true, ...extra }).then(fim => {
         if (tok !== token || !fim || fim.cancelled || !fim.pvLines) return;
         const l = fim.pvLines.map((pv, i) => ({ uci: pv ? pv.split(' ')[0] : null, ev: fim.evals[i] })).filter(a => a.uci);
-        if (l.length > 1) lista(l);
+        if (l.length > 1) lista(l, fim.reachedDepth);
       });
     };
     const buscar = (k, extra) => {
@@ -285,11 +339,13 @@ const LiveEngine = (() => {
       const separar = alts && temReforco();
       if (separar) buscarAlts(k, extra);
       const juntas = alts && !separar;
+      let prontas = null;
+      const chegou = inteiras((l, prof) => { prontas = { alts: l, altsProf: prof, pedido: linhas }; });
       const pr = StockfishManager.analyzeLive(hist ? hist.inicio : fen, profundidade, u => {
         if (tok !== token || !u || !u.pv || !u.pv.length) return;
         const res = comSeq({ cp: u.eval, pv: u.pv, depth: u.depth }, ultimo);
         // Alternativas já durante a busca (ver StockfishManager.handleMessage).
-        if (juntas && u.linhas && u.linhas.length > 1) { res.alts = u.linhas; res.pedido = u.linhas.length; }
+        if (juntas && u.linhas) { chegou(u); Object.assign(res, prontas); }
         ultimo = res;
         guardar(k, res);
         ver(res);
@@ -299,7 +355,7 @@ const LiveEngine = (() => {
       return pr.then(fim => {
         if (juntas && tok === token && fim && !fim.cancelled && fim.pvLines && ultimo) {
           const lista = fim.pvLines.map((pv, i) => ({ uci: pv ? pv.split(' ')[0] : null, ev: fim.evals ? fim.evals[i] : null })).filter(a => a.uci);
-          if (lista.length > 1) { ultimo.alts = lista; ultimo.pedido = linhas; guardar(k, ultimo); ver(ultimo); }
+          if (lista.length > 1) { ultimo.alts = lista; ultimo.altsProf = fim.reachedDepth; ultimo.pedido = linhas; guardar(k, ultimo); ver(ultimo); }
         }
         return fim;
       });
@@ -388,7 +444,11 @@ const LiveEngine = (() => {
   // O que a análise ao vivo mostrou para esta posição (seta = pv[0]), ou null.
   function melhorDe(fen) {
     const r = cache.get(fen), m = mostradas.get(fen);
-    if (m && (!r || !r.pv || r.pv[0] !== m.uci)) return { pv: [m.uci], cp: m.cp, depth: m.depth };
+    if (m && (!r || !r.pv || r.pv[0] !== m.uci)) {
+      // Seta mantida: conferida mais fundo e valendo o mesmo, conta essa profundidade.
+      const nota = r && r.pv && notaDe(fen, m.uci, r);
+      return { pv: [m.uci], cp: m.cp, depth: nota && nota.perda < PIOR ? Math.max(m.depth, nota.prof) : m.depth };
+    }
     return r && r.pv && r.pv.length ? r : null;
   }
 
