@@ -11,6 +11,16 @@
 </ol>
 <p>Raramente as cinco respostas apontam para lugares diferentes. Quase sempre, duas ou três convergem para a mesma ideia, e essa ideia é o plano.</p>
 
+<figure class="esq">
+<ol class="esq-fluxo" aria-label="As cinco perguntas, na ordem">
+<li><b>Há tática?</b><span>xeques, capturas e ameaças</span></li>
+<li><b>Qual é a pior peça?</b><span>e para onde ela pode ir</span></li>
+<li><b>Há coluna aberta?</b><span>quem chega primeiro</span></li>
+<li><b>Há casa forte?</b><span>que peão nenhum ataca</span></li>
+<li><b>O que os peões pedem?</b><span>em que lado jogar</span></li>
+</ol>
+<figcaption>Passe pelas cinco na ordem. A ideia que aparece em duas ou três respostas é o plano.</figcaption></figure>
+
 <h2 id="pior-peca">Melhore a sua pior peça</h2>
 <p>Um conselho clássico de treinadores para posições calmas: encontre a peça que faz menos e dê a ela um trabalho. Sinais de uma peça ruim:</p>
 <ul>
@@ -21,16 +31,29 @@
 </ul>
 <p>O plano pode levar vários lances, como um cavalo que vai de b1 para d2, f1, e3 e d5. Não tem problema: um lance que melhora uma peça vale mais que um lance que só “espera”.</p>
 
+<div class="tab-par">
+[[tab fen="2b3k1/1p3ppp/p1p1p3/3p4/3P4/2P1P3/PP3PPP/4B1K1 w - - 0 1" vez="nao" marca="b7 c6 d5 e6 f7" leg="Bispo ruim: o de c8 anda nas casas claras, e os peões pretos estão nelas."]]
+[[tab fen="6k1/8/8/4N3/N7/8/8/6K1 w - - 0 1" vez="nao" marca="b6 c5 c3 b2 c6 d7 f7 g6 g4 f3 d3 c4" leg="Na borda, o cavalo de a4 alcança 4 casas. No centro, o de e5 alcança 8."]]
+</div>
+[[tab fen="r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2PP1N2/PP3PPP/RNBQR1K1 w - - 0 8" lances="8. Nbd2 a6 9. Nf1 h6 10. Ne3 Re8 11. Nd5" mostra="antes" setas="b1d2 d2f1 f1e3 e3d5" marca="d5" leg="O caminho b1, d2, f1, e3, d5: toque para ver o cavalo chegar à casa boa em quatro lances."]]
+
 <h2 id="colunas">Colunas abertas são das torres</h2>
 <p>Uma coluna sem peões é uma estrada para as torres. Em <em>Meu Sistema</em> (1925), Aron Nimzowitsch descreve o plano típico: ocupar a coluna aberta, usá-la para chegar à sétima fileira (onde a torre ataca os peões e prende o rei) e, se der, dobrar as torres.</p>
 [[tab fen="r4rk1/pp2qppp/2n1pn2/8/3P4/P1N2N2/1P2QPPP/R4RK1 w - - 0 14" marca="c1 d1 c8 d8" leg="Jogam as brancas. A coluna c está aberta e as colunas d e e estão semiabertas. As torres ainda estão em a1 e f1."]]
 <p>Nesta posição sem tática, o motor prefere justamente lances de torre: Rfd1, que defende o peão de d4 e se prepara para a coluna d, e Rac1, que ocupa a coluna c aberta. Os quatro melhores lances segundo o Stockfish ficam todos dentro desse plano. A posição é equilibrada, e quem ocupar as colunas primeiro sai na frente.</p>
+
+<div class="tab-par">
+[[tab fen="5rk1/pp3ppp/8/8/8/8/PP3PPP/2R3K1 w - - 0 1" lances="1. Rc7 Rb8" mostra="antes" setas="c1c7" leg="Sétima fileira: de c7, a torre mira b7 e f7 e põe as pretas na defesa."]]
+[[tab fen="r4rk1/pp2bppp/4pn2/8/8/1P2PN2/P1RB1PPP/2R3K1 w - - 0 1" setas="c2c7" marca="c1 c2" leg="Torres dobradas: uma apoia a outra na coluna c aberta."]]
+</div>
 
 <h2 id="casas-fortes">Casas fortes e postos avançados</h2>
 <p>Uma casa forte, ou posto avançado, é uma casa no campo do adversário que nenhum peão dele pode atacar. Uma peça colocada ali, principalmente um cavalo, só pode ser expulsa por uma troca.</p>
 [[tab fen="r2q1rk1/1b2bppp/p2p1n2/1p2p3/4P3/1NN5/PPP1BPPP/R2Q1RK1 w - - 0 12" lances="12. Nd5" mostra="antes" marca="d5" leg="Sem o peão de c, as pretas não têm peão que ataque d5. O peão de e5 avançou e não protege mais essa casa."]]
 <p>Na estrutura típica de algumas linhas da Defesa Siciliana, o peão preto de e5 deixou a casa d5 sem proteção de peão. O motor indica [[l fen="r2q1rk1/1b2bppp/p2p1n2/1p2p3/4P3/1NN5/PPP1BPPP/R2Q1RK1 w - - 0 12" 12. Nd5]] como melhor lance: o cavalo ocupa a casa forte e, se as pretas o trocarem, as brancas recapturam com o peão e ganham espaço no centro. O tema aparece no guia da <a href="/aprender/defesa-siciliana">Defesa Siciliana</a>.</p>
 <div class="ap-dica"><strong>Como achar casas fortes</strong><p>Olhe para os peões do adversário e pergunte: “quais casas na frente deles nenhum peão pode mais proteger?”. Toda vez que um peão avança, ele deixa de proteger as casas que ficaram para trás nas colunas vizinhas.</p></div>
+
+[[tab fen="r2q1rk1/1b2bppp/p2p1n2/1p2p3/4P3/1NN5/PPP1BPPP/R2Q1RK1 w - - 0 12" lances="12. Nd5 Nxd5 13. exd5" fixo="1" vez="nao" marca="d5" leg="Depois de 12.Nd5 Nxd5 13.exd5: o peão ocupa d5 e as brancas ganham espaço."]]
 
 <h2 id="estrutura">A estrutura de peões decide o lado</h2>
 <p>Os peões mudam devagar, e por isso dão a direção do plano. Algumas regras gerais, desenvolvidas no guia de <a href="/aprender/estrutura-de-peoes#plano">estrutura de peões</a>:</p>
@@ -40,8 +63,17 @@
 <li>com mais peões de um lado, crie um peão passado ali.</li>
 </ul>
 
+<div class="tab-par">
+[[tab fen="6k1/ppp2ppp/4p3/3pP3/3P4/8/PPP2PPP/6K1 w - - 0 1" vez="nao" setas="d4f6 e6c4" leg="As correntes apontam o lado: a branca (d4, e5) para a ala do rei, a preta (e6, d5) para a ala da dama."]]
+[[tab fen="3r2k1/pp2bppp/5n2/3p4/8/1N2PB2/PP3PPP/3R2K1 w - - 0 1" setas="b3d4 f3d5 d1d5" marca="d5" leg="Peão fraco: o isolado de d5 não tem peão que o defenda. Bloqueie em d4 e ataque."]]
+</div>
+
 <h2 id="identificar">Como saber se você joga sem plano</h2>
 <p>Na análise, os lances sem plano aparecem como pequenas perdas seguidas, sem gafe: imprecisões que somam meio peão aqui, meio peão ali. Uma partida com muitas imprecisões no meio-jogo e nenhuma tática perdida costuma ser uma partida sem plano. O seu <a href="/dna">DNA</a> agrupa esses momentos como “lances sem plano no meio-jogo”.</p>
+
+<figure class="esq">
+<svg class="esq-g esq-larga" viewBox="0 0 300 120" role="img" aria-label="Perda de cada lance numa partida sem plano: muitas barras baixas e nenhuma alta."><path class="eixo" d="M20 8V100H294"/><path class="meio" d="M20 30H294"/><rect class="barra" x="28" y="92" width="13" height="8" rx="3"/><rect class="barra" x="50" y="78" width="13" height="22" rx="3"/><rect class="barra" x="72" y="94" width="13" height="6" rx="3"/><rect class="barra" x="94" y="74" width="13" height="26" rx="3"/><rect class="barra" x="116" y="82" width="13" height="18" rx="3"/><rect class="barra" x="138" y="90" width="13" height="10" rx="3"/><rect class="barra" x="160" y="76" width="13" height="24" rx="3"/><rect class="barra" x="182" y="92" width="13" height="8" rx="3"/><rect class="barra" x="204" y="72" width="13" height="28" rx="3"/><rect class="barra" x="226" y="84" width="13" height="16" rx="3"/><rect class="barra" x="248" y="78" width="13" height="22" rx="3"/><rect class="barra" x="270" y="88" width="13" height="12" rx="3"/><text x="292" y="26" text-anchor="end">perder uma peça</text><text x="292" y="114" text-anchor="end">lances</text></svg>
+<figcaption>Perda de cada lance numa partida sem plano: nenhuma barra chega perto de uma gafe, mas a soma pesa.</figcaption></figure>
 
 <h2 id="erros-comuns">Erros comuns</h2>
 <ul>

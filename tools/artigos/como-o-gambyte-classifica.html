@@ -14,6 +14,10 @@
 <p>“Profundidade” é o número de meios-lances que o motor examina à frente na linha principal. Cada nível adicional custa mais tempo que o anterior. Para economizar, os lances cuja avaliação mudou menos de 0,30 peão entre uma passagem e a seguinte são considerados estáveis e não são recalculados nas passagens mais profundas.</p>
 <p>É por isso que uma etiqueta pode mudar enquanto a barra de progresso ainda está andando: uma tática que o motor não via na profundidade 8 aparece na 16.</p>
 
+<figure class="esq">
+<div class="esq-barras esq-prof" role="img" aria-label="Profundidades: fase 1 em 8; plano gratuito em 12 e 16; Análise Profunda em 14, 18 e 22."><div class="esq-b"><b>Fase 1</b><span class="esq-trilho"><i style="width:36%"></i></span><em>8</em></div><div class="esq-b"><b>Gratuito</b><span class="esq-trilho"><i style="width:73%"></i></span><em>12 · 16</em></div><div class="esq-b"><b>Pro</b><span class="esq-trilho"><i style="width:100%"></i></span><em>14 · 18 · 22</em></div></div>
+<figcaption>Profundidade em cada etapa. Quanto mais longa a barra, mais lances à frente o motor olha.</figcaption></figure>
+
 <h2 id="chance-de-vitoria">De centipeões para chance de vitória</h2>
 <p>O motor devolve avaliações em centipeões. O problema de classificar lances direto por centipeões é que a mesma perda tem pesos muito diferentes conforme a posição. Perder um peão de avaliação em uma posição igual muda a partida. Perder um peão quando você já tem uma dama a mais não muda nada.</p>
 <p>Por isso o Gambyte converte cada avaliação em <strong>chance esperada de vitória</strong>, um número entre 0% e 100%, usando a mesma curva logística adotada pelo Lichess:</p>
@@ -30,6 +34,10 @@
 </tbody></table></div>
 <p>A classificação de cada lance parte da <strong>queda de chance</strong>: a chance antes do lance menos a chance depois dele. Cair de +5,00 para +3,00 custa cerca de 11 pontos percentuais. Cair de +1,00 para −1,00, os mesmos dois peões, custa cerca de 18.</p>
 
+<figure class="esq">
+<svg class="esq-g esq-larga" viewBox="0 0 300 170" role="img" aria-label="Curva em S: a chance sobe depressa perto de zero e quase não muda quando a vantagem já é grande."><path class="eixo" d="M34 10V140H294"/><polyline points="34.0,133.7 42.1,132.5 50.1,131.1 58.2,129.5 66.2,127.5 74.3,125.3 82.4,122.7 90.4,119.8 98.5,116.5 106.6,112.8 114.6,108.6 122.7,104.1 130.8,99.2 138.8,94.0 146.9,88.5 154.9,82.8 163.0,77.0 171.1,71.2 179.1,65.5 187.2,60.0 195.2,54.8 203.3,49.9 211.4,45.4 219.4,41.2 227.5,37.5 235.6,34.2 243.6,31.3 251.7,28.7 259.8,26.5 267.8,24.5 275.9,22.9 283.9,21.5 292.0,20.3"/><circle class="erro" cx="163.0" cy="77.0" r="4"/><text x="169.0" y="89.0" text-anchor="start">0 = 50%</text><circle class="erro" cx="211.4" cy="45.4" r="4"/><text x="213.4" y="61.4" text-anchor="start">+3 = 75%</text><circle class="erro" cx="292.0" cy="20.3" r="4"/><text x="292.0" y="37.3" text-anchor="end">+8 = 95%</text><text x="34.0" y="154" text-anchor="middle">-8</text><text x="98.5" y="154" text-anchor="middle">-4</text><text x="163.0" y="154" text-anchor="middle">0</text><text x="227.5" y="154" text-anchor="middle">+4</text><text x="292.0" y="154" text-anchor="middle">+8</text><text x="164" y="167" text-anchor="middle">vantagem em peões</text><text x="38" y="12">chance</text></svg>
+<figcaption>Perto do zero a curva é íngreme: um peão muda muito. Com vantagem grande ela deita: o mesmo peão quase não muda nada.</figcaption></figure>
+
 <h2 id="escada">A escada de classificações</h2>
 <p>Quando nenhum caso especial se aplica, a etiqueta sai diretamente da queda de chance:</p>
 <div class="ap-tabela-wrap"><table class="ap-tabela">
@@ -42,6 +50,10 @@
 <tr><td>De 10 a 20 pontos</td><td><strong>Erro</strong> ou <strong>Gafe</strong>, conforme o critério abaixo</td></tr>
 <tr><td>20 pontos ou mais</td><td><strong>Gafe</strong></td></tr>
 </tbody></table></div>
+
+<figure class="esq capa">
+<div class="esq-escada" role="img" aria-label="Escada por queda de chance: melhor lance; excelente, menos de 2 pontos; boa, 2 a 5; imprecisão, 5 a 10; erro ou gafe, 10 a 20; gafe, 20 ou mais."><div><i style="background:#3fd69a"></i><b>Melhor lance</b><span>o do motor</span></div><div><i style="background:#8fd36a"></i><b>Excelente</b><span>menos de 2</span></div><div><i style="background:#95b08a"></i><b>Boa</b><span>2 a 5</span></div><div><i style="background:#f0c94a"></i><b>Imprecisão</b><span>5 a 10</span></div><div><i style="background:#f08a4b"></i><b>Erro ou Gafe</b><span>10 a 20</span></div><div><i style="background:#e5484d"></i><b>Gafe</b><span>20 ou mais</span></div></div>
+<figcaption>Quantos pontos de chance o lance perdeu.</figcaption></figure>
 
 <h2 id="gafe">O que separa um erro de uma gafe</h2>
 <p>Toda queda de 20 pontos ou mais é gafe. Entre 10 e 20 pontos, o tamanho da queda sozinho não basta: o lance vira gafe se acontecer uma de duas coisas concretas.</p>
@@ -61,6 +73,8 @@
 <p>O lance leva a uma posição que consta na base de aberturas, com mais de 3.800 linhas catalogadas pelo código ECO. Lances de livro contam como lances perfeitos na precisão e ficam fora do ACPL.</p>
 <h3>Xeque-mate e empates</h3>
 <p>Um lance que dá mate é sempre classificado como melhor lance. Um lance que afoga o adversário é tratado conforme a situação anterior: se quem jogou tinha mais de três peões de vantagem, é gafe; com mais de um peão e meio, é erro. Se estava perdendo e conseguiu o empate, o lance é marcado como ótimo.</p>
+[[tab fen="k7/8/8/8/8/8/2Q5/6K1 w - - 0 1" lances="1. Qc7" mostra="antes" setas="c2c7" leg="Afogamento: 1.Dc7?? deixa as pretas sem lance e sem xeque. Com uma dama a mais, é gafe."]]
+
 <h3>Brilhante</h3>
 <p>Exige todas estas condições:</p>
 <ul>
@@ -72,6 +86,8 @@
 </ul>
 <h3>Ótimo</h3>
 <p>O lance é a primeira escolha do motor, ou perde menos de 2 pontos, e além disso muda o rumo da partida em um destes sentidos: quem estava perdendo por um peão e meio ou mais volta a uma posição jogável; quem estava em posição igual passa a ter vantagem de um peão e meio ou mais; ou era a única boa jogada, com mais de dois peões de diferença entre a primeira e a segunda opções do motor.</p>
+[[tab fen="6k1/1p3pp1/2q4p/n2N4/8/8/5PPP/2Q3K1 w - - 0 1" lances="1. Ne7+ Kh8 2. Nxc6 Nxc6" mostra="antes" setas="d5e7" leg="Só 1.Ce7+ faz a diferença: dá xeque e ataca a dama. Quem acha leva Ótimo; quem deixa passar leva Chance perdida."]]
+
 <h3>Chance perdida</h3>
 <p>Havia uma vitória clara, com chance esperada de 85% ou mais, ou um mate forçado disponível. O lance jogado desperdiçou pelo menos 15 pontos e deixou a chance abaixo de 75%. É a etiqueta para “estava ganho e deixou escapar”, mesmo sem perder material.</p>
 <div class="ap-nota"><strong>Sobre os nomes</strong><p>Os nomes das categorias são parecidos com os de outras plataformas, mas os critérios são do Gambyte e não reproduzem os de nenhuma delas. É normal que a mesma partida tenha contagens diferentes de brilhantes ou gafes em ferramentas diferentes.</p></div>
@@ -87,6 +103,10 @@
 </ul>
 <p>A precisão por fase, disponível no Pro, usa a mesma conta em três fatias. A abertura vai até o 10º lance de cada jogador, enquanto houver mais de dez peças em jogo (sem contar reis e peões). O final começa quando restam seis peças ou menos. O meio-jogo é o que fica entre as duas.</p>
 
+<figure class="esq">
+<svg class="esq-g esq-larga" viewBox="0 0 300 170" role="img" aria-label="A nota do lance cai de 100 para perto de zero conforme a perda de chance aumenta."><path class="eixo" d="M34 10V140H294"/><polyline points="34.0,33.2 40.5,33.2 46.9,33.2 53.3,36.6 59.8,41.4 66.2,46.7 72.7,52.2 79.2,57.9 85.6,63.4 92.1,68.9 98.5,74.1 105.0,79.2 111.4,84.0 117.9,88.6 124.3,92.9 130.8,96.9 137.2,100.7 143.6,104.2 150.1,107.5 156.6,110.5 163.0,113.3 169.5,115.9 175.9,118.2 182.3,120.4 188.8,122.3 195.2,124.1 201.7,125.8 208.2,127.2 214.6,128.6 221.0,129.8 227.5,130.9 234.0,131.9 240.4,132.8 246.8,133.6 253.3,134.3 259.8,134.9 266.2,135.5 272.6,136.0 279.1,136.5 285.5,136.9 292.0,137.3"/><circle class="erro" cx="59.8" cy="41.4" r="4"/><text x="67.8" y="39.4" text-anchor="start">2 → 92</text><circle class="erro" cx="98.5" cy="74.1" r="4"/><text x="106.5" y="72.1" text-anchor="start">5 → 62</text><circle class="erro" cx="163.0" cy="113.3" r="4"/><text x="171.0" y="111.3" text-anchor="start">10 → 25</text><text x="34.0" y="154" text-anchor="middle">0</text><text x="98.5" y="154" text-anchor="middle">5</text><text x="163.0" y="154" text-anchor="middle">10</text><text x="227.5" y="154" text-anchor="middle">15</text><text x="292.0" y="154" text-anchor="middle">20</text><text x="164" y="167" text-anchor="middle">pontos de chance perdidos</text><text x="38" y="12">nota</text></svg>
+<figcaption>Nota de cada lance conforme a chance que ele perdeu.</figcaption></figure>
+
 <h2 id="acpl">Como o ACPL é calculado</h2>
 <p>ACPL é a perda média em centipeões por lance, em relação ao melhor lance do motor. A conta tem três limites:</p>
 <ul>
@@ -94,6 +114,10 @@
 <li>a perda de um único lance é limitada a três peões, para que uma gafe isolada não domine a média;</li>
 <li>lances em posições já decididas ficam fora da média.</li>
 </ul>
+
+<figure class="esq">
+<svg class="esq-g esq-larga" viewBox="0 0 300 130" role="img" aria-label="Perdas de meio peão, um peão e sete peões: a última conta só como três."><path class="eixo" d="M20 8V106H294"/><path class="meio" d="M20 64H294"/><rect class="barra" x="56" y="99" width="34" height="7" rx="3"/><rect class="barra" x="134" y="92" width="34" height="14" rx="3"/><rect class="fantasma" x="212" y="8" width="34" height="98" rx="3"/><rect class="barra" x="212" y="64" width="34" height="42" rx="3"/><text x="292" y="59" text-anchor="end">teto: 3</text><text x="73" y="120" text-anchor="middle">perde 0,5</text><text x="151" y="120" text-anchor="middle">perde 1</text><text x="229" y="120" text-anchor="middle">perde 7</text></svg>
+<figcaption>No ACPL, um lance que perde 7 peões entra na conta como 3.</figcaption></figure>
 
 <h2 id="rating">Como o rating estimado é calculado</h2>
 <p>O rating estimado olha para três coisas: a precisão de cada jogador, por quanto tempo a partida ficou equilibrada e o nível do adversário. A conta foi ajustada comparando o resultado com o rating real de 30 partidas do Chess.com, de jogadores perto de 400 até grandes mestres.</p>
@@ -112,6 +136,10 @@
 <tr><td>99%</td><td>2750</td></tr>
 </tbody></table></div>
 <p>Sozinha, a precisão separa mal os níveis: um iniciante pode fazer 93% contra alguém que entrega peças, e um grande mestre pode fazer 88% numa partida dura contra outro grande mestre.</p>
+<figure class="esq">
+<svg class="esq-g esq-larga" viewBox="0 0 300 170" role="img" aria-label="O valor pela precisão sobe devagar no começo e depressa acima de 90 por cento."><path class="eixo" d="M34 10V140H294"/><polyline points="34.0,132.4 139.3,109.8 192.0,92.1 218.3,79.5 244.6,66.9 270.9,44.2 281.5,34.2 286.7,29.1 292.0,21.6"/><circle class="erro" cx="139.3" cy="109.8" r="4"/><text x="143.3" y="123.8" text-anchor="start">70% → 1000</text><circle class="erro" cx="244.6" cy="66.9" r="4"/><text x="236.6" y="64.9" text-anchor="end">90% → 1850</text><circle class="erro" cx="292.0" cy="21.6" r="4"/><text x="284.0" y="25.6" text-anchor="end">99% → 2750</text><text x="34.0" y="154" text-anchor="middle">50%</text><text x="139.3" y="154" text-anchor="middle">70%</text><text x="218.3" y="154" text-anchor="middle">85%</text><text x="292.0" y="154" text-anchor="middle">99%</text><text x="164" y="167" text-anchor="middle">precisão</text><text x="38" y="12">valor</text></svg>
+<figcaption>O primeiro passo da conta: acima de 90%, cada ponto de precisão vale muito mais.</figcaption></figure>
+
 <p><strong>2. Equilíbrio.</strong> O Gambyte conta por quantos meios-lances a partida seguiu sem que ninguém chegasse a +3,00 de vantagem. Entre jogadores fortes, a partida fica parelha por muito tempo; entre jogadores fracos, alguém costuma entregar material cedo. Por isso, quanto mais longa a fase equilibrada, mais alto o valor. Isso também leva em conta o tamanho da partida: acertar tudo em oito lances diz pouco, e segurar setenta lances diz muito. O valor nunca fica mais de 100 pontos abaixo do que a curva da precisão daria.</p>
 <p><strong>3. Adversário.</strong> O nível de cada um é puxado um pouco para o do outro, somado à diferença de precisão entre os dois: jogar melhor que alguém de 2000 deixa você acima dele. Quem jogou pior nunca fica acima de quem jogou melhor.</p>
 <p><strong>4. Rating do PGN.</strong> Quando o PGN traz o rating dos jogadores, como nas partidas buscadas no Chess.com ou no Lichess, ele vale metade do resultado.</p>

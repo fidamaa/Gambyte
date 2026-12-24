@@ -14,6 +14,10 @@
 </tbody></table></div>
 <p>Cavalo e bispo são chamados de <strong>peças menores</strong>; torre e dama, de <strong>peças maiores</strong>. Esses números são uma convenção didática antiga. Programas de xadrez usam valores mais finos e que mudam conforme a posição, mas as proporções são parecidas.</p>
 
+<figure class="esq capa">
+<div class="esq-pecas"><div><img src="/pieces/pawn-w.svg" alt="" width="34" height="34" decoding="async"><b>1</b><span>peão</span></div><div><img src="/pieces/knight-w.svg" alt="" width="34" height="34" decoding="async"><b>3</b><span>cavalo</span></div><div><img src="/pieces/bishop-w.svg" alt="" width="34" height="34" decoding="async"><b>3</b><span>bispo</span></div><div><img src="/pieces/rook-w.svg" alt="" width="34" height="34" decoding="async"><b>5</b><span>torre</span></div><div><img src="/pieces/queen-w.svg" alt="" width="34" height="34" decoding="async"><b>9</b><span>dama</span></div></div>
+<figcaption>Os pontos de cada peça. O rei não entra: não pode ser trocado.</figcaption></figure>
+
 <h2 id="trocas-comuns">O que a tabela diz sobre as trocas mais comuns</h2>
 <ul>
 <li><strong>Peça menor por três peões:</strong> igualdade nominal. Na prática, a peça costuma ser melhor no meio-jogo, quando pode atacar, e os peões ganham força no final, quando podem promover.</li>
@@ -22,6 +26,10 @@
 <li><strong>Dama por duas torres:</strong> nove contra dez. As torres são melhores quando estão coordenadas e o rei delas está seguro; a dama é melhor quando há peões soltos e alvos espalhados para atacar.</li>
 <li><strong>Dama por três peças menores:</strong> igualdade nominal, e normalmente as três peças são preferíveis se estiverem bem coordenadas.</li>
 </ul>
+
+<figure class="esq">
+<div class="esq-trocas" role="img" aria-label="Contas: cavalo ou bispo contra três peões, 3 a 3; torre contra cavalo, 5 a 3; bispo e cavalo contra torre e peão, 6 a 6; dama contra duas torres, 9 a 10; dama contra três peças menores, 9 a 9."><div><span><img src="/pieces/knight-w.svg" alt="" width="28" height="28" decoding="async"></span><b>3 × 3</b><span><img src="/pieces/pawn-b.svg" alt="" width="28" height="28" decoding="async"><img src="/pieces/pawn-b.svg" alt="" width="28" height="28" decoding="async"><img src="/pieces/pawn-b.svg" alt="" width="28" height="28" decoding="async"></span></div><div><span><img src="/pieces/rook-w.svg" alt="" width="28" height="28" decoding="async"></span><b>5 × 3</b><span><img src="/pieces/knight-b.svg" alt="" width="28" height="28" decoding="async"></span></div><div><span><img src="/pieces/bishop-w.svg" alt="" width="28" height="28" decoding="async"><img src="/pieces/knight-w.svg" alt="" width="28" height="28" decoding="async"></span><b>6 × 6</b><span><img src="/pieces/rook-b.svg" alt="" width="28" height="28" decoding="async"><img src="/pieces/pawn-b.svg" alt="" width="28" height="28" decoding="async"></span></div><div><span><img src="/pieces/queen-w.svg" alt="" width="28" height="28" decoding="async"></span><b>9 × 10</b><span><img src="/pieces/rook-b.svg" alt="" width="28" height="28" decoding="async"><img src="/pieces/rook-b.svg" alt="" width="28" height="28" decoding="async"></span></div><div><span><img src="/pieces/queen-w.svg" alt="" width="28" height="28" decoding="async"></span><b>9 × 9</b><span><img src="/pieces/knight-b.svg" alt="" width="28" height="28" decoding="async"><img src="/pieces/bishop-b.svg" alt="" width="28" height="28" decoding="async"><img src="/pieces/bishop-b.svg" alt="" width="28" height="28" decoding="async"></span></div></div>
+<figcaption>As cinco trocas da lista, em pontos.</figcaption></figure>
 
 <h2 id="contando">Contando atacantes e defensores</h2>
 <p>Antes de capturar em uma casa disputada, conte quantas peças de cada lado apontam para ela. A regra básica: <strong>se os atacantes são mais numerosos que os defensores, a captura ganha material</strong>, desde que as peças entrem na ordem certa, da menos valiosa para a mais valiosa.</p>
@@ -32,6 +40,8 @@
 <li><strong>O valor de quem captura primeiro importa.</strong> Se uma torre sua está defendida três vezes e é atacada por um único peão, você perde a qualidade mesmo com mais defensores. Vale a mesma coisa para qualquer peça atacada por algo mais barato.</li>
 <li><strong>Peças atrás de outras também contam.</strong> Uma dama atrás de uma torre na mesma coluna entra na conta depois que a torre captura. São os chamados atacantes “em bateria”.</li>
 </ol>
+
+[[tab fen="1q1r2k1/5pp1/7p/3p4/8/7P/3R1PP1/3Q2K1 w - - 0 1" lances="1. Rxd5 Rxd5 2. Qxd5" mostra="antes" setas="d1d5" leg="Bateria: a dama atrás da torre conta como segundo atacante, contra um só defensor."]]
 
 <h2 id="peca-certa">Capturar com a peça certa</h2>
 <p>Quando duas peças suas podem capturar na mesma casa, a escolha muda o resultado da troca. A regra da contagem vale aqui também: <strong>capture primeiro com a peça de menor valor</strong>. Se a casa está defendida, quem capturou pode ser recapturado, e perder um peão nessa recaptura custa muito menos que perder um cavalo.</p>
@@ -53,12 +63,18 @@
 <p>O valor real de uma peça depende do que ela consegue fazer naquela posição. Quatro fatores alteram a conta com frequência:</p>
 <h3>Atividade</h3>
 <p>Uma torre trancada no canto atrás dos próprios peões não vale cinco. Um cavalo em uma casa avançada, protegido por peão e impossível de expulsar, pode valer tanto quanto uma torre. Antes de trocar, pergunte quantas casas úteis cada peça controla.</p>
+[[tab fen="6kr/5ppp/8/3N4/4P3/8/5PPP/6K1 w - - 0 1" vez="nao" marca="h8 d5" leg="O cavalo de d5, no centro e protegido, faz mais que a torre de h8, que não tem para onde ir."]]
+
 <h3>O par de bispos</h3>
 <p>Dois bispos juntos cobrem casas das duas cores e se complementam. Em posições abertas, o par costuma valer cerca de meio ponto a mais do que a soma simples sugere. Trocar um deles por um cavalo sem necessidade é uma concessão pequena, mas real.</p>
+[[tab fen="2n3k1/5ppp/8/8/8/2BB4/5PPP/6K1 w - - 0 1" vez="nao" setas="d3h7 c3g7" leg="O par de bispos: um anda nas casas claras, o outro nas escuras, e juntos varrem a ala do rei."]]
+
 <h3>Segurança do rei</h3>
 <p>Material a mais não serve de nada se o rei leva mate. Sacrifícios em h7 ou f7, que destroem o abrigo do rei, podem ser corretos mesmo entregando uma peça inteira. O inverso também vale: capturar um peão “envenenado” com a dama e passar cinco lances fugindo com ela costuma custar mais do que o peão rendeu.</p>
 <h3>Peões passados</h3>
 <p>Um peão sem peões adversários à sua frente ganha valor a cada casa que avança. Na sétima fileira, a um passo da promoção, ele pode prender uma torre ou até uma dama adversária só para vigiá-lo. Esse tema é detalhado no guia de <a href="/aprender/estrutura-de-peoes">estrutura de peões</a>.</p>
+
+[[tab fen="3r2k1/3P1ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1" vez="nao" setas="d7d8" marca="d8" leg="Peão passado na sétima: a torre preta tem de ficar em d8, vigiando, até o rei chegar para ajudar."]]
 
 <h2 id="centipeoes">Pontos, centipeões e a avaliação do motor</h2>
 <p>Os motores de xadrez expressam a avaliação em <strong>centipeões</strong>: cem centipeões equivalem a um peão. Uma avaliação de +1,00 significa que o motor considera a posição das brancas tão boa quanto se tivessem um peão a mais.</p>

@@ -337,8 +337,8 @@ const artigos = fs.readdirSync(SRC).filter(f => f.endsWith('.html')).sort().map(
   // esquemas (relógio, etapas de estudo): <figure class="esq">; o marcado com "capa" abre o guia
   const esqCapa = corpo.match(/<figure class="esq capa">\n?([\s\S]*?)<figcaption>/);
   if (esqCapa) capaAtual = `<span class="esq">${esqCapa[1].replace(/ (role|aria-label)="[^"]*"/g, '')}</span>`;
-  const desenhos = diagramasAtual + (corpo.match(/<figure class="esq/g) || []).length;
-  return { meta, corpo: corpo.replace(/<figure class="(tab-fig|esq)/, '<figure id="desenhos" class="$1'), subt, miniatura: miniaturaAtual, capa: capaAtual, desenhos };
+  const desenhos = diagramasAtual + (corpo.match(/<figure class="(esq|demo)/g) || []).length;
+  return { meta, corpo: corpo.replace(/<figure class="(tab-fig|esq|demo)/, '<figure id="desenhos" class="$1'), subt, miniatura: miniaturaAtual, capa: capaAtual, desenhos };
 }).filter(Boolean);
 
 artigos.sort((a, b) => a.meta.ordem - b.meta.ordem);
@@ -567,7 +567,7 @@ const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=14'], ce
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site-info.css?v=63"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0a0507"><link rel="apple-touch-icon" href="/apple-touch-icon-v4.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
-<link rel="stylesheet" href="/aprender.css?v=49">${css ? `<link rel="stylesheet" href="${css}">` : ''}${js.some(j => j.startsWith('/js/tela-app.js')) ? '<link rel="stylesheet" href="/css/tela-app.css?v=31">' : ''}${url.startsWith(SITE + '/aprender/') ? '<link rel="stylesheet" href="/aprender-figuras.css?v=1">' : ''}${cedo ? `<script src="${cedo}"></script>` : ''}
+<link rel="stylesheet" href="/aprender.css?v=49">${css ? `<link rel="stylesheet" href="${css}">` : ''}${js.some(j => j.startsWith('/js/tela-app.js')) ? '<link rel="stylesheet" href="/css/tela-app.css?v=31">' : ''}${url.startsWith(SITE + '/aprender/') ? '<link rel="stylesheet" href="/aprender-figuras.css?v=2">' : ''}${cedo ? `<script src="${cedo}"></script>` : ''}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 
 ${js.map(j => `<script src="${j}" defer></script>`).join('')}

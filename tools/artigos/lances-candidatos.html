@@ -7,11 +7,21 @@
 <p>Uma forma prática de perguntar: “se fosse a vez dele de novo, o que ele jogaria?”. Esse lance imaginário é a ameaça. Se ela existe e é séria, o seu lance precisa respondê-la, por mais bonito que seja o seu plano.</p>
 <div class="ap-dica"><strong>Atenção às ameaças discretas</strong><p>As ameaças mais esquecidas não atacam diretamente: um bispo que se mexe e abre a diagonal da dama, uma torre que chega à coluna do seu rei, um peão que ameaça avançar e expulsar o defensor de uma peça.</p></div>
 
+[[tab lances="1. e4 e5 2. Bc4 Nc6 3. Qh5" fixo="1" setas="h5f7. c4f7." marca="f7" leg="As pretas perguntam “o que ele quer?”: dama e bispo miram f7, e a ameaça é Qxf7#."]]
+
 <h2 id="forcantes">2. Quais são os meus lances forçantes?</h2>
 <p>Lances forçantes limitam as respostas do adversário: <strong>xeques</strong>, <strong>capturas</strong> e <strong>ameaças</strong> (nessa ordem, porque cada um força mais que o seguinte). Eles devem ser olhados primeiro, mesmo os que parecem perder material, porque é ali que estão os golpes.</p>
 <p>Nesta posição de uma partida real, as brancas estão perdendo: as pretas têm dama e torre na segunda fileira e ameaçam o rei branco. Um lance “normal” perde. Mas olhe os xeques primeiro:</p>
 [[tab fen="7k/pR4bp/8/2p2p2/8/5P2/P1qr1P1P/4R1K1 w - - 0 30" lances="30. Re8+ Bf8 31. Rxf8#" mostra="antes" marca="e8 g7 b7" leg="Jogam as brancas. Re8+ só deixa uma resposta, e a torre de b7 controla a sétima fileira."]]
 <p>[[l fen="7k/pR4bp/8/2p2p2/8/5P2/P1qr1P1P/4R1K1 w - - 0 30" 30. Re8+ Bf8 31. Rxf8#]]. O rei preto não tem casa: g7 está ocupada pelo próprio bispo e a sétima fileira está controlada pela torre de b7. A única defesa é Bf8, e a torre captura com mate. Segundo o motor, qualquer outro lance das brancas deixa as pretas com vantagem decisiva. Quem não olha os xeques primeiro perde uma partida que estava ganha.</p>
+
+<figure class="esq">
+<ol class="esq-fluxo" aria-label="Ordem dos lances forçantes">
+<li><b>Xeques</b><span>obrigam uma resposta</span></li>
+<li><b>Capturas</b><span>quase sempre obrigam</span></li>
+<li><b>Ameaças</b><span>podem ser ignoradas por uma maior</span></li>
+</ol>
+<figcaption>Olhe nesta ordem: do que mais força para o que menos força.</figcaption></figure>
 
 <h2 id="candidatos">3. Escolha dois ou três candidatos e compare</h2>
 <p>Em <em>Think Like a Grandmaster</em> (1971), Alexander Kotov propôs listar os <strong>lances candidatos</strong> antes de calcular: os poucos lances que merecem atenção na posição. Depois, calcular cada um e comparar as posições no fim de cada linha. A ideia evita dois vícios comuns: calcular só o primeiro lance que vem à cabeça e pular de uma linha para outra sem terminar nenhuma.</p>
@@ -22,6 +32,10 @@
 <li>o lance que responde à ameaça da pergunta 1, se houver.</li>
 </ul>
 <p>Autores mais recentes, como Jacob Aagaard, flexibilizaram o método de Kotov: na prática ninguém calcula cada linha uma única vez em ordem rígida. O que fica é o essencial: <strong>quando você vê um lance bom, procure um melhor</strong> antes de jogar.</p>
+
+<figure class="esq">
+<div class="esq-arvore" role="img" aria-label="Da posição saem três candidatos; para cada um, a melhor resposta do adversário; depois compare as posições."><strong>A posição</strong><div><span>Candidato A<br><small>forçante</small></span><span>Candidato B<br><small>segue o plano</small></span><span>Candidato C<br><small>defende a ameaça</small></span></div><div class="resp"><span>resposta dele</span><span>resposta dele</span><span>resposta dele</span></div><strong>Compare as três posições</strong></div>
+<figcaption>Cada candidato é calculado até a melhor resposta do adversário.</figcaption></figure>
 
 <h2 id="antecipar">4. Qual é a melhor resposta dele?</h2>
 <p>Para cada candidato, imagine a melhor resposta do adversário, não a que você espera. A pergunta é a mesma da etapa 2, só que do lado dele: depois do meu lance, quais são os xeques, capturas e ameaças do adversário?</p>
@@ -37,6 +51,8 @@
 <li><strong>Compare posições, não lances.</strong> No fim de cada linha, pergunte qual posição você prefere: material, segurança do rei, atividade das peças.</li>
 </ul>
 
+[[tab fen="r1bBkb1r/pppn1ppp/8/3n4/3P4/8/PP2PPPP/R2QKBNR b KQkq - 0 7" lances="7... Bb4+ 8. Qd2 Bxd2+ 9. Kxd2 Kxd8" mostra="antes" setas="f8b4" leg="As brancas acabam de tomar a dama. Antes de recapturar, as pretas intercalam 7... Bb4+ e terminam com uma peça a mais."]]
+
 <h2 id="verificar">A verificação antes de soltar a peça</h2>
 <p>Escolhido o lance, faça uma última conferência, a mais barata do xadrez. Com o lance já decidido, olhe o tabuleiro como se ele já tivesse sido jogado:</p>
 <ol>
@@ -45,6 +61,8 @@
 <li>Quais xeques e capturas o adversário tem agora?</li>
 </ol>
 <p>Se alguma resposta for ruim, volte aos candidatos. Essa conferência leva poucos segundos e é o que o guia de <a href="/aprender/pecas-indefesas#checklist">peças indefesas</a> chama de checklist de 10 segundos.</p>
+
+[[tab fen="3r2k1/5ppp/8/8/3B4/5N2/5PPP/6K1 w - - 0 1" lances="1. Ng5 Rxd4" mostra="antes" setas="f3d4. d8d4" leg="“A peça que eu mexi defendia alguma coisa?” Se o cavalo sai de f3, o bispo de d4 cai."]]
 
 <h2 id="quanto-tempo">Quanto tempo gastar</h2>
 <p>A rotina completa não é para todo lance. Em posições calmas, as perguntas 1 e 4 e a verificação final bastam e levam segundos. Gaste tempo de verdade nos momentos críticos: quando há trocas, quando os reis estão expostos, quando a posição muda de caráter. O guia de <a href="/aprender/gestao-do-tempo">gestão do tempo</a> mostra como distribuir o relógio entre eles.</p>

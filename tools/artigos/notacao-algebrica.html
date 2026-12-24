@@ -6,6 +6,8 @@
 [[tab lances="1. e4 e5 2. Nf3 Nc6" marca="e4 e5 f3 c6" vez="nao" leg="Posição depois de 1. e4 e5 2. Nf3 Nc6. As letras ficam na borda de baixo e os números na lateral."]]
 <p>O rei branco começa em e1 e o preto em e8. A casa do canto inferior direito, h1, é sempre uma casa clara. Se o seu tabuleiro físico estiver com uma casa escura ali, ele está virado.</p>
 
+[[tab fen="4k3/8/8/8/8/8/8/4K3 w - - 0 1" vez="nao" marca="e1 e2 e3 e4 e5 e6 e7 e8 a4 b4 c4 d4 f4 g4 h4" leg="A coluna e (de pé) e a fileira 4 (deitada) se cruzam em e4: daí o nome da casa."]]
+
 <h2 id="as-pecas">As letras das peças</h2>
 <p>Cada peça é representada por uma letra maiúscula. O peão não tem letra: um lance de peão é escrito só com a casa de destino. As letras mudam conforme o idioma, e esta é a principal fonte de confusão para quem lê livros em português e exporta partidas de sites em inglês:</p>
 <div class="ap-tabela-wrap"><table class="ap-tabela">
@@ -20,6 +22,10 @@
 </tbody></table></div>
 <p>Repare na armadilha: <strong>R é rei em português e torre em inglês</strong>. O padrão PGN exige as letras em inglês, e é assim que Chess.com, Lichess e praticamente todos os programas exportam. Por isso os artigos do Gambyte usam K, Q, R, B e N nas sequências de lances: são exatamente os caracteres que você vai ver no seu arquivo.</p>
 
+<figure class="esq">
+<div class="esq-pecas"><div><img src="/pieces/king-w.svg" alt="" width="34" height="34" decoding="async"><b>K</b><span>R</span></div><div><img src="/pieces/queen-w.svg" alt="" width="34" height="34" decoding="async"><b>Q</b><span>D</span></div><div><img src="/pieces/rook-w.svg" alt="" width="34" height="34" decoding="async"><b>R</b><span>T</span></div><div><img src="/pieces/bishop-w.svg" alt="" width="34" height="34" decoding="async"><b>B</b><span>B</span></div><div><img src="/pieces/knight-w.svg" alt="" width="34" height="34" decoding="async"><b>N</b><span>C</span></div><div><img src="/pieces/pawn-w.svg" alt="" width="34" height="34" decoding="async"><b>e4</b><span>sem letra</span></div></div>
+<figcaption>Em cima, a letra do PGN (inglês). Embaixo, a letra em português.</figcaption></figure>
+
 <h2 id="os-lances">Como um lance é escrito</h2>
 <p>A forma básica é <strong>letra da peça + casa de destino</strong>. A casa de origem não aparece, porque normalmente só uma peça daquele tipo consegue chegar ao destino.</p>
 <ul>
@@ -28,6 +34,10 @@
 <li>[[l 1. e4 e5 2. Nf3 Nc6 3. Bb5]] — três lances completos. O número indica o lance; o primeiro movimento depois dele é das brancas e o segundo é das pretas.</li>
 </ul>
 <p>Quando só o lance das pretas é citado, usa-se reticências depois do número: 2... Nc6.</p>
+
+<figure class="esq">
+<div class="esq-anat" role="img" aria-label="2... Nc6: número do lance 2, reticências porque é lance das pretas, N de cavalo, c6 é a casa de destino."><div><b>2</b><span>número do lance</span></div><div><b>...</b><span>é das pretas</span></div><div><b>N</b><span>cavalo</span></div><div><b>c6</b><span>casa de destino</span></div></div>
+<figcaption>As partes de um lance, na ordem em que são escritas.</figcaption></figure>
 
 <h2 id="simbolos">Símbolos que aparecem junto dos lances</h2>
 <div class="ap-tabela-wrap"><table class="ap-tabela">
@@ -42,10 +52,26 @@
 </tbody></table></div>
 <p>Nas capturas de peão, a letra antes do “x” é a coluna de onde o peão saiu. A captura <em>en passant</em> é escrita como uma captura comum de peão, indicando a casa em que o peão que captura termina.</p>
 
+<div class="tab-par">
+[[tab lances="1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxc6" fixo="1" vez="nao" marca="c6" leg="x é captura: 4. Bxc6, o bispo toma o cavalo de c6."]]
+[[tab lances="1. e4 d6 2. Bb5+" fixo="1" vez="nao" marca="b5 e8" leg="+ é xeque: 2. Bb5+. O rei preto é obrigado a responder."]]
+</div>
+<div class="tab-par">
+[[tab lances="1. f3 e5 2. g4 Qh4#" fixo="1" vez="nao" marca="h4 e1" leg="# é mate: 2... Qh4#. As brancas não têm defesa."]]
+[[tab fen="8/4P1k1/8/8/8/8/6K1/8 w - - 0 1" lances="1. e8=Q" mostra="antes" setas="e7e8" leg="= é promoção: e8=Q, o peão chega e vira dama."]]
+</div>
+<div class="tab-par">
+[[tab fen="r3k2r/pppq1ppp/2npbn2/2b1p3/2B1P3/2NPBN2/PPPQ1PPP/R3K2R w KQkq - 0 8" lances="8. O-O O-O-O" mostra="antes" setas="e1g1. e8c8." leg="Toque para ver: 8. O-O (roque pequeno) e 8... O-O-O (roque grande)."]]
+[[tab fen="rnbqkbnr/ppp1p1pp/8/3pPp2/8/8/PPPP1PPP/RNBQKBNR w KQkq f6 0 3" lances="3. exf6" mostra="antes" setas="f7f5. e5f6" leg="En passant: escreve-se exf6, a casa onde o peão termina."]]
+</div>
+
 <h2 id="ambiguidade">Quando duas peças iguais podem ir para a mesma casa</h2>
 <p>Se dois cavalos (ou duas torres) conseguem chegar ao mesmo destino, a notação acrescenta a coluna de origem logo depois da letra da peça. Se as duas estiverem na mesma coluna, usa-se a fileira.</p>
 [[tab lances="1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Nbd7" marca="d7 f6" vez="nao" leg="Os cavalos de b8 e de f6 podiam ir a d7. O lance foi escrito como Nbd7: o cavalo que estava na coluna b."]]
 <p>Outros exemplos: Rad1 significa “a torre da coluna a vai para d1” e R1e2 significa “a torre que está na fileira 1 vai para e2”. É raro precisar de coluna e fileira ao mesmo tempo, mas pode acontecer com três damas ou três cavalos no tabuleiro.</p>
+
+[[tab fen="6k1/5ppp/8/8/8/8/5PPP/R4RK1 w - - 0 1" lances="1. Rad1" mostra="antes" setas="a1d1 f1d1" leg="As duas torres chegam a d1. Rad1 diz que foi a da coluna a."]]
+[[tab fen="6k1/5ppp/8/8/4R3/8/5PPP/4R1K1 w - - 0 1" lances="1. R1e2" mostra="antes" setas="e1e2 e4e2" leg="Torres na mesma coluna: R1e2 é a da fileira 1, R4e2 a da fileira 4."]]
 
 <h2 id="comentarios">Sinais de avaliação</h2>
 <p>Comentaristas acrescentam sinais depois do lance para dar uma opinião rápida. Eles não fazem parte do lance e não mudam a posição.</p>
@@ -55,6 +81,10 @@
 <li><strong>!?</strong> lance interessante &nbsp;·&nbsp; <strong>?!</strong> lance duvidoso</li>
 </ul>
 <p>As classificações do Gambyte (brilhante, imprecisão, erro, gafe e as demais) cumprem um papel parecido, com a diferença de que são calculadas a partir da avaliação do motor. O critério de cada uma está descrito em <a href="/aprender/como-o-gambyte-classifica">como o Gambyte classifica cada lance</a>.</p>
+
+<figure class="esq">
+<div class="esq-sinais"><div><b class="bom">!!</b><span>excelente</span></div><div><b class="bom">!</b><span>bom</span></div><div><b class="">!?</b><span>interessante</span></div><div><b class="">?!</b><span>duvidoso</span></div><div><b class="ruim">?</b><span>erro</span></div><div><b class="ruim">??</b><span>erro grave</span></div></div>
+<figcaption>Do melhor para o pior.</figcaption></figure>
 
 <h2 id="pgn">A estrutura de um arquivo PGN</h2>
 <p>PGN é a sigla de <em>Portable Game Notation</em>. Um arquivo PGN tem duas partes: os <strong>cabeçalhos</strong>, entre colchetes, e a <strong>sequência de lances</strong>.</p>
@@ -70,10 +100,14 @@
 <p>Um PGN também pode conter <strong>comentários</strong> entre chaves, como <code>{boa ideia}</code>, <strong>variantes</strong> entre parênteses e marcações de relógio como <code>{[%clk 0:02:31]}</code>. Sites de xadrez costumam incluir essas informações na exportação.</p>
 <div class="ap-nota"><strong>O que o Gambyte faz com isso</strong><p>O analisador lê os cabeçalhos para mostrar os nomes dos jogadores e usa a linha principal de lances. Comentários, variantes e marcações de relógio são ignorados, então você pode colar o PGN exatamente como o site exportou. Cole uma partida por vez.</p></div>
 
+[[tab lances="1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7#" fixo="1" vez="nao" marca="f7 e8" leg="O fim do PGN acima: 4. Qxf7#, e o resultado 1-0."]]
+
 <h2 id="fen">E o FEN?</h2>
 <p>Enquanto o PGN registra a partida inteira, o <strong>FEN</strong> descreve uma única posição em uma linha de texto: onde está cada peça, quem joga, quais roques ainda são possíveis. A posição inicial em FEN é:</p>
 <pre>rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1</pre>
 <p>Letras minúsculas são peças pretas, maiúsculas são brancas, e os números indicam casas vazias em sequência. O FEN é útil para compartilhar um problema ou uma posição de final. Para analisar uma partida completa, o formato certo é o PGN.</p>
+
+[[tab fen="6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1" leg="<code class='fen'>6k1/5ppp/8/8/8/8/5PPP/3R2K1 w</code> Lê-se da fileira 8 para a 1: <b>6k1</b> são seis casas vazias, o rei preto e mais uma vazia."]]
 
 <h2 id="erros-comuns">Erros comuns ao digitar uma partida</h2>
 <ul>
