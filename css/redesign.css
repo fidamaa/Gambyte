@@ -711,7 +711,11 @@ body.em-analise .lances-vazio{display:none}
 #btn-fantasmas:hover+.fant-dica,#btn-fantasmas:focus-visible+.fant-dica{display:flex}
 .fant-dica b{color:#f6c3bd; font-weight:600}
 @container (max-width:480px){.fant-dica{right:0; top:auto; bottom:calc(100% + 8px)}}
-#btn-fantasmas[aria-pressed="true"]{color:#fff6f9; border-color:rgba(246,195,189,.5); background:rgba(246,195,189,.12)}
+#btn-fantasmas{color:#ffd9d2}
+#btn-fantasmas .fant-ico{width:26px; height:26px; filter:drop-shadow(0 0 3px rgba(255,92,134,.75))}
+#btn-fantasmas[aria-pressed="true"]{color:#fff6f9; border-color:#ff5c86; background:rgba(255,92,134,.18)}
+.fant-topo .fant-ico{width:20px; height:20px; flex:none; color:#ffd9d2}
+.fant-topo #fant-quem{flex:1}
 .fant{margin:8px 0 0; padding:8px 10px 10px; border:1px solid var(--linha); border-radius:12px}
 .fant[hidden]{display:none}
 .fant-topo{display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:13px; color:var(--text3)}
@@ -731,7 +735,8 @@ body.em-analise .lances-vazio{display:none}
 .fant-peca,.fant-casa{position:absolute; left:0; top:0; width:12.5%; height:12.5%; box-sizing:border-box; opacity:0}
 .fant-peca{padding:.5%; will-change:transform,opacity; filter:drop-shadow(0 0 4px var(--h))}
 .fant-rastro{position:absolute; height:.7%; border-radius:99px; transform-origin:0 50%; opacity:0; will-change:transform,opacity; background:linear-gradient(90deg,transparent,var(--h))}
-.fant-casa{border:2px solid var(--h); border-radius:6px}
+.fant-casa{color:var(--h)}
+.fant-casa>svg{width:100%; height:100%; display:block; filter:drop-shadow(0 0 2px rgba(10,5,7,.55))}
 .fant-tag{position:absolute; right:2px; top:2px; padding:2px 4px; border-radius:4px; background:rgba(21,12,16,.85); color:#fff6f9; font:600 10px/1 'JetBrains Mono',monospace}
 .fant-resp{margin-left:6px; font:500 13px/1 'JetBrains Mono',monospace; color:#f6c3bd}
 .fant-outros{min-height:34px; padding:0 8px; border:0; background:transparent; color:var(--text3); font:500 13px/1 'Outfit',sans-serif; cursor:pointer}

@@ -375,6 +375,8 @@ const Fantasmas = (() => {
   }
 
   const MOVE = 900, PAUSA = 450;
+  // A mira do Pro, fina, em volta da casa de destino.
+  const MIRA = '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="32" cy="32" r="28" stroke-width="2"/><path d="M32 1v9M32 54v9M1 32h9M54 32h9" stroke-width="3.5"/></svg>';
   const espera = ms => new Promise(r => setTimeout(r, ms));
 
   // Um movimento fantasma: rastro fino, a peça que desliza e o contorno na casa
@@ -402,9 +404,10 @@ const Fantasmas = (() => {
     anima(im, trajeto(de, para, 0.75), ritmo);
 
     const casa = no('fant-casa', g);
+    casa.innerHTML = MIRA;
     casa.style.transform = para;
     if (l.p) no('fant-tag', casa).textContent = pct(l.p);
-    anima(casa, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: MOVE * 0.7 });
+    anima(casa, [{ transform: para + ' scale(1.35)', opacity: 0 }, { transform: para, opacity: 1 }], { duration: 320, delay: MOVE * 0.7, easing: 'ease-out' });
   }
 
   // Joga o ramo: primeiro anda a peça dele, depois a da resposta; as duas
