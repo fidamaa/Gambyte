@@ -199,8 +199,9 @@ const DNAVisao = (() => {
     $('dna-prioridades').innerHTML = vazio ? '' : lista(x);
     $('dna-numeros').innerHTML = vazio ? '' : numeros(PlayerDNA.calcular(PlayerDNA.meusNomes()));
     if (!vazio) resumos(x);
+    if (window.DNACelular) DNACelular.treino();
   }
-  $('sec-visao').addEventListener('click', e => {
+  $('dna-corpo').addEventListener('click', e => {
     const c = e.target.closest('[data-erro]');
     if (c) DNAPlano.abrir(c.dataset.erro);
     else if (e.target.closest('[data-ver-ab]')) { const a = dados().A.pior; DNAHub.verAbertura(a.cor, a.nome); }

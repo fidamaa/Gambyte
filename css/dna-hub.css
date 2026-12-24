@@ -323,3 +323,95 @@ body.dna-modo-exemplo .dna-quem{display:none}
 .ex-resumo:empty,.ex-cor-txt:empty{display:none}
 .ex-resumo b{color:#f8f5f6; font-weight:600}
 .ex-cor-txt{margin:0; font-size:14px; line-height:1.45; color:var(--text2)}
+
+/* ── Celular: uma tela só. O essencial fica à vista; o resto são botões que abrem folhas (js/pages/dna-celular.js) ── */
+.dna-ex-sobre,.dna-tj,.tj-ic,.dna-ab-pior,.dna-ver-metodo{display:none}
+@media (max-width:760px){
+  body.dna-page{display:flex; flex-direction:column; box-sizing:border-box; height:100vh; height:100dvh; min-height:0; padding-bottom:calc(59px + env(safe-area-inset-bottom)); overflow:hidden}
+  .dna-page>.info-nav{flex:none}
+  /* se um dia não couber (letra do aparelho enorme), rola aqui dentro em vez de cortar */
+  .dna-page main.dna{flex:1; min-height:0; box-sizing:border-box; width:100%; max-width:none; margin:0; padding:8px 12px; overflow-y:auto; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:auto auto minmax(min-content,1fr) auto; gap:8px}
+  .dna-page :is(.dna-corpo:not([hidden]),#sec-visao,.dna-metodo){display:contents}
+  body:is(.dna-carregando,.dna-sem-conta) .dna-corpo.dna-corpo{display:none!important}
+  .dna-page :is(.dna-topo,.dna-vazio,.vg-topo,.vg){grid-column:1/-1; min-width:0}
+  .dna-page .dna-topo{max-width:none; margin:0}
+  .dna-page .dna-topo:not(:has(>:not([hidden]))){display:none}
+
+  .dna-page .dna-exemplo.dna-semconta:not([hidden]){display:flex; gap:8px; align-items:stretch; max-width:none; margin:0}
+  .dna-ex-sobre{flex:1 1 0; min-width:0; display:flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:0 8px; border:1px solid rgba(240,190,90,.35); border-radius:12px; background:rgba(240,190,90,.06); color:#f3dcae; font:500 14px/1.15 'Outfit',sans-serif; cursor:pointer}
+  .dna-ex-sobre .tj-ic{display:block; flex:none; width:17px; height:17px}
+  .dna-exemplo>.dsc-acoes{flex:none}
+  .dna-exemplo>.dsc-acoes .dna-btn{padding:0 10px; border-radius:12px}
+  .dna-exemplo .ta-folha-corpo>div{font-size:15.5px; line-height:1.55; color:var(--text2)}
+  .dna-exemplo .ta-folha-corpo>div strong{display:none}
+  .dna-exemplo .ta-folha-corpo span{font-size:15.5px}
+  .dna-exemplo #dex-sair{box-sizing:border-box; width:100%; min-height:48px; margin-top:16px; justify-content:center; border:1px solid var(--border2); font:600 15px 'Outfit',sans-serif; cursor:pointer}
+
+  /* uma conta só: não há o que escolher, fica a linha do andamento */
+  .dna-page .dna-contas{margin:0; gap:6px} .dna-page .dc-lbl,.dna-page .dc-fontes button small,.dna-page .dc-topo:has(button:only-child){display:none}
+  .dna-page .dc-topo,.dna-page .dc-fontes{width:100%; box-sizing:border-box} .dna-page .dc-fontes button{flex:1; min-height:38px; font-size:14px}
+  .dna-page .dc-status{gap:4px 8px; font-size:14px; line-height:1.35}
+
+  .dna-page .vg-topo{display:grid; grid-template-columns:minmax(0,1fr); gap:8px; margin:0}
+  .dna-page .vg-eu{margin:0 2px}
+  .dna-page .vg-eu .rs-frase.rs-frase{font-size:21px; line-height:1.2}
+  .dna-page .vg-forte{margin:0; font-size:15px}
+  .dna-page .vg-numeros ul{grid-template-columns:repeat(3,auto); justify-content:stretch; gap:6px; margin:0}
+  .dna-page .vg-numeros li,.dna-page .vg-numeros li+li{padding:7px 4px; border:0; border-radius:12px; background:#ffffff0d; text-align:center; justify-items:center; gap:1px}
+  .dna-page .vg-numeros span{font-size:13px; line-height:1.2}
+  .dna-page .vg-numeros b{font-size:24px}
+  .dna-page .vg-numeros small{font-size:12.5px; line-height:1.2; color:var(--text2)}
+
+  /* o pior problema ocupa o que sobra */
+  .dna-page .vg{display:grid}
+  .dna-page .vg .dg{grid-template-rows:minmax(min-content,1fr)}
+  .dna-page .vg .dg-1{grid-template-columns:minmax(0,1fr) clamp(96px,calc(100dvh - 482px),47vw); grid-template-areas:"txt des" "num des" "ac ac"; grid-template-rows:auto 1fr auto; align-content:stretch; gap:6px 12px; padding:12px; border-radius:16px}
+  .dna-page .vg .dg-1 h2{font-size:21px; line-height:1.14}
+  .dna-page .vg .dg-1 .dg-num{align-self:center; flex-wrap:wrap; gap:0 8px}
+  .dna-page .vg .dg-1 .dg-num b{font-size:24px}
+  .dna-page .vg .dg-1 .dg-num span{font-size:14px}
+  .dna-page .vg .dg-1 .dg-ac{margin:0; flex-wrap:nowrap}
+  .dna-page .vg .dg-1 .dg-ac .dna-btn{flex:1 1 0; min-height:48px; padding:0 6px; border-radius:12px; font-size:15px}
+  .dna-page .vg .dg-falta{align-content:center; padding:12px 16px}
+  /* sem conta: o convite no meio da tela, com os botões na largura toda */
+  .dna-page.dna-sem-conta main.dna{grid-template-rows:minmax(min-content,1fr) auto}
+  .dna-sem-conta .dna-topo{align-self:center} .dna-sem-conta #dna-semconta{margin:0} .dna-sem-conta #dna-semconta .dsc-acoes{flex:1 1 100%}
+  .dna-sem-conta #dna-semconta .dna-btn{flex:1 1 100%; box-sizing:border-box; justify-content:center; min-height:48px}
+  /* na folha do treino: o porquê e os exercícios */
+  .dna-treino-hoje .dg-oq{margin:0 4px 14px} .dna-treino-hoje .dg-comum{display:block; margin-bottom:6px}
+  .dna-treino-hoje .vg-dose{margin:0; padding:0; background:none} .dna-treino-hoje .vg-dose h3{display:none}
+
+  /* os botões das seções: um só padrão */
+  .dna-page :is(.dna-tj,.dna-sec){box-sizing:border-box; min-width:0; margin:0; border:0; border-radius:14px; background:#ffffff0d}
+  .dna-page #metodo{grid-column:1/-1}
+  /* com o DNA à vista, abre pelo botão no fim da teia e da evolução */
+  .dna-page:not(.dna-sem-conta) #metodo{display:contents} .dna-page:not(.dna-sem-conta) #metodo>summary{display:none}
+  .dna-ver-metodo{display:flex; box-sizing:border-box; width:100%; min-height:48px; margin-top:14px; justify-content:center; border:1px solid var(--border2); font:600 15px 'Outfit',sans-serif; cursor:pointer}
+  .dna-page :is(.dna-tj,.dna-sec>summary){display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; width:100%; min-height:58px; padding:6px 2px; color:#e2dadd; font:500 14px/1.15 'Outfit',sans-serif; text-align:center; cursor:pointer; -webkit-tap-highlight-color:transparent}
+  .dna-page .dna-sec[open]>summary{position:static; min-height:58px; border:0; border-radius:14px; background:none}
+  .dna-page .dna-sec>summary h2{font:inherit; color:inherit}
+  .dna-page :is(.dna-tj,.dna-sec>summary)>.tj-ic{display:block; width:22px; height:22px; color:#f6c3bd}
+  .dna-page :is(.dna-tj,.dna-sec>summary):active{background:#ffffff17}
+  .dna-tj:focus-visible{outline:2px solid #fecac4; outline-offset:-3px}
+  .dna-page .dna-sec>summary>.sec-abre{display:none}
+  .ta-folha .sec-res{display:block; margin:0 4px 12px; font-size:15px} .ta-folha .sec-res:empty{display:none}
+  .ta-folha .sec-dentro{padding:0; animation:none}
+  .ta-folha .dna-teia{margin:0; border:0; padding:0; background:none}
+  .ta-folha #h-teia{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
+  .ta-folha .dna-seg button{min-height:40px; font-size:14px}
+  .ta-folha .info-footer{margin:20px 0 0}
+  .dna-ab-pior:not(:empty){display:grid; margin-bottom:14px}
+}
+@media (max-width:760px) and (max-height:640px){
+  .dna-page .dna-contas:has(button+button) .dc-status:has(.dc-ok):not(:has(.dc-erro)){display:none}
+}
+/* celular pequeno: o tabuleirinho e a faixa dos números ficam para as folhas */
+@media (max-width:340px){
+  .dna-page .vg .dg-1{grid-template-columns:minmax(0,1fr); grid-template-areas:"txt" "num" "ac"} .dna-page .vg .dg-1 .dg-des,.dna-page .vg-numeros small{display:none}
+  .dna-page .vg-numeros li+li,.dna-page .vg-numeros li{padding:7px 2px}
+  .dna-page .dc-status{font-size:13px}
+}
+@media (max-width:760px) and (min-height:641px){
+  .dna-page :is(.dna-tj,.dna-sec>summary){min-height:66px}
+  .dna-page .vg .dg-1 h2{font-size:24px} .dna-page main.dna{gap:10px}
+}

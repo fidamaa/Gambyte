@@ -559,8 +559,8 @@ const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=13'], ce
 <link rel="icon" href="/favicon.ico?v=8" sizes="16x16 32x32 48x48"><link rel="icon" href="/favicon-32.png?v=8" type="image/png" sizes="32x32"><link rel="icon" href="/favicon-16.png?v=8" type="image/png" sizes="16x16"><link rel="icon" href="/icone-v4-192.png" type="image/png" sizes="192x192">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/site-info.css?v=58"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0a0507"><link rel="apple-touch-icon" href="/apple-touch-icon-v4.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
-<link rel="stylesheet" href="/aprender.css?v=49">${css ? `<link rel="stylesheet" href="${css}">` : ''}${js.some(j => j.startsWith('/js/tela-app.js')) ? '<link rel="stylesheet" href="/css/tela-app.css?v=26">' : ''}${cedo ? `<script src="${cedo}"></script>` : ''}
+<link rel="stylesheet" href="/site-info.css?v=59"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0a0507"><link rel="apple-touch-icon" href="/apple-touch-icon-v4.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
+<link rel="stylesheet" href="/aprender.css?v=49">${css ? `<link rel="stylesheet" href="${css}">` : ''}${js.some(j => j.startsWith('/js/tela-app.js')) ? '<link rel="stylesheet" href="/css/tela-app.css?v=27">' : ''}${cedo ? `<script src="${cedo}"></script>` : ''}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 
 ${js.map(j => `<script src="${j}" defer></script>`).join('')}

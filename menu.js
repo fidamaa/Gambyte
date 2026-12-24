@@ -246,6 +246,18 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
     el.addEventListener('touchend', e => { const t = e.changedTouches[0]; if (x0 != null && ((lado && t.clientX - x0 > 70) || (alto && t.clientY - y0 > 70))) fechar(); x0 = null; }, { passive: true });
   }
   window.GambyteArrasta = arrastarFecha;   // as folhas da tela de app (js/tela-app.js) fecham do mesmo jeito
+  // Folha pronta: título, X e o conteúdo, que rola se for comprido. Fecha no X, no fundo, arrastando ou no Voltar do Android.
+  window.GambyteFolha = (titulo, ...conteudo) => {
+    const d = document.createElement('dialog');
+    d.className = 'ta-folha';
+    d.setAttribute('aria-label', titulo);
+    d.innerHTML = `<div class="ta-folha-topo"><strong></strong><button type="button" class="ta-ic" aria-label="Fechar">${svg('fechar')}</button></div><div class="ta-folha-corpo"></div>`;
+    d.querySelector('strong').textContent = titulo;
+    d.lastChild.append(...conteudo);
+    d.addEventListener('click', e => { if (e.target === d || e.target.closest('.ta-folha-topo .ta-ic')) d.close(); });
+    arrastarFecha(d.firstChild, () => d.close());
+    return d;
+  };
   // Cabeçalho das janelas pequenas (aparência, setas, compartilhar, foto): título e o X da folha do "Mais".
   window.GambyteTopo = (el, titulo, fechar) => {
     if (!el.dataset.arrasta) { el.dataset.arrasta = '1'; arrastarFecha(el, () => fechar()); }

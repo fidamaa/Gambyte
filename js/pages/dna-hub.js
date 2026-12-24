@@ -25,13 +25,16 @@
     const qual = pedido in ALIAS ? ALIAS[pedido] : secao(pedido) ? pedido : '';
     document.body.dataset.hub = qual;
     secoes.forEach(s => { s.open = s.dataset.sec === qual; });
+    if (window.DNACelular) DNACelular.abrir(qual);
     // os gráficos medem a largura: desenham com a seção já aberta
     if (window.DNAPagina) DNAPagina.render();
     if (!partidas().length) return;
     if (qual === 'evolucao') { renderNivel(); renderLista(partidas()); }
     if (qual === 'aberturas') abrirExplorador();
   }
-  const url = q => location.pathname + location.search + (q ? '#' + q : '');
+  // celular: a seção é uma folha por cima da página (js/pages/dna-celular.js) e não fica no endereço: quem a fecha é o Voltar (menu.js)
+  const folha = () => !!window.DNACelular && DNACelular.vale();
+  const url = q => location.pathname + location.search + (q && !folha() ? '#' + q : '');
   const estado = (novo, q) => { try { history.replaceState(Object.assign({}, history.state, novo), '', q == null ? location.href : url(q)); } catch (e) { /* ok */ } };
   // O que foi tocado fica no mesmo lugar da tela, e com o foco, enquanto a página muda em volta
   function noLugar(achar, mudar) {
@@ -51,7 +54,7 @@
   // Leva a um ponto de uma seção (no celular, abre a caixa dele); o voltar desfaz
   function ir(qual, alvo) {
     estado({ y: scrollY });
-    if (document.body.dataset.hub !== qual) { try { history.pushState({}, '', url(qual)); } catch (e) { /* ok */ } }
+    if (document.body.dataset.hub !== qual && !folha()) { try { history.pushState({}, '', url(qual)); } catch (e) { /* ok */ } }
     mostrar(qual);
     const e = (alvo && document.querySelector(alvo)) || secao(qual);
     const cx = e.closest('.cx:not(.aberta)');
@@ -555,6 +558,7 @@
   const pedido = () => { const h = location.hash.slice(1); return conhece(h) ? h : ''; };
   const alvo = h => document.querySelector(PARTE[h] || 'x-nada') || secao(document.body.dataset.hub);
   window.addEventListener('popstate', e => {
+    if (folha()) { const h = pedido(); if (h) { estado({}, ''); mostrar(h); rolarAte(alvo(h)); } return; }
     mostrar(pedido());
     if (e.state && e.state.y != null) scrollTo({ top: e.state.y, behavior: 'instant' });
     else if (pedido()) rolarAte(alvo(pedido()));
@@ -563,9 +567,10 @@
   // seção do link. Vale enquanto as partidas da conta chegam e a pessoa não mexe.
   const K_LUGAR = 'gambyte_dna_lugar', nav = performance.getEntriesByType('navigation')[0];
   let rolar = null;
+  const inicial = pedido();
   if (nav && nav.type !== 'navigate') {
     try { const [url, y] = JSON.parse(sessionStorage.getItem(K_LUGAR)); if (url === location.href) rolar = () => scrollTo({ top: y, behavior: 'instant' }); } catch (e) { /* o navegador devolve o lugar */ }
-  } else if (pedido()) rolar = () => rolarAte(alvo(pedido()));
+  } else if (inicial) rolar = () => rolarAte(alvo(inicial));
   window.addEventListener('pagehide', () => { try { sessionStorage.setItem(K_LUGAR, JSON.stringify([location.href, scrollY])); } catch (e) { /* ok */ } });
   ['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach(t => window.addEventListener(t, () => { rolar = null; }, { once: true, passive: true, capture: true }));
   window.addEventListener('dna:nomes', () => {
@@ -573,5 +578,6 @@
     // no quadro seguinte, quando o alto da página já foi escrito
     if (rolar && !document.body.classList.contains('dna-carregando')) requestAnimationFrame(() => { if (rolar) rolar(); });
   });
-  mostrar(pedido());
+  mostrar(inicial);
+  if (inicial && folha()) estado({}, '');
 })();
