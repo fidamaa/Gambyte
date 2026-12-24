@@ -259,6 +259,8 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
     document.documentElement.classList.remove('gaveta-aberta');
     if (botaoMenu) { botaoMenu.setAttribute('aria-expanded', 'false'); (botaoMenu.offsetParent ? botaoMenu : document.querySelector('.nav-abas-mais') || botaoMenu).focus({ preventScroll: true }); }
   }
+  const APP_BOTAO = `<button type="button" class="nav-gaveta-app" data-instalar data-ta="fechar"><img src="/icone-v4-192.png" alt="" width="40" height="40"><span>Baixar o app<small>Tela cheia, sem as barras do navegador</small></span></button>`;
+  window.GambyteApp = APP_BOTAO;   // o ⋯ da tela de celular usa o mesmo (js/tela-app.js)
   function preencherGaveta() {
     const c = lerConta();
     // O Pro tem o cartão próprio no fim da gaveta.
@@ -272,8 +274,9 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
       ? `<a class="nav-gaveta-conta" href="/gambyte-login.html${c.pro ? '#plano' : ''}">${ini(c)}<span>${esc(c.nome)}<small>${c.pro ? 'Pro ativo · gerenciar plano' : 'Minha conta e plano'}</small></span></a>`
       : `<a class="nav-gaveta-conta" href="/gambyte-login.html"><span class="perfil-ini nav-ini-vazio">${svg('conta')}</span><span>Entrar<small>ou criar uma conta grátis</small></span></a>`;
     gaveta.querySelector('.nav-gaveta-links').innerHTML = links;
-    const app = `<button type="button" class="nav-gaveta-app" data-instalar>${svg('baixar')}<span>Baixar o app<small>Ícone na tela e abre em tela cheia</small></span></button>`;
-    gaveta.querySelector('.nav-gaveta-fim').innerHTML = folha ? conta + pro + app : app + pro + conta;
+    // o convite do app vem primeiro: no fim da lista ficava abaixo da dobra
+    gaveta.querySelector('.nav-gaveta-links').insertAdjacentHTML('afterbegin', APP_BOTAO);
+    gaveta.querySelector('.nav-gaveta-fim').innerHTML = folha ? conta + pro : pro + conta;
     semFoto(gaveta, c);
   }
   function montarGaveta(nav) {
@@ -355,9 +358,11 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
   const instalado = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   // O app é coisa de celular: no computador, nada de botão nem aviso.
   const celular = () => matchMedia('(max-width: 900px), (hover: none) and (pointer: coarse)').matches;
-  addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedidoInstalar = e; agendarFaixa(); });
+  // o navegador só oferece a instalação a quem não tem o app: vale mais que o que ficou lembrado
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedidoInstalar = e; lembrar('gambyte_app_ok', 0); document.documentElement.classList.toggle('app-instalado', instalado()); agendarFaixa(); });
   addEventListener('appinstalled', () => {
     pedidoInstalar = null;
+    lembrar('gambyte_app_ok', 1);
     document.documentElement.classList.add('app-instalado');
     fecharComoInstalar();
     fecharFaixa();
@@ -439,9 +444,11 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
   // rolar para longe dele.
   const naTela = () => [...document.querySelectorAll('#board-wrapper, .pz-tab, .jg-tab')].some(t => { const r = t.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight; });
   let esperandoFaixa = false;
-  function mostrarFaixa(titulo, texto, chave) {
-    if (instalado() || faixa || document.querySelector('.app-modal')) return;
-    if (naTela()) {
+  function mostrarFaixa(titulo, texto, chave, agora) {
+    // um aviso por vez: a do Puzzle do dia já ocupa o alto da tela
+    if (instalado() || faixa || document.querySelector('.app-modal,.pzd-faixa')) return;
+    // tela de app do celular: a faixa fica no lugar do título, fora do tabuleiro e dos botões (css/tela-app.css)
+    if (naTela() && !(agora && document.documentElement.classList.contains('ta-on'))) {
       if (esperandoFaixa) return;
       esperandoFaixa = true;
       const tentar = () => { if (naTela()) return; removeEventListener('scroll', tentar); esperandoFaixa = false; mostrarFaixa(titulo, texto, chave); };
@@ -449,7 +456,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
       return;
     }
     // Celular: texto curto para caber em duas linhas.
-    if (matchMedia('(max-width: 520px)').matches) { titulo = titulo.curto || titulo; texto = 'Grátis, em tela cheia.'; }
+    if (matchMedia('(max-width: 520px)').matches) { titulo = titulo.curto || titulo; texto = 'Tela cheia, sem barras'; }
     faixa = document.createElement('div');
     faixa.className = 'app-faixa';
     faixa.setAttribute('role', 'complementary');
@@ -466,15 +473,17 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
     if (!celular()) return;
     if (faixaAgendada || instalado() || !matchMedia('(max-width: 900px)').matches) return;
     if (!pedidoInstalar && aparelho() !== 'ios') return;
-    if (Date.now() - lembrar('gambyte_app_faixa') < 14 * DIA) return;
+    if (Date.now() - ultimaFaixa() < 14 * DIA) return;
     faixaAgendada = true;
     setTimeout(() => mostrarFaixa(Object.assign(new String('Gambyte no seu celular'), { curto: 'Baixe o app' }), 'Grátis, ícone na tela e abre em tela cheia.', 'gambyte_app_faixa'), 4000);
   }
-  // Fim de uma análise: o momento em que o app faz mais sentido.
-  addEventListener('gambyte:analise-concluida', () => {
-    if (instalado() || aparelho() === 'firefox-pc') return;
-    if (Date.now() - lembrar('gambyte_app_fim') < 7 * DIA) return;
-    setTimeout(() => mostrarFaixa(Object.assign(new String('Analise as próximas pelo app'), { curto: 'Analise pelo app' }), 'Instale grátis: abre direto no tabuleiro, em tela cheia.', 'gambyte_app_fim'), 1500);
+  // Fechou uma das duas faixas, as duas descansam.
+  const ultimaFaixa = () => Math.max(lembrar('gambyte_app_faixa'), lembrar('gambyte_app_fim'));
+  // Fim de uma análise, de um puzzle ou de uma partida: o momento em que o app faz mais sentido.
+  for (const fim of ['gambyte:analise-concluida', 'gambyte-puzzles-contou', 'gambyte:partida-fechada']) addEventListener(fim, () => {
+    if (!celular() || instalado() || (!pedidoInstalar && aparelho() !== 'ios')) return;
+    if (Date.now() - ultimaFaixa() < 7 * DIA) return;
+    setTimeout(() => mostrarFaixa(Object.assign(new String('O Gambyte também é app'), { curto: 'Baixe o app' }), 'Instale grátis: abre em tela cheia, sem as barras do navegador.', 'gambyte_app_fim', true), 1500);
   });
 
   async function instalar() {
@@ -490,7 +499,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
   }
 
   function montarInstalar() {
-    if (instalado()) document.documentElement.classList.add('app-instalado');
+    if (instalado() || lembrar('gambyte_app_ok')) document.documentElement.classList.add('app-instalado');
     // Rodapé: mais um lugar para achar o app.
     const rodape = document.querySelector('.info-footer nav');
     if (celular() && rodape && !rodape.querySelector('[data-instalar]')) rodape.insertAdjacentHTML('beforeend', '<button type="button" class="rodape-app" data-instalar>Baixar o app</button>');

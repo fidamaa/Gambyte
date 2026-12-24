@@ -1102,6 +1102,7 @@
     $('jg-res-compartilhar').addEventListener('click', () => compartilhar(resJogo));
     // Fechou depois de desistir: volta para a escolha. Nos outros fins, a posição final fica na tela.
     const fecharCaixa = () => {
+      dispatchEvent(new Event('gambyte:partida-fechada'));   // menu.js: convite do app
       const desistiu = jogo && resJogo === jogo && jogo.fim && jogo.fim.motivo === 'Você desistiu';
       fecharResultado();
       if (desistiu) voltarParaConfig(false);

@@ -2,7 +2,14 @@
 html.ta-on,html.ta-on body{overflow:hidden;overscroll-behavior:none}
 /* o resto da página continua no HTML, mas não dá altura à tela: nada para rolar atrás dela */
 html.ta-on body{box-sizing:border-box;height:100dvh;min-height:0}
-html.ta-on body .fb-botao,html.ta-on .app-faixa{display:none!important}
+html.ta-on body .fb-botao{display:none!important}
+/* convite do app: no lugar do título, deixando o ⋯ livre */
+html.ta-on body[data-site="gambyte"]>.app-faixa{inset:0 48px auto 0;width:auto;height:var(--ta-hh);z-index:42;gap:9px;padding:env(safe-area-inset-top) 0 0 8px;border:0;border-radius:0;background:#1f1519;box-shadow:none}
+html.ta-on .app-faixa img{width:32px;height:32px;border-radius:9px}
+html.ta-on .app-faixa-texto{line-height:1.2;white-space:nowrap;overflow:hidden}
+html.ta-on .app-faixa-btn{min-height:36px;padding:0 14px}
+html.ta-on .app-faixa-x{width:40px;height:44px}
+.ta .nav-gaveta-app{margin:0 0 12px}
 /* a barra da página (igual ao topo da tela de app) fica por cima até a tela acabar de surgir, e volta
    na hora em que a página sai: a de cima nunca apaga nem pisca */
 html.ta-on:not(.montando,.pz-montando,.pg-saindo) body:not(.jogar-page:not(.jg-pronto))>.info-nav{animation:ta-nav-sai 0s .3s forwards}

@@ -98,7 +98,7 @@ window.TelaApp = (function () {
     caixa.innerHTML = `<div class="ta-topo">${marca ? marca.outerHTML + (t.inicio ? seta : '') : seta}<strong>${t.titulo}</strong><span class="ta-lado"></span><button type="button" class="ta-ic" data-ta="${t.painel ? 'menu' : 'abrir'}" aria-haspopup="dialog" aria-label="${t.painel ? 'Menu do site' : 'Opções'}">${svg('<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>')}</button></div>`
       + (t.painel ? `<div class="ta-rolo"><div class="ta-dobra">${meio}</div><div class="ta-painel"></div><div class="ta-caixas">${caixas}</div></div><div class="ta-acoes"></div>`
         : meio + '<div class="ta-acoes"></div>'
-          + folhaHTML('ta-opcoes', 'Opções', `<div class="ta-folha-corpo ta-caixas">${t.ferramentas ? '<div class="ta-grade"></div>' : ''}${caixas}<button type="button" class="ta-menu" data-ta="menu">Menu do site</button></div>`)
+          + folhaHTML('ta-opcoes', 'Opções', `<div class="ta-folha-corpo ta-caixas">${window.GambyteApp || ''}${t.ferramentas ? '<div class="ta-grade"></div>' : ''}${caixas}<button type="button" class="ta-menu" data-ta="menu">Menu do site</button></div>`)
           + (t.relatorio ? folhaHTML('ta-relatorio', 'Análise', '<div class="ta-folha-corpo"></div>') : '')
           + (t.folhas || []).map(([nome, titulo]) => folhaHTML('ta-f-' + nome, titulo, '<div class="ta-folha-corpo"></div>')).join(''));
     const z = c => caixa.querySelector(c);
