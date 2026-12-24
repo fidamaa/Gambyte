@@ -266,7 +266,7 @@
 @media(max-width:700px){.ppa,body.info-page[data-site]>.ppa{left:12px;right:12px;width:auto;bottom:calc(84px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){.ppa{animation:none}}
 .ppa.pzd-faixa,body.info-page[data-site]>.ppa.pzd-faixa{position:static;width:auto;max-width:none;margin:0 0 12px;box-shadow:none;animation:none}
-@media(max-width:760px){body.info-page[data-site]>.ppa.pzd-faixa{position:fixed;left:8px;right:8px;top:calc(3px + env(safe-area-inset-top));bottom:auto;margin:0;gap:10px;padding:5px 8px 5px 12px;border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.55)}
+@media(max-width:760px){body.info-page[data-site]>.ppa.pzd-faixa{position:fixed;left:8px;right:8px;top:calc(46px + env(safe-area-inset-top));bottom:auto;margin:0;gap:10px;padding:5px 8px 5px 12px;border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.55)}
 body.info-page[data-site]>.pzd-faixa .ppa-n{display:none}.pzd-faixa .ppa-txt{gap:0}.pzd-faixa .ppa-txt b{font-size:13.5px}.pzd-faixa .ppa-txt small{font-size:11.5px}.pzd-faixa .ppa-ir{padding:8px 12px}}
 </style>`);
   }

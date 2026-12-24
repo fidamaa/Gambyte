@@ -42,7 +42,7 @@ window.TelaApp = (function () {
     // painel: aqui a tela rola. O tabuleiro vem primeiro; as abas da análise e
     // as caixas ficam logo abaixo, e os três pontinhos abrem o menu do site.
     // barra: a busca (usuário ou PGN) logo acima do tabuleiro, só sem partida aberta (css/tela-app.css)
-    { quando: () => $('body.an-tabuleiro'), raiz: '.container', titulo: 'Tabuleiro', voltar: () => dispatchEvent(new Event('gambyte:tela-voltar')),
+    { quando: () => $('body.an-tabuleiro'), raiz: '.container', titulo: 'Tabuleiro', inicio: true, voltar: () => dispatchEvent(new Event('gambyte:tela-voltar')),
       barra: ['#hero'], fala: ['#progress-container', '#lance-info', '#opening-banner'], tab: '.board-panel-inner', info: ['#fant', '#free-play-bar', '.chart-section'], acoes: ['.nav-controls'],
       painel: '.side-panel', resumo: ['.players-row', '.veredito', '.rating-nota'], fecha: '.move-item,[data-ir-lance]',
       folha: [['Digitar um lance', ['#lance-digitado']], ['Motor da análise', ['.hero-rodape']], ['Sala de aula ao vivo', ['#sala-aula']], ['Análises guardadas', ['#history-panel']], SOBRE] },
@@ -70,8 +70,11 @@ window.TelaApp = (function () {
     if (t.painel) caixa.classList.add('ta-com-painel');
     if (t.so) caixa.classList.add('ta-so');
     // telas da barra de baixo: o logo, como no topo das outras páginas (menu.js); nas de dentro, Voltar
-    const marca = t.voltar === '/' && $('body > .info-nav .info-brand');
-    caixa.innerHTML = `<div class="ta-topo">${marca ? marca.outerHTML : `<a class="ta-ic ta-voltar" href="${typeof t.voltar === 'string' ? t.voltar : '#'}">${svg('<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>')}Voltar</a>`}<strong>${t.titulo}</strong><span class="ta-lado"></span><button type="button" class="ta-ic" data-ta="${t.painel ? 'menu' : 'abrir'}" aria-haspopup="dialog" aria-label="${t.painel ? 'Menu do site' : 'Opções'}">${svg('<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>')}</button></div>`
+    // inicio (Analisar): a marca no lugar de sempre; com partida aberta, Voltar (css/tela-app.css)
+    const marca = (t.voltar === '/' || t.inicio) && $('body > .info-nav .info-brand');
+    const seta = `<a class="ta-ic ta-voltar" href="${typeof t.voltar === 'string' ? t.voltar : '#'}">${svg('<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>')}Voltar</a>`;
+    if (t.inicio) caixa.classList.add('ta-inicio');
+    caixa.innerHTML = `<div class="ta-topo">${marca ? marca.outerHTML + (t.inicio ? seta : '') : seta}<strong>${t.titulo}</strong><span class="ta-lado"></span><button type="button" class="ta-ic" data-ta="${t.painel ? 'menu' : 'abrir'}" aria-haspopup="dialog" aria-label="${t.painel ? 'Menu do site' : 'Opções'}">${svg('<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>')}</button></div>`
       + (t.painel ? `<div class="ta-rolo"><div class="ta-dobra">${meio}</div><div class="ta-painel"></div><div class="ta-caixas">${caixas}</div></div><div class="ta-acoes"></div>`
         : `${meio}<div class="ta-acoes"></div><dialog class="ta-folha" aria-label="Opções"><div class="ta-folha-topo"><strong>Opções</strong><button type="button" class="ta-ic" data-ta="fechar" aria-label="Fechar">${svg('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>')}</button></div><div class="ta-folha-corpo ta-caixas">${caixas}<button type="button" class="ta-menu" data-ta="menu">Menu do site</button></div></dialog>`);
     const z = c => caixa.querySelector(c);
@@ -106,7 +109,7 @@ window.TelaApp = (function () {
       // aba da análise: sobe até ela ocupar a tela
       if (rolo && e.target.closest('[data-side]')) rolo.scrollTo({ top: z('.ta-painel').offsetTop, behavior: 'smooth' });
       if (acao === 'menu') $('.info-menu-btn').click();
-      if (typeof t.voltar === 'function' && e.target.closest('.ta-topo a')) { e.preventDefault(); t.voltar(); }
+      if (typeof t.voltar === 'function' && e.target.closest('.ta-topo>a')) { e.preventDefault(); t.voltar(); }
     });
     // Análise: rolar "até o tabuleiro" volta ao alto da tela, onde ele tem o lugar de sempre
     const quadro = t.painel && $('#board-wrapper');

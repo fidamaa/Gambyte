@@ -24,6 +24,9 @@
     marcarEntrada();
     const t = $('.ta-topo strong');
     if (t) t.textContent = titulo;
+    // a barra do site (fora do tabuleiro) acompanha
+    const nav = $('body > .info-nav'), nt = nav && nav.querySelector('.nav-app-titulo');
+    if (nt) { nt.textContent = tabuleiro ? titulo : 'Analisar'; nav.classList.toggle('nav-app-inicio', tabuleiro); }
   }
   abrir.addEventListener('click', () => mostrar(true));
   addEventListener('gambyte:tela-voltar', () => { mostrar(false); scrollTo(0, 0); });

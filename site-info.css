@@ -508,7 +508,7 @@ body[data-site] :is(.hp-atencao,.hp-info){border-left:1px solid #ffffff0f}
    O rodapé fica no HTML (o Google lê) e aparece só no Sobre do Mais. */
 .nav-app-voltar,.nav-app-titulo,.nav-abas-mais,.nav-gaveta-tit,.nav-app-pontos{display:none}
 @media(max-width:760px){
-  body[data-site="gambyte"]>.info-nav{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;top:0;width:100%;min-height:56px;margin:0;padding:env(safe-area-inset-top) 4px 0 8px;border:0;border-radius:0;background:var(--info-bg,#0a0507);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  body[data-site="gambyte"]>.info-nav{display:grid;grid-template-columns:auto minmax(0,1fr) auto 44px;align-items:center;gap:6px;top:0;width:100%;height:calc(44px + env(safe-area-inset-top));min-height:0;margin:0;padding:env(safe-area-inset-top) 4px 0 8px;border:0;border-radius:0;background:var(--info-bg,#0a0507);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
   html.nav-recolhida body[data-site="gambyte"]>.info-nav{transform:none}
   body[data-site="gambyte"]>.info-nav.nav-app-sub>.info-brand,body[data-site="gambyte"]>.info-nav>.info-menu-btn{display:none}
   body[data-site="gambyte"]>.info-nav .info-brand{padding:0 4px}
@@ -521,7 +521,8 @@ body[data-site] :is(.hp-atencao,.hp-info){border-left:1px solid #ffffff0f}
   .nav-app-voltar:focus-visible{outline:2px solid #fecac4;outline-offset:-2px}
   body[data-site="gambyte"]>.info-nav>.info-nav-side,.ta-lado>.info-nav-side{display:flex;align-items:center;gap:2px;margin:0;min-height:40px}
   .info-nav-side .nav-seq{padding:0 4px}
-  .ta-topo>.ta-ic{width:40px}
+  .ta-topo>.ta-ic{width:44px}
+  body>.info-nav>.nav-app-pontos{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:#d7ced1;cursor:pointer}
   .info-nav-side .nav-pro.so-logo{width:36px}
   .info-nav-side .nav-entrar{order:2;width:40px;padding:0;justify-content:center;font-size:0;gap:0}
   .info-nav-side .nav-entrar::before{width:18px;height:18px}
@@ -546,17 +547,18 @@ body[data-site] :is(.hp-atencao,.hp-info){border-left:1px solid #ffffff0f}
   .nav-gaveta-links a{min-height:46px}
   .nav-gaveta-fim{margin-top:4px}
 }
-@media(max-width:760px) and (orientation:portrait){
-  body[data-site="gambyte"]>.info-nav.nav-app-tela{grid-template-columns:auto minmax(0,1fr) auto 40px}
-  .nav-app-tela>.nav-app-pontos{display:grid;place-items:center;width:40px;height:48px;color:#d7ced1}
+/* Analisar em tela muito baixa: o lugar do título é do Chess.com/Lichess (css/tela-app.css) */
+@media(max-width:760px) and (orientation:portrait) and (max-height:620px){
+  .info-nav.nav-app-inicio>.nav-app-titulo{visibility:hidden}
 }
 /* tela estreita: Voltar só com a seta, para o título caber (o texto segue para leitor de tela) */
+@media(min-width:381px) and (max-width:760px){.nav-app-voltar,.ta-topo .ta-voltar{box-sizing:border-box;width:102px!important;white-space:nowrap}} /* a fonte carregando não muda a largura */
 @media(max-width:380px){.nav-app-voltar,.ta-topo .ta-voltar{font-size:0!important;gap:0!important;padding:0 10px!important}}
 /* A entrada da página (pg-entra) começa deslocada para o lado: sem recorte, o
    celular alarga a página, afasta o zoom e corta a barra de baixo. */
 @media(max-width:900px){html{overflow-x:clip}html:not(.ta-on) body[data-site="gambyte"]{overflow:visible;overflow-x:clip}}
 /* abas do DNA logo abaixo do topo, que no celular não se esconde */
-@media(max-width:760px){body[data-site="gambyte"] .dna-hub{top:calc(56px + env(safe-area-inset-top))}}
+@media(max-width:760px){body[data-site="gambyte"] .dna-hub{top:calc(44px + env(safe-area-inset-top))}}
 /* Janelas pequenas (aparência, setas, compartilhar, foto): o mesmo cabeçalho e X da folha do "Mais",
    preso no alto para o X ficar à vista quando o conteúdo rola. */
 .com-topo{padding-top:0!important}

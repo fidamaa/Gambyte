@@ -4,9 +4,9 @@ html.ta-on body .fb-botao,html.ta-on .app-faixa{display:none!important}
 /* o topo da página fica até a tela de app aparecer (é igual ao dela): sem quadro vazio no meio */
 html.ta-on:not(.pz-montando) body:not(.jogar-page:not(.jg-pronto))>.info-nav{animation:ta-nav-sai 0s .2s forwards}
 @keyframes ta-nav-sai{to{visibility:hidden}}
-/* na Análise o topo da tela é outro (Voltar, Tabuleiro): a barra sai direto, como antes */
 @media (min-width:761px),(orientation:landscape){html.ta-on body>.info-nav{display:none!important}}
-html.ta-on body.an-tabuleiro>.info-nav{display:none!important}
+/* Analisar: a marca, como nas outras telas da barra de baixo; com partida aberta, Voltar */
+body:not(.em-analise) .ta-inicio .ta-topo .ta-voltar,body.em-analise .ta-inicio .ta-topo .info-brand{display:none}
 .ta-topo .info-brand{display:flex;align-items:center;padding:0 4px;text-decoration:none}
 .ta-topo .info-brand :is(img,.info-logo){width:30px;height:30px}
 .ta-topo .info-brand span{display:none}
@@ -22,15 +22,17 @@ html.ta-on{--abas:calc(59px + env(safe-area-inset-bottom));--alt:calc(100dvh - v
    cima de altura fixa e lado do tabuleiro. O tabuleiro fica sempre em topo + caixa, do mesmo tamanho. */
 /* O tabuleiro vai de uma borda à outra: a largura manda, e a caixa de cima, a faixa de baixo (80px com os
    botões) e os botões cedem. Só encolhe onde não cabe. svh: a barra do navegador não muda o tamanho. */
-html.ta-on{--ta-hh:calc(56px + env(safe-area-inset-top));--ta-w:min(100vw,calc(var(--alts) - var(--ta-hh) - 128px));
+/* topo de 44px em todo celular, igual à barra do site (site-info.css): nada pula ao abrir nem ao trocar de página */
+html.ta-on{--ta-hh:calc(44px + env(safe-area-inset-top));--ta-w:min(100vw,calc(var(--alts) - var(--ta-hh) - 128px));
   --ta-cx:min(max(112px,calc((var(--alts) - var(--ta-hh) - var(--ta-w) - 65px) * .553)),max(64px,calc(var(--alts) - var(--ta-hh) - var(--ta-w) - 80px)))}
-@media(max-height:680px){html.ta-on{--ta-hh:calc(44px + env(safe-area-inset-top))}}
 html.ta-on body .nav-abas{z-index:41;background:#1c1216}
 .ta{position:fixed;inset:0 0 auto;z-index:40;height:var(--alt);display:flex;flex-direction:column;background:var(--info-bg,#0a0507);color:#f1ecee;font-family:'Outfit',system-ui,sans-serif}
 .ta-topo{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto 44px;gap:6px;align-items:center;height:var(--ta-hh);padding:env(safe-area-inset-top) 4px 0 8px}
 .ta-topo strong{text-align:center;font-size:17px;font-weight:600;line-height:1.15;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .ta-ic{width:48px;height:48px;display:grid;place-items:center;padding:0;border:0;border-radius:12px;background:none;color:#d7ced1!important;cursor:pointer}
 .ta-ic svg{width:24px;height:24px}
+.ta-topo .ta-ic{height:44px}
+.ta-topo .info-brand{height:44px}
 .ta-topo .ta-voltar{display:flex;align-items:center;gap:6px;width:auto;height:44px;padding:0 14px 0 10px;border:1px solid #523c3f;background:#281c20;color:#f1ecee!important;font-size:16px;font-weight:600;text-decoration:none}
 .ta-voltar svg{color:#f6c3bd}
 .ta-ic:active{background:#ffffff12}
@@ -126,7 +128,6 @@ html.ta-on body .nav-abas{z-index:41;background:#1c1216}
 @media(prefers-reduced-motion:reduce){.ta-folha[open],html.ta-on body>main.main,html.ta-on body>main{animation:none!important}}
 /* telefone baixo: tudo mais justo, para a fala caber sem rolar */
 @media(max-height:680px){
-  .ta-topo .ta-ic{height:44px}
   .ta .av-t{font-size:15.5px!important;line-height:1.35!important}
 }
 
@@ -269,10 +270,8 @@ html.an-entrada #board-wrapper>:not(canvas,.an-abrir,.board-coords-ranks,.board-
 body.em-analise .ta-barra{display:none}
 /* Início no celular: a tela de app fica dentro do .container; a entrada do site
    (pg-entra, com transform) prenderia a tela fixa nele e a apresentação apareceria
-   por baixo. Aqui só a opacidade. Enquanto monta (js/abertura.js), o menu do site
-   não aparece para depois dar lugar ao topo da tela de app. */
+   por baixo. Aqui só a opacidade. */
 html.ta-on:not(.montando):not(.pg-saindo) body>.container{animation:ta-entra .2s ease-out}
-@media (max-width:760px) and (orientation:portrait){html.montando body>.info-nav{visibility:hidden}}
 
 /* Puzzles, Aberturas e Jogar: o rodapé só aparece dentro do ⋯. Fora dele
    (antes da tela montar, ou no fade de saída da página) ele piscava. */
@@ -310,10 +309,10 @@ html.ta-on:not(.montando):not(.pg-saindo) body>.container{animation:ta-entra .2s
   /* o gráfico começa na segunda dobra: inteiro ao rolar, nunca pela metade */
   html:not(.em-aula) .ta-com-painel .ta-info{margin-top:max(0px,calc(var(--alt) - var(--ta-hh) - 49px - var(--ta-cx) - var(--ta-w) - 18px))}
   /* Análise: ferramentas e voltar/avançar numa fileira só (início e fim: pela lista de lances) */
-  html:not(.em-aula) .ta-com-painel .tab-ferr{position:fixed;left:0;bottom:calc(var(--abas) + 2px);z-index:31;width:75vw;gap:0;padding:0}
+  html:not(.em-aula) .ta-com-painel .tab-ferr{position:fixed;left:0;bottom:calc(var(--abas) + 2px);z-index:31;width:calc(100vw - 94px);gap:0;padding:0}
   html:not(.em-aula) .ta-com-painel .tab-ferr .tab-cores-btn{height:44px!important}
-  html:not(.em-aula) .ta-com-painel .ta-acoes{padding:2px 0}
-  html:not(.em-aula) .ta-com-painel .nav-controls{grid-template-columns:1fr 1fr;gap:0;margin-left:75vw}
+  html:not(.em-aula) .ta-com-painel .ta-acoes{padding:2px 6px 2px 0}
+  html:not(.em-aula) .ta-com-painel .nav-controls{grid-template-columns:1fr 1fr;gap:0;margin-left:calc(100vw - 94px)}
   html:not(.em-aula) .ta-com-painel .nav-controls :is(#nav-start,#nav-end){display:none}
   .ta-barra{padding-bottom:0}
   .ta-barra .hero-form{gap:2px;padding:2px}
@@ -359,12 +358,13 @@ html.ta-on:not(.montando):not(.pg-saindo) body>.container{animation:ta-entra .2s
   .ta .li-placar b{font-size:15px}
   .ta .li-placar small{font-size:11px}
   .ta .lance-info:has(>.li-placar)~.opening-banner{display:none}
-  /* busca sem partida: o campo sobe para o lugar do título, entre Voltar e ⋯; o tabuleiro não se mexe */
-  body.an-tabuleiro:not(.em-analise) .ta .ta-topo :is(strong,.ta-lado){visibility:hidden}
-  body:not(.em-analise) .ta-barra .hero-campo{position:fixed;z-index:41;top:calc(env(safe-area-inset-top) + 2px);left:52px;right:52px;height:40px;border:1px solid #3a2b30;border-radius:12px;background:#1e1519}
-  body:not(.em-analise) .ta-barra .hero-topo>.hero-atalhos{position:fixed;z-index:42;top:calc(env(safe-area-inset-top) + 2px);right:54px;max-width:55%}
-  body:not(.em-analise) .ta-barra:has(.hero-atalhos:not(:empty)) .hero-campo{padding-right:56%}
+  /* busca sem partida: Chess.com/Lichess no lugar do título (a barra de cima não muda); campo, foto e Analisar numa fileira */
+  body.an-tabuleiro:not(.em-analise) .ta .ta-topo strong{visibility:hidden}
+  body:not(.em-analise) .ta-barra .hero-sites{position:fixed;z-index:41;top:env(safe-area-inset-top);left:52px}
+  body:not(.em-analise) .ta-barra .hero-form{flex-wrap:nowrap}
+  body:not(.em-analise) .ta-barra .hero-campo.hero-campo{flex:1 1 0;min-width:0;padding-right:8px}
+  body:not(.em-analise) .ta-barra .hero-btn{flex:none;width:88px}
+  body:not(.em-analise) .ta-barra .hero-btn svg{display:none}
+  body:not(.em-analise) .ta-barra .hero-topo>.hero-atalhos{top:50%;transform:translateY(-50%);right:144px;max-width:calc(100% - 180px);gap:4px}
   body:not(.em-analise) .ta-barra:has(.hero-atalhos:not(:empty)) #hero-input::placeholder{color:transparent} /* as etiquetas ocupam o lugar do texto de fundo */
-  body:not(.em-analise) .ta-barra:has(#hero-input:not(:placeholder-shown)) .hero-campo.hero-campo{padding-right:8px}
-  @media(min-width:381px){body:not(.em-analise) .ta-barra .hero-campo{left:112px}} /* com a palavra Voltar */
 }

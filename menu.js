@@ -219,14 +219,17 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
     const tela = chave !== '' && !!document.querySelector('link[href*="tela-app.css"]');
     if (tela) nav.classList.add('nav-app-tela');
     // Jogar abre na escolha da partida, com o título do topo da tela de app (js/tela-app.js)
-    const titulo = chave === 'jogar' ? 'Nova partida' : principal ? PAGINAS.find(x => x.id === atual).aba
+    // Analisar abre direto no tabuleiro (js/pages/index-celular.js): o título já sai o dele
+    const titulo = chave === '' ? 'Tabuleiro' : chave === 'jogar' ? 'Nova partida' : principal ? PAGINAS.find(x => x.id === atual).aba
       : TITULO[chave] || (chave.startsWith('aprender/') ? (tela ? document.title.split(/:| [|—–] /)[0] : 'Biblioteca') : document.title.split(/ [|—–] /)[0]);
     nav.classList.add(principal ? 'nav-app-principal' : 'nav-app-sub');
+    if (chave === '') nav.classList.add('nav-app-inicio');
     nav.insertAdjacentHTML('afterbegin', `<a class="nav-app-voltar" href="${/^(aprender\/|partidas$)/.test(chave) ? '/aprender/' : '/'}">${svg('voltar')}<span>Voltar</span></a>`);
     const marca = nav.querySelector('.info-brand');
     if (marca) marca.insertAdjacentHTML('afterend', `<strong class="nav-app-titulo">${esc(titulo)}</strong>`);
-    // lugar do ⋯ das telas de app: a barra fica igual ao topo delas enquanto elas aparecem
-    nav.insertAdjacentHTML('beforeend', `<span class="nav-app-pontos" aria-hidden="true">${svg('pontos')}</span>`);
+    // ⋯ em todas as páginas: 🔥, Pro e perfil ficam no mesmo lugar em qualquer uma
+    nav.insertAdjacentHTML('beforeend', `<button type="button" class="nav-app-pontos" aria-label="Menu do site" aria-haspopup="dialog">${svg('pontos')}</button>`);
+    nav.querySelector('.nav-app-pontos').addEventListener('click', () => botaoMenu && botaoMenu.click());
     // Veio de outra página do site: Voltar volta para ela.
     nav.querySelector('.nav-app-voltar').addEventListener('click', e => {
       try { if (history.length > 1 && new URL(document.referrer).origin === location.origin) { e.preventDefault(); history.back(); } } catch (er) { /* sem referrer: segue o link */ }

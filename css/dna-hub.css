@@ -224,7 +224,7 @@ body.dna-modo-exemplo .dna-quem{display:none}
 
 /* ── Plano resumido (js/pages/dna-plano.js): um lance da pessoa e os três
    pontos que mais custam; o resto aparece em "Ver tudo" ── */
-.dna-plano{scroll-margin-top:72px}   /* as abas ficam presas no alto */
+.dna-plano{scroll-margin-top:60px}   /* as abas ficam presas no alto */
 @media (min-width:900px){
   /* tabuleiro maior, texto embaixo; 260 px cabe na altura da lista ao lado */
 }
@@ -267,10 +267,10 @@ body.dna-modo-exemplo .dna-quem{display:none}
   /* topo: aviso curto e as seções em linhas altas */
   .dna-page .dna{padding-top:8px}
   .dna-page .dna-topo{margin-bottom:10px}
-  .dna-sec{border-radius:16px; scroll-margin-top:72px}
+  .dna-sec{border-radius:16px; scroll-margin-top:60px}
   .dna-sec>summary{gap:3px 12px; min-height:84px; padding:14px 16px}
   .dna-sec>summary h2{font-size:21px}
-  .dna-sec[open]>summary{top:72px; min-height:56px; border-radius:15px 15px 0 0}
+  .dna-sec[open]>summary{top:60px; min-height:56px; border-radius:15px 15px 0 0}
   .sec-dentro{padding:14px 12px 16px}
   .dna-sec :is(.dp-v-cab,.ex-palco,.h-lista-bloco,.cx){scroll-margin-top:134px}
 
