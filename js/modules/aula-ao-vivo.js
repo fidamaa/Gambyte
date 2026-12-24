@@ -42,6 +42,7 @@
   let modo = 'partida';           // 'partida', 'puzzle' ou 'bot' (a montagem tem o próprio estado)
   let bot = null;                 // a partida contra o bot (ver comecarBot)
   let puz = null;                 // { pid, fen, sol, fase: 'tentar' | 'solucao', res: { aluno: { nome, ok, erros } } }
+  let pensar = null;              // avaliação escondida no puzzle: as setas do motor guardadas
 
   const tabuleiro8 = fen => fen.split(' ')[0].split('/').map(l => {
     const out = [];
@@ -84,7 +85,8 @@
   for (const f of ['setEngineArrow', 'setAltArrows', 'setShowEngine']) {
     const o = ArrowSystem[f];
     ArrowSystem[f] = function () {
-      if (bot && f !== 'setShowEngine') { bot[f] = arguments; return; }   // volta ao sair do bot
+      const guarda = bot || pensar;
+      if (guarda && f !== 'setShowEngine') { guarda[f] = arguments; return; }   // volta ao sair do bot (ou do puzzle)
       const r = o.apply(ArrowSystem, arguments); agendar(500); return r;
     };
   }
@@ -390,12 +392,12 @@
   }
 
   // ── Puzzle na sala ────────────────────────────────────────────
-  const FAIXAS = { facil: [4, 9], medio: [10, 15], dificil: [16, 21], mestre: [22, 29] };
   const vistos = new Set();
   let sorteando = false, nPuz = 0, tocando = 0;
   async function sortear() {
-    const tema = $('av-pz-tema').value, [a, b] = FAIXAS[$('av-pz-nivel').value];
-    const faixas = Array.from({ length: b - a + 1 }, (_, i) => a + i).sort(() => Math.random() - 0.5);
+    const tema = $('av-pz-tema').value, alvo = +$('av-pz-nivel').value;
+    // o rating pedido (um arquivo por centena); se o tema não tiver ali, o mais perto
+    const faixas = Array.from({ length: 26 }, (_, i) => i + 4).sort((a, b) => Math.abs(a - alvo) - Math.abs(b - alvo));
     let repetido = null;
     for (const fx of faixas) {
       const r = await fetch(`/js/data/puzzles/f${fx}.json`);
@@ -459,14 +461,30 @@
     puz.res[p.id] = { nome: alunos[p.id], ok: r.ok || p.ok === true, erros: r.ok ? r.erros : Math.max(0, Math.min(99, p.erros | 0)) };
     desenharPuzzle();
   }
+  // Enquanto a turma pensa, quem olha esta tela também não vê barra, seta nem nota.
+  function esconderAval() {
+    const sim = !!puz && puz.fase === 'tentar' && $('av-pz-esconde').checked;
+    if (sim === !!pensar) return;
+    document.body.classList.toggle('av-pensar', sim);
+    if (sim) {
+      const seta = ArrowSystem.getEngine() || {};
+      ArrowSystem.setEngineArrow(null, null); ArrowSystem.setAltArrows([]);
+      pensar = { setEngineArrow: [seta.from || null, seta.to || null], setAltArrows: [[]] };
+      return;
+    }
+    const g = pensar;
+    pensar = null;
+    for (const f of ['setEngineArrow', 'setAltArrows']) ArrowSystem[f].apply(ArrowSystem, g[f]);
+    if (FreePlay.isActive()) FreePlay.reavaliar();      // as setas do motor voltam
+  }
   function desenharPuzzle() {
-    mostrarTopo(); preencherAlunos();
+    mostrarTopo(); preencherAlunos(); esconderAval();
     $('av-pz-no').hidden = !puz;
     $('av-pz-por').textContent = puz ? 'Outro puzzle' : 'Pôr no tabuleiro de todos';
     $('av-pz-por').className = puz ? 'btn-secondary' : 'btn-primary';
     if (!puz) return;
     $('av-pz-sol').disabled = puz.fase !== 'tentar';
-    $('av-pz-placar').textContent = (puz.brancas ? 'Brancas jogam' : 'Pretas jogam') + ` · dificuldade ${puz.nota}`;
+    $('av-pz-placar').textContent = (puz.brancas ? 'Brancas jogam' : 'Pretas jogam') + ` · rating ${puz.nota}`;
   }
 
   // ── Bot na sala ───────────────────────────────────────────────
@@ -627,12 +645,7 @@
     trazer(false);
     if (montagem) desenhar(false);
     $('av-montagem').hidden = !montagem;
-    // No celular o tabuleiro encolhe enquanto se monta: as peças e os botões cabem embaixo.
-    const montando = !!montagem;
-    if (document.body.classList.contains('av-montando') !== montando) {
-      document.body.classList.toggle('av-montando', montando);
-      if (celular.matches && $('board-canvas').width) { UIController.resizeBoard(); dispatchEvent(new Event('resize')); }
-    }
+    document.body.classList.toggle('av-montando', !!montagem);
     for (const b of $('av-pecas').children) b.setAttribute('aria-checked', String(!!montagem && b.dataset.peca === montagem.peca));
     for (const b of document.querySelectorAll('#av-montagem [data-vez]')) b.setAttribute('aria-checked', String(!!montagem && b.dataset.vez === montagem.vez));
     mostrarTopo(); preencherAlunos();
@@ -829,6 +842,8 @@
     if (celular.matches && !bot.fim) { sairModo(); abrirFolha(''); } else { largarBot(); bater(); }   // "Nova partida" fica no painel
   };
   $('av-bot-analisar').onclick = analisarBot;
+  for (let f = 4; f <= 29; f++) $('av-pz-nivel').append(new Option(`${f}00 a ${f}99`, f, f === 8, f === 8));
+  $('av-pz-esconde').onchange = esconderAval;
   $('av-pz-por').onclick = porPuzzle;
   $('av-pz-sol').onclick = mostrarSolucao;
   ligarMontagem();

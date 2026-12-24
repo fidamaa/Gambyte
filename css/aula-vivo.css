@@ -9,7 +9,9 @@
 .av-um{display:grid;gap:5px}
 .av-alunos.av-forte{font-size:15px;color:var(--text)}
 /* Partida contra o bot: nada do motor na tela (o espaço fica, para o tabuleiro não mudar de lugar) */
-body.av-bot :is(#eval-bar-wrapper,#move-class-overlay,#board-mate,#lance-info,#fant,#fant-camada,#btn-fantasmas,#live-line,#live-depth,#live-ab,#free-play-eval){visibility:hidden!important}
+/* av-pensar: o mesmo durante o puzzle, se quem ensina pedir */
+:is(body.av-bot,body.av-pensar) :is(#eval-bar-wrapper,#move-class-overlay,#board-mate,#lance-info,#fant,#fant-camada,#btn-fantasmas,#live-line,#live-depth,#live-ab,#free-play-eval){visibility:hidden!important}
+body.av-pensar #av-lances-aqui{visibility:hidden}
 body.av-bot [inert]{opacity:.4}
 .av-dois label{display:grid;gap:5px;min-width:0}
 .av-dois select{min-width:0;width:100%}
@@ -145,12 +147,10 @@ body.av-desenhando #board-canvas{touch-action:none;cursor:crosshair}
   /* tela baixa: css/tela-app.css leva o campo para o topo, que na sala é coberto pela barra dela */
   html.em-aula body.av-trazendo .ta .ta-barra .hero-campo{position:relative;top:auto;left:auto;right:auto;z-index:auto}
   html.em-aula body.av-trazendo .ta .ta-barra .hero-topo>.hero-atalhos{position:absolute;top:3px;right:6px}
-  /* montando: o painel fica embaixo do tabuleiro, que encolhe para as peças caberem */
+  /* montando: peças e botões ficam embaixo do tabuleiro, que não muda de tamanho */
   html.em-aula body.av-montando .av-cols{display:block;overflow-y:auto}
-  html.em-aula.ta-on:has(body.av-montando){--ta-w:min(100vw,calc(100svh - var(--sl-h) - 206px))}
   .av-pecas{gap:4px}
-  .av-pecas button{aspect-ratio:auto;height:46px}
-  .av-pecas button img{width:auto;height:38px}
+  .av-pecas button{aspect-ratio:auto}
   /* uma fileira só no pé: seta, apagar e virar à esquerda; voltar e avançar à direita */
   html.em-aula .ta .tab-ferr{position:fixed;left:10px;bottom:calc(5px + env(safe-area-inset-bottom));z-index:3;width:calc(50vw - 14px);padding:0;gap:6px}
   html.em-aula .ta .tab-ferr>:not(.so-aula,#btn-flip){display:none!important}
@@ -165,10 +165,21 @@ body.av-desenhando #board-canvas{touch-action:none;cursor:crosshair}
 html.em-aula body.av-montando .nav-controls{visibility:hidden}
 @media(max-width:760px){
   html.em-aula body.av-montando .ta :is(.ta-acoes,.tab-ferr){display:none}
-  html.em-aula .av-montagem{gap:8px}
+  /* montando, as abas e a barra de avaliação saem (Usar e Cancelar levam de volta) */
+  html.em-aula body.av-montando :is(.av-modo,#eval-bar-wrapper){display:none!important}
+  html.em-aula body.av-montando .ta #side-aula{padding-top:4px!important}
   html.em-aula .av-montagem small{display:none}
-  html.em-aula .av-pecas{position:sticky;top:0;z-index:2;background:#0a0507}
-  html.em-aula .av-montagem :is(.av-dois,.av-tres) button{min-height:40px}
+  /* as peças crescem ou encolhem com o que sobra embaixo do tabuleiro */
+  html.em-aula .av-pecas{--pc:clamp(34px,calc((100svh - var(--sl-h) - var(--ta-w) - 56px) / 2),48px);grid-template-columns:repeat(7,minmax(0,1fr))}
+  html.em-aula .av-pecas button{height:var(--pc);min-height:0;padding:2px;overflow:hidden}
+  html.em-aula .av-pecas button img{width:auto;height:calc(var(--pc) - 7px);max-height:40px;max-width:100%}
+  /* quem joga, Vazio/Inicial/Cancelar e Usar numa fileira só */
+  html.em-aula .av-montagem{flex-direction:row;flex-wrap:wrap;gap:4px}
+  html.em-aula .av-montagem>.av-pecas{flex:1 1 100%}
+  html.em-aula .av-montagem>.av-dois{flex:2 1 0;min-width:0;gap:4px}
+  html.em-aula .av-montagem>.av-tres{flex:3 1 0;min-width:0;gap:4px}
+  html.em-aula .av-montagem :is(.av-dois,.av-tres) button{min-height:44px;padding:0 2px;font-size:12.5px;line-height:1.15}
+  html.em-aula .av-montagem .av-usar{flex:1.4 1 0;min-width:0;min-height:44px;padding:0 2px;font-size:12.5px;line-height:1.15}
 }
 /* tablet em pé: tabuleiro em cima, painel embaixo em duas colunas */
 @media(min-width:761px) and (max-width:1100px) and (orientation:portrait){
@@ -183,19 +194,6 @@ html.em-aula body.av-montando .nav-controls{visibility:hidden}
   html.em-aula .ta .ta-acoes{padding-top:2px;padding-bottom:calc(2px + env(safe-area-inset-bottom))}
   html.em-aula .ta .tab-ferr{bottom:calc(2px + env(safe-area-inset-bottom))}
   html.em-aula #av-corpo{gap:6px}
-  html.em-aula .av-montagem .av-usar{position:sticky;bottom:0;z-index:2}
-  /* tela baixa: montando, as abas e a barra de avaliação saem (Usar e Cancelar levam de volta) */
-  html.em-aula body.av-montando :is(.av-modo,#eval-bar-wrapper){display:none!important}
-  html.em-aula .av-pecas{position:static}
-  html.em-aula .av-pecas button{height:44px}
-  html.em-aula .av-pecas button img{height:36px}
-  /* quem joga e Vazio/Inicial/Cancelar numa fileira só, para "Usar esta posição" não ficar cortado */
-  html.em-aula .av-montagem{flex-direction:row;flex-wrap:wrap;gap:4px}
-  html.em-aula .av-montagem>:is(.av-pecas,.av-usar){flex:1 1 100%}
-  html.em-aula .av-montagem .av-usar{min-height:44px}
-  html.em-aula .av-montagem>.av-dois{flex:2 1 0;min-width:0;gap:4px}
-  html.em-aula .av-montagem>.av-tres{flex:3 1 0;min-width:0;gap:4px}
-  html.em-aula .av-montagem :is(.av-dois,.av-tres) button{min-height:44px;padding:0 2px;font-size:12.5px;line-height:1.15}
 }
 /* celular deitado: as ferramentas e os lances dividem a fileira embaixo do tabuleiro */
 @media(min-width:761px) and (max-height:500px){
