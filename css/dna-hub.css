@@ -212,9 +212,10 @@ body.dna-modo-exemplo .dna-quem{display:none}
 .dc-abrir:hover{background:rgba(246,195,189,.16);border-color:#f6c3bd}
 .dc-abrir:focus-visible{outline:2px solid #fecac4;outline-offset:2px}
 .dc-abrir svg{width:18px;height:18px}
+body .dc-fundo.dc-fundo.dc-fundo{position:fixed;z-index:20000}
 .dc-fundo{position:fixed;inset:0;z-index:20000;display:grid;place-items:center;padding:16px;background:rgba(8,3,5,.82);backdrop-filter:blur(4px)}
 .dc-caixa{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;max-height:100%;padding:18px;border-radius:20px;border:1px solid rgba(255,255,255,.08);background:#170e11;box-shadow:0 24px 60px rgba(0,0,0,.6)}
-.dc-img{display:block;height:min(68vh,640px);max-width:100%;aspect-ratio:9/16;object-fit:contain;border-radius:14px;border:1px solid rgba(255,255,255,.06)}
+.dc-img{display:block;height:min(68vh,640px,100dvh - 230px);max-width:100%;aspect-ratio:9/16;object-fit:contain;border-radius:14px;border:1px solid rgba(255,255,255,.06)}
 .dc-bts{display:flex;gap:10px;width:100%}
 .dc-bt{flex:1;display:grid;place-items:center;min-height:46px;padding:0 16px;border-radius:12px;border:0;background:var(--marca,#a52a4c);color:#fff1ea;font:600 15px/1 'Outfit',sans-serif;text-decoration:none;cursor:pointer}
 .dc-bt.dc-sec{background:none;border:1px solid rgba(255,255,255,.14);color:#f1ecee}
@@ -401,6 +402,33 @@ body.dna-modo-exemplo .dna-quem{display:none}
   .ta-folha .dna-seg button{min-height:40px; font-size:14px}
   .ta-folha .info-footer{margin:20px 0 0}
   .dna-ab-pior:not(:empty){display:grid; margin-bottom:14px}
+  /* a lista de erros inteira numa página; cada erro toma a folha */
+  .ta-folha:is(#sec-erros>*,#sec-aberturas>*) .sec-res{display:none}
+  .ta-folha .dna-plano{margin:0; padding:0; border:0; background:none}
+  .ta-folha .dp-topo p{font-size:15px; line-height:1.4} .ta-folha .dp-vaz{margin:8px 0 12px}
+  .ta-folha .dp-v:not(.aberta) .dp-v-cab{grid-template-columns:20px minmax(0,1fr) auto; gap:10px; padding:4px 28px 4px 2px; min-height:51px}
+  .ta-folha .dp-v:not(.aberta) .dp-v-parte{grid-column:auto} .ta-folha .dp-v:not(.aberta) .dp-v-parte i{display:none}
+  .ta-folha .dp-v-nome{gap:1px} .ta-folha .dp-v-nome b{font-size:16px}
+  .ta-folha .dp-v.aberta :is(.dp-n,.dp-v-parte,.dp-v-nome small){display:none}
+  .ta-folha .dp-det{padding:0} .ta-folha :is(.dp-ex,.dp-prog,.dc-via li,.dp-habito,.dg-momento,.dna-evo-wrap,.dna-radar-info){break-inside:avoid}
+  .ta-folha .dna-teia svg{max-height:min(270px,42dvh)}
+  .ta-folha .em-vista>.cx-dentro{padding:0; overflow:visible} .ta-folha .cx-dentro>.dna-bloco{margin:0; padding:0; border:0; background:none}
+  .ta-folha .dna-radar-info.aberta{gap:4px; margin:0; padding:0; border:0; background:none} .ta-folha .dna-radar-info .ri-l,.ta-folha .dna-radar-info .ri-l i{display:block; line-height:1.4} .ta-folha .dna-radar-info .ri-l i{display:inline} .ta-folha .dna-radar-info .ri-l i::after{content:": "}
+  /* o gráfico junto dos filtros; o texto vem depois */
+  .ta-folha .ev-painel:not([hidden]){display:flex; flex-direction:column} .ta-folha .h-evo-filtros{order:-2; gap:6px; margin:6px 0} .ta-folha .dna-evo-wrap{order:-1} .ta-folha .dna-evo-wrap>svg{height:168px} .ta-folha .dna-bloco-topo{margin:0}
+  .ta-folha .dna-evo-bloco .dna-bloco-topo{position:relative; display:flex; justify-content:flex-end; margin:-60px 0 12px; pointer-events:none} .ta-folha .dna-evo-bloco .dna-bloco-topo>*{pointer-events:auto}
+  /* aberto um erro, primeiro o que é e como corrigir */
+  .ta-folha .dp-grade>.dp-sec{padding:0 0 12px; margin:0 0 12px} .ta-folha .dp-g-corr{order:1} .ta-folha .dp-g-acoes{order:2; padding:0 0 12px} .ta-folha :is(.dp-g-ex,.dp-g-causa){order:3}
+  /* aberturas: a lista numa página; o tabuleiro, com os lances ao lado, na seguinte */
+  .ta-folha .ex{display:block} .ta-folha .ex-lista ul{flex-direction:column; overflow:visible} .ta-folha .ex-lista li{flex:none}
+  .ta-folha .ex-ab{padding:6px 12px; gap:2px; border-color:var(--linha)} .ta-folha .ex-ab-freq{display:none} .ta-folha .ex-ab-contra{grid-area:2/2; justify-self:end} .ta-folha .ex-ab:has(.ex-ab-contra){grid-template-columns:auto 1fr} .ta-folha .ex-ab:has(.ex-ab-contra) .ex-ab-nome{grid-column:1/-1} .ta-folha .ex-lista{gap:8px}
+  .ta-folha .ex-palco{break-before:column; padding:0; border:0; background:none}
+  .ta-folha .ex-topo{margin-bottom:6px} .ta-folha .ex-topo h2{margin-top:2px; font-size:22px} .ta-folha .ex-nav button{width:44px; height:44px}
+  .ta-folha .ex-resumo{margin-bottom:8px; font-size:15px; line-height:1.35} .ta-folha .ex-acoes{margin-bottom:8px}
+  .ta-folha .ex-corpo{grid-template-columns:minmax(0,1fr) 104px; gap:8px 10px} .ta-folha .ex-info{display:contents}
+  .ta-folha .ex-info>*{grid-column:1/-1; margin:0} .ta-folha .ex-info>:is(h3,.ex-dica){display:none}
+  .ta-folha .ex-corpo .ex-tab{grid-area:1/1; box-shadow:none; justify-self:start; width:min(100%,44dvh)} .ta-folha .ex-corpo .ex-prox{grid-area:1/2; align-self:start}
+  .ta-folha .ex-prox button{grid-template-columns:minmax(0,1fr); gap:0; min-height:44px; padding:5px 8px} .ta-folha .ex-prox :is(.ex-bar,.ex-ir){display:none} .ta-folha .ex-pn{text-align:left}
 }
 @media (max-width:760px) and (max-height:640px){
   .dna-page .dna-contas:has(button+button) .dc-status:has(.dc-ok):not(:has(.dc-erro)){display:none}

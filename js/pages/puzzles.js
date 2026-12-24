@@ -143,7 +143,18 @@
   function radar() {
     const caixa = $('.pzp-radar');
     if (caixa) caixa.innerHTML = PuzzlesRadar.html(s);
+    temas();
   }
+  // Caixa Temas do celular: o rating em cada botão, e o tema da vez no botão que abre a caixa
+  function temas() {
+    document.querySelectorAll('.pzp-tema~.pzt-lista button').forEach(b => {
+      const n = PuzzlesRadar.nota(s, b.dataset.v);
+      (b.querySelector('small') || b.appendChild(document.createElement('small'))).textContent = n;
+    });
+    const at = document.querySelector('.ta-atalho[data-abre="temas"]');
+    if (at) { at.lastChild.textContent = TEMAS[el.tema.value] || 'Temas'; at.classList.toggle('ativo', !!el.tema.value); }
+  }
+  addEventListener('gambyte:tela', temas);
 
   // alvo um pouco acima do rating, para o jogador subir; faixa vizinha se a dele acabar
   async function escolher() {
@@ -394,11 +405,12 @@
 
   // Trocar o tema não pula o puzzle da vez: vale a partir do próximo.
   el.tema.addEventListener('change', () => {
+    temas();
     if (temaDeFora) return;   // veio de outro aparelho: quem sorteia o próximo é ele
     const p = lerPref();
     if (p.tema !== el.tema.value) gravarPref(Object.assign(p, { v: p.v + 1, tema: el.tema.value }));
     if (dia) { document.querySelector('.pzp-modos [data-modo="puzzles"]')?.click(); return; }
-    if (!atual || terminado) { proximo(); return; }
+    if (!atual || terminado || document.documentElement.classList.contains('ta-on')) { proximo(); return; }   // na tela de app, o tema vale já
     el.seguinte.textContent = 'O tema escolhido vale a partir do próximo puzzle.';
     el.seguinte.hidden = false;
   });

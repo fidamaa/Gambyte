@@ -35,7 +35,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
 (function () {
   if (window.GambyteIr) return;
   // [como reconhecer a janela aberta, o X dela (sem X: <dialog>.close())]
-  const JANELAS = [['html.gaveta-aberta .nav-gaveta', '.nav-gaveta-fechar'], ['dialog[open]'],
+  const JANELAS = [['html.gaveta-aberta .nav-gaveta', '.nav-gaveta-fechar'], ['dialog[open]'], ['dialog[open] .em-vista', ':scope>:is(summary,.cx-bt,.dp-v-cab),:scope>.fecha-topo>button'],
     ['.tab-cores-pop:not([hidden])', '.fecha-topo>button'], ['#config-tab-pop:not([hidden])', '.fecha-topo>button'],
     ['#pgn-menu:not([hidden])', '.fecha-topo>button'], ['#foto-pop:not([hidden])', '.fecha-topo>button'],
     ['.promo', '.promo-x'], ['.bp-visor.aberto', '#bp-fechar'], ['.jg-res-fundo:not([hidden])', '#jg-res-fechar'], ['.dc-fundo', '.dc-x'],
@@ -265,7 +265,97 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
     el.addEventListener('touchend', e => { const t = e.changedTouches[0]; if (x0 != null && ((lado && t.clientX - x0 > 70) || (alto && t.clientY - y0 > 70))) fechar(); x0 = null; }, { passive: true });
   }
   window.GambyteArrasta = arrastarFecha;   // as folhas da tela de app (js/tela-app.js) fecham do mesmo jeito
-  // Folha pronta: título, X e o conteúdo, que rola se for comprido. Fecha no X, no fundo, arrastando ou no Voltar do Android.
+  /* Folha sem rolagem (até 760 px): altura fixa. O que não cabe continua em páginas lado a lado (colunas do CSS,
+     site-info.css), com setas embaixo e o dedo de lado; um item aberto (details ou .cx) toma a folha inteira,
+     e o nome dele vira o voltar. */
+  const estreita = matchMedia('(max-width: 760px)'), ITEM = 'details[open],:is(.cx,.dp-v).aberta,.tab-ferr-pop:not([hidden])', VOLTA = ':scope>:is(summary,.cx-bt,.dp-v-cab),:scope>.fecha-topo>button';
+  function montarPaginas(d, corpo) {
+    corpo.insertAdjacentHTML('afterend', `<div class="folha-pe" hidden><button type="button" aria-label="Página anterior">${svg('voltar')}</button><span class="folha-n" role="status"></span><button type="button" aria-label="Próxima página">${svg('voltar')}</button></div>`);
+    const pe = corpo.nextElementSibling, [antes, n, depois] = pe.children;
+    let vista = null, pag = 0, total = 1, naLista = 0, largura = 0, x0 = null, y0 = 0;
+    const OLHAR = { subtree: true, childList: true, attributes: true, attributeFilter: ['open', 'class', 'hidden'] };
+    const olho = new MutationObserver(r => acertar(r));
+    function contar() {
+      // o Chrome às vezes guarda a divisão de outra altura: trocar o número de colunas obriga a dividir de novo
+      corpo.style.columnCount = 2; corpo.offsetWidth; corpo.style.columnCount = '';
+      return Math.max(1, Math.round(corpo.scrollWidth / corpo.clientWidth));
+    }
+    const pintar = () => { n.textContent = `${pag + 1} de ${total}`; antes.disabled = !pag; depois.disabled = pag >= total - 1; };
+    function ir(p, behavior = 'instant') {
+      pag = Math.max(0, Math.min(p, total - 1));
+      corpo.scrollTo({ left: pag * corpo.clientWidth, top: 0, behavior });
+      pintar();
+    }
+    const suave = p => ir(p, matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth');
+    function acertar(mudou) {
+      if (!d.open) return;
+      olho.disconnect();
+      const era = vista;
+      for (const m of mudou || []) for (const t of [m.target, ...m.addedNodes]) if (t !== era && t !== corpo && t.matches?.(ITEM) && corpo.contains(t)) vista = t;
+      if (!mudou) vista = [...corpo.querySelectorAll(ITEM)].pop() || null;
+      while (vista && !(vista.matches(ITEM) && corpo.contains(vista))) vista = vista.parentElement?.closest(ITEM) || null;
+      if (vista && !corpo.contains(vista)) vista = null;
+      if (vista !== era || !mudou) {
+        corpo.querySelectorAll('.folha-fora').forEach(e => e.classList.remove('folha-fora'));
+        era?.classList.remove('em-vista');
+        if (vista) {
+          vista.classList.add('em-vista');
+          for (let e = vista; e !== corpo; e = e.parentElement) for (const i of e.parentElement.children) if (i !== e) i.classList.add('folha-fora');
+        }
+        if (vista && !era) naLista = pag;
+        pag = vista ? 0 : naLista;
+      }
+      largura = corpo.clientWidth;
+      if (!mudou) {   // abriu ou girou: a altura desta hora vale até fechar
+        d.style.height = '';
+        pe.hidden = true;
+        d.style.height = contar() > 1 || corpo.querySelector('details,.cx,.dp-v,.tab-ferr-pop') ? 'var(--folha-alta)' : d.offsetHeight + 'px';
+      }
+      pe.hidden = true;
+      total = contar();
+      if (total > 1) { pe.hidden = false; total = contar(); }
+      ir(pag);
+      olho.observe(corpo, OLHAR);
+    }
+    pe.addEventListener('click', e => { const b = e.target.closest('button'); if (b) suave(pag + (b === depois ? 1 : -1)); });
+    const paginaDe = e => Math.floor((e.getBoundingClientRect().left - corpo.getBoundingClientRect().left + corpo.scrollLeft) / corpo.clientWidth);
+    corpo.addEventListener('focusin', e => { const p = paginaDe(e.target); if (p !== pag) ir(p); });
+    corpo.addEventListener('folha:ver', e => suave(paginaDe(e.target)));   // a página pede para mostrar uma parte
+    corpo.addEventListener('touchstart', e => {
+      x0 = null;
+      if (e.touches.length > 1 || e.target.closest('input,.tab,.board,#board')) return;
+      for (let i = e.target; i !== corpo; i = i.parentElement) if (i.scrollWidth > i.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(i).overflowX)) return;
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+    }, { passive: true });
+    corpo.addEventListener('touchend', e => {
+      if (x0 == null) return;
+      const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > 1.4 * Math.abs(dy)) suave(pag + (dx < 0 ? 1 : -1));
+      x0 = null;
+    }, { passive: true });
+    d.addEventListener('close', () => {
+      olho.disconnect();
+      naLista = 0;
+      corpo.querySelectorAll(ITEM).forEach(i => { if (i.tagName === 'DETAILS') i.open = false; else if (!i.matches('.dp-v')) i.querySelector(VOLTA).click(); });
+      corpo.querySelectorAll('.folha-fora,.em-vista').forEach(i => i.classList.remove('folha-fora', 'em-vista'));
+      vista = null;
+    });
+    // girou, ou o conteúdo só agora ganhou tamanho (a folha do DNA abre dentro de uma seção ainda fechada)
+    const regua = new ResizeObserver(() => { if (d.open) acertar(corpo.clientWidth === largura ? [] : undefined); });
+    [corpo, ...corpo.children].forEach(e => regua.observe(e));
+    return acertar;
+  }
+  const paginas = new WeakMap();
+  new MutationObserver(rs => {
+    if (!estreita.matches) return;
+    for (const { target: d } of rs) {
+      const corpo = d.open && d.matches('dialog.ta-folha') && d.querySelector(':scope>.ta-folha-corpo');
+      if (!corpo) continue;
+      if (!paginas.has(d)) paginas.set(d, montarPaginas(d, corpo));
+      paginas.get(d)();
+    }
+  }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['open'] });
+  // Folha pronta: título, X e o conteúdo. Fecha no X, no fundo, arrastando ou no Voltar do Android.
   window.GambyteFolha = (titulo, ...conteudo) => {
     const d = document.createElement('dialog');
     d.className = 'ta-folha';
@@ -633,7 +723,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
   function selos(f) {
     if (window.SeloSeq) { f(window.SeloSeq); return; }
     let sc = document.querySelector('script[src*="sequencia-selos.js"]');
-    if (!sc) { sc = document.createElement('script'); sc.src = '/js/modules/sequencia-selos.js?v=3'; document.head.appendChild(sc); }
+    if (!sc) { sc = document.createElement('script'); sc.src = '/js/modules/sequencia-selos.js?v=4'; document.head.appendChild(sc); }
     sc.addEventListener('load', () => f(window.SeloSeq));
   }
   document.addEventListener('click', e => { if (e.target.closest('.nav-seq')) selos(m => m.abrir()); });

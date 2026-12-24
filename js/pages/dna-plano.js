@@ -241,6 +241,7 @@ const DNAPlano = (() => {
       <ol class="dp-vaz" id="dp-vaz" aria-label="Seus pontos, do que mais custa para o que menos custa"></ol>
       ${DNAVisao.momentoHTML(pf)}
       ${quando || fortes ? `<div class="dp-extra">${quando ? `<div><h3>Quando acontece</h3><ul>${quando}</ul></div>` : ''}${fortes ? `<div><h3>O que já vai bem</h3><ul>${fortes}</ul></div>` : ''}</div>` : ''}`;
+    if (window.DNACelular?.vale()) box.append(...box.querySelectorAll('.dp-base,.dp-ex-pro'));   // na folha do celular, a lista vem primeiro e as notas, no fim
     renderPontos();
     // os Puzzles usam as mesmas partidas (as das contas vinculadas)
     if (!exemplo()) { try { localStorage.setItem('gambyte_treino_ctx_v1', JSON.stringify({ sites: PlayerDNA.sitesAtivos() || [], nomes: PlayerDNA.meusNomes() })); } catch (e) { /* ok */ } }

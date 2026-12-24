@@ -281,7 +281,12 @@
   .bb-folha .ta-folha-corpo>*{margin:0 4px 16px!important}
   .bb-folha .ta-folha-corpo>.bb-tema>h3,.bb-folha #aulas>h2{display:none}
   .bb-folha .ta-folha-corpo>p{font-size:15.5px;line-height:1.5;color:var(--info-muted)}
-  .bb-folha .bb-item{padding-top:12px;padding-bottom:12px}.bb-folha .bb-item-d{-webkit-line-clamp:2}
+  .bb-folha .bb-item{padding-top:6px;padding-bottom:6px;gap:2px}.bb-folha .bb-item-d{-webkit-line-clamp:1}
+  .bb-folha .bb-aulas{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.bb-folha .bb-aula{padding:6px;gap:4px}.bb-folha .bb-aula strong{font-size:14.5px;line-height:1.2}.bb-folha .bb-aula small{font-size:13px;line-height:1.2}
+  .bb-folha .ta-folha-corpo>details{margin:0 0 8px!important;border:1px solid #3a2b30;border-radius:14px;background:#150c10}
+  .bb-folha details>summary{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:8px 15px;font-size:16px;font-weight:600;color:#f1ecee;list-style:none}
+  .bb-folha details>summary::-webkit-details-marker{display:none}.bb-folha details>summary::after{content:"";width:9px;height:9px;border:solid #9e9296;border-width:0 2px 2px 0;transform:rotate(-45deg)}
+  .bb-folha details>:is(section,aside)>h2:first-child{display:none}
   .bb-folha ol{list-style:none;padding:0!important}.bb-folha ol li{margin:0!important}
   .bb-folha .btn-ap{box-sizing:border-box;display:flex;justify-content:center;align-items:center;min-height:48px;text-align:center}
   .bb-folha :is(section,.bb-dest){margin-bottom:0}
@@ -300,6 +305,7 @@
 .av-inicio button.av-sim{border-color:#f6c3bd;background:var(--marca,#a52a4c);color:#fff1ea}
 .av-inicio button:focus-visible{outline:2px solid #fecac4;outline-offset:2px}
 @media (min-width:561px) and (max-width:760px) and (max-height:500px){
+  .bb-pop[open]{grid-template-columns:1fr;gap:0;padding:14px 18px}.bb-pop .ap-mini{display:none}.bb-pop h2{font-size:26px;padding-right:40px}.bb-pop-p{margin-bottom:12px}.bb-pop-bts{grid-template-columns:1fr 1fr}.bb-pop-bt{padding:12px 14px}
   body.ap-hub-page{padding-bottom:0}
   .ap-hub-page>.ap-content.ap-hub.bb{padding-block:4px;gap:6px}
   .bb-topo .bb-portas{gap:6px;grid-template-columns:repeat(4,minmax(0,1fr))}.bb-topo .bb-porta strong{font-size:17px}.bb-topo .bb-porta .bb-nv{display:none}

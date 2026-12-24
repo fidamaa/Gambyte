@@ -61,6 +61,8 @@
       pop.setAttribute('aria-label', 'Aparência do tabuleiro');
       document.body.appendChild(pop);
       pop.addEventListener('click', e => {
+        const aba = e.target.closest('[data-aba].tc-tit');
+        if (aba) { pop.dataset.aba = aba.dataset.aba; return; }
         const bs = e.target.closest('[data-som]');
         if (bs) {
           if (window.Sons && Sons.escolher) Sons.escolher(bs.dataset.som);
@@ -82,12 +84,15 @@
       });
     }
     const atual = ler(), t = tema(atual), pecasAtual = lerPecas();
-    pop.innerHTML = '<p class="tc-tit">Cor do tabuleiro</p><div class="tc-grade">' +
+    // na tela de celular os títulos são abas, uma parte por vez (css/tela-app.css)
+    const emAbas = document.documentElement.matches('.ta-on:not(.em-aula)'), tit = (i, nome, curto) => emAbas ? `<button type="button" class="tc-tit" data-aba="${i}">${curto}</button>` : `<p class="tc-tit${i ? ' tc-tit2' : ''}">${nome}</p>`;
+    pop.dataset.aba = 0;
+    pop.innerHTML = tit(0, 'Cor do tabuleiro', 'Tabuleiro') + '<div class="tc-grade">' +
       TEMAS.map(t => `<button type="button" data-tema="${t.id}" aria-pressed="${t.id === atual}">${amostra(t)}<span>${t.nome}</span></button>`).join('') + '</div>' +
-      '<p class="tc-tit tc-tit2">Peças</p><div class="tc-grade tc-pecas">' +
+      tit(1, 'Peças', 'Peças') + '<div class="tc-grade tc-pecas">' +
       PECAS.map(p => `<button type="button" data-pecas="${p.id}" aria-pressed="${p.id === pecasAtual}"><span class="tc-pc" aria-hidden="true"><i style="background:${t.claro}"><img src="${dirPecas(p.id)}knight-w.svg" alt="" width="26" height="26"></i><i style="background:${t.escuro}"><img src="${dirPecas(p.id)}queen-b.svg" alt="" width="26" height="26"></i></span><span>${p.nome}</span></button>`).join('') + '</div>' +
       // Som das peças (js/modules/sons.js); vale no site todo, como as peças.
-      (window.Sons && Sons.CONJUNTOS ? '<p class="tc-tit tc-tit2">Som das peças</p><div class="tc-grade tc-sons">' +
+      (window.Sons && Sons.CONJUNTOS ? tit(2, 'Som das peças', 'Som') + '<div class="tc-grade tc-sons">' +
         Sons.CONJUNTOS.map(c => `<button type="button" data-som="${c.id}" aria-pressed="${c.id === Sons.estilo()}"><span>${c.nome}</span></button>`).join('') + '</div>' : '');
     window.GambyteTopo?.(pop, 'Aparência', () => { fechar(); btn.focus(); });
     pop.hidden = false;

@@ -20,10 +20,16 @@
 
   /* ── Celular: as caixas ── */
   const mq = matchMedia('(max-width: 760px)');
-  // mostra partes da página numa folha e, ao fechar, devolve cada uma ao seu lugar
+  // mostra partes da página numa folha (soltas ou num item que abre: [nome, ...peças]) e, ao fechar, devolve cada uma ao seu lugar
   function folha(titulo, ...partes) {
-    const volta = partes.map(e => { const m = document.createComment(''); e.replaceWith(m); return () => m.replaceWith(e); });
-    const d = GambyteFolha(titulo, ...partes);
+    const volta = partes.flat().filter(e => e.nodeType).map(e => { const m = document.createComment(''); e.replaceWith(m); return () => m.replaceWith(e); });
+    const d = GambyteFolha(titulo, ...partes.map(p => {
+      if (!Array.isArray(p)) return p;
+      const i = document.createElement('details');
+      i.append(document.createElement('summary'), ...p.slice(1));
+      i.firstChild.textContent = p[0];
+      return i;
+    }));
     d.classList.add('bb-folha');
     d.addEventListener('close', () => { volta.forEach(f => f()); d.remove(); });
     $('main.bb').append(d);
@@ -42,7 +48,8 @@
     if (!mq.matches || $('dialog[open]')) return false;
     const el = document.getElementById(qual);
     if (qual === 'aulas') folha('Aulas rápidas', el);
-    else if (qual === 'mais') folha('Mais da Biblioteca', ...$$('.bb-sub, .bb-trilha>.bb-h2p, [aria-labelledby="dest-t"], [aria-labelledby="tb-t"], .bb-sobre, .bb>.ap-cta, body>.info-footer'));
+    else if (qual === 'mais') folha('Mais da Biblioteca', ...[['Para ler agora', '[aria-labelledby="dest-t"]'], ['Também na Biblioteca', '[aria-labelledby="tb-t"]'],
+      ['Do estudo para a prática', '.bb>.ap-cta'], ['Sobre os guias', '.bb-sub, .bb-trilha>.bb-h2p, .bb-sobre'], ['Sobre o Gambyte', 'body>.info-footer']].map(([nome, sel]) => [nome, ...$$(sel)]));
     else if (el && el.matches('.bb-tema')) folha(el.querySelector('h3').firstChild.textContent, el);
     else if (el && el.matches('.bb-porta[data-guias]')) nivel(el);
     else return false;

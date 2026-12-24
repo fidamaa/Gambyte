@@ -560,8 +560,8 @@ const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=13'], ce
 <link rel="icon" href="/favicon.ico?v=8" sizes="16x16 32x32 48x48"><link rel="icon" href="/favicon-32.png?v=8" type="image/png" sizes="32x32"><link rel="icon" href="/favicon-16.png?v=8" type="image/png" sizes="16x16"><link rel="icon" href="/icone-v4-192.png" type="image/png" sizes="192x192">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/site-info.css?v=61"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0a0507"><link rel="apple-touch-icon" href="/apple-touch-icon-v4.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
-<link rel="stylesheet" href="/aprender.css?v=49">${css ? `<link rel="stylesheet" href="${css}">` : ''}${js.some(j => j.startsWith('/js/tela-app.js')) ? '<link rel="stylesheet" href="/css/tela-app.css?v=29">' : ''}${cedo ? `<script src="${cedo}"></script>` : ''}
+<link rel="stylesheet" href="/site-info.css?v=62"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0a0507"><link rel="apple-touch-icon" href="/apple-touch-icon-v4.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
+<link rel="stylesheet" href="/aprender.css?v=49">${css ? `<link rel="stylesheet" href="${css}">` : ''}${js.some(j => j.startsWith('/js/tela-app.js')) ? '<link rel="stylesheet" href="/css/tela-app.css?v=30">' : ''}${cedo ? `<script src="${cedo}"></script>` : ''}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 
 ${js.map(j => `<script src="${j}" defer></script>`).join('')}
@@ -673,7 +673,7 @@ ${dadosJS({ guias: guiasJSON, pz: Object.fromEntries(pzs.map(p => [p.id, p.dados
    Aula ao vivo: o tabuleiro joga sozinho as etapas de tools/aula-basica.mjs
    (js/pages/aula-basica.js mostra). O resumo por escrito, em cartões com
    diagrama, vem de tools/basico.html. */
-const B5 = 'xadrez-em-5-minutos', B5_CSS = '/basico.css?v=16';
+const B5 = 'xadrez-em-5-minutos', B5_CSS = '/basico.css?v=17';
 const B5_DATA = [ultimaData('tools/basico.html'), ultimaData('tools/aula-basica.mjs')].sort().pop();
 
 /* Uma etapa da aula → os quadros que a página mostra, um por lance:
@@ -717,7 +717,7 @@ const rapidas = RAPIDAS.map(a => {
 /* A tela da aula: tabuleiro, fala, passos, botões e a lista. */
 function paginaAula({ cabeca, aulas, h1, sub, voltar, rotulo, fim, depois, lista, extra }) {
   const a0 = aulas[0];
-  return `${head({ ...cabeca, css: B5_CSS, cedo: '/js/pz-cedo.js', js: ['/js/puzzles-motor.js?v=22', '/js/tela-app.js?v=12', '/js/pages/aula-basica.js?v=6'] })}
+  return `${head({ ...cabeca, css: B5_CSS, cedo: '/js/pz-cedo.js', js: ['/js/puzzles-motor.js?v=22', '/js/tela-app.js?v=13', '/js/pages/aula-basica.js?v=6'] })}
 <body class="info-page ap-page b5-page" data-site="gambyte">
 ${NAV('/aprender/')}
 <main class="info-content ap-content pzp av" data-voltar="${voltar}">
@@ -837,7 +837,7 @@ for (const a of rapidas) {
   }];
   const total = artigos.reduce((n, a) => n + a.meta.minutos, 0);
   const recente = artigos.map(a => a.meta.atualizado).sort().pop();
-  fs.writeFileSync(path.join(OUT, 'index.html'), `${head({ titulo: 'Biblioteca de xadrez: guias, glossário e banco de partidas', descricao, url, tipo: 'website', ld, css: B5_CSS, js: ['/biblioteca.js?v=5'] })}
+  fs.writeFileSync(path.join(OUT, 'index.html'), `${head({ titulo: 'Biblioteca de xadrez: guias, glossário e banco de partidas', descricao, url, tipo: 'website', ld, css: B5_CSS, js: ['/biblioteca.js?v=6'] })}
 <body class="info-page ap-page ap-hub-page" data-site="gambyte">
 ${NAV('/aprender/')}
 <main class="info-content ap-content ap-hub bb">
@@ -888,7 +888,7 @@ ${dadosJS({ guias: guiasJSON })}
       { '@type': 'ListItem', position: 2, name: 'Puzzles', item: url }] }];
   const faixas = Object.keys(faixasPz).map(Number).sort((a, b) => a - b);
   const temas = Object.keys(TEMAS_TREINO).filter(t => Object.values(faixasPz).some(l => l.some(p => p[4].split(' ').includes(t))));
-  fs.writeFileSync(path.join(ROOT, 'puzzles.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/css/puzzles.css?v=9', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=22', '/js/modules/puzzles-radar.js?v=1', '/js/tela-app.js?v=12', '/js/pages/puzzles.js?v=31', '/js/modules/puzzles-nuvem.js?v=5', '/js/modules/player-dna.js?v=12', '/js/modules/dna-treino.js?v=5', '/js/data/pz-dia.js?v=1', '/js/pages/puzzles-posicoes.js?v=15'], cedo: '/js/pz-cedo.js' })}
+  fs.writeFileSync(path.join(ROOT, 'puzzles.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/css/puzzles.css?v=9', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=22', '/js/modules/puzzles-radar.js?v=2', '/js/tela-app.js?v=13', '/js/pages/puzzles.js?v=32', '/js/modules/puzzles-nuvem.js?v=5', '/js/modules/player-dna.js?v=12', '/js/modules/dna-treino.js?v=5', '/js/data/pz-dia.js?v=1', '/js/pages/puzzles-posicoes.js?v=15'], cedo: '/js/pz-cedo.js' })}
 <body class="info-page ap-page pzp-page" data-site="gambyte">
 ${NAV('')}
 <main class="info-content ap-content pzp">
@@ -990,7 +990,7 @@ ${FOOTER}
     `<a href="${href}"${href === atual ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICONES[ic]}</svg><span><strong>${nome}</strong><small>${sub}</small></span></a>`).join('')}</nav>`;
   const semAcento = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const itemLinha = (l, i) => `<li><button type="button" data-i="${i}"${i ? '' : ' aria-current="true"'}><span>${esc(l.nome)}</span><small class="ab-st nova">Nova</small></button></li>`;
-  fs.writeFileSync(path.join(ROOT, 'aberturas.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/aberturas.css?v=9', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=22', '/js/tela-app.js?v=12', '/js/pages/aberturas.js?v=4', '/js/modules/aberturas-nuvem.js?v=1'], cedo: '/js/pz-cedo.js' })}
+  fs.writeFileSync(path.join(ROOT, 'aberturas.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/aberturas.css?v=9', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=22', '/js/tela-app.js?v=13', '/js/pages/aberturas.js?v=4', '/js/modules/aberturas-nuvem.js?v=1'], cedo: '/js/pz-cedo.js' })}
 <body class="info-page ap-page pzp-page abp-page" data-site="gambyte">
 ${NAV('')}
 <main class="info-content ap-content pzp abp">

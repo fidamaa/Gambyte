@@ -59,5 +59,7 @@ window.PuzzlesRadar = (function () {
     return `<div class="pzp-rd-txt"><h2>Seus temas</h2><p class="pzp-rd-frase">${frase}</p>${lista}${txtFaltam}<p class="pzp-rd-nota">Cada número é o rating que você mostra naquele tema, pela dificuldade dos puzzles e pelos acertos.</p></div>${svg}`;
   }
 
-  return { TEMAS, html };
+  // o rating de um tema, quando ele já entra no radar
+  const nota = (s, t) => { const v = (s.temas || {})[t]; return v && v[1] >= MIN_TEMA ? desempenho(s, v) : ''; };
+  return { TEMAS, html, nota };
 })();

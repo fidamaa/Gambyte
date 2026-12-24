@@ -412,7 +412,8 @@
       b.setAttribute('aria-current', 'true');
       // Rola só a caixa dos lances, nunca a página.
       if (b.offsetTop < caixa.scrollTop || b.offsetTop + b.offsetHeight > caixa.scrollTop + caixa.clientHeight) caixa.scrollTop = b.offsetTop - caixa.clientHeight / 2;
-    } else if (!pos) caixa.scrollTop = 0;
+      caixa.scrollLeft = b.offsetLeft - caixa.clientWidth / 2;   // no celular os lances ficam numa linha só
+    } else if (!pos) caixa.scrollTo(0, 0);
     if (pos >= jogo.sans.length) parar();
   }
   function parar() { clearInterval(tocando); tocando = 0; $('bp-tocar').setAttribute('aria-pressed', 'false'); }

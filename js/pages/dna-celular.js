@@ -6,14 +6,14 @@
 (function () {
   const CAIXAS = [
     ['#dna-exemplo>div:first-child', 'Este é um DNA de exemplo'],
-    ['.dna-evo-bloco', 'Sua evolução', 1], ['.dna-rating-bloco', 'Seu nível'],
-    ['[aria-labelledby="h-comp-tit"]', 'Comparar períodos'], ['#dna-estilo', 'Seu estilo'], ['.dna-erros-bloco', 'Erros por partida'],
+    ['.dna-evo-bloco', 'Sua evolução'], ['.dna-rating-bloco', 'Seu nível'],
+    ['[aria-labelledby="h-comp-tit"]', 'Comparar períodos'], ['#dna-estilo', 'Seu estilo'], ['.dna-erros-bloco', 'Erros por partida'], ['#sec-partidas', 'Partidas analisadas'],
   ];
   const mq = matchMedia('(max-width: 760px)');
   const $ = s => document.querySelector(s);
   const abrir = (cx, sim) => { cx.classList.toggle('aberta', sim); cx.firstChild.setAttribute('aria-expanded', sim); };
   function montar() {
-    CAIXAS.forEach(([sel, nome, aberta], i) => {
+    CAIXAS.forEach(([sel, nome], i) => {
       if ((i ? !mq.matches : mq.matches) || document.getElementById('cx-' + i)) return;
       const el = $(sel);
       if (!el) return;
@@ -22,7 +22,7 @@
       cx.innerHTML = `<button type="button" class="cx-bt" aria-controls="cx-${i}"><span>${nome}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="cx-dentro" id="cx-${i}"></div>`;
       el.replaceWith(cx);
       cx.lastChild.append(el);
-      abrir(cx, !!aberta);
+      abrir(cx, false);
     });
   }
 
@@ -90,6 +90,9 @@
     if (f) ({ teia, treino })[f.dataset.folha].showModal();
     if (e.target.closest('.dna-ex-sobre')) exemplo.showModal();
     if (e.target.closest('.dna-ver-metodo')) DNAHub.ir('metodo');
+    // nome da teia ou abertura da lista: a folha vai até a parte que explica
+    const ver = e.target.closest('#dna-radar [data-k]') ? '#dna-radar-info' : e.target.closest('#ex-aberturas button') ? '.ex-palco' : '';
+    if (ver && mq.matches) $(ver).dispatchEvent(new Event('folha:ver', { bubbles: true }));
   });
   // shortcut: quem alarga a janela depois de abrir no celular continua com as folhas até recarregar
   mq.addEventListener('change', () => { montarFolhas(); montar(); });
