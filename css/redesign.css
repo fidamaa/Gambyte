@@ -712,43 +712,28 @@ body.em-analise .lances-vazio{display:none}
 .fant-dica b{color:#f6c3bd; font-weight:600}
 @container (max-width:480px){.fant-dica{right:0; top:auto; bottom:calc(100% + 8px)}}
 #btn-fantasmas[aria-pressed="true"]{color:#fff6f9; border-color:rgba(246,195,189,.5); background:rgba(246,195,189,.12)}
-.fant{position:relative; margin:8px 0 0; padding:8px 10px 10px; border:1px solid rgba(53,227,255,.16); border-radius:12px; background:linear-gradient(180deg,rgba(53,227,255,.07),transparent 55%)}
-.fant::before,.fant::after{content:''; position:absolute; width:14px; height:14px; border:2px solid #35e3ff; pointer-events:none}
-.fant::before{left:-1px; top:-1px; border-right:0; border-bottom:0; border-radius:12px 0 0 0}
-.fant::after{right:-1px; bottom:-1px; border-left:0; border-top:0; border-radius:0 0 12px 0}
+.fant{margin:8px 0 0; padding:8px 10px 10px; border:1px solid var(--linha); border-radius:12px}
 .fant[hidden]{display:none}
 .fant-topo{display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:13px; color:var(--text3)}
 .fant-rep{width:32px; height:32px; flex:none; display:grid; place-items:center; border-radius:8px; border:1px solid var(--linha); background:transparent; color:var(--text2); cursor:pointer}
 .fant-rep:hover{color:#fff6f9; border-color:rgba(246,195,189,.5)}
 .fant-rep svg{width:16px; height:16px}
 .fant-ramos{display:flex; flex-wrap:wrap; align-items:center; gap:6px; min-height:36px; margin:6px 0}
-.fant-ramo{position:relative; overflow:hidden; min-height:36px; padding:0 11px; border-radius:8px; border:1px solid rgba(53,227,255,.24); background:rgba(53,227,255,.05); color:var(--text3); font:500 13px/1 'Outfit',sans-serif; cursor:pointer}
+.fant-ramo{position:relative; overflow:hidden; min-height:34px; padding:0 11px; border-radius:8px; border:1px solid var(--linha); background:rgba(255,255,255,.03); color:var(--text3); font:500 13px/1 'Outfit',sans-serif; cursor:pointer}
 .fant-ramo b{margin-right:5px; font:600 13px/1 'JetBrains Mono',monospace; color:#fff6f9}
-.fant-ramo:hover,.fant-ramo[aria-pressed="true"]{border-color:#35e3ff; color:#fff6f9}
-.fant-ramo[aria-pressed="true"]{box-shadow:0 0 14px rgba(53,227,255,.28),inset 0 0 10px rgba(53,227,255,.1)}
-.fant-ramo::after{content:''; position:absolute; left:0; bottom:0; width:var(--p); height:2px; background:#35e3ff; box-shadow:0 0 6px #35e3ff}
+.fant-ramo:hover,.fant-ramo[aria-pressed="true"]{border-color:rgba(246,195,189,.55); color:#fff6f9}
+.fant-ramo::after{content:''; position:absolute; left:0; bottom:0; width:var(--p); height:2px; background:#8fcfe3}
 .fant-msg{font-size:13px; color:var(--text3)}
-.fant-calc{position:relative; overflow:hidden; padding:0 0 6px}
-.fant-calc::after{content:''; position:absolute; left:0; bottom:0; width:100%; height:2px; background:linear-gradient(90deg,transparent,#35e3ff,transparent); animation:fant-busca 1s linear infinite}
-@keyframes fant-busca{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
-/* Holograma: ciano é o lance provável, rosa é a resposta. Só transform e opacity animam. */
+/* Peças fantasmas no tabuleiro: azul é o lance provável, rosa é a resposta. */
 #fant-camada{position:absolute; z-index:1; pointer-events:none; overflow:hidden}
-.fant-lance{--h:#35e3ff; --h2:#0793c4; position:absolute; inset:0}
-.fant-sua{--h:#ff6fb5; --h2:#c21e6e}
-.fant-peca,.fant-eco,.fant-mira,.fant-onda{position:absolute; left:0; top:0; width:12.5%; height:12.5%; box-sizing:border-box; opacity:0; will-change:transform,opacity}
-.fant-peca img,.fant-scan,.fant-base{position:absolute}
-.fant-peca img,.fant-scan{inset:4%; width:92%; height:92%}
-.fant-peca img{opacity:.85; filter:drop-shadow(0 0 1px var(--h2)) drop-shadow(0 0 3px var(--h)) drop-shadow(0 0 9px var(--h))}
-.fant-scan{overflow:hidden; -webkit-mask:center/contain no-repeat; mask:center/contain no-repeat; background:repeating-linear-gradient(180deg,var(--h) 0 1px,transparent 1px 4px),linear-gradient(180deg,var(--h),transparent 80%); opacity:.6}
-.fant-scan::after{content:''; position:absolute; inset:0; background:linear-gradient(180deg,transparent 35%,#fff 50%,transparent 65%); transform:translateY(-100%); animation:fant-varre .8s ease-out .9s}
-@keyframes fant-varre{to{transform:translateY(100%)}}
-.fant-base{left:8%; right:8%; bottom:-4%; height:30%; border-radius:50%; background:radial-gradient(closest-side,var(--h),transparent); opacity:.75}
-.fant-eco{padding:.5%; filter:drop-shadow(0 0 5px var(--h))}
-.fant-feixe{position:absolute; height:1.3%; border-radius:99px; transform-origin:0 50%; opacity:0; will-change:transform,opacity; background:linear-gradient(90deg,transparent 10%,var(--h) 70%,#fff); box-shadow:0 0 8px var(--h)}
-.fant-mira{--c:linear-gradient(var(--h),var(--h)); filter:drop-shadow(0 0 1px var(--h2)) drop-shadow(0 0 4px var(--h)); background:var(--c) 0 0/28% 2px,var(--c) 0 0/2px 28%,var(--c) 100% 0/28% 2px,var(--c) 100% 0/2px 28%,var(--c) 0 100%/28% 2px,var(--c) 0 100%/2px 28%,var(--c) 100% 100%/28% 2px,var(--c) 100% 100%/2px 28%; background-repeat:no-repeat}
-.fant-tag{position:absolute; right:3px; top:3px; padding:2px 4px; border-radius:4px; background:rgba(5,14,20,.9); color:var(--h); font:700 10px/1 'JetBrains Mono',monospace}
-.fant-onda{border:2px solid var(--h); border-radius:50%; box-shadow:0 0 10px var(--h),inset 0 0 10px var(--h)}
-.fant-resp{margin-left:6px; font:500 13px/1 'JetBrains Mono',monospace; color:#ff8cc4}
+.fant-lance{--h:#5bb8d6; position:absolute; inset:0}
+.fant-sua{--h:#d9759b}
+.fant-peca,.fant-casa{position:absolute; left:0; top:0; width:12.5%; height:12.5%; box-sizing:border-box; opacity:0}
+.fant-peca{padding:.5%; will-change:transform,opacity; filter:drop-shadow(0 0 4px var(--h))}
+.fant-rastro{position:absolute; height:.7%; border-radius:99px; transform-origin:0 50%; opacity:0; will-change:transform,opacity; background:linear-gradient(90deg,transparent,var(--h))}
+.fant-casa{border:2px solid var(--h); border-radius:6px}
+.fant-tag{position:absolute; right:2px; top:2px; padding:2px 4px; border-radius:4px; background:rgba(21,12,16,.85); color:#fff6f9; font:600 10px/1 'JetBrains Mono',monospace}
+.fant-resp{margin-left:6px; font:500 13px/1 'JetBrains Mono',monospace; color:#f6c3bd}
 .fant-outros{min-height:34px; padding:0 8px; border:0; background:transparent; color:var(--text3); font:500 13px/1 'Outfit',sans-serif; cursor:pointer}
 .fant-outros:hover{color:#fff6f9}
 .fant-nota{margin:0; font-size:12px; line-height:1.45; color:var(--text3)}

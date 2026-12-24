@@ -246,7 +246,7 @@ const Fantasmas = (() => {
   function escreverRamos(msg) {
     const box = $('fant-ramos');
     if (!box) return;
-    if (msg) { box.innerHTML = `<span class="fant-msg${msg === 'Calculando…' ? ' fant-calc' : ''}">${msg}</span>`; return; }
+    if (msg) { box.innerHTML = `<span class="fant-msg">${msg}</span>`; return; }
     box.innerHTML = '';
     ramos.forEach((r, i) => {
       if (i !== escolhido && !abertos) return;
@@ -377,46 +377,34 @@ const Fantasmas = (() => {
   const MOVE = 900, PAUSA = 450;
   const espera = ms => new Promise(r => setTimeout(r, ms));
 
-  // O holograma de um movimento: feixe até o destino, rastro, a peça e a mira
-  // que trava na casa (com a chance, no lance do adversário).
+  // Um movimento fantasma: rastro fino, a peça que desliza e o contorno na casa
+  // de destino (com a chance, no lance do adversário).
   const no = (classe, pai) => { const e = document.createElement('div'); e.className = classe; pai.appendChild(e); return e; };
   const anima = (el, quadros, op) => anims.push(el.animate(quadros, { fill: 'forwards', ...op }));
   const centro = sq => { const { x, y } = BoardUI.sqToXY(sq), s = BoardUI.sqSize(); return { x: (Math.round(x / s) + .5) * 12.5, y: (Math.round(y / s) + .5) * 12.5 }; };
 
-  function holograma(m, l) {
+  function fantasma(m, l) {
     const g = no('fant-lance' + (l.quem === 'voce' ? ' fant-sua' : ''), camada);
-    const src = BoardUI.pieceSrc(m.pc), de = pos(m.de), para = pos(m.para);
-    // Sai da origem e chega ao destino no mesmo ritmo do feixe.
+    const de = pos(m.de), para = pos(m.para);
+    // Sai da origem e chega ao destino no mesmo ritmo do rastro.
     const trajeto = (a, b, o) => [{ transform: a, opacity: 0 }, { transform: a, opacity: o, offset: 0.2 }, { transform: b, opacity: o }];
     const ritmo = { duration: MOVE, easing: 'ease-in-out' };
 
-    const a = centro(m.de), b = centro(m.para), ang = Math.atan2(b.y - a.y, b.x - a.x);
-    const feixe = no('fant-feixe', g), giro = `translateY(-50%) rotate(${ang}rad)`;
-    feixe.style.left = a.x + '%'; feixe.style.top = a.y + '%';
-    feixe.style.width = Math.hypot(b.x - a.x, b.y - a.y) + '%';
-    anima(feixe, trajeto(giro + ' scaleX(0)', giro + ' scaleX(1)', 0.85), ritmo);
+    const a = centro(m.de), b = centro(m.para), giro = `translateY(-50%) rotate(${Math.atan2(b.y - a.y, b.x - a.x)}rad)`;
+    const rastro = no('fant-rastro', g);
+    rastro.style.left = a.x + '%'; rastro.style.top = a.y + '%';
+    rastro.style.width = Math.hypot(b.x - a.x, b.y - a.y) + '%';
+    anima(rastro, trajeto(giro + ' scaleX(0)', giro + ' scaleX(1)', 0.55), ritmo);
 
-    // Dois ecos um pouco atrasados, que somem ao chegar.
-    for (const k of [1, 2]) {
-      const eco = document.createElement('img');
-      eco.src = src; eco.alt = ''; eco.className = 'fant-eco';
-      g.appendChild(eco);
-      anima(eco, [{ transform: de, opacity: 0 }, { transform: de, opacity: 0.4 / k, offset: 0.2 }, { transform: para, opacity: 0 }], { ...ritmo, delay: 90 * k });
-    }
-
-    const peca_ = no('fant-peca', g);
-    no('fant-base', peca_);
     const im = document.createElement('img');
-    im.src = src; im.alt = '';
-    peca_.appendChild(im);
-    const scan = no('fant-scan', peca_);
-    scan.style.webkitMaskImage = scan.style.maskImage = `url("${src}")`;
-    anima(peca_, trajeto(de + ' scale(1.3)', para, 1).map((q, i) => (i === 1 ? { ...q, transform: de } : q)), ritmo);
+    im.src = BoardUI.pieceSrc(m.pc); im.alt = ''; im.className = 'fant-peca';
+    g.appendChild(im);
+    anima(im, trajeto(de, para, 0.75), ritmo);
 
-    const mira = no('fant-mira', g);
-    if (l.p) no('fant-tag', mira).textContent = pct(l.p);
-    anima(mira, [{ transform: para + ' scale(1.7)', opacity: 0 }, { transform: para, opacity: 1 }], { duration: 320, delay: MOVE * 0.7, easing: 'ease-out' });
-    anima(no('fant-onda', g), [{ transform: para + ' scale(.4)', opacity: 1 }, { transform: para + ' scale(1.5)', opacity: 0 }], { duration: 600, delay: MOVE, easing: 'ease-out' });
+    const casa = no('fant-casa', g);
+    casa.style.transform = para;
+    if (l.p) no('fant-tag', casa).textContent = pct(l.p);
+    anima(casa, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: MOVE * 0.7 });
   }
 
   // Joga o ramo: primeiro anda a peça dele, depois a da resposta; as duas
@@ -430,7 +418,7 @@ const Fantasmas = (() => {
     if (tok !== token || UIController.fenAtual() !== fen) return;
     marcar(i);
     for (const l of r.lances) {
-      for (const m of movimentos(l)) holograma(m, l);
+      for (const m of movimentos(l)) fantasma(m, l);
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) anims.forEach(a => a.finish());
       await espera(MOVE + PAUSA);
       if (tok !== token) return;
