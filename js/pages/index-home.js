@@ -10,7 +10,7 @@
     const jogo = SAMPLE_GAMES[id];
     if (!jogo || !campo) return false;
     campo.value = jogo.pgn;
-    if (avisar) AuthUI.showToast(`Exemplo carregado: ${jogo.titulo}. Clique em Analisar Partida.`, 'success');
+    if (avisar) AuthUI.showToast(`Exemplo carregado: ${jogo.titulo}. Agora é só analisar.`, 'success');
     return true;
   }
 
@@ -28,7 +28,7 @@
       if (classicas.length && campo) {
         const p = classica(); vez++;
         campo.value = p.pgn;
-        AuthUI.showToast(`Exemplo carregado: ${p.nome} (${p.quem}). Clique em Analisar Partida.`, 'success');
+        AuthUI.showToast(`Exemplo carregado: ${p.nome} (${p.quem}). Agora é só analisar.`, 'success');
         mostrarNome(false);
       } else {
         carregar(ids[proximo % ids.length], true);

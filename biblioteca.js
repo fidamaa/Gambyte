@@ -36,9 +36,11 @@
   const semAcento = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const temas = [...document.querySelectorAll('.bb-tema')];
   const vazio = document.querySelector('.bb-vazio');
+  const antes = document.querySelectorAll('.bb-treino, .bb-trilha, #aulas, .bb-artigos, [aria-labelledby="dest-t"]');
   campo.addEventListener('input', () => {
     const q = semAcento(campo.value.trim()).split(/\s+/).filter(Boolean);
     let algum = false;
+    antes.forEach(e => { e.style.display = q.length ? 'none' : ''; });
     temas.forEach(t => {
       let n = 0;
       t.querySelectorAll('li').forEach(li => { const ok = q.every(p => semAcento(li.textContent).includes(p)); li.hidden = !ok; if (ok) n++; });

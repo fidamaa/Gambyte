@@ -48,6 +48,7 @@
     t.className = 'app-aviso ap-av';
     t.setAttribute('role', 'status');
     t.textContent = msg;
+    if (document.querySelector('.ap-sum-btn.vis')) t.style.marginBottom = '60px';   // não cobrir o Sumário
     document.body.appendChild(t);
     setTimeout(() => t.remove(), 3200);
   }
@@ -425,7 +426,7 @@
       e.preventDefault();
       fechar(false);
       const alvo = document.getElementById(a.getAttribute('href').slice(1));
-      if (alvo) { alvo.scrollIntoView({ behavior: suave(), block: 'start' }); history.replaceState(null, '', a.getAttribute('href')); }
+      if (alvo) { alvo.scrollIntoView({ behavior: suave(), block: 'start' }); setTimeout(() => history.replaceState(null, '', a.getAttribute('href')), 300); }
     });
     document.addEventListener('keydown', e => {
       if (!raiz.classList.contains('ap-folha-aberta')) return;

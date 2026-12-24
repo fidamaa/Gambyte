@@ -305,7 +305,7 @@ body:not(.em-analise) .game-strip>.opening-banner{border-color:transparent; padd
 .gd-w .gd-t{transform-origin:bottom}.gd-b .gd-t{transform-origin:top}
 .gd-t.on{opacity:1; box-shadow:0 0 0 1.5px #fff; z-index:1}
 .gd-t:focus-visible{outline:2px solid #fff; outline-offset:1px}
-.gd-lados{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.gd-lados{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px}
 .gd-lado{padding:12px 14px; border-radius:12px; border:1px solid var(--linha); transition:opacity .25s}
 .gd-lado.apagado{opacity:.45}
 .gd-quem{display:flex; align-items:center; gap:7px; font-size:12.5px; color:var(--text2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
@@ -316,7 +316,7 @@ body:not(.em-analise) .game-strip>.opening-banner{border-color:transparent; padd
 .gd-sem{font-size:12.5px; color:var(--text3); margin:8px 0 0}
 /* Características: nome, rótulo (Alta/Boa/Regular...), barra e uma frase */
 .gd-facs{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:2px}
-.gd-fac-btn{position:relative; width:100%; display:grid; grid-template-columns:1fr auto; grid-template-areas:"nome nv" "barra barra" "frase frase"; align-items:center; column-gap:10px; row-gap:6px; padding:10px 30px 10px 10px; border:0; background:none; color:inherit; text-align:left; cursor:pointer; border-radius:10px; transition:background .2s}
+.gd-fac-btn{position:relative; width:100%; display:grid; grid-template-columns:1fr auto; grid-template-areas:"nome nv" "barra barra" "frase frase"; align-items:center; column-gap:10px; row-gap:6px; padding:10px 30px 10px 10px; border:0; background:none; font:inherit; color:inherit; text-align:left; cursor:pointer; border-radius:10px; transition:background .2s}
 .gd-fac-btn:hover,.gd-fac.aberta .gd-fac-btn{background:rgba(255,255,255,.035)}
 .gd-fac-btn:focus-visible{outline:2px solid var(--accent); outline-offset:1px}
 .gd-fac-nome{grid-area:nome; font-size:14px; font-weight:500; color:var(--text)}

@@ -21,7 +21,8 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
     ['.tab-cores-pop:not([hidden])', '.fecha-topo>button'], ['#config-tab-pop:not([hidden])', '.fecha-topo>button'],
     ['#pgn-menu:not([hidden])', '.fecha-topo>button'], ['#foto-pop:not([hidden])', '.fecha-topo>button'],
     ['.promo', '.promo-x'], ['.jg-res-fundo:not([hidden])', '#jg-res-fechar'], ['.dc-fundo', '.dc-x'],
-    ['.fb-fundo', '.fb-x'], ['.app-modal-fundo', '.app-modal-x']];
+    ['.fb-fundo', '.fb-x'], ['.app-modal-fundo', '.app-modal-x'],
+    ['html.ap-folha-aberta .ap-folha', '.ap-folha-x'], ['.modal-overlay.visible', '.modal-close']];
   const celular = matchMedia('(max-width: 760px), (pointer: coarse)');
   let abertas = [], passos = 0, desfazendo = false, saindo = false;
 
@@ -210,7 +211,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
      Esquerda: o logo nas páginas da barra de baixo, Voltar nas outras; no meio
      o título; à direita o canto de sempre (🔥, Pro, perfil). CSS em site-info.css. */
   const TITULO = { aberturas: 'Aberturas', 'como-usar': 'Guia de análise', sobre: 'Sobre', contato: 'Contato', novidades: 'Novidades',
-    'gambyte-premium': 'Gambyte Pro', 'gambyte-login': 'Perfil', partidas: 'Banco de partidas', privacidade: 'Privacidade', termos: 'Termos' };
+    'gambyte-premium': 'Gambyte Pro', 'gambyte-login': 'Perfil', partidas: 'Banco de partidas', aula: 'Sala de aula', licencas: 'Créditos', privacidade: 'Privacidade', termos: 'Termos' };
   function montarTopoApp(nav) {
     const chave = location.pathname.replace(/\.html$/, '').replace(/^\/+|\/+$/g, '').replace(/(^|\/)index$/, '');
     const principal = ['', 'puzzles', 'jogar', 'dna', 'aprender'].includes(chave);
