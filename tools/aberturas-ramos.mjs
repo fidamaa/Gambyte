@@ -1131,3 +1131,32 @@ c4 e5 Nc3 Nc6 Nf3 {Ataca e5.} Nf6 {Volta para os Quatro Cavalos.}
 c4 e5 Nc3 Nc6 / e3 {Prepara d4.} Nf6 {Desenvolve e olha para d5.}
 `,
 };
+
+/* Nome de cada caminho quando a escolha é de quem treina e há mais de uma vertente adiante.
+   O build falha se faltar algum. */
+export const GALHOS = {
+  italiana: { 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3': 'Giuoco Piano', 'e4 e5 Nf3 Nc6 Bc4 Bc5 b4': 'Gambito Evans', 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4': 'Centro aberto', 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3': 'Jogo calmo', 'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5': 'Ataque a f7', 'e4 e5 Nf3 Nc6 Bc4 Nf6 d3': 'Jogo calmo' },
+  espanhola: { 'e4 e5 Nf3 Nc6 Bb5 a6 Ba4': 'Principal', 'e4 e5 Nf3 Nc6 Bb5 a6 Bxc6': 'Troca' },
+  escocesa: { 'e4 e5 Nf3 Nc6 d4 exd4 Nxd4': 'Escocesa', 'e4 e5 Nf3 Nc6 d4 exd4 Bc4': 'Gambito Escocês' },
+  'gambito-da-dama': { 'd4 d5 c4 e6 Nc3 Nf6 Bg5': 'Com a cravada', 'd4 d5 c4 e6 Nc3 Nf6 cxd5': 'Troca' },
+  catala: { 'd4 Nf6 c4 e6 g3 d5 Bg2 dxc4 Nf3': 'Aberta' },
+  reti: { Nf3: 'Réti', e4: 'Índio do Rei', 'Nf3 d5 c4': 'Com c4', 'Nf3 d5 g3': 'Com g3' },
+  'contra-a-siciliana': { 'e4 c5 d4': 'Morra', 'e4 c5 c3': 'Alapin', 'e4 c5 Nc3': 'Fechada', 'e4 c5 Nf3': 'Com Bb5' },
+  vienense: { 'e4 e5 Nc3 Nf6 f4': 'Gambito', 'e4 e5 Nc3 Nf6 Bc4': 'Com Bc4', 'e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Nf3': 'Principal', 'e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 d3': 'Com d3' },
+  'quatro-cavalos': { 'e4 e5 Nf3 Nc6 Nc3 Nf6 Bb5': 'Espanhola', 'e4 e5 Nf3 Nc6 Nc3 Nf6 d4': 'Escocesa' },
+  'abertura-do-bispo': { 'e4 e5 Bc4 Nf6 d3': 'Jogo calmo', 'e4 e5 Bc4 Nf6 d4': 'Gambito Urusov' },
+  'gambito-dinamarques': { 'e4 e5 d4 exd4 c3': 'Dinamarquês', 'e4 e5 d4 exd4 Qxd4': 'Jogo do Centro' },
+  ponziani: { 'e4 e5 Nf3 Nc6 c3 Nf6 d4': 'Principal' },
+  trompowsky: { 'd4 Nf6 Bg5': 'Trompowsky', 'd4 Nf6 Nf3': 'Torre' },
+  siciliana: { 'e4 c5 Nf3 d6': 'Najdorf e Dragão', 'e4 c5 Nf3 Nc6': 'Sveshnikov', 'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6': 'Najdorf', 'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6': 'Dragão' },
+  francesa: { 'e4 e6 d4 d5 Nc3 Bb4': 'Winawer', 'e4 e6 d4 d5 Nc3 Nf6': 'Clássica' },
+  escandinava: { 'e4 d5 exd5 Qxd5': 'Com a dama', 'e4 d5 exd5 Nf6': 'Moderna', 'e4 d5 exd5 Qxd5 Nc3 Qa5': 'Principal' },
+  pirc: { 'e4 d6': 'Pirc', 'e4 g6': 'Moderna', 'e4 g6 d4 Bg7 Nc3 d6': 'Moderna', 'e4 g6 d4 Bg7 Nc3 c6': 'Gurgenidze' },
+  philidor: { 'e4 e5 Nf3 d6 d4 Nf6': 'Hanham', 'e4 e5 Nf3 d6 d4 exd4': 'Troca' },
+  'espanhola-pretas': { 'e4 e5 Nf3 Nc6 Bb5 Nf6': 'Berlim', 'e4 e5 Nf3 Nc6 Bb5 a6': 'Com ...a6', 'e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 O-O': 'Marshall' },
+  'india-da-dama': { 'd4 Nf6 c4 e6 Nf3 b6': 'Índia da Dama', 'd4 Nf6 c4 e6 Nf3 Bb4+': 'Bogo-Índia' },
+  'semi-eslava': { 'd4 d5 c4 c6 Nf3 Nf6 Nc3 e6': 'Semi-Eslava', 'd4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4': 'Eslava', 'd4 d5 c4 c6 Nf3 Nf6 Nc3 e6 Bg5 h6': 'Moscou', 'd4 d5 c4 c6 Nf3 Nf6 Nc3 e6 Bg5 Nbd7': 'Cambridge Springs' },
+  tarrasch: { 'd4 d5 c4 e6': 'Tarrasch', 'd4 d5 c4 e5': 'Albin', 'd4 d5 c4 Nc6': 'Chigorin' },
+  benoni: { 'd4 Nf6 c4 c5': 'Benoni e Benko', 'd4 Nf6 c4 e5': 'Budapeste', 'd4 Nf6 c4 c5 d5 e6': 'Benoni Moderna', 'd4 Nf6 c4 c5 d5 b5': 'Gambito Benko' },
+  'contra-a-inglesa': { 'c4 e5 Nc3 Nf6': 'Quatro Cavalos', 'c4 e5 Nc3 Nc6': 'Fechada' },
+};

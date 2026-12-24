@@ -2,7 +2,7 @@
    abertura: as linhas que começam igual dividem o tronco. Usado pelo build e
    pela contagem de frequência (tools/aberturas-freq.mjs). */
 import { ABERTURAS } from './aberturas.mjs';
-import { RAMOS } from './aberturas-ramos.mjs';
+import { RAMOS, GALHOS } from './aberturas-ramos.mjs';
 import { PGNParser, legais } from './regras.mjs';
 
 export const posicao = fen => fen.split(' ').slice(0, 3).join(' ');
@@ -81,6 +81,15 @@ export function arvores(falha = m => { throw new Error(m); }) {
       n.setas = /^O-O/.test(n.san) ? '' : atacadas(n.fen, para).filter(c => citadas.has(c) && c !== n.uci.slice(0, 2)).slice(0, 2).map(c => para + c).join(' ');
     }
     if (RAMOS[a.id]) for (const [cam, n] of nos) if (n.filhos.length > 1 && !n.filhos[0].meu) for (const f of n.filhos) if (!f.txt) falha(`${a.id}: falta dizer o que ele quer com "${cam} ${f.san}"`);
+    // o nome do caminho, quando a escolha é de quem treina
+    const galhos = { ...GALHOS[a.id] };
+    for (const [cam, n] of nos) if (n.filhos.length > 1 && n.filhos[0].meu) for (const f of n.filhos) {
+      const c = (cam + ' ' + f.san).trim();
+      f.galho = galhos[c]; delete galhos[c];
+      let g = f; while (g.filhos.length === 1) g = g.filhos[0];
+      if (g.filhos.length && !f.galho) falha(`${a.id}: falta o nome do caminho "${c}" em GALHOS`);
+    }
+    for (const c in galhos) falha(`${a.id}: nome de caminho sem uso: "${c}"`);
     return { ...a, linhas, nos, raiz };
   }).filter(Boolean);
 }

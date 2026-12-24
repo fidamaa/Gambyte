@@ -53,14 +53,14 @@
   /* ── Árvore ─────────────────────────────────────────────────────── */
   const INICIO = PGNParser.INITIAL_FEN;
   const todas = a => a.linhas.concat(a.desvios);
-  /* nó: { pai, san, uci, txt, setas, q, erro, k, meu, filhos, folha (a variante que termina aqui) } */
+  /* nó: { pai, san, uci, txt, setas, q, erro, galho, k, meu, filhos, folha (a variante que termina aqui) } */
   function arvore(a) {
     if (a.raiz) return a.raiz;
     a.raiz = { k: 0, filhos: [] };
     const nos = [];
-    for (const [pai, san, uci, txt, setas, q, erro] of a.n) {
+    for (const [pai, san, uci, txt, setas, q, erro, galho] of a.n) {
       const p = pai < 0 ? a.raiz : nos[pai];
-      const n = { pai: p, san, uci, txt, setas, q, erro, k: p.k + 1, meu: (p.k % 2 === 0) === (a.lado === 'w'), filhos: [] };
+      const n = { pai: p, san, uci, txt, setas, q, erro, galho, k: p.k + 1, meu: (p.k % 2 === 0) === (a.lado === 'w'), filhos: [] };
       p.filhos.push(n); nos.push(n);
     }
     for (const n of nos) n.filhos.sort((x, y) => x.erro - y.erro || (y.q || 0) - (x.q || 0));
@@ -223,8 +223,8 @@
     botoes(`<button type="button" class="pz-bt ab-op ab-op-volta" data-ab-acao="voltar" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC.antes}</svg></button>`
       + (fs.length < 5 ? `<button type="button" class="pz-bt ab-op ab-op-volta" data-ab-acao="inicio" aria-label="Início"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC.inicio}</svg></button>` : '')
       + fs.map((f, i) => {
-        const sub = !f.pai.pai && folhas(f)[1] ? folhas(f).length + ' vertentes' : f.meu ? folhas(f)[0].nome : f.erro ? 'erro' : f.q > 0 ? f.q + '%' : f.q < 0 ? 'mais comum' : f.q === 0 ? '<1%' : 'mais raro';
-        return `<button type="button" class="pz-bt ab-op${f.erro ? ' ab-op-erro' : f.meu && f.pai.pai ? ' ab-op-meu' : ''}" data-ab-op="${i}"><b>${f.san}</b><small>${esc(sub)}</small><span>${esc(f.txt)}</span></button>`;
+        const sub = f.meu ? f.galho || folhas(f)[0].nome : f.erro ? 'erro' : f.q > 0 ? f.q + '%' : f.q < 0 ? 'mais comum' : f.q === 0 ? '<1%' : 'mais raro';
+        return `<button type="button" class="pz-bt ab-op${f.erro ? ' ab-op-erro' : f.meu ? ' ab-op-meu' : ''}" data-ab-op="${i}"><b>${f.san}</b><small>${esc(sub)}</small><span>${esc(f.txt)}</span></button>`;
       }).join(''));
     bts().classList.add('ab-ops');
     bts().dataset.n = fs.length;
