@@ -9,7 +9,7 @@
 .av-um{display:grid;gap:5px}
 .av-alunos.av-forte{font-size:15px;color:var(--text)}
 /* Partida contra o bot: nada do motor na tela (o espaço fica, para o tabuleiro não mudar de lugar) */
-body.av-bot :is(#eval-bar-wrapper,#move-class-overlay,#board-mate,#lance-info,#fant,.fant-peca,#btn-fantasmas,#live-line,#live-depth,#live-ab,#free-play-eval){visibility:hidden!important}
+body.av-bot :is(#eval-bar-wrapper,#move-class-overlay,#board-mate,#lance-info,#fant,#fant-camada,#btn-fantasmas,#live-line,#live-depth,#live-ab,#free-play-eval){visibility:hidden!important}
 body.av-bot [inert]{opacity:.4}
 .av-dois label{display:grid;gap:5px;min-width:0}
 .av-dois select{min-width:0;width:100%}
