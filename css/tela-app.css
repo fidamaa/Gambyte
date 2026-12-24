@@ -1,8 +1,9 @@
 /* Tela de app no celular (js/tela-app.js): uma tela só, sem rolar. */
 html.ta-on,html.ta-on body{overflow:hidden;overscroll-behavior:none}
 html.ta-on body .fb-botao,html.ta-on .app-faixa{display:none!important}
-/* o topo da página fica até a tela de app aparecer (é igual ao dela): sem quadro vazio no meio */
-html.ta-on:not(.pz-montando) body:not(.jogar-page:not(.jg-pronto))>.info-nav{animation:ta-nav-sai 0s .2s forwards}
+/* a barra da página (igual ao topo da tela de app) fica por cima até a tela acabar de surgir, e volta
+   na hora em que a página sai: a de cima nunca apaga nem pisca */
+html.ta-on:not(.montando,.pz-montando,.pg-saindo) body:not(.jogar-page:not(.jg-pronto))>.info-nav{animation:ta-nav-sai 0s .3s forwards}
 @keyframes ta-nav-sai{to{visibility:hidden}}
 @media (min-width:761px),(orientation:landscape){html.ta-on body>.info-nav{display:none!important}}
 /* Analisar: a marca, como nas outras telas da barra de baixo; com partida aberta, Voltar */
