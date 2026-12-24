@@ -88,26 +88,76 @@
     demo.closest('.demo-cta').hidden = true;
   }
 
-  // Saiu da análise (guia, Pro, menu): ao Voltar, a partida reaparece no mesmo lance.
-  const VOLTA = 'gambyte_volta';
-  addEventListener('pagehide', () => {
-    try {
-      if (!document.body.classList.contains('em-analise') || !UIController.partida()) return;
-      sessionStorage.setItem(VOLTA, JSON.stringify({ pgn: campo.value, i: UIController.lancesAtuais().i - 1, livre: FreePlay.isActive(), fundo: !!document.getElementById('pro-deep-toggle')?.checked }));
-    } catch (e) { /* sem armazenamento */ }
-  });
-  // Página que voltou inteira da memória do navegador: nada a refazer.
-  addEventListener('pageshow', e => { if (e.persisted) sessionStorage.removeItem(VOLTA); });
-  function voltar() {
+  // Saiu da página no meio de uma análise: ela fica guardada neste aparelho e, ao
+  // voltar por qualquer caminho, uma caixa pergunta se a pessoa quer continuar.
+  const CONTINUAR = 'gambyte_continuar', PRAZO = 7 * 864e5;
+  const emAula = () => document.documentElement.classList.contains('em-aula');
+  const esquecer = () => { try { localStorage.removeItem(CONTINUAR); } catch (e) { /* sem armazenamento */ } };
+  // Lido direto do aparelho: a caixa aparece junto com a página, antes de a conta carregar.
+  function conta() {
+    try { return JSON.parse(localStorage.getItem(`sb-${new URL(SUPABASE_URL).hostname.split('.')[0]}-auth-token`)).user.id; } catch (e) { return ''; }
+  }
+  let aberta = {};   // como a partida mostrada foi aberta
+  addEventListener('gambyte:partida', () => { aberta = { pgn: campo.value.trim(), fundo: !!document.getElementById('pro-deep-toggle')?.checked, dono: conta() }; });
+  function guardar() {
+    const p = UIController.partida(), livre = FreePlay.isActive(), l = livre ? FreePlay.linha() : null;
+    const linha = l && l.ucis.length ? l : null, h = (p && p.headers) || {}, temPartida = !!(p && p.moves.length);
+    if (emAula() || !(temPartida || linha || (p && p.startFEN))) return;   // nada em andamento: o que estava guardado continua
+    const dono = conta();
+    if (aberta.dono && aberta.dono !== dono) { esquecer(); return; }       // saiu da conta com a análise na tela
+    const i = !temPartida ? -1 : livre ? FreePlay.getBranchView().baseIdx : UIController.lancesAtuais().i - 1;
+    const n = UIController.lancesAtuais().i;
+    const nome = c => (h[c] && h[c] !== '?' ? h[c] : c === 'White' ? 'Brancas' : 'Pretas');
+    const v = { quando: Date.now(), dono, url: location.pathname + location.search, pgn: temPartida ? aberta.pgn : '', fundo: aberta.fundo, fen: p.startFEN || '', i, linha, virado: BoardUI.isFlipped(),
+      nome: temPartida ? `${nome('White')} × ${nome('Black')}${n ? `, lance ${Math.ceil(n / 2)}` : ''}` : p.startFEN ? 'Posição aberta no tabuleiro' : 'Seus lances no tabuleiro' };
+    esquecer();   // sem espaço para a nova, a antiga também não vale mais
+    try { localStorage.setItem(CONTINUAR, JSON.stringify(v)); } catch (e) { /* armazenamento cheio ou bloqueado */ }
+  }
+  addEventListener('pagehide', guardar);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) guardar(); });   // app fechado pelo celular não avisa de outro jeito
+  document.getElementById('btn-clear')?.addEventListener('click', esquecer);
+
+  function continuar(v) {
+    if (v.pgn) {
+      campo.value = v.pgn;
+      const fundo = document.getElementById('pro-deep-toggle');
+      if (fundo) fundo.checked = v.fundo;
+      GameImport.mostrarAba('pgn');
+      // O motor pode demorar a carregar: vai ao lance quando a partida aparecer.
+      addEventListener('gambyte:partida', () => queueMicrotask(() => {
+        if (aberta.pgn !== v.pgn) return;
+        UIController.orientar(!v.virado);
+        UIController.irPara(v.i);
+        if (v.linha) UIController.retomarLinha(v.linha);
+      }), { once: true });
+      addEventListener('gambyte:analise-concluida', () => AuthUI.renderHeader(), { once: true });   // a Análise Profunda volta a seguir o plano
+      App.run(false, true);
+    } else {
+      if (v.fen) App.loadPosition(v.fen, !v.virado); else UIController.orientar(!v.virado);
+      if (v.linha) UIController.retomarLinha(v.linha);
+    }
+    document.getElementById('board-wrapper')?.scrollIntoView({ block: 'center' });
+  }
+  // true: há o que continuar, e a caixa está na tela.
+  function perguntar() {
     let v = null;
-    try { v = JSON.parse(sessionStorage.getItem(VOLTA)); sessionStorage.removeItem(VOLTA); } catch (e) { /* ok */ }
-    if (!v || !v.pgn || !campo || performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') return false;
-    campo.value = v.pgn;
-    const fundo = document.getElementById('pro-deep-toggle');
-    if (fundo) fundo.checked = v.fundo;
-    GameImport.mostrarAba('pgn');
-    if (!v.livre) addEventListener('gambyte:analise-concluida', () => UIController.irPara(v.i), { once: true });
-    App.run();
+    try { v = JSON.parse(localStorage.getItem(CONTINUAR)); } catch (e) { /* nada guardado */ }
+    if (!v || !campo || emAula()) return false;
+    if (!(Date.now() - v.quando < PRAZO) || (v.dono && v.dono !== conta())) { esquecer(); return false; }
+    // Endereço com pedido próprio vale mais, a não ser o da própria análise (F5 ou Voltar).
+    const volta = /reload|back_forward/.test(performance.getEntriesByType('navigation')[0]?.type) && v.url === location.pathname + location.search;
+    if (/[?&](p|abrir|analisar|exemplo|fen|importar)=/.test(location.search) && !volta) return false;
+    try { history.replaceState(history.state, '', '/' + location.hash); } catch (e) { /* ok */ }
+    const texto = document.createElement('p'), bts = document.createElement('div');
+    texto.textContent = v.nome;
+    bts.innerHTML = '<button type="button" class="ta-menu" autofocus>Continuar análise</button><button type="button" class="ta-menu">Sair da análise</button>';
+    const caixa = GambyteFolha('Continuar de onde parou?', texto, bts);
+    caixa.classList.add('continuar');
+    bts.firstChild.addEventListener('click', () => { caixa.close(); continuar(v); });
+    bts.lastChild.addEventListener('click', () => { caixa.close(); esquecer(); });
+    caixa.addEventListener('close', () => caixa.remove());
+    document.body.append(caixa);
+    caixa.showModal();
     return true;
   }
 
@@ -116,7 +166,7 @@
     GameHistory.init();
     if (typeof GameDNA !== "undefined") GameDNA.init();
     GameImport.init();
-    if (voltar()) return;
+    if (perguntar()) return;
     // Partida que veio do "Jogar contra o bot": abre e já analisa.
     const params = new URLSearchParams(location.search);
     // Link compartilhado (?p=...): abre a partida e já analisa.

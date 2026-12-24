@@ -133,6 +133,23 @@ const FreePlay = (() => {
 
   function isActive() { return active; }
 
+  // "Continuar análise" (js/pages/index-home.js): a linha inteira com as notas já
+  // dadas, e a volta dela numa linha recém-aberta na mesma posição de início.
+  function linha() { return { ucis, idx, notas: movesData, faltam: _pendentes.map(p => p.i) }; }
+  function retomar(l) {
+    let st = PGNParser.fenToBoard(fens[0]);
+    for (const [i, uci] of l.ucis.entries()) {
+      const novo = PGNParser.applyMoveUCI(st, uci);
+      if (!novo) break;
+      const entry = l.notas[i], san = PGNParser.uciToSan(st, uci) || uci;
+      sans.push(san); ucis.push(uci); movesData.push(entry); fens.push(PGNParser.boardToFen(novo));
+      if (l.faltam.includes(i)) _pendentes.push({ i, entry, fenBefore: fens[i], fenAfter: fens[i + 1], san, playedMoveUCI: uci, isWhite: st.turn === 'w' });
+      st = novo;
+    }
+    gotoIndex(Math.min(l.idx, sans.length - 1));
+    _notas();
+  }
+
   // ── Leitura da linha atual (para a UI renderizar) ───────────
   // path: lances do início até o ponteiro atual (idx). Sem irmãos, sem
   // variantes escondidas — só a linha como ela é agora.
@@ -839,7 +856,7 @@ const FreePlay = (() => {
 
   return {
     regras,
-    start, stop, pause, resume, hasTree, isActive,
+    start, stop, pause, resume, hasTree, isActive, linha, retomar,
     isMovable, select, deselect, getSelection, pieceAt, tryMove, resolveTarget, lineLength: () => sans.length,
     handleClick, undoMove, exportPGN, copyPGN, pgnTexto: () => _buildPGN(),
     currentFEN: () => currentFEN, _redrawPublic,

@@ -750,6 +750,15 @@ body.em-analise .lances-vazio{display:none}
 .vd-tente{flex:none; border:0; background:var(--marca,#a52a4c); color:#fff1ea; font:600 13.5px 'Outfit',sans-serif; padding:9px 14px; border-radius:10px; cursor:pointer}
 .vd-tente small{font-weight:500; opacity:.75; margin-left:4px; font-size:12.5px}
 .vd-tente:hover{filter:brightness(1.08)}
+/* "Continuar de onde parou?": a folha do site (site-info.css), pronta junto com a página; no computador, no meio da tela */
+.ta-folha.continuar[open]{animation:none}
+.continuar p{margin:2px 4px 16px; font-size:16px; line-height:1.4; color:#d7ced1; overflow-wrap:anywhere}
+.continuar .ta-menu{display:block; width:100%; min-height:50px; border:1px solid #3a2b30; border-radius:14px; background:none; color:#f1ecee; font:600 16px 'Outfit',sans-serif; cursor:pointer}
+.continuar .ta-menu:first-child{margin-bottom:10px; border-color:transparent; background:var(--marca,#a52a4c); color:#fff1ea}
+/* sempre cabe inteira: fica fora da divisão em páginas das folhas (menu.js) */
+@media (max-width:760px){.ta-folha.continuar{height:auto!important} .ta-folha.continuar>.ta-folha-corpo{columns:auto; overflow-y:auto}}
+@media (pointer:coarse){.continuar .ta-menu{outline:none!important}}
+@media (min-width:761px){.ta-folha.continuar{inset:0; margin:auto; width:min(420px,calc(100vw - 32px)); height:fit-content; border-radius:20px}}
 .tdn{margin:auto; inset:0; width:min(980px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); padding:0; border:0; border-radius:20px; background:transparent; color:inherit; overflow:auto}
 .tdn::backdrop{background:rgba(12,5,7,.72)}
 .tdn .pz{margin:0; background:#150c0f}

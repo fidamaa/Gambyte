@@ -1190,6 +1190,8 @@ const UIController = (() => {
       }
       return { ini, sans: parsedGameRef ? parsedGameRef.moves.slice() : [], i: currentMoveIdx + 1 };
     },
+    // "Continuar análise": a variante que a pessoa tinha jogado a partir do lance mostrado.
+    retomarLinha: l => { if (!FreePlay.isActive()) _enterFreePlay(); FreePlay.retomar(l); },
     jogarLance: (de, para, promo) => { if (!FreePlay.isActive()) _enterFreePlay(); return FreePlay.tryMove(de, para, true, promo); }
   };
 })();

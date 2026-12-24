@@ -187,7 +187,8 @@ const App = (() => {
     }
   }
 
-  async function runAnalysis(forcar) {
+  // retomar: "Continuar análise" mostra o resultado guardado como ele estava, com qualquer motor.
+  async function runAnalysis(forcar, retomar) {
     const pgn = document.getElementById('pgn-input').value.trim();
     if (!pgn) { UIController.showError('Cole um PGN válido antes de analisar.'); return; }
 
@@ -207,7 +208,7 @@ const App = (() => {
 
     const deepMode = document.getElementById('pro-deep-toggle')?.checked ?? false;
     const chave = (deepMode ? 'p:' : 'n:') + parsedGame.moves.join(' ');
-    const guardada = forcar !== true && lerGuardadas().find(x => x.chave === chave && serve(x.moves, StockfishManager.getEngineInfo().kind));
+    const guardada = forcar !== true && lerGuardadas().find(x => x.chave === chave && (retomar || serve(x.moves, StockfishManager.getEngineInfo().kind)));
     // Análise já guardada aparece na hora, sem esperar o motor carregar.
     if (!guardada && !stockfishReady) { aguardarMotor(); return; }
 

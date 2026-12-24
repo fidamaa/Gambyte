@@ -10,7 +10,8 @@
    Carregado no <head> (síncrono e pequeno) para decidir ANTES da primeira
    pintura se a vinheta roda: só na primeira visita da sessão, nunca para
    quem pede menos movimento e nunca quando a página abre para uma tarefa
-   (?analisar, ?exemplo, ?fen, ?importar, ?abrir). Clique, toque ou tecla
+   (?analisar, ?exemplo, ?fen, ?importar, ?abrir) ou para perguntar se
+   continua a análise guardada (js/pages/index-home.js). Clique, toque ou tecla
    pulam. ?vinheta força; ?abertura=teste congela no início e
    window.abertura(ms) mostra um quadro. */
 (function () {
@@ -24,6 +25,7 @@
     if (document.referrer && new URL(document.referrer).origin === location.origin) rodar = false;
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) rodar = false;
     if (/[?&](analisar|exemplo|fen|importar|abrir|p)=/.test(location.search)) rodar = false;
+    if (localStorage.getItem('gambyte_continuar')) rodar = false;
     if (!Element.prototype.animate) rodar = false;
   } catch (e) { rodar = false; }
   if ((teste || forcar) && Element.prototype.animate) rodar = true;
