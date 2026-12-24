@@ -110,7 +110,7 @@ body.av-desenhando #board-canvas{touch-action:none;cursor:crosshair}
   .av-gente{padding:0 0 0 24px;border:0;border-left:1px solid #2c1c22}
 }
 @media(max-width:760px){
-  html.em-aula.ta-on{--abas:0px;--ta-hh:var(--sl-h);--ta-w:min(100vw,calc(100dvh - var(--sl-h) - 236px))}
+  html.em-aula.ta-on{--abas:0px;--ta-hh:var(--sl-h);--ta-w:min(100vw,calc(100svh - var(--sl-h) - 170px))}
   html.em-aula .ta{padding-top:var(--sl-h)}
   html.em-aula .ta :is(.ta-fala,.ta-caixas,.ta-info,.ta-barra){display:none}
   html.em-aula .ta-rolo{display:flex;flex-direction:column;overflow:hidden}
@@ -159,13 +159,22 @@ html.em-aula body.av-montando .nav-controls{visibility:hidden}
 }
 @media(min-width:761px){html.em-aula #results-section .analysis-layout{max-width:none}}
 @media(max-width:760px) and (max-height:740px){
+  /* o tabuleiro fica na largura da tela: o painel ganha o que as margens ocupavam */
+  html.em-aula .ta .ta-acoes{padding-top:2px;padding-bottom:calc(2px + env(safe-area-inset-bottom))}
+  html.em-aula .ta .tab-ferr{bottom:calc(2px + env(safe-area-inset-bottom))}
+  html.em-aula #av-corpo{gap:6px}
   /* tela baixa: montando, as abas e a barra de avaliação saem (Usar e Cancelar levam de volta) */
   html.em-aula body.av-montando :is(.av-modo,#eval-bar-wrapper){display:none!important}
   html.em-aula .av-pecas{position:static}
   html.em-aula .av-pecas button{height:36px}
   html.em-aula .av-pecas button img{height:31px}
-  html.em-aula .av-montagem{gap:6px}
-  html.em-aula .av-montagem :is(.av-dois,.av-tres) button{min-height:38px;padding:0 4px}
+  /* quem joga e Vazio/Inicial/Cancelar numa fileira só, para "Usar esta posição" não ficar cortado */
+  html.em-aula .av-montagem{flex-direction:row;flex-wrap:wrap;gap:4px}
+  html.em-aula .av-montagem>:is(.av-pecas,.av-usar){flex:1 1 100%}
+  html.em-aula .av-montagem .av-usar{min-height:44px}
+  html.em-aula .av-montagem>.av-dois{flex:2 1 0;min-width:0;gap:4px}
+  html.em-aula .av-montagem>.av-tres{flex:3 1 0;min-width:0;gap:4px}
+  html.em-aula .av-montagem :is(.av-dois,.av-tres) button{min-height:44px;padding:0 2px;font-size:12.5px;line-height:1.15}
 }
 /* celular deitado: as ferramentas e os lances dividem a fileira embaixo do tabuleiro */
 @media(min-width:761px) and (max-height:500px){

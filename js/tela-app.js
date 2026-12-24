@@ -32,8 +32,8 @@ window.TelaApp = (function () {
       info: ['.pz-kicker', '.pzp-rating'],
       folha: [['O que treinar', ['.pzp-modos', '.som-btn', '.pre-btn', '.pzp-pe', '.pp-nota'], true], ['Como funciona', ['.ap-sobre', '.ap-cta']], SOBRE] },
     { quando: () => $('body.jg-jogando'), raiz: '.jg', titulo: 'Jogar', voltar: () => $('#jg-mudar').click(),
-      fala: ['#jg-status', '#jg-topo'], tab: '.jg-tab', info: ['#jg-baixo', '#jg-fim'], acoes: ['#jg-acoes', '.jg-nav'],
-      folha: [['Lances', ['.jg-lances-caixa'], true], ['Digitar o lance', ['#jg-digitar']], ['Como o bot joga', ['.jg-sobre']], SOBRE] },
+      fala: ['#jg-status', '#jg-topo', '.jg-fim-mais'], tab: '.jg-tab', info: ['#jg-baixo', '#jg-fim'], acoes: ['.jg-nav', '#jg-analisar', '#jg-acoes'],
+      folha: [['Lances', ['.jg-lances-caixa', '.som-btn'], true], ['Digitar o lance', ['#jg-digitar']], ['Como o bot joga', ['.jg-sobre']], SOBRE] },
     // Antes da partida: só a escolha, inteira numa tela (so: sem fala nem botões).
     { quando: () => $('body.jogar-page:not(.jg-jogando)'), raiz: '.jg', titulo: 'Nova partida', voltar: '/', so: true,
       fala: [], tab: '#jg-config', info: [], acoes: [],
