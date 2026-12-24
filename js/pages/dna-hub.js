@@ -38,6 +38,12 @@
   const estado = (novo, q) => { try { history.replaceState(Object.assign({}, history.state, novo), '', q == null ? location.href : url(q)); } catch (e) { /* ok */ } };
   // O que foi tocado fica no mesmo lugar da tela, e com o foco, enquanto a página muda em volta
   function noLugar(achar, mudar) {
+    if (folha()) {   // celular: a caixa cuida do lugar (menu.js); o foco volta depois que ela se arruma
+      const foco = document.activeElement === achar();
+      mudar();
+      if (foco) requestAnimationFrame(() => { const e = achar(); if (e) e.focus({ preventScroll: true }); });
+      return;
+    }
     const antes = achar(), y = antes.getBoundingClientRect().top, foco = document.activeElement === antes;
     raiz.classList.add('dna-parado');   // sem a âncora do navegador, que contaria duas vezes
     mudar();

@@ -22,28 +22,44 @@ const OpeningDetector = (() => {
     return parts[0] + ' ' + parts[1] + ' ' + parts[2]; // board+turn+castling, ignora ep/halfmove/fullmove
   }
 
-  function _buildBookPositions() {
+  // Um lance por passo, para dar para montar aos poucos.
+  function* _passos() {
     const set = new Set();
     set.add(_normKey(PGNParser.INITIAL_FEN));
     if (!root) montarTrie();
     // Pela árvore, cada sequência é jogada uma vez só (as linhas repetem muito o começo).
-    const andar = (no, state) => {
+    const andar = function* (no, state) {
       for (const [san, filho] of no.children) {
         const next = PGNParser.applyMove(state, san);
         if (!next) continue; // linha de dados inconsistente — para aqui, não quebra o resto
         set.add(_normKey(PGNParser.boardToFen(next)));
-        andar(filho, next);
+        yield;
+        yield* andar(filho, next);
       }
     };
-    andar(root, PGNParser.fenToBoard(PGNParser.INITIAL_FEN));
-    return set;
+    yield* andar(root, PGNParser.fenToBoard(PGNParser.INITIAL_FEN));
+    bookPositions = set;
   }
+  let passos = null;
+  function _buildBookPositions() {   // já: termina de onde o preparo parou
+    passos = passos || _passos();
+    while (!passos.next().done);
+  }
+  // Com a página parada, monta em pedaços pequenos: assim o primeiro lance não espera.
+  function preparar(folga) {
+    if (bookPositions) return;
+    passos = passos || _passos();
+    const fim = performance.now() + 4;   // cabe num quadro mesmo a 120 por segundo
+    while (folga.timeRemaining() > 1 && performance.now() < fim) if (passos.next().done) return;
+    requestIdleCallback(preparar);
+  }
+  if (window.requestIdleCallback) addEventListener('load', () => setTimeout(() => requestIdleCallback(preparar), 1500));
 
   // Cada índice é montado só quando alguém precisa dele: montar os dois na
   // carga travava a página ~1 s no celular, mesmo sem ninguém consultar.
   function build() {
     if (!root) montarTrie();
-    if (!bookPositions) bookPositions = _buildBookPositions();
+    if (!bookPositions) _buildBookPositions();
   }
 
   function montarTrie() {
@@ -67,7 +83,7 @@ const OpeningDetector = (() => {
    * de aberturas, em qualquer ordem de lances que chegue nela.
    */
   function isBookPosition(fen) {
-    if (!bookPositions) bookPositions = _buildBookPositions();
+    if (!bookPositions) _buildBookPositions();
     return bookPositions.has(_normKey(fen));
   }
 

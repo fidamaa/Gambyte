@@ -788,9 +788,14 @@ const DNATreino = (() => {
     // peça que já estava atacada: o que ensina é salvá-la (lance); o resto, ver a resposta dele
     return sub === 'ameaca' ? (lance() || adv()) : (adv() || lance());
   }
+  const feitos = new Map();
   function posicoes(pf) {
     if (!window.GambytePuzzle) return [];
-    return momentosDe(pf.lista, pf.fora).map(d => { const pz = exercicio(d); return pz ? Object.assign(d, { pz }) : null; }).filter(Boolean);
+    return momentosDe(pf.lista, pf.fora).map(d => {
+      // a página se desenha mais de uma vez com as mesmas partidas: cada exercício é montado uma vez só
+      const k = JSON.stringify(d);
+      if (!feitos.has(k)) feitos.set(k, exercicio(d));
+      const pz = feitos.get(k); return pz ? Object.assign(d, { pz }) : null; }).filter(Boolean);
   }
   // A fila de hoje: vencidas primeiro, depois novas do foco, depois as outras
   function fila(pf, foco) {

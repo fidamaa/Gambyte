@@ -881,7 +881,8 @@
     }
     lista.innerHTML = html || '<li class="jg-vazio">' + (botComeca() ? 'O bot começa.' : 'Faça o primeiro lance.') + '</li>';
     const marcado = lista.querySelector('.atual');
-    if (!revendo || !marcado) lista.scrollTop = lista.scrollHeight;
+    if (lista.closest('dialog:not([open])')) { /* caixa fechada: nada a rolar */ }
+    else if (!revendo || !marcado) lista.scrollTop = lista.scrollHeight;
     else if (marcado.offsetTop < lista.scrollTop || marcado.offsetTop + marcado.offsetHeight > lista.scrollTop + lista.clientHeight) lista.scrollTop = marcado.offsetTop - lista.clientHeight / 2;
     AberturaNome.mostrar($('jg-ab'), inicioDe(jogo) === INICIAL ? jogo.sans.slice(0, atual) : []);
     $('jg-ini').disabled = $('jg-ant').disabled = atual === 0;

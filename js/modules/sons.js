@@ -53,7 +53,7 @@ window.Sons = (function () {
     tocar('lance');   // amostra do som escolhido
   }
 
-  function audio() {
+  function criar() {
     if (!ctx) {
       const C = window.AudioContext || window.webkitAudioContext;
       if (!C) return null;
@@ -61,6 +61,10 @@ window.Sons = (function () {
       saida = ctx.createGain(); saida.gain.value = VOLUME; saida.connect(ctx.destination);
       ARQS.forEach(decodificar);
     }
+    return ctx;
+  }
+  function audio() {
+    if (!criar()) return null;
     if (ctx.state === 'suspended') ctx.resume().catch(() => {});
     return ctx;
   }
@@ -154,5 +158,7 @@ window.Sons = (function () {
 
   // Cria o áudio antes do primeiro lance (no meio da animação, ele a fazia engasgar).
   const preparar = () => { if (ligado()) audio(); };
+  // Com a página parada, só cria (tocar depende de um toque da pessoa).
+  if (window.requestIdleCallback) addEventListener('load', () => setTimeout(() => requestIdleCallback(() => { if (ligado()) criar(); }), 2500));
   return { preparar, tocar, doLance, tipoDoLance, ligado, ligar, CONJUNTOS, estilo, escolher };
 })();

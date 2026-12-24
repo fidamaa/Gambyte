@@ -179,8 +179,8 @@ html.ta-on body .nav-abas{z-index:41;background:#1c1216}
 .ta .jg-fim{padding:0;border:0;background:none;gap:2px}
 .ta .jg-fim>strong{font-size:22px}
 .ta .jg-fim>span{margin:0;font-size:14.5px;line-height:1.3}
-.jg .ta:not(:has(.jg-fim:not([hidden]))) .ta-acoes>:is(#jg-mudar,#jg-analisar,.ta-atalho){display:none}
-.ta:has(.jg-fim:not([hidden])) :is(#jg-topo,#jg-status,#jg-baixo){display:none}
+.jg .ta:not(.com-fim) .ta-acoes>:is(#jg-mudar,#jg-analisar,.ta-atalho){display:none}
+.ta.com-fim :is(#jg-topo,#jg-status,#jg-baixo){display:none}
 .ta .jg-fim-mais{display:grid;grid-template-columns:1fr;gap:8px}
 .ta .jg-fim-mais .btn-secondary{min-height:52px;font-size:16px;border-radius:14px}
 .ta .ta-acoes>:is(#jg-analisar,#jg-mudar){flex:1.5 1 0;min-width:0;height:var(--ta-bt);min-height:0;margin:0;padding:4px;border-radius:12px;font:600 14px/1.2 'Outfit',sans-serif;cursor:pointer}
@@ -312,8 +312,8 @@ body:not(.em-analise) .ta .chart-section{display:none}
 .ta-analise #btn-fantasmas::after{content:"Fantasmas"}
 .ta-analise #btn-fantasmas[aria-pressed="true"]{border-color:#f6c3bd80;background:#f6c3bd14;color:#fff6f9}
 /* Peças fantasmas ligadas: os lances previstos no lugar da busca ou do texto do lance */
-.ta-analise:has(#fant:not([hidden])) .ta-barra,.ta-analise:has(#fant:not([hidden])) .ta-fala>div>:not(#fant){display:none!important}
-body:not(.em-analise) .ta-analise:has(#fant:not([hidden])) .ta-fala.ta-fala{display:flex}
+.ta-analise.com-fant .ta-barra,.ta-analise.com-fant .ta-fala>div>:not(#fant){display:none!important}
+body:not(.em-analise) .ta-analise.com-fant .ta-fala.ta-fala{display:flex}
 .ta-analise .fant{display:flex;align-items:center;gap:8px;margin:0;padding:0;border:0}
 .ta-analise .fant[hidden]{display:none}
 .ta-analise .fant-topo{order:2;flex:none}

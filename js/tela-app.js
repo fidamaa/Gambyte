@@ -80,11 +80,14 @@ window.TelaApp = (function () {
   }
   // Toda caixa que sobe por cima da tela: título, X e o miolo (o que não cabe vira página: montarPaginas, no menu.js).
   const folhaHTML = (classe, titulo, miolo) => `<dialog class="ta-folha ${classe}" aria-label="${titulo}"><div class="ta-folha-topo"><strong>${titulo}</strong><button type="button" class="ta-ic" data-ta="fechar" aria-label="Fechar">${svg(X)}</button></div>${miolo}</dialog>`;
+  // guardados: perguntar à janela no meio da montagem obriga a desenhar a página velha antes
+  let alto = innerHeight, largo = innerWidth;
+  addEventListener('resize', () => { alto = innerHeight; largo = innerWidth; });
   function ligar(t, raiz) {
     atual = t; raizAtual = raiz; deitada = deitado.matches;
     caixa = document.createElement('div');
     caixa.className = 'ta';
-    const justa = t.justa && innerHeight - innerWidth < 340 ? t.justa : {};
+    const justa = t.justa && alto - largo < 340 ? t.justa : {};
     if (justa === t.justa) caixa.classList.add('ta-justa');
     const itens = l => (l || []).map(([nome]) => `<details><summary>${nome}</summary><div class="pz-lado ta-cx"></div></details>`).join(''), caixas = itens(t.folha);
     const meio = (t.barra ? '<div class="ta-barra"></div>' : '') + '<div class="ta-fala"><div></div>' + (justa.lado ? '<div class="ta-numeros"></div>' : '') + '</div><div class="ta-tab"></div><div class="ta-info"></div>';
@@ -128,10 +131,10 @@ window.TelaApp = (function () {
     if (t.relatorio) {
       const corpo = z('.ta-relatorio .ta-folha-corpo');
       // sem lugar embaixo do tabuleiro (medidas do css/tela-app.css), a linha do motor fica no alto desta caixa
-      if (innerHeight - innerWidth < 318) corpo.append(z('#free-play-bar'));
+      if (alto - largo < 318) corpo.append(z('#free-play-bar'));
       mover([t.relatorio], corpo, raiz);
       // telefone alto: o gráfico cabe embaixo do tabuleiro
-      if (innerHeight - innerWidth >= 420) mover(['.chart-section'], z('.ta-info'), raiz);
+      if (alto - largo >= 420) mover(['.chart-section'], z('.ta-info'), raiz);
       mover(t.resumo, z('[data-side-pane="resumo"]'), raiz);
     }
     if (t.relatorio) mover(['.side-tabs'], z('.ta-relatorio .ta-folha-topo'), raiz);   // as abas da análise no lugar do título: ficam à vista em todas as páginas
@@ -173,6 +176,13 @@ window.TelaApp = (function () {
     const quadro = t.painel && $('#board-wrapper');
     if (quadro) quadro.scrollIntoView = () => rolo.scrollTo({ top: 0, behavior: 'smooth' });
     // "Ver o resumo", DNA da partida: quem leva até as abas abre a caixa delas
+    // classe em vez de :has() no CSS: com :has(), cada lance fazia o navegador rever a tela inteira
+    for (const [sel, classe] of [['#fant', 'com-fant'], ['.jg-fim', 'com-fim']]) {
+      const el = z(sel), c = caixa;
+      if (!el) continue;
+      const marcar = () => c.classList.toggle(classe, !el.hidden);
+      marcar(); new MutationObserver(marcar).observe(el, { attributeFilter: ['hidden'] });
+    }
     if (relatorio) $(t.relatorio).scrollIntoView = abrirRelatorio;
     document.documentElement.classList.add('ta-on');
     dispatchEvent(new Event('gambyte:tela'));
@@ -201,19 +211,24 @@ window.TelaApp = (function () {
   }
   // A caixa de cima tem altura fixa e não rola: a letra (--f) encolhe um pouco; depois data-aperto tira o
   // dispensável (css/puzzles.css). Nem assim coube: um toque abre o texto inteiro (.mais). A Análise fica de fora.
-  const ro = new ResizeObserver(() => caber());
+  const ro = new ResizeObserver(() => caber()), medida = new WeakMap();
   function caber() {
     document.querySelectorAll('.ta:not(.ta-com-painel,.ta-analise) .ta-fala').forEach(fala => {
       ro.observe(fala);
       const cx = fala.firstElementChild;
       if (!cx || !cx.clientHeight) return;
+      const igual = cx.clientWidth + 'x' + cx.clientHeight + fala.classList.contains('toda') + fala.innerHTML;
+      if (medida.get(fala) === igual) return;   // o mesmo texto no mesmo lugar já foi medido
+      medida.set(fala, igual);
       fala.classList.remove('mais');
+      const cabe = f => { fala.style.setProperty('--f', f / 100); return cx.scrollHeight <= cx.clientHeight; };
       for (const [aperto, min] of [[0, 88], [1, 88], [2, 88], [3, 84]]) {
         fala.dataset.aperto = aperto;
-        for (let f = 100; f >= min; f -= 4) {
-          fala.style.setProperty('--f', f / 100);
-          if (cx.scrollHeight <= cx.clientHeight) return;
-        }
+        if (cabe(100)) return;
+        if (!cabe(min)) continue;   // nem a menor letra coube: o aperto seguinte
+        for (let f = 96; f > min; f -= 4) if (cabe(f)) return;
+        cabe(min);
+        return;
       }
       fala.classList.add('mais');
     });
@@ -221,7 +236,7 @@ window.TelaApp = (function () {
   new MutationObserver(ms => {
     if (ms.some(m => (m.target.closest ? m.target : m.target.parentElement)?.closest('.ta-fala>div') || [...m.addedNodes].some(n => n.matches?.('.ta') || n.querySelector?.('.ta-fala')))) caber();
   }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'class'] });
-  document.fonts?.ready.then(caber);
+  document.fonts?.ready.then(() => { document.querySelectorAll('.ta-fala').forEach(f => medida.delete(f)); caber(); });
   addEventListener('resize', atualizar);
   // entrou ou saiu da sala de aula: a análise muda de tela
   let aula = $('html.em-aula');

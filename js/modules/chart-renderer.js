@@ -86,7 +86,12 @@ const ChartRenderer = (() => {
     desenhar(canvas);
   }
 
+  // No celular o gráfico mora numa caixa: fechada, fica para quando abrir (o observador desenha antes de aparecer).
+  let pendente = null;
+  const ro = window.ResizeObserver && new ResizeObserver(() => { if (pendente && !pendente.closest('dialog:not([open])')) desenhar(pendente); });
   function desenhar(canvas) {
+    pendente = null;
+    if (ro && canvas.closest('dialog:not([open])')) { pendente = canvas; ro.observe(canvas); return; }
     const { moves, evals, activeIdx } = _estado;
     const W = canvas.clientWidth || _lastW || 400;
     const H = canvas.clientHeight || _lastH || 150;

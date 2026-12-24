@@ -598,7 +598,7 @@ body[data-site] :is(.hp-atencao,.hp-info){border-left:1px solid #ffffff0f}
   /* páginas lado a lado no lugar da rolagem (montarPaginas, no menu.js) */
   .ta-folha{--folha-alta:86dvh;touch-action:none}
   .ta-folha>.ta-folha-corpo{flex:1;min-height:0;columns:1;column-gap:28px;column-fill:auto;overflow:hidden;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
-  .ta-folha:has(>.folha-pe:not([hidden]))>.ta-folha-corpo{padding-bottom:6px}
+  .ta-folha.com-pe>.ta-folha-corpo{padding-bottom:6px}
   .ta-folha-corpo :is(li,summary,button,a,tr,label,figure,svg,.cx-bt,.tab,.dna-seg){break-inside:avoid}
   .ta-folha-corpo :is(h2,h3,h4,h5,.em-vista>summary){break-after:avoid}
   .ta-folha-corpo p{orphans:2;widows:2}
@@ -616,8 +616,9 @@ body[data-site] :is(.hp-atencao,.hp-info){border-left:1px solid #ffffff0f}
   .folha-pe button:disabled{opacity:.3}
   .folha-pe button:last-child svg{transform:scaleX(-1)}
   .folha-pe svg{width:22px;height:22px}
-  html:has(dialog[open]),html.gaveta-aberta{overscroll-behavior:none}
+  html.folha-aberta,html.gaveta-aberta{overscroll-behavior:none}
 }
+@media(min-width:761px){.folha-pe{display:none}}
 @media(prefers-reduced-motion:reduce){.ta-folha[open]{animation:none!important}}
 @media (max-width:760px){
 /* convite do app: no lugar do título, deixando o ⋯ livre */
@@ -638,8 +639,8 @@ body[data-site] :is(.hp-atencao,.hp-info){border-left:1px solid #ffffff0f}
   .nav-gaveta-topo{padding-bottom:4px}.nav-gaveta-links{grid-template-columns:repeat(4,1fr);gap:6px}.nav-gaveta-links a:last-child:nth-child(even){grid-column:auto}.nav-gaveta-links>.nav-gaveta-app{grid-column:span 2}.nav-gaveta-links>.nav-gaveta-app small{display:none}
   .nav-gaveta-fim{flex-direction:row}.nav-gaveta-fim>*{flex:1 1 0;min-width:0}.nav-gaveta-pro{padding:8px 12px}.nav-gaveta-pro p{display:none}.nav-gaveta-pro .nav-pro.nav-pro{grid-area:1/2}
   .ta-folha{--folha-alta:94dvh;left:var(--tr,0);width:auto;right:0;max-height:94dvh}
-  .ta-folha[open]:has(>.folha-pe:not([hidden])){display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) auto}
+  .ta-folha.com-pe[open]{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) auto}
   .ta-folha>.ta-folha-corpo{grid-area:2/1/3/3}
-  .folha-pe{grid-area:1/2;gap:10px;padding:0 60px 0 0}.ta-folha:has(>.folha-pe:not([hidden]))>.ta-folha-topo{grid-area:1/1/2/3}
+  .folha-pe{grid-area:1/2;gap:10px;padding:0 60px 0 0}.ta-folha.com-pe>.ta-folha-topo{grid-area:1/1/2/3}
   .folha-pe button{width:52px;height:42px}
 }

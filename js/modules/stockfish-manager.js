@@ -230,7 +230,9 @@ const StockfishManager = (() => {
         if (!r.ok || !r.body) throw new Error('HTTP ' + r.status);
         const total = parseInt(r.headers.get('Content-Length'), 10) || 113000000;
         const leitor = r.body.getReader();
-        const partes = []; let recebido = 0, ultimo = -1;
+        // Junta de 4 em 4 MB: copiar os 113 MB de uma vez no fim travava a página.
+        let partes = [], soltos = 0; const blocos = [];
+        let recebido = 0, ultimo = -1;
         const t0 = performance.now();
         for (;;) {
           // Download parado por 10 s (internet caiu): desiste e fica com o rápido.
@@ -241,7 +243,8 @@ const StockfishManager = (() => {
           ]).catch(err => { lenta = true; try { leitor.cancel(); } catch (e) {} throw err; })
             .finally(() => clearTimeout(parado));
           if (done) break;
-          partes.push(value); recebido += value.length;
+          partes.push(value); recebido += value.length; soltos += value.length;
+          if (soltos > 4e6) { blocos.push(new Blob(partes)); partes = []; soltos = 0; }
           // Diagnóstico: ?velocidadeTeste=bytes/s simula uma internet lenta.
           const vt = +(param('velocidadeTeste') || 0);
           if (vt) await new Promise(r => setTimeout(r, value.length / vt * 1000));
@@ -259,7 +262,7 @@ const StockfishManager = (() => {
           const pct = Math.min(99, Math.floor(recebido / total * 100));
           if (pct !== ultimo) { ultimo = pct; progresso = pct; _avisar(); }
         }
-        blob = new Blob(partes, { type: 'application/wasm' });
+        blob = new Blob(blocos.concat(partes), { type: 'application/wasm' });
         progresso = 100; _avisar();
         cache.put(origem, new Response(blob, { headers: { 'Content-Type': 'application/wasm' } })).catch(() => {});
       }

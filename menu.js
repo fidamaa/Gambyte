@@ -268,7 +268,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
   /* Folha sem rolagem (até 760 px): altura fixa. O que não cabe continua em páginas lado a lado (colunas do CSS,
      site-info.css), com setas embaixo e o dedo de lado; um item aberto (details ou .cx) toma a folha inteira,
      e o nome dele vira o voltar. */
-  const estreita = matchMedia('(max-width: 760px)'), ITEM = 'details[open],:is(.cx,.dp-v).aberta,.tab-ferr-pop:not([hidden])', VOLTA = ':scope>:is(summary,.cx-bt,.dp-v-cab),:scope>.fecha-topo>button';
+  const estreita = matchMedia('(max-width: 760px)'), ITEM = 'details[open],:is(.cx,.dp-v).aberta,.tab-ferr-pop:not([hidden])', COM_ITENS = 'details,.cx,.dp-v,.tab-ferr-pop', VOLTA = ':scope>:is(summary,.cx-bt,.dp-v-cab),:scope>.fecha-topo>button';
   function montarPaginas(d, corpo) {
     corpo.insertAdjacentHTML('afterend', `<div class="folha-pe" hidden><button type="button" aria-label="Página anterior">${svg('voltar')}</button><span class="folha-n" role="status"></span><button type="button" aria-label="Próxima página">${svg('voltar')}</button></div>`);
     const pe = corpo.nextElementSibling, [antes, n, depois] = pe.children;
@@ -276,9 +276,25 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
     const OLHAR = { subtree: true, childList: true, attributes: true, attributeFilter: ['open', 'class', 'hidden'] };
     const olho = new MutationObserver(r => acertar(r));
     function contar() {
-      // o Chrome às vezes guarda a divisão de outra altura: trocar o número de colunas obriga a dividir de novo
-      corpo.style.columnCount = 2; corpo.offsetWidth; corpo.style.columnCount = '';
+      // o Chrome às vezes guarda a divisão de outra altura (sobra conteúdo embaixo): trocar o número de colunas obriga a dividir de novo
+      if (corpo.scrollHeight > corpo.clientHeight + 1) { corpo.style.columnCount = 2; corpo.offsetWidth; corpo.style.columnCount = ''; }
       return Math.max(1, Math.round(corpo.scrollWidth / corpo.clientWidth));
+    }
+    const ALTA = 'var(--folha-alta)', medir = () => [corpo.scrollWidth, corpo.scrollHeight, largura, corpo.clientHeight].join();
+    let medida = '';
+    const rodape = v => { pe.hidden = !v; d.classList.toggle('com-pe', v); };
+    // sem itens que abrem, a folha tem a altura do conteúdo, se ele couber sem páginas
+    function natural() {
+      d.style.height = ''; rodape(false); total = 1;
+      const cabe = corpo.scrollHeight <= corpo.clientHeight + 1 && corpo.scrollWidth <= corpo.clientWidth + 1;
+      d.style.height = cabe ? d.offsetHeight + 'px' : ALTA;
+      if (!cabe) rodape(true);
+      return cabe;
+    }
+    function paginar(novo) {
+      total = contar();
+      if (pe.hidden ? total > 1 : total === 1) { rodape(pe.hidden); if (!pe.hidden) total = contar(); }
+      else if (total === 2 && novo) { rodape(false); total = contar(); if (total > 1) { rodape(true); total = contar(); } }   // coube sem o rodapé?
     }
     const pintar = () => { n.textContent = `${pag + 1} de ${total}`; antes.disabled = !pag; depois.disabled = pag >= total - 1; };
     function ir(p, behavior = 'instant') {
@@ -305,16 +321,15 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
         if (vista && !era) naLista = pag;
         pag = vista ? 0 : naLista;
       }
+      // Abriu ou girou: a altura desta hora vale até fechar. A altura e o rodapé da vez passada ficam para a
+      // próxima: a folha já abre pronta, e só se mede de novo o que mudou (cada medida refaz o desenho todo).
+      const temItem = !!corpo.querySelector(COM_ITENS);
+      if (!mudou && temItem) d.style.height = ALTA;
+      if (mudou || temItem || d.style.height === ALTA || !natural()) paginar(!mudou || vista !== era);
+      if (!mudou && !temItem && total === 1 && d.style.height === ALTA && !natural()) paginar(true);
       largura = corpo.clientWidth;
-      if (!mudou) {   // abriu ou girou: a altura desta hora vale até fechar
-        d.style.height = '';
-        pe.hidden = true;
-        d.style.height = contar() > 1 || corpo.querySelector('details,.cx,.dp-v,.tab-ferr-pop') ? 'var(--folha-alta)' : d.offsetHeight + 'px';
-      }
-      pe.hidden = true;
-      total = contar();
-      if (total > 1) { pe.hidden = false; total = contar(); }
       ir(pag);
+      medida = medir();
       olho.observe(corpo, OLHAR);
     }
     pe.addEventListener('click', e => { const b = e.target.closest('button'); if (b) suave(pag + (b === depois ? 1 : -1)); });
@@ -341,13 +356,16 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
       vista = null;
     });
     // girou, ou o conteúdo só agora ganhou tamanho (a folha do DNA abre dentro de uma seção ainda fechada)
-    const regua = new ResizeObserver(() => { if (d.open) acertar(corpo.clientWidth === largura ? [] : undefined); });
+    const regua = new ResizeObserver(() => { if (d.open && medir() !== medida) acertar(corpo.clientWidth === largura ? [] : undefined); });
     [corpo, ...corpo.children].forEach(e => regua.observe(e));
+    // com itens dentro, a folha é sempre alta e quase sempre tem páginas: já fica assim, e abrir desenha uma vez só
+    if (corpo.querySelector(COM_ITENS)) { d.style.height = ALTA; rodape(true); }
     return acertar;
   }
   const paginas = new WeakMap();
   new MutationObserver(rs => {
     if (!estreita.matches) return;
+    document.documentElement.classList.toggle('folha-aberta', !!document.querySelector('dialog[open]'));
     for (const { target: d } of rs) {
       const corpo = d.open && d.matches('dialog.ta-folha') && d.querySelector(':scope>.ta-folha-corpo');
       if (!corpo) continue;
@@ -355,6 +373,11 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
       paginas.get(d)();
     }
   }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['open'] });
+  // Com a página parada, as folhas que já existem ficam prontas para abrir.
+  const deAntemao = () => window.requestIdleCallback && setTimeout(() => requestIdleCallback(() => {
+    if (estreita.matches) document.querySelectorAll('dialog.ta-folha:not([open])').forEach(d => { const c = d.querySelector(':scope>.ta-folha-corpo'); if (c && !paginas.has(d)) paginas.set(d, montarPaginas(d, c)); });
+  }), 1200);
+  addEventListener('load', deAntemao); addEventListener('gambyte:tela', deAntemao);
   // Folha pronta: título, X e o conteúdo. Fecha no X, no fundo, arrastando ou no Voltar do Android.
   window.GambyteFolha = (titulo, ...conteudo) => {
     const d = document.createElement('dialog');
@@ -822,7 +845,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
   function carregarSons() {
     if (window.Sons || document.querySelector('script[src^="/js/modules/sons.js"]')) return;
     if (!document.querySelector('script[src*="board-ui.js"],script[src*="puzzles-motor.js"]')) return;
-    for (const src of ['/js/modules/sons.js?v=14', '/js/modules/promocao.js?v=3']) { const sc = document.createElement('script'); sc.src = src; document.head.appendChild(sc); }
+    for (const src of ['/js/modules/sons.js?v=15', '/js/modules/promocao.js?v=3']) { const sc = document.createElement('script'); sc.src = src; document.head.appendChild(sc); }
   }
 
   function carregarFeedback() {

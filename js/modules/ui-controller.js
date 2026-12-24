@@ -464,6 +464,9 @@ const UIController = (() => {
     cv.addEventListener('pointercancel', e => soltar(e, true));
   }
 
+  // No celular a lista mora numa caixa: fechada, medir a rolagem só atrasaria o lance.
+  const _listaFechada = () => !!els.movesList.closest('dialog:not([open])');
+
   function renderBoardAtMove(idx) {
     if (!parsedGameRef) return;
     const fensAft = parsedGameRef.fensAfter;
@@ -526,7 +529,7 @@ const UIController = (() => {
         el.classList.add('active');
         // Scroll suave apenas dentro do container .moves-list
         const list = el.closest('.moves-list');
-        if (list) {
+        if (list && !_listaFechada()) {
           const listRect = list.getBoundingClientRect();
           const elRect   = el.getBoundingClientRect();
           // Posição do elemento relativa ao topo do container (considerando scroll atual)
@@ -887,7 +890,7 @@ const UIController = (() => {
       }
       pairDiv.appendChild(_createBranchMoveEl(path[k]));
     }
-    els.movesList.scrollTop = els.movesList.scrollHeight;
+    if (!_listaFechada()) els.movesList.scrollTop = els.movesList.scrollHeight;
 
     const branchMovesData   = path.map(p => p.moveData);
     const combinedMoves     = _branchBaseCtx.moves.concat(path.map(p => p.san));
