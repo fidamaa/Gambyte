@@ -93,15 +93,19 @@ const Fantasmas = (() => {
   async function motorPronto() {
     for (let i = 0; i < 120 && !(StockfishManager.isReady && StockfishManager.isReady()); i++) await new Promise(r => setTimeout(r, 250));
   }
+  // As buscas daqui furam a fila do motor (inclusive a do melhor lance, que
+  // volta em seguida): a chance do lance provável não precisa esperar por ela.
+  const GRUPO = 'fantasmas';
+  const buscar = (fen, linhas) => StockfishManager.analyzePosition(fen, DEPTH, linhas, [], null, { movetime: MOVETIME, urgente: true, grupo: GRUPO });
   async function candidatos(fen, ultimo) {
     const chave = fen + '|' + (ultimo || '');
     if (cache.has(chave)) return cache.get(chave);
     const legais = FreePlay.regras.lancesLegais(fen);
     if (!legais.length) return [];
     await motorPronto();
-    const [res, L] = await Promise.all([StockfishManager.analyzePosition(fen, DEPTH, Math.min(K, legais.length), [], null, { movetime: MOVETIME }), livro()]);
+    const [res, L] = await Promise.all([buscar(fen, Math.min(K, legais.length)), livro()]);
     const out = [];
-    if (res && res.pvLines) {
+    if (res && !res.cancelled && res.pvLines) {
       res.pvLines.forEach((pv, k) => {
         const cp = res.evals ? res.evals[k] : null;
         const uci = pv ? pv.split(' ')[0] : null;
@@ -156,9 +160,13 @@ const Fantasmas = (() => {
     const pr = chances(cc, perfil.rating);
     return c.map((x, i) => ({ uci: x.uci, p: pr[i] })).sort((a, b) => b.p - a.p);
   }
+  // Sua resposta é só o melhor lance: uma linha, bem mais rápida que as K.
   async function lanceSeu(fen, ult) {
-    const c = await candidatos(fen, ult);
-    return c.length ? c[0].uci : null;
+    const c = cache.get(fen + '|' + (ult || ''));
+    if (c) return c[0].uci;
+    const res = await buscar(fen, 1);
+    const uci = res && !res.cancelled && res.pvLines && res.pvLines[0] ? res.pvLines[0].split(' ')[0] : null;
+    return FreePlay.regras.lancesLegais(fen).includes(uci) ? uci : null;
   }
 
   // Raiz: devolve os ramos já com o primeiro lance dele; cada ramo tem
@@ -287,6 +295,9 @@ const Fantasmas = (() => {
     el.title = `Nível de quem joga ${nivel}`;
   }
 
+  // A posição mudou: o que estava sendo calculado já não serve.
+  const soltar = () => { if (StockfishManager.cancelar) StockfishManager.cancelar(GRUPO); };
+
   async function recalcular() {
     const tok = ++token;
     parar();
@@ -327,10 +338,10 @@ const Fantasmas = (() => {
     checar = setTimeout(() => {
       const fen = UIController.fenAtual();
       if (fen === fenVista) return;
-      token++; parar(); fenVista = fen;
+      token++; parar(); soltar(); fenVista = fen;
       escreverRamos('Calculando…');
       clearTimeout(timer);
-      timer = setTimeout(recalcular, 300);
+      timer = setTimeout(recalcular, 120);
     }, 30);
   }
 
@@ -410,17 +421,23 @@ const Fantasmas = (() => {
     anima(casa, [{ transform: para + ' scale(1.35)', opacity: 0 }, { transform: para, opacity: 1 }], { duration: 320, delay: MOVE * 0.7, easing: 'ease-out' });
   }
 
-  // Joga o ramo: primeiro anda a peça dele, depois a da resposta; as duas
-  // ficam paradas no destino até a posição mudar ou o ramo ser trocado.
+  // Joga o ramo: primeiro anda a peça dele (sem esperar a resposta ficar
+  // pronta), depois a da resposta; as duas ficam paradas no destino até a
+  // posição mudar ou o ramo ser trocado.
   async function tocar(lista, tok) {
     parar();
     if (!preparar()) return;
     const fen = fenVista, i = lista[0], r = ramos[i];
     if (!r) return;
-    await r.pronto;
-    if (tok !== token || UIController.fenAtual() !== fen) return;
+    if (UIController.fenAtual() !== fen) return;
     marcar(i);
-    for (const l of r.lances) {
+    for (let k = 0; k < 2; k++) {
+      if (k) {
+        await r.pronto;
+        if (tok !== token || UIController.fenAtual() !== fen) return;
+      }
+      const l = r.lances[k];
+      if (!l) break;
       for (const m of movimentos(l)) fantasma(m, l);
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) anims.forEach(a => a.finish());
       await espera(MOVE + PAUSA);
@@ -445,7 +462,7 @@ const Fantasmas = (() => {
     ligado = v;
     try { localStorage.setItem(CHAVE, v ? '1' : '0'); } catch (e) { /* ok */ }
     faixa();
-    if (v) { fenVista = null; agendar(); } else { token++; parar(); fenVista = null; }
+    if (v) { fenVista = null; agendar(); } else { token++; parar(); soltar(); fenVista = null; }
   }
 
   function init() {
