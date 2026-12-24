@@ -85,7 +85,7 @@
   /* ── Seu perfil ──────────────────────────────────────────────
      Diagnóstico rápido a partir do radar: o perfil (o eixo mais forte),
      os destaques com um rótulo cada e o próximo passo (o eixo mais
-     fraco, com um guia). O radar logo abaixo tem o detalhe de cada nota.
+     fraco, com um guia). A teia, mais abaixo, tem o detalhe de cada nota.
      Só com partidas suficientes: com poucas, diz quantas faltam. */
   const MIN_ESTILO = 5;
   const PERFIL = {
@@ -126,6 +126,17 @@
       : dif <= -2 ? ['Abaixo da sua média', como(`${Math.round(-dif)} pontos abaixo`), 'fraco']
       : ['Estável', como('quase igual à'), 'medio'];
   }
+  // O mesmo ponto forte no alto e na teia: só notas firmes, e não elogia o que
+  // logo abaixo aparece como problema ("deixa passar golpes", "escorrega no final"…)
+  const NOTA = { perdido: 'tatica', tecnica: 'final', abertura: 'abertura', plano: 'meio', pecas: 'seguranca' };
+  function destaques(d) {
+    const ax = d.radar.filter(e => e.v != null && e.firme !== false).sort((a, b) => b.v - a.v);
+    if (d.n < MIN_ESTILO || ax.length < 2) return { forte: null, fraco: null, faixa: 0 };
+    let ruins = [];
+    try { ruins = DNATreino.perfil(d.partidas).vazamentos.slice(0, 4).map(v => NOTA[v.k]); } catch (e) { /* sem diagnóstico */ }
+    const fraco = ax[ax.length - 1], forte = ax.find(e => e !== fraco && !ruins.includes(e.k)) || null;
+    return { forte, fraco, faixa: ax[0].v - fraco.v };
+  }
   function renderIdentidade(d) {
     const box = $('dna-identidade');
     if (!box) return;
@@ -136,14 +147,10 @@
     const temPerfil = d.n >= MIN_ESTILO && ax.length >= 2;
     const estilo = temPerfil && E ? sem(E.estilo.nome) : '';
     const frase = estilo ? `Você é um jogador <b>${esc(estilo)}</b>.` : `Seu nível está perto de <b>${milhar(r.valor)}</b>${r.preliminar ? ', por enquanto' : ''}.`;
-    // não elogia o que, logo abaixo, aparece como problema ("deixa passar golpes", "escorrega no final"…)
-    const NOTA = { perdido: 'tatica', tecnica: 'final', abertura: 'abertura', plano: 'meio', pecas: 'seguranca' };
-    let ruins = [];
-    try { ruins = DNATreino.perfil(d.partidas).vazamentos.slice(0, 4).map(v => NOTA[v.k]); } catch (e) { /* sem diagnóstico */ }
-    const forte = temPerfil ? ax.find(e => !ruins.includes(e.k)) : null, fraco = temPerfil ? ax[ax.length - 1] : null;
+    const { forte, fraco } = destaques(d);
     const f = MIN_ESTILO - d.n;
     const pontoForte = forte
-      ? `<p class="vg-forte"><span>Ponto forte</span> <b>${esc(NOME_LONGO[forte.k] || forte.nome)}</b>, nota ${forte.v} de 100.</p>`
+      ? `<p class="vg-forte"><span>Ponto forte</span> <b>${esc(NOME_LONGO[forte.k] || forte.nome)}</b>.</p>`
       : (f > 0 || temPerfil ? '' : '<p class="vg-forte">Ainda há poucas partidas em cada fase do jogo para apontar um ponto forte.</p>');
     box.innerHTML = `<div class="vg-quem"><h2 class="rs-frase">${frase}</h2>${pontoForte}</div>
       ${typeof DNACartao !== 'undefined' && !PlayerDNA.emExemplo() ? '<button type="button" class="dc-abrir" id="dna-cartao-bt" aria-label="Compartilhar meu DNA"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg><span>Compartilhar</span></button>' : ''}`;
@@ -182,68 +189,77 @@
       <ul class="di-tracos" aria-label="Traços do seu estilo, de 0 a 100">${Object.entries(E.tracos).filter(([k, v]) => v != null && SIG[k]).map(([k, v]) => `<li><span>${esc(E.nomes[k])}</span><i style="width:${Math.max(4, v)}%"></i><b>${v}</b><small>${esc(SIG[k])}</small></li>`).join('')}</ul>`;
   }
 
-  /* ── Radar ───────────────────────────────────────────────── */
+  /* ── Teia ────────────────────────────────────────────────── */
+  // O mesmo desenho da teia dos Puzzles (.pzp-rd-* em aprender.css), com as notas de 0 a 100.
+  // Tocar num nome explica a nota; tocar de novo fecha.
   function renderRadar(d, comp) {
-    const svg = $('dna-radar'); svg.innerHTML = '';
-    const eixos = d.radar, N = eixos.length, cx = 180, cy = 162, R = 112;
-    const ang = i => -Math.PI / 2 + i * 2 * Math.PI / N;
-    const P = (i, v) => [cx + Math.cos(ang(i)) * R * v / 100, cy + Math.sin(ang(i)) * R * v / 100];
-    [25, 50, 75, 100].forEach(v => el('polygon', { class: 'rd-anel', points: eixos.map((_, i) => P(i, v).join(',')).join(' ') }, svg));
-    eixos.forEach((_, i) => { const [x, y] = P(i, 100); el('line', { class: 'rd-eixo', x1: cx, y1: cy, x2: x, y2: y }, svg); });
-    if (comp) el('polygon', { class: 'rd-area rd-comp', points: comp.radar.map((e, i) => P(i, e.v == null ? 0 : e.v).join(',')).join(' ') }, svg);
-    const area = el('polygon', { class: 'rd-area', points: eixos.map((_, i) => `${cx},${cy}`).join(' ') }, svg);
-    requestAnimationFrame(() => requestAnimationFrame(() => area.setAttribute('points', eixos.map((e, i) => P(i, e.v == null ? 0 : e.v).join(',')).join(' '))));
-    // o mais forte e o mais fraco ganham cor; a teia abre no mais fraco (o que treinar)
-    const comNota = eixos.filter(e => e.v != null && e.firme !== false).sort((a, b) => b.v - a.v);
-    const forte = comNota.length > 1 ? comNota[0].k : null, fraco = comNota.length > 1 ? comNota[comNota.length - 1].k : null;
-    if (!eixoAtivo && fraco) eixoAtivo = fraco;
-    const notas = [];
-    eixos.forEach((e, i) => {
-      const g = el('g', { class: 'rd-eixo-g' + (e.k === forte ? ' rd-forte' : e.k === fraco ? ' rd-fraco' : '') + (eixoAtivo === e.k ? ' on' : ''), tabindex: 0, role: 'button', 'aria-label': `${e.nome}: ${e.v == null ? 'sem dados' : rotuloEixo(e.v)[0]}` }, svg);
-      const [px, py] = P(i, e.v == null ? 0 : e.v);
-      const [lx, ly] = P(i, 128);
-      el('circle', { class: 'rd-alvo', cx: lx, cy: ly, r: 34 }, g);
-      if (e.v != null) el('circle', { class: 'rd-pt', cx: px, cy: py, r: 4 }, g);
-      const anc = Math.abs(lx - cx) < 8 ? 'middle' : lx > cx ? 'start' : 'end';
-      const t = el('text', { class: 'rd-rot', x: lx, y: ly - 2, 'text-anchor': anc }, g); t.textContent = e.nome;
-      const v = el('text', { class: 'rd-val' + (e.v == null ? ' rd-sem' : ''), x: lx, y: ly + 15, 'text-anchor': anc }, g); v.textContent = e.v == null ? 'sem dados' : `${e.v} · ${rotuloEixo(e.v)[0]}`;
-      const mostrar = () => {
-        eixoAtivo = e.k;
-        document.querySelectorAll('#dna-notas button').forEach(x => x.classList.toggle('on', x.dataset.k === e.k));
-        svg.querySelectorAll('.rd-eixo-g').forEach(x => x.classList.toggle('on', x === g));
-        // Comparação com as partidas anteriores: as 5 mais recentes contra as outras
-        let comparar = '';
-        if (comp && comp.radar[i] && comp.radar[i].v != null) comparar = `Nas suas partidas todas: ${comp.radar[i].v}.`;
-        else if (_atual && _atual.n >= 8) {
-          const ids = new Set(_atual.partidas.slice(0, -5).map(p => p.id));
-          const antes = PlayerDNA.calcular(PlayerDNA.meusNomes(), PlayerDNA.ler().filter(x => ids.has(x.id)));
-          const va = antes.radar[i] && antes.radar[i].v;
-          if (va != null && e.v != null) comparar = e.v - va >= 3 ? `Subiu ${e.v - va} pontos com as 5 partidas mais recentes.` : va - e.v >= 3 ? `Caiu ${va - e.v} pontos com as 5 partidas mais recentes.` : 'Estável nas partidas mais recentes.';
-        }
-        $('dna-radar-info').innerHTML = `<b class="ri-tit">${e.nome}${e.v != null ? ' · ' + rotuloEixo(e.v)[0] + ' (' + e.v + ' de 100)' : ''}</b>
-          <span class="ri-l"><i>O que é</i>${esc(e.o || '')}</span>
-          <span class="ri-l"><i>Você</i>${esc(e.info)}</span>
-          ${comparar ? `<span class="ri-l"><i>Ultimamente</i>${esc(comparar)}</span>` : ''}
-          <span class="ri-l"><i>A conta</i>${esc(e.como || '')}</span>
-          ${PASSO[e.k] ? `<span class="ri-l"><i>Como melhorar</i>${esc(PASSO[e.k][0])}</span>
-          <span class="ri-melhorar"><a href="${PASSO[e.k][1]}">Guia: ${esc(PASSO[e.k][2])}</a>${TREINO_PZ[e.k] ? `<a href="/puzzles${TREINO_PZ[e.k][0] ? '?tema=' + TREINO_PZ[e.k][0] : ''}">${esc(TREINO_PZ[e.k][1])}</a>` : ''}</span>` : ''}`;
-        $('dna-radar-info').classList.add('aberta');
-      };
-      notas.push({ e, mostrar });
-      g.addEventListener('mouseenter', mostrar); g.addEventListener('focus', mostrar); g.addEventListener('click', mostrar);
+    const svg = $('dna-radar'), info = $('dna-radar-info');
+    const eixos = d.radar.filter(e => e.v != null), semNota = d.radar.filter(e => e.v == null);
+    const { forte, fraco, faixa } = destaques(d);
+    const temForma = eixos.length >= 3, f = MIN_ESTILO - d.n;
+    const nomeDe = e => esc(NOME_LONGO[e.k] || e.nome);
+    $('dna-teia').classList.toggle('sem-forma', !temForma);
+    $('dna-teia-frase').innerHTML = !temForma ? 'A teia aparece quando três notas já puderem ser medidas.'
+      : f > 0 ? `Ainda são poucas partidas e as notas podem mudar bastante. Com mais ${f === 1 ? '1 partida' : f + ' partidas'}, a teia aponta o forte e o fraco.`
+      : !fraco ? 'Ainda há poucas partidas em cada parte do jogo para apontar o forte e o fraco.'
+      : faixa < 5 ? 'Suas notas estão parecidas, sem uma que se destaque.'
+      : forte ? `Seu ponto forte é <b>${nomeDe(forte)}</b> e o que mais falta é <b class="fraco">${nomeDe(fraco)}</b>.`
+      : `O que mais falta é <b class="fraco">${nomeDe(fraco)}</b>.`;
+    const poucos = eixos.filter(e => e.firme === false), lista = l => l.map(e => esc(e.nome)).join(', ').replace(/, ([^,]*)$/, ' e $1');
+    $('dna-teia-falta').innerHTML = [poucos.length && f <= 0 ? `Com poucos dados ainda: ${lista(poucos)}.` : '', semNota.length ? `Sem nota por enquanto: ${lista(semNota)}.` : ''].filter(Boolean).join(' ');
+    $('dna-teia-nota').textContent = `Notas de 0 a 100. Toque num nome para ver o que ele quer dizer.${comp ? ' A linha tracejada são todas as partidas.' : ''}`;
+
+    const W = 460, H = 380, cx = W / 2, cy = H / 2 + 4, R = 128, n = eixos.length;
+    const ponto = (i, p) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + Math.cos(a) * R * p, cy + Math.sin(a) * R * p]; };
+    const xy = p => p.map(c => c.toFixed(1)).join(',');
+    const fr = v => Math.max(4, v) / 100;
+    const poli = (cls, p) => el('polygon', { class: cls, points: eixos.map((e, i) => xy(ponto(i, p(e, i)))).join(' ') }, svg);
+    svg.innerHTML = '';
+    if (temForma) {
+      [0.25, 0.5, 0.75, 1].forEach(a => poli('rd-anel', () => a));
+      eixos.forEach((_, i) => { const [x, y] = ponto(i, 1); el('line', { class: 'rd-raio', x1: cx, y1: cy, x2: x, y2: y }, svg); });
+      [50, 100].forEach(v => { el('text', { class: 'rd-esc', x: cx + 4, y: cy - R * v / 100 + 12 }, svg).textContent = v; });
+      if (comp) { const c = new Map(comp.radar.map(e => [e.k, e.v])); poli('rd-comp', e => fr(c.get(e.k) == null ? e.v : c.get(e.k))); }
+      poli('rd-forma', e => fr(e.v));
+      eixos.forEach((e, i) => { const [x, y] = ponto(i, fr(e.v)); el('circle', { class: 'rd-pt' + (forte && e.k === forte.k && faixa >= 5 ? ' bom' : fraco && e.k === fraco.k && faixa >= 5 ? ' fraco' : ''), cx: x, cy: y, r: 4 }, svg); });
+    }
+
+    const explicar = () => {
+      const e = eixos.find(x => x.k === eixoAtivo);
+      svg.querySelectorAll('.rd-eixo-g').forEach(g => { const on = g.dataset.k === eixoAtivo; g.classList.toggle('on', on); g.setAttribute('aria-expanded', on); });
+      info.hidden = !e; info.classList.toggle('aberta', !!e);
+      if (!e) { info.innerHTML = ''; return; }
+      // Comparação com as partidas anteriores: as 5 mais recentes contra as outras
+      let comparar = '';
+      const geral = comp && comp.radar.find(x => x.k === e.k);
+      if (geral && geral.v != null) comparar = `Nas suas partidas todas: ${geral.v}.`;
+      else if (_atual && _atual.n >= 8) {
+        const ids = new Set(_atual.partidas.slice(0, -5).map(p => p.id));
+        const antes = PlayerDNA.calcular(PlayerDNA.meusNomes(), PlayerDNA.ler().filter(x => ids.has(x.id))).radar.find(x => x.k === e.k);
+        const va = antes && antes.v;
+        if (va != null) comparar = e.v - va >= 3 ? `Subiu ${e.v - va} pontos com as 5 partidas mais recentes.` : va - e.v >= 3 ? `Caiu ${va - e.v} pontos com as 5 partidas mais recentes.` : 'Estável nas partidas mais recentes.';
+      }
+      info.innerHTML = `<b class="ri-tit">${e.nome}: ${e.firme === false ? 'poucos dados' : rotuloEixo(e.v)[0].toLowerCase()}</b>
+        <span class="ri-l"><i>O que é</i>${esc(e.o || '')}</span>
+        <span class="ri-l"><i>Você</i>${esc(e.info)}${e.firme === false ? ' ' + esc(baseTxt(e)) : ''}</span>
+        ${comparar ? `<span class="ri-l"><i>Ultimamente</i>${esc(comparar)}</span>` : ''}
+        <span class="ri-l"><i>A conta</i>${esc(e.como || '')}</span>
+        ${PASSO[e.k] ? `<span class="ri-l"><i>Como melhorar</i>${esc(PASSO[e.k][0])}</span>
+        <span class="ri-melhorar"><a href="${PASSO[e.k][1]}">Guia: ${esc(PASSO[e.k][2])}</a>${TREINO_PZ[e.k] ? `<a href="/puzzles${TREINO_PZ[e.k][0] ? '?tema=' + TREINO_PZ[e.k][0] : ''}">${esc(TREINO_PZ[e.k][1])}</a>` : ''}</span>` : ''}`;
+    };
+    if (temForma) eixos.forEach((e, i) => {
+      const [x, y] = ponto(i, 1.17), anc = Math.abs(x - cx) < 8 ? 'middle' : x > cx ? 'start' : 'end';
+      const dy = y < cy - R * 0.8 ? -10 : y > cy + R * 0.8 ? 6 : -2;
+      const g = el('g', { class: 'rd-eixo-g' + (e.firme === false && f <= 0 ? ' pouco' : ''), 'data-k': e.k, tabindex: 0, role: 'button', 'aria-controls': 'dna-radar-info', 'aria-label': `${e.nome}: ${e.v} de 100. Ver o que é` }, svg);
+      el('circle', { class: 'rd-alvo', cx: x + (anc === 'start' ? 34 : anc === 'end' ? -34 : 0), cy: y + dy + 6, r: 40 }, g);
+      const t = el('text', { class: 'rd-rot', x, y: y + dy, 'text-anchor': anc }, g);
+      el('tspan', {}, t).textContent = e.nome;
+      el('tspan', { class: 'rd-num', x, dy: '1.2em' }, t).textContent = e.v;
+      const tocar = () => { eixoAtivo = eixoAtivo === e.k ? null : e.k; explicar(); };
+      g.addEventListener('click', tocar);
+      g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tocar(); } });
     });
-    // Notas em lista, da melhor para a pior (a teia fica escondida e guarda a explicação)
-    let ul = $('dna-notas');
-    if (!ul) { ul = document.createElement('ul'); ul.id = 'dna-notas'; ul.className = 'dna-notas'; svg.after(ul); }
-    ul.innerHTML = '';
-    notas.filter(x => x.e.v != null).sort((a, b) => b.e.v - a.e.v).forEach(({ e, mostrar }) => {
-      const li = document.createElement('li');
-      li.innerHTML = `<button type="button" data-k="${esc(e.k)}" class="${e.k === forte ? 'forte' : e.k === fraco ? 'fraco' : ''}"><span>${esc(e.nome)}</span><i><i style="width:${e.v}%"></i></i><b>${e.v}</b><small>${e.firme === false ? 'Poucos dados' : esc(rotuloEixo(e.v)[0])}</small></button>`;
-      if (e.base != null) li.firstChild.title = baseTxt(e);
-      li.firstChild.addEventListener('click', mostrar);
-      ul.appendChild(li);
-    });
-    if (eixoAtivo) { const g = Array.from(svg.querySelectorAll('.rd-eixo-g')).find(x => x.classList.contains('on')); g && g.dispatchEvent(new Event('focus')); }
+    explicar();
   }
 
   // Marcas do eixo em números redondos: o menor passo que cabe em até 5 intervalos
@@ -352,12 +368,13 @@
     }
     _atual = todas;
     renderIdentidade(todas);
-    // só a seção aberta é desenhada
+    $('dna-teia-recorte').hidden = todas.n <= 12;
+    renderRadar(mostrado, comp);
+    // das seções, só a aberta é desenhada
     const aberta = document.body.dataset.hub;
     if (aberta === 'erros') renderErros(todas);
     if (aberta !== 'evolucao') return;
     renderRating(todas);
-    renderRadar(mostrado, comp);
     if (serie === 'acc') renderEvolucao(todas);
   }
 

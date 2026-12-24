@@ -261,7 +261,7 @@ body.dna-modo-exemplo .dna-quem{display:none}
   .cx .dna-bloco.dna-bloco{margin:0!important; padding:2px 16px 16px!important; border:0; border-radius:0; background:none}
   /* o título já está no botão da caixa */
   .cx h2{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
-  .cx .dna-bloco-topo,.cx .dna-radar-topo{margin-top:0}
+  .cx .dna-bloco-topo{margin-top:0}
   .st-grade,.dna-coluna{display:block!important; margin-top:0!important}
 
   /* topo: aviso curto e as seções em linhas altas */
@@ -316,6 +316,7 @@ body.dna-modo-exemplo .dna-quem{display:none}
   .ev-painel{flex:1}
   .dna-evo-bloco .dna-evo-wrap{flex:1; min-height:240px}
   #sec-evolucao .dna-evo-bloco .dna-evo{position:absolute; inset:0; height:100%}
+  .st-grade>.dna-coluna{grid-column:1/-1; display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr)}
 }
 /* Aberturas: quanto a escolhida rende e onde se perde */
 .ex-resumo{margin:0 0 14px; max-width:80ch; font-size:16px; line-height:1.5; color:var(--text2)}

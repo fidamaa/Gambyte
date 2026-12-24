@@ -4,7 +4,7 @@
 (function () {
   const CAIXAS = [
     ['#dna-exemplo>div:first-child', 'Este é um DNA de exemplo'],
-    ['.dna-evo-bloco', 'Sua evolução', 1], ['.dna-rating-bloco', 'Seu nível'], ['.dna-radar-box', 'Suas notas, de 0 a 100'],
+    ['.dna-evo-bloco', 'Sua evolução', 1], ['.dna-rating-bloco', 'Seu nível'],
     ['[aria-labelledby="h-comp-tit"]', 'Comparar períodos'], ['#dna-estilo', 'Seu estilo'], ['.dna-erros-bloco', 'Erros por partida'],
   ];
   const mq = matchMedia('(max-width: 760px)');

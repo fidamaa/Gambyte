@@ -32,7 +32,6 @@
 .dna-btn{display:inline-flex; align-items:center; min-height:46px; padding:0 20px; border-radius:12px; background:var(--marca,#a52a4c); color:var(--accent-ink); font-weight:600; text-decoration:none; box-shadow:0 10px 28px rgba(246,195,189,.25)}
 .dna-btn-sec{background:transparent; color:var(--text); border:1px solid var(--border2); box-shadow:none}
 
-/* palco: rating + radar */
 .dna-palco{display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:0; border:1px solid var(--linha); border-radius:22px; background:linear-gradient(180deg,rgba(24,15,19,.7),rgba(17,9,12,.45)); overflow:hidden}
 .dna-rating{padding:30px 32px; border-right:1px solid var(--linha); display:flex; flex-direction:column}
 .dna-rating-valor{font:600 clamp(56px,7vw,84px)/1 'JetBrains Mono',monospace; letter-spacing:-.04em; color:#f8f5f6; margin:16px 0 8px; text-shadow:0 0 40px rgba(246,195,189,.18)}
@@ -46,30 +45,12 @@
 .dna-nota strong{color:var(--text2); font-weight:600}
 .dna-nota a{color:#fecac4}
 
-.dna-radar-box{padding:26px 28px 22px; display:flex; flex-direction:column}
-.dna-radar-topo{display:flex; justify-content:space-between; align-items:center; gap:12px}
-.dna-radar{width:100%; max-width:470px; margin:8px auto 0; display:block; overflow:visible}
-.dna-radar-info{min-height:44px; margin:6px 0 0; text-align:center; font-size:14px; line-height:1.5; color:var(--text2)}
-.dna-radar-info b{color:#f8f5f6}
 
 .dna-seg{display:inline-flex; padding:3px; border-radius:10px; background:rgba(255,255,255,.04); border:1px solid var(--linha)}
 .dna-seg button{border:0; background:none; color:var(--text2); font:500 13px/1 'Outfit',sans-serif; padding:7px 12px; border-radius:8px; cursor:pointer; transition:all .2s}
 .dna-seg button[aria-pressed="true"]{background:rgba(246,195,189,.12); color:#fff6f9}
 .dna-seg button:focus-visible{outline:2px solid var(--accent); outline-offset:1px}
 
-/* radar (SVG) */
-.rd-anel{fill:none; stroke:rgba(255,255,255,.06)}
-.rd-eixo{stroke:rgba(255,255,255,.07)}
-.rd-area{fill:rgba(246,195,189,.16); stroke:#f6c3bd; stroke-width:2; stroke-linejoin:round; filter:drop-shadow(0 0 12px rgba(246,195,189,.35)); transition:all .5s var(--ease)}
-.rd-area.rd-comp{fill:none; stroke:rgba(120,170,235,.7); stroke-dasharray:4 4; filter:none; stroke-width:1.5}
-.rd-pt{fill:#0a0507; stroke:#f6c3bd; stroke-width:2; transition:r .2s}
-.rd-eixo-g{cursor:pointer; outline:none}
-.rd-eixo-g:hover .rd-pt,.rd-eixo-g:focus .rd-pt,.rd-eixo-g.on .rd-pt{r:6; fill:#f6c3bd}
-.rd-rot{fill:#c9bec2; font:500 13px 'Outfit',sans-serif}
-.rd-val{fill:#fecac4; font:600 12px 'JetBrains Mono',monospace}
-.rd-eixo-g.on .rd-rot,.rd-eixo-g:hover .rd-rot{fill:#fff}
-.rd-sem{fill:#92878b}
-.rd-alvo{fill:transparent}
 
 /* números de apoio */
 .dna-numeros{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); margin:18px 0 0; border:1px solid var(--linha); border-radius:18px; overflow:hidden}
@@ -123,7 +104,6 @@
   .dna{padding-top:36px}
   .dna-palco{grid-template-columns:1fr}
   .dna-rating{border-right:0; border-bottom:1px solid var(--linha); padding:24px 22px}
-  .dna-radar-box{padding:22px 16px 18px}
   .dna-numeros{grid-template-columns:1fr 1fr}
   .dna-numeros>div:nth-child(3){border-left:0}
   .dna-numeros>div:nth-child(n+3){border-top:1px solid var(--linha)}
@@ -136,7 +116,7 @@
   .dna{width:calc(100% - 32px)}
   .db-linha{grid-template-columns:96px 1fr 44px}
 }
-@media (prefers-reduced-motion:reduce){.dna-vazio-radar{animation:none}.rd-area,.db-barra{transition:none}}
+@media (prefers-reduced-motion:reduce){.dna-vazio-radar{animation:none}.db-barra{transition:none}}
 .dna-quem[hidden],.dna-vazio[hidden],.dna-vazio-acoes[hidden],.dna-corpo[hidden]{display:none}
 
 /* Explicação contextual do radar */
@@ -236,7 +216,6 @@
 .dna-grade .dna-rating-valor{font-size:clamp(44px,5vw,66px); margin:10px 0 6px}
 .dna-grade .dna-curva{height:70px; margin:12px 0 4px}
 .dna-grade .dna-evo{height:200px}
-.dna-grade .dna-radar{max-width:380px}
 .dna-col{display:flex; flex-direction:column; gap:16px}
 .dna-col .dna-numeros{grid-template-columns:repeat(2,minmax(0,1fr)); margin:0}
 .dna-col .dna-numeros>div{padding:14px 18px}
@@ -269,7 +248,6 @@
 .dna-3col .dna-numeros>div:nth-child(n+3){border-top:1px solid var(--linha)}
 .dna-3col .dna-numeros b{font-size:22px}
 .dna-3col .dna-evo{height:190px}
-.dna-3col .dna-radar{max-width:340px}
 .dna-3col .dna-treinador{display:block}
 @media (max-width:1100px){.dna-3col{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dna-3col .dna-coluna:nth-child(3){grid-column:1/-1; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start}.dna-3col .dna-coluna:nth-child(3)>:last-child{grid-column:1/-1}}
 @media (max-width:760px){.dna-3col,.dna-3col .dna-coluna:nth-child(3){grid-template-columns:1fr}}
@@ -294,7 +272,6 @@
 
 /* DNA mais compacto: evolução embaixo do perfil, erros embaixo das aberturas */
 .dna-3col .dna-evo{height:150px}
-.dna-3col .dna-radar{max-width:300px}
 .dna-3col .dna-bloco{padding:18px 20px}
 .dna-3col .dna-coluna{gap:14px}
 .dna-3col .dna-bloco h2{font-size:20px}
@@ -346,14 +323,6 @@
 .dna-pz-dica{font-size:14px; color:var(--text3)!important}
 @media(max-width:640px){.dna-pz{padding:14px 16px}.dna-pz .dna-btn{width:100%; justify-content:center}}
 
-/* Teia: título que diz o que é, nota em número, forte em verde e fraco em coral */
-.dna-radar-tit{margin:0; font:400 22px/1.2 'DM Serif Display',Georgia,serif; color:#f8f5f6}
-.dna-radar-sub{margin:6px 0 0}
-.rd-val{fill:#a6989d; font:500 12px 'JetBrains Mono',monospace}
-.rd-forte .rd-val{fill:#3fd69a}
-.rd-fraco .rd-val{fill:#e88a6f}
-.rd-fraco .rd-pt{stroke:#e88a6f}
-.rd-eixo-g.rd-fraco:hover .rd-pt,.rd-eixo-g.rd-fraco:focus .rd-pt,.rd-eixo-g.rd-fraco.on .rd-pt{fill:#e88a6f}
 .dna-radar-info.aberta{border-left:1px solid var(--linha); background:rgba(255,255,255,.02)}
 /* Treinador: o selo do Pro (o bispo neon) é a foto dele */
 .tr-ico{width:44px; height:44px; background:none; border-radius:0}
@@ -364,7 +333,6 @@
 /* ── Painel (v3): sem luz verde nem brilho; números no topo, cartões em lista, notas em lista ── */
 .dna-page::before{display:none}
 .dna-sintese,.dna-identidade,.dna-treinador{background:rgba(21,13,16,.4)}
-.rd-area,.ev-linha{filter:none}
 .dna-rating-valor{text-shadow:none}
 .dna-btn{background:var(--marca,#a52a4c); box-shadow:none}
 .dna-btn-sec{background:transparent}
@@ -377,26 +345,14 @@
 .di-tracos i{background:#d98a8d}
 .dc-barra i{background:var(--marca,#a52a4c)}
 .dna-seg button,.dna-quem-nomes button{transition:color .2s, background-color .2s}
-.dna-radar-topo{flex-wrap:wrap}
 .dna-sintese .rs-frase{margin-top:0; font-size:clamp(26px,3.2vw,40px)}
 
-.dna-radar{display:none}
-.dna-notas{list-style:none; margin:14px 0 0; padding:0; display:flex; flex-direction:column; gap:2px}
-.dna-notas button{width:100%; display:grid; grid-template-columns:104px minmax(0,1fr) 32px 70px; gap:12px; align-items:center; padding:8px 10px; border:0; border-radius:8px; background:none; color:var(--text2); font:400 14px 'Outfit',sans-serif; text-align:left; cursor:pointer; transition:background-color .2s}
-.dna-notas button:hover,.dna-notas button.on{background:rgba(255,255,255,.04); color:var(--text)}
-.dna-notas button:focus-visible{outline:2px solid var(--accent); outline-offset:1px}
-.dna-notas button>i{height:6px; border-radius:3px; background:rgba(255,255,255,.06); overflow:hidden}
-.dna-notas button>i>i{display:block; height:100%; border-radius:3px; background:#7e7377}
-.dna-notas .forte>i>i{background:#3fd69a} .dna-notas .fraco>i>i{background:#e88a6f}
-.dna-notas b{font:600 14px 'JetBrains Mono',monospace; color:#f8f5f6; text-align:right}
-.dna-notas small{font-size:13.5px; color:var(--text3)}
-.dna-notas .forte small{color:#8ff0c4} .dna-notas .fraco small{color:#f0a48d}
 
 .ev-area{fill:rgba(246,195,189,.05)}
 .ev-pt{fill:#7e7377} .ev-pt.v{fill:#3fd69a} .ev-pt.d{fill:#e57d5f} .ev-pt.e{fill:#c9bec2}
 .dna-corpo>.dna-evo-bloco .dna-evo{height:240px}
 
-.dna-bloco h2,.dna-radar-tit{font-size:20px}
+.dna-bloco h2{font-size:20px}
 .db-trilho{height:6px; border-radius:3px}
 .db-barra{border-radius:3px}
 
@@ -405,8 +361,6 @@
 .h-lista .hl:nth-child(even) .hl-btn{background:rgba(255,255,255,.015)}
 
 @media (max-width:760px){
-  .dna-notas button{grid-template-columns:92px minmax(0,1fr) 28px; gap:10px}
-  .dna-notas small{display:none}
 }
 #h-rating path[fill^="url"]{fill:rgba(246,195,189,.05)}
 
@@ -724,3 +678,19 @@
   .dc-via li{flex-wrap:nowrap} .dc-via li>span{flex:1 1 auto}
   .dc-via .dna-btn{width:auto; padding:0 14px; font-size:14px}
 }
+
+/* Teia do jogo inteiro: o desenho é o dos Puzzles (.pzp-radar em aprender.css) */
+.dna-teia{margin-top:12px; scroll-margin-top:86px}
+.dna-teia.sem-forma{grid-template-columns:minmax(0,1fr)} .dna-teia.sem-forma>svg{display:none}
+.dna-teia .dna-seg{margin:0 0 10px; width:max-content; max-width:100%}
+.dna-teia .dna-seg[hidden]{display:none}
+.pzp-rd-falta:empty{display:none}
+.dna-teia>.dna-radar-info{grid-column:1/-1}
+.dna-radar-info b{color:#f8f5f6}
+.pzp-rd-svg .rd-comp{fill:none; stroke:rgba(120,170,235,.7); stroke-width:1.5; stroke-dasharray:4 4}
+.pzp-rd-svg .rd-eixo-g{cursor:pointer; outline:none}
+.pzp-rd-svg .rd-alvo{fill:transparent}
+.pzp-rd-svg .rd-eixo-g.on .rd-alvo,.pzp-rd-svg .rd-eixo-g:focus-visible .rd-alvo{fill:rgba(246,195,189,.1)}
+.pzp-rd-svg .rd-eixo-g:focus-visible .rd-alvo{stroke:#fecac4; stroke-width:2}
+.pzp-rd-svg .rd-eixo-g:hover .rd-rot,.pzp-rd-svg .rd-eixo-g.on .rd-rot{fill:#fff}
+.pzp-rd-svg .rd-eixo-g.pouco text{opacity:.55}
