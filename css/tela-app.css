@@ -314,6 +314,7 @@ html.ta-on:not(.montando):not(.pg-saindo) body>.container{animation:ta-entra .2s
   html:not(.em-aula) .ta-com-painel .tab-ferr .tab-cores-btn{height:44px!important}
   html:not(.em-aula) .ta-com-painel .ta-acoes{padding:2px 6px 2px 0}
   html:not(.em-aula) .ta-com-painel .nav-controls{grid-template-columns:1fr 1fr;gap:0;margin-left:calc(100vw - 94px)}
+  html:not(.em-aula) .ta-com-painel .nav-controls .nav-btn{min-width:0;padding:0} /* sem isto o avançar passa da borda */
   html:not(.em-aula) .ta-com-painel .nav-controls :is(#nav-start,#nav-end){display:none}
   .ta-barra{padding-bottom:0}
   .ta-barra .hero-form{gap:2px;padding:2px}
