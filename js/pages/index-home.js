@@ -145,7 +145,9 @@
     if (!v || !campo || emAula()) return false;
     if (!(Date.now() - v.quando < PRAZO) || (v.dono && v.dono !== conta())) { esquecer(); return false; }
     // Endereço com pedido próprio vale mais, a não ser o da própria análise (F5 ou Voltar).
-    const volta = /reload|back_forward/.test(performance.getEntriesByType('navigation')[0]?.type) && v.url === location.pathname + location.search;
+    // O servidor (worker/a.js) troca /a?p=…&i=… por /?p=…: compara sem essa parte.
+    const semPrevia = u => u.replace(/^\/a\?/, '/?').replace(/&i=[^&]*/, '');
+    const volta = /reload|back_forward/.test(performance.getEntriesByType('navigation')[0]?.type) && semPrevia(v.url) === semPrevia(location.pathname + location.search);
     if (/[?&](p|abrir|analisar|exemplo|fen|importar)=/.test(location.search) && !volta) return false;
     try { history.replaceState(history.state, '', '/' + location.hash); } catch (e) { /* ok */ }
     const texto = document.createElement('p'), bts = document.createElement('div');
