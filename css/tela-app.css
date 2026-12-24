@@ -22,8 +22,8 @@ html.ta-on{--abas:calc(59px + env(safe-area-inset-bottom));--alt:calc(100dvh - v
    cima de altura fixa e lado do tabuleiro. O tabuleiro fica sempre em topo + caixa, do mesmo tamanho. */
 /* O tabuleiro vai de uma borda à outra: a largura manda, e a caixa de cima, a faixa de baixo (80px com os
    botões) e os botões cedem. Só encolhe onde não cabe. svh: a barra do navegador não muda o tamanho. */
-html.ta-on{--ta-hh:calc(56px + env(safe-area-inset-top));--ta-w:min(100vw,calc(var(--alts) - var(--ta-hh) - 164px));
-  --ta-cx:min(max(112px,calc((var(--alts) - var(--ta-hh) - var(--ta-w) - 65px) * .553)),calc(var(--alts) - var(--ta-hh) - var(--ta-w) - 80px))}
+html.ta-on{--ta-hh:calc(56px + env(safe-area-inset-top));--ta-w:min(100vw,calc(var(--alts) - var(--ta-hh) - 128px));
+  --ta-cx:min(max(112px,calc((var(--alts) - var(--ta-hh) - var(--ta-w) - 65px) * .553)),max(64px,calc(var(--alts) - var(--ta-hh) - var(--ta-w) - 80px)))}
 @media(max-height:680px){html.ta-on{--ta-hh:calc(44px + env(safe-area-inset-top))}}
 html.ta-on body .nav-abas{z-index:41;background:#1c1216}
 .ta{position:fixed;inset:0 0 auto;z-index:40;height:var(--alt);display:flex;flex-direction:column;background:var(--info-bg,#0a0507);color:#f1ecee;font-family:'Outfit',system-ui,sans-serif}
@@ -333,4 +333,32 @@ html.ta-on:not(.montando):not(.pg-saindo) body>.container{animation:ta-entra .2s
   .ta #jg-topo{row-gap:1px}
   .ta #jg-topo .jg-av{width:22px;height:22px}
   .ta #jg-topo .jg-fala{padding:2px 9px;line-height:1.2}
+}
+/* muito baixo (Android com as duas barras do Chrome, 360x592): faixas no mínimo; a caixa de cima rola se precisar */
+@media(max-height:620px){
+  .ta:not(.ta-com-painel) .ta-fala>div{overflow-y:auto;padding-top:2px;padding-bottom:2px}
+  .ta:not(.ta-com-painel) .ta-info{padding:0 8px;gap:8px;overflow:hidden}
+  .ta #jg-baixo :is(.jg-av,.jg-capt){display:none}
+  .ta #jg-baixo{font-size:12px;line-height:1.2}
+  .ta #jg-baixo strong{font-size:12px}
+  .ta #jg-baixo .jg-chip{font-size:11px;padding:0 6px}
+  .ta-info .pz-kicker{font-size:12px!important;line-height:1.2}
+  .ta-info .pzp-rating{font-size:12px}
+  .ta-info .pzp-rating b{font-size:14px;line-height:1.1}
+  .ta-info .pz-kicker *{font-size:12px!important;line-height:1.15!important;padding-top:0!important;padding-bottom:0!important}
+  /* o bot falando ocupa o lugar do "Sua vez" */
+  .jg .ta-fala>div:has(.jg-fala:not([hidden])) #jg-status{display:none}
+  .ta:has(.jg-fim:not([hidden])) #jg-status{display:none}
+  .ta .eval-bar-wrapper{height:16px;padding-top:0}
+  .ta .lance-info{font-size:13px;gap:0 8px}
+  .ta .li-porque{font-size:12.5px;line-height:1.25}
+  .ta .av-t{font-size:13px!important;line-height:1.3!important}
+  .ta .ta-fala .av-k{display:none} /* as barrinhas embaixo já mostram o passo */
+  .ta .li-placar>strong{font-size:12px}
+  .ta .li-placar b{font-size:15px}
+  .ta .li-placar small{font-size:11px}
+  .ta .lance-info:has(>.li-placar)~.opening-banner{display:none}
+  /* busca sem partida: o topo da tela dá o lugar dele à caixa de busca; o tabuleiro não se mexe */
+  body.an-tabuleiro:not(.em-analise) .ta .ta-topo{display:none}
+  body.an-tabuleiro:not(.em-analise) .ta .ta-barra{height:calc(var(--ta-cx) + var(--ta-hh))}
 }

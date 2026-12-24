@@ -68,6 +68,6 @@ html.em-aula .jg-sobre{display:none}
 .au-gente .sl-gente button{border:0;background:none;color:var(--accent);padding:0 4px;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:760px){.au-entrada{padding:16px 0 4px}}
 /* celular: o tabuleiro do aluno vai de uma borda à outra */
-@media(max-width:760px){.au-tab{height:min(100vw,calc(100svh - var(--sl-h) - 170px))}}
+@media(max-width:760px){.au-tab{height:min(100vw,calc(100svh - var(--sl-h) - 128px))}}
 .au-painel{grid-template-columns:minmax(0,1fr)}
 .au-gente{min-width:0}

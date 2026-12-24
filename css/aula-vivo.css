@@ -110,7 +110,7 @@ body.av-desenhando #board-canvas{touch-action:none;cursor:crosshair}
   .av-gente{padding:0 0 0 24px;border:0;border-left:1px solid #2c1c22}
 }
 @media(max-width:760px){
-  html.em-aula.ta-on{--abas:0px;--ta-hh:var(--sl-h);--ta-w:min(100vw,calc(100svh - var(--sl-h) - 170px))}
+  html.em-aula.ta-on{--abas:0px;--ta-hh:var(--sl-h);--ta-w:min(100vw,calc(100svh - var(--sl-h) - 128px))}
   html.em-aula .ta{padding-top:var(--sl-h)}
   html.em-aula .ta :is(.ta-fala,.ta-caixas,.ta-info,.ta-barra){display:none}
   html.em-aula .ta-rolo{display:flex;flex-direction:column;overflow:hidden}
@@ -163,6 +163,7 @@ html.em-aula body.av-montando .nav-controls{visibility:hidden}
   html.em-aula .ta .ta-acoes{padding-top:2px;padding-bottom:calc(2px + env(safe-area-inset-bottom))}
   html.em-aula .ta .tab-ferr{bottom:calc(2px + env(safe-area-inset-bottom))}
   html.em-aula #av-corpo{gap:6px}
+  html.em-aula .av-montagem .av-usar{position:sticky;bottom:0;z-index:2}
   /* tela baixa: montando, as abas e a barra de avaliação saem (Usar e Cancelar levam de volta) */
   html.em-aula body.av-montando :is(.av-modo,#eval-bar-wrapper){display:none!important}
   html.em-aula .av-pecas{position:static}
