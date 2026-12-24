@@ -55,7 +55,8 @@ html.em-aula #hero{display:none}
 .av-modo button{flex:1 1 0;min-width:0;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;padding:4px;border:0;border-radius:11px;background:none;color:var(--text2);font:500 15px 'Outfit',sans-serif;cursor:pointer}
 .av-modo svg{flex:none;width:20px;height:20px}
 .av-modo button:is([aria-checked="true"],[aria-pressed="true"]){background:#4a1c2b;color:#ffe3dc}
-#av-ver-gente{display:none}
+#av-ver-gente,.av-folha-topo{display:none}
+#av-voltar-partida{min-height:44px;border-radius:11px;font:600 15px 'Outfit',sans-serif;cursor:pointer}
 .av-cols{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1.15fr) minmax(0,1fr);gap:16px}
 .av-licao{min-height:0;overflow-y:auto}
 .av-partida{display:flex;flex-direction:column;gap:12px;min-height:100%}
@@ -122,12 +123,31 @@ body.av-desenhando #board-canvas{touch-action:none;cursor:crosshair}
   .av-modo button{min-height:42px;flex-direction:column;gap:1px;font-size:12px;padding:3px 0}
   .av-modo svg{width:18px;height:18px}
   #av-ver-gente{display:flex}
-  .av-cols{display:block;overflow-y:auto;padding-bottom:6px}
+  /* Partida, Puzzle, Bot e Alunos: o painel abre por cima do tabuleiro, até o pé da tela */
+  .av-cols{display:none}
+  .av-corpo.aberta .av-cols{display:flex;flex-direction:column;gap:14px;position:fixed;z-index:55;top:var(--sl-h);left:0;right:0;bottom:0;box-sizing:border-box;padding:0 14px calc(18px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;background:#0a0507}
+  .aberta .av-folha-topo{display:flex;flex:none;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:3;padding:8px 0;background:#0a0507;border-bottom:1px solid #2c1c22}
+  .av-folha-topo h2{margin:0;font:400 22px/1.2 'DM Serif Display',Georgia,serif;color:var(--text)}
+  .av-fechar{min-height:44px;padding:0 18px;border:1px solid #6d424b;border-radius:11px;background:none;color:var(--accent);font:600 15px 'Outfit',sans-serif;cursor:pointer}
+  .av-licao,.av-gente,.av-partida,.av-dica{flex:none;min-height:0;overflow:visible}
   .av-gente{display:none;padding:0;border:0}
-  .av-licao{overflow:visible}
   .ver-gente .av-gente{display:flex}
-  .ver-gente .av-licao{display:none}
-  .ver-gente .av-modo button[aria-checked="true"]{background:none;color:var(--text2)}
+  .ver-gente .av-licao,.av-abrindo :is(.av-licao,.av-gente){display:none}
+  .av-gente-topo h2{font-size:15px}
+  .aberta .av-gente .sl-gente{flex:none;overflow:visible}
+  .aberta .av-gente .sl-gente button,.aberta .av-link-bt{min-height:44px}
+  .aberta .av-chk{min-height:44px}
+  .aberta :is(.av-rot,.av-puzzle small,.av-chk small,.av-convite small){font-size:14px}
+  .aberta #av-lances-aqui{flex:none}
+  .aberta #av-lances-aqui .move-item{min-height:44px;display:flex;align-items:center}
+  /* a busca de partida (css/tela-app.css) fica logo abaixo do título do painel */
+  .aberta #av-link{min-height:44px}
+  /* tela baixa: css/tela-app.css leva o campo para o topo, que na sala é coberto pela barra dela */
+  html.em-aula body.av-trazendo .ta .ta-barra .hero-campo{position:relative;top:auto;left:auto;right:auto;z-index:auto}
+  html.em-aula body.av-trazendo .ta .ta-barra .hero-topo>.hero-atalhos{position:absolute;top:3px;right:6px}
+  /* montando: o painel fica embaixo do tabuleiro, que encolhe para as peças caberem */
+  html.em-aula body.av-montando .av-cols{display:block;overflow-y:auto}
+  html.em-aula.ta-on:has(body.av-montando){--ta-w:min(100vw,calc(100svh - var(--sl-h) - 206px))}
   .av-pecas{gap:4px}
   .av-pecas button{aspect-ratio:auto;height:46px}
   .av-pecas button img{width:auto;height:38px}
@@ -138,7 +158,7 @@ body.av-desenhando #board-canvas{touch-action:none;cursor:crosshair}
   html.em-aula .ta .nav-controls{grid-template-columns:1fr 1fr;margin-left:calc(50vw - 7px)}
   html.em-aula .ta .nav-controls :is(#nav-start,#nav-end){display:none}
   html.em-aula .ta .ta-acoes{padding-bottom:calc(5px + env(safe-area-inset-bottom))}
-  html.em-aula body.av-trazendo .ta .ta-barra{display:flex!important;position:fixed;z-index:50;top:var(--sl-h);left:0;right:0;height:auto;padding:12px 10px;background:#160d11;box-shadow:0 20px 60px #000b}
+  html.em-aula body.av-trazendo .ta .ta-barra{display:flex!important;position:fixed;z-index:56;top:calc(var(--sl-h) + 62px);left:0;right:0;height:auto;padding:12px 10px;background:#0a0507}
   html.em-aula body.av-trazendo #hero{display:block}
 }
 /* Montando: passar lances e setas não servem; no celular, o espaço vai para as peças e os botões */
@@ -167,8 +187,8 @@ html.em-aula body.av-montando .nav-controls{visibility:hidden}
   /* tela baixa: montando, as abas e a barra de avaliação saem (Usar e Cancelar levam de volta) */
   html.em-aula body.av-montando :is(.av-modo,#eval-bar-wrapper){display:none!important}
   html.em-aula .av-pecas{position:static}
-  html.em-aula .av-pecas button{height:36px}
-  html.em-aula .av-pecas button img{height:31px}
+  html.em-aula .av-pecas button{height:44px}
+  html.em-aula .av-pecas button img{height:36px}
   /* quem joga e Vazio/Inicial/Cancelar numa fileira só, para "Usar esta posição" não ficar cortado */
   html.em-aula .av-montagem{flex-direction:row;flex-wrap:wrap;gap:4px}
   html.em-aula .av-montagem>:is(.av-pecas,.av-usar){flex:1 1 100%}

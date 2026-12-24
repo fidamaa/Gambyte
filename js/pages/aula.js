@@ -108,6 +108,7 @@
       for (; k < q.lances.length; k += 2) html += `<li><span class="jg-n">${n0 + Math.floor((k + (pretas ? 1 : 0)) / 2)}.</span>${l(k)}${k + 1 < q.lances.length ? l(k + 1) : ''}</li>`;
       lista.innerHTML = html;
       const atual = lista.querySelector('.atual');
+      if (atual) lista.scrollLeft = atual.parentNode.offsetLeft + atual.offsetWidth - lista.clientWidth / 2;    // no celular os lances são uma fileira
       if (atual) { const li = atual.parentNode; if (li.offsetTop < lista.scrollTop || li.offsetTop + li.offsetHeight > lista.scrollTop + lista.clientHeight) lista.scrollTop = li.offsetTop - lista.clientHeight / 2; }
     }
     AberturaNome.mostrar($('au-ab'), q && q.ini === INICIAL ? q.lances.slice(0, q.i) : []);

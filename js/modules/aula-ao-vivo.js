@@ -184,10 +184,28 @@
     else vez = { txt: 'Só você mexe' };
     Salas.topo({ nome: sala && sala.nome, estado: vivo.estado === 'vivo' ? Salas.alunos(n) : '', vez, sair, convidar: canal ? convidar : null });
   }
-  function convidar() { verGente(true); abrirConvite(true); }
+  function convidar() { if (celular.matches) abrirFolha('alunos'); abrirConvite(true); }
   function abrirConvite(sim) { $('av-convite').hidden = !sim; $('av-convidar').setAttribute('aria-expanded', String(sim)); $('av-convidar').textContent = sim ? 'Fechar convite' : 'Convidar'; }
-  // No celular a lista de alunos divide o espaço com as ferramentas (no PC, as duas aparecem).
-  function verGente(sim) { $('av-corpo').classList.toggle('ver-gente', sim); $('av-ver-gente').setAttribute('aria-pressed', String(sim)); }
+  // No celular, Partida, Puzzle, Bot e Alunos abrem por cima do tabuleiro (css/aula-vivo.css).
+  // Olhar um painel não muda a sala: o que está no tabuleiro só muda quando se
+  // escolhe algo nele. O Voltar do Android fecha pelo "Fechar" (menu.js).
+  const celular = matchMedia('(max-width:760px)');
+  const TITULOS = { partida: 'Partida', puzzle: 'Puzzle', bot: 'Jogar contra o bot', alunos: 'Alunos', abrir: 'Abrir uma partida' };
+  let folha = '';     // '', 'partida', 'puzzle', 'bot', 'alunos' ou 'abrir' (a busca de partida)
+  const vendo = () => (folha === 'partida' || folha === 'puzzle' || folha === 'bot' ? folha : modo);
+  function abrirFolha(q) {
+    if (q === folha) return;
+    folha = q;
+    const c = $('av-corpo');
+    c.classList.toggle('aberta', !!q);
+    c.classList.toggle('ver-gente', q === 'alunos');
+    c.classList.toggle('av-abrindo', q === 'abrir');
+    $('av-ver-gente').setAttribute('aria-pressed', String(q === 'alunos'));
+    $('av-folha-t').textContent = TITULOS[q] || '';
+    document.querySelector('.av-cols').scrollTop = 0;
+    trazer(q === 'abrir');
+    marcarPaineis();
+  }
   function irParaSala() { $('side-tab-aula').click(); }
   // Espera o plano da conta carregar (no F5 ele chega depois da sessão).
   function ehPro() {
@@ -267,7 +285,7 @@
     const raiz = document.documentElement;
     if (raiz.classList.contains('em-aula') !== sim || sim) {
       raiz.classList.toggle('em-aula', sim);
-      trazer(false); verGente(false); desenhar(false);
+      trazer(false); abrirFolha(''); desenhar(false);
       if ($('board-canvas').width) UIController.resizeBoard();
       dispatchEvent(new Event('resize'));
       if (sim) { scrollTo(0, 0); const r = document.querySelector('.ta-rolo'); if (r) r.scrollTop = 0; }
@@ -341,7 +359,7 @@
     $('av-ver-gente').lastChild.textContent = ids.length ? `Alunos ${ids.length}` : 'Alunos';
     $('av-todos').checked = mexe === 'todos';
     $('av-bl-mexe').hidden = !livre || !ids.length;
-    const passar = k => () => { mexe = mexe === k ? 'prof' : k; enviarJa(); mostrarTopo(); preencherAlunos(); };
+    const passar = k => () => { mexe = mexe === k ? 'prof' : k; enviarJa(); mostrarTopo(); preencherAlunos(); abrirFolha(''); };
     Salas.gente($('av-alunos'), ids.map(k => {
       const x = { id: k, nome: alunos[k] }, r = puz && puz.res[k];
       if (puz) {
@@ -395,13 +413,15 @@
     let p = null;
     try { p = await sortear(); } catch (e) { /* sem rede */ }
     sorteando = false;
-    if (!canal || modo !== 'puzzle') return;
+    if (!canal || vendo() !== 'puzzle') return;     // fechou o painel enquanto sorteava
     if (!p) { aviso('Não deu para abrir o puzzle. Tente de novo.'); return; }
     vistos.add(p[0]);
+    usarModo('puzzle');
     puz = { pid: p[0] + '-' + Date.now().toString(36) + (++nPuz), fen: p[1], sol: p[2].split(' '), nota: p[3], brancas: p[1].split(' ')[1] === 'b', fase: 'tentar', res: {} };
     App.loadPosition(puz.fen, puz.brancas);
     tocar(1, 700);
     desenharPuzzle(); enviarJa(); bater();
+    abrirFolha('');
   }
   // Joga os n primeiros lances do puzzle no tabuleiro daqui.
   function tocar(n, ms) {
@@ -422,6 +442,7 @@
     App.loadPosition(puz.fen, puz.brancas);      // os alunos voltam a ver este tabuleiro
     tocar(puz.sol.length, 700);
     desenharPuzzle(); enviarJa();
+    abrirFolha('');
   }
   // Larga o puzzle ou a partida contra o bot e volta ao tabuleiro da análise.
   function sairModo() {
@@ -454,6 +475,7 @@
   const nomeDe = id => (id === 'prof' ? nome || 'Quem ensina' : alunos[id] || '');
   function comecarBot() {
     if (!canal || bot) return;
+    usarModo('bot');
     const fant = $('btn-fantasmas');
     if (fant && fant.getAttribute('aria-pressed') === 'true') fant.click();
     ArrowSystem.clearManual();
@@ -464,6 +486,7 @@
     telaDoBot(true);
     BoardUI.setFlipped(bot.cor === 'b');
     preencherBot(); enviarJa(); bater();
+    abrirFolha('');
     if (!vezDaPessoa()) lanceDoBot();
   }
   // O que é da análise (avaliação, linha do motor, passar lances) some durante a partida.
@@ -553,7 +576,7 @@
     const b = bot, h = (k, v) => `[${k} "${v}"]`, eu = (b.quem === 'prof' ? nomeDe('prof') : 'Aluno').replace(/["\\\[\]]/g, ''), nb = 'Bot ' + b.nivel;
     const txt = b.sans.map((s, i) => (i % 2 ? '' : i / 2 + 1 + '. ') + s).join(' ');
     const pgn = [h('Event', 'Sala de aula'), h('White', b.cor === 'w' ? eu : nb), h('Black', b.cor === 'w' ? nb : eu), h('Result', b.resultado), '', txt + ' ' + b.resultado].join('\n');
-    sairModo();
+    sairModo(); abrirFolha('');
     $('pgn-input').value = pgn;
     App.run();
   }
@@ -584,15 +607,32 @@
     meu = true;
     try { BoardUI.render(montagem.tab.map(l => l.slice()), null, null, montagem.sel, []); } finally { meu = false; }
   }
+  function marcarPaineis() {
+    const v = vendo();
+    for (const b of document.querySelectorAll('#side-aula [data-modo]')) b.setAttribute('aria-checked', String(b.dataset.modo === (montagem ? 'montagem' : v)));
+    $('av-puzzle').hidden = v !== 'puzzle' || !!montagem;
+    $('av-bot').hidden = v !== 'bot' || !!montagem;
+    $('av-partida').hidden = v !== 'partida' || !!montagem;
+    $('av-voltar-partida').hidden = folha !== 'partida' || modo === 'partida';
+    $('av-voltar-partida').textContent = bot ? 'Encerrar o jogo contra o bot' : 'Encerrar o puzzle';
+  }
+  // Troca o que está no tabuleiro de todos.
+  function usarModo(m) {
+    if (m === modo) return;
+    sairModo();
+    if (m !== 'partida') { modo = m; marcarModo(); }
+  }
   function marcarModo() {
-    for (const b of document.querySelectorAll('#side-aula [data-modo]')) b.setAttribute('aria-checked', String(b.dataset.modo === (montagem ? 'montagem' : modo)));
-    $('av-puzzle').hidden = modo !== 'puzzle' || !!montagem;
-    $('av-bot').hidden = modo !== 'bot' || !!montagem;
-    $('av-partida').hidden = modo !== 'partida' || !!montagem;
+    marcarPaineis();
     trazer(false);
     if (montagem) desenhar(false);
     $('av-montagem').hidden = !montagem;
-    document.body.classList.toggle('av-montando', !!montagem);
+    // No celular o tabuleiro encolhe enquanto se monta: as peças e os botões cabem embaixo.
+    const montando = !!montagem;
+    if (document.body.classList.contains('av-montando') !== montando) {
+      document.body.classList.toggle('av-montando', montando);
+      if (celular.matches && $('board-canvas').width) { UIController.resizeBoard(); dispatchEvent(new Event('resize')); }
+    }
     for (const b of $('av-pecas').children) b.setAttribute('aria-checked', String(!!montagem && b.dataset.peca === montagem.peca));
     for (const b of document.querySelectorAll('#av-montagem [data-vez]')) b.setAttribute('aria-checked', String(!!montagem && b.dataset.vez === montagem.vez));
     mostrarTopo(); preencherAlunos();
@@ -736,9 +776,10 @@
 
     for (const b of document.querySelectorAll('#side-aula [data-modo]')) b.addEventListener('click', () => {
       const m = b.dataset.modo;
-      verGente(false);
-      if (m === 'montagem') { entrarMontagem(); return; }
+      if (m === 'montagem') { abrirFolha(''); entrarMontagem(); return; }
+      const montava = !!montagem;
       if (!sairMontagem(m === 'partida')) return;      // ao voltar para a partida, usa a posição montada
+      if (celular.matches) { if (!(montava && m === 'partida')) abrirFolha(m); desenharPuzzle(); preencherBot(); return; }
       if (m === modo) return;
       sairModo();
       modo = m; marcarModo(); desenharPuzzle(); preencherBot();
@@ -752,14 +793,21 @@
 
   // ── Botões ────────────────────────────────────────────────────
   const lobby = Salas.lobby($('av-lobby'), { aoCriar: s => abrir(true, s), aoAbrirSimples: () => abrir(true) });
-  $('av-todos').onchange = e => { mexe = e.target.checked ? 'todos' : 'prof'; enviarJa(); mostrarTopo(); preencherAlunos(); };
-  $('av-ver-gente').onclick = () => verGente(!$('av-corpo').classList.contains('ver-gente'));
+  $('av-todos').onchange = e => { mexe = e.target.checked ? 'todos' : 'prof'; enviarJa(); mostrarTopo(); preencherAlunos(); abrirFolha(''); };
+  $('av-ver-gente').onclick = () => abrirFolha(folha === 'alunos' ? '' : 'alunos');
+  $('av-fechar').onclick = () => abrirFolha('');
+  celular.addEventListener('change', () => abrirFolha(''));
+  $('av-voltar-partida').onclick = () => { usarModo('partida'); abrirFolha(''); };
+  $('av-lances-aqui').addEventListener('click', e => { if (e.target.closest('.move-item')) abrirFolha(''); });
   $('av-convidar').onclick = () => abrirConvite($('av-convite').hidden);
   $('av-desenhar').onclick = () => { if (!montagem) desenhar(!desenhando); };
   $('av-limpar').onclick = () => { ArrowSystem.clearManual(); agendar(); };
-  $('av-trazer').onclick = () => trazer(!document.body.classList.contains('av-trazendo'));
-  addEventListener('gambyte:partida', () => { trazer(false); agendar(); });
-  addEventListener('keydown', e => { if (e.key === 'Escape') trazer(false); });
+  $('av-trazer').onclick = () => {
+    if (celular.matches) { usarModo('partida'); abrirFolha('abrir'); }
+    else trazer(!document.body.classList.contains('av-trazendo'));
+  };
+  addEventListener('gambyte:partida', () => { trazer(false); abrirFolha(''); agendar(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') { trazer(false); abrirFolha(''); } });
   $('av-motor').onchange = () => { lerSelo(); enviarJa(); };
   $('av-copiar').onclick = async () => {
     const url = $('av-link').value;
@@ -775,8 +823,11 @@
     $('av-bot-nivel').append(o);
   }
   $('av-bot-ir').onclick = comecarBot;
-  $('av-bot-quem').onchange = e => { if (bot) { bot.quem = e.target.value; bot.sel = null; bot.dots = []; desenharBot(); preencherBot(); enviarJa(); } };
-  $('av-bot-sair').onclick = () => { if (bot && (bot.fim || !bot.sans.length || confirm('Encerrar a partida contra o bot?'))) { largarBot(); bater(); } };
+  $('av-bot-quem').onchange = e => { if (bot) { bot.quem = e.target.value; bot.sel = null; bot.dots = []; desenharBot(); preencherBot(); enviarJa(); abrirFolha(''); } };
+  $('av-bot-sair').onclick = () => {
+    if (!bot || !(bot.fim || !bot.sans.length || confirm('Encerrar a partida contra o bot?'))) return;
+    if (celular.matches && !bot.fim) { sairModo(); abrirFolha(''); } else { largarBot(); bater(); }   // "Nova partida" fica no painel
+  };
   $('av-bot-analisar').onclick = analisarBot;
   $('av-pz-por').onclick = porPuzzle;
   $('av-pz-sol').onclick = mostrarSolucao;

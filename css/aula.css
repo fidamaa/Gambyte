@@ -68,6 +68,18 @@ html.em-aula .jg-sobre{display:none}
 .au-gente .sl-gente button{border:0;background:none;color:var(--accent);padding:0 4px;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:760px){.au-entrada{padding:16px 0 4px}}
 /* celular: o tabuleiro do aluno vai de uma borda à outra */
-@media(max-width:760px){.au-tab{height:min(100vw,calc(100svh - var(--sl-h) - 128px))}}
+@media(max-width:760px){.au-tab{height:min(100vw,calc(100svh - var(--sl-h) - 128px))}
+  .au-gente .sl-gente button{min-height:44px}}
+/* tela baixa: os lances viram uma fileira que rola para o lado, e quem está na sala continua à vista */
+@media(max-width:760px) and (max-height:740px){
+  .au-mesa{grid-template-rows:auto auto}
+  .au-aval:not(.tem){display:none}
+  .au-painel{gap:4px;padding:4px 10px env(safe-area-inset-bottom);align-content:start;grid-template-rows:none}
+  .au-assunto h2{font-size:17px}
+  .au .jg-lances,.au-painel .jg-lances{display:flex;gap:4px;min-height:36px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+  .au-painel .jg-lances li{flex:none;display:flex;align-items:center;gap:4px;white-space:nowrap}
+  .au-gente{padding-top:4px}
+}
+@media(max-width:760px) and (max-height:620px){.au-assunto{display:none}}
 .au-painel{grid-template-columns:minmax(0,1fr)}
 .au-gente{min-width:0}

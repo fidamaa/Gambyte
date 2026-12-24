@@ -22,7 +22,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
     ['#pgn-menu:not([hidden])', '.fecha-topo>button'], ['#foto-pop:not([hidden])', '.fecha-topo>button'],
     ['.promo', '.promo-x'], ['.jg-res-fundo:not([hidden])', '#jg-res-fechar'], ['.dc-fundo', '.dc-x'],
     ['.fb-fundo', '.fb-x'], ['.app-modal-fundo', '.app-modal-x'],
-    ['html.ap-folha-aberta .ap-folha', '.ap-folha-x'], ['.modal-overlay.visible', '.modal-close']];
+    ['html.ap-folha-aberta .ap-folha', '.ap-folha-x'], ['.av-corpo.aberta .av-cols', '.av-fechar'], ['.modal-overlay.visible', '.modal-close']];
   const celular = matchMedia('(max-width: 760px), (pointer: coarse)');
   let abertas = [], passos = 0, desfazendo = false, saindo = false;
 
