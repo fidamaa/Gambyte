@@ -313,27 +313,30 @@ const AnalysisEngine = (() => {
     // O cache guarda a PROMESSA da busca: assim as posições de uma passada
     // podem ser adiantadas para a fila de uma vez (vários motores trabalham
     // em paralelo) e o laço só espera cada uma na sua vez.
-    function getAnalysis(fen, depth, fundo = false) {
+    function getAnalysis(fen, depth, fundo = false, par = null) {
       const key = `${fen}@${depth}`;
       if (cache.has(key)) return cache.get(key);
       const mt = MOVETIME_POR_PROF[depth] || 0;
       const p = StockfishManager.analyzePosition(fen, depth, MULTIPV, [], null,
-        mt ? { movetime: mt, travaAuto: true, fundo } : { fundo });
+        mt ? { movetime: mt, travaAuto: true, fundo, par } : { fundo, par });
       cache.set(key, p);
       return p;
     }
     // Adianta para a fila todas as posições dos lances indicados.
     function adiantar(indices, depth) {
-      for (const i of indices) { getAnalysis(fensBefore[i], depth, true); getAnalysis(fensAfter[i], depth, true); }
+      // par: as duas posições do lance ficam no mesmo motor (a tabela de uma ajuda na outra).
+      for (const i of indices) { getAnalysis(fensBefore[i], depth, true, i); getAnalysis(fensAfter[i], depth, true, i); }
     }
 
     // Busca da passada final da Análise Profunda: 1 linha, trava de tempo
     // e atualização ao vivo da profundidade alcançada.
-    function getDeepAnalysis(fen, depth, onLive, movetime = DEEP_MOVETIME) {
+    const ouvintes = new Map();   // quem quer ver a profundidade de cada busca
+    function getDeepAnalysis(fen, depth, onLive, movetime = DEEP_MOVETIME, par = null) {
       const key = `${fen}@${depth}#deep`;
+      if (onLive) ouvintes.set(key, onLive);
       if (cache.has(key)) return cache.get(key);
       const p = StockfishManager.analyzePosition(fen, depth, DEEP_MULTIPV, [],
-        onLive ? (u => onLive(u.depth)) : null, { movetime });
+        u => { const f = ouvintes.get(key); if (f) f(u.depth); }, { movetime, fundo: par != null, par });
       cache.set(key, p);
       return p;
     }
@@ -539,27 +542,33 @@ const AnalysisEngine = (() => {
     const PHASE2_DEPTHS = isProMode ? PHASE2_DEPTHS_PRO : PHASE2_DEPTHS_FREE;
     // No Pro, a passada profunda já faz o papel da conferência.
     const passadas = isProMode ? PHASE2_DEPTHS : [...PHASE2_DEPTHS, CONFERIR_DEPTH];
+    const ehConferir = p => p === PHASE2_DEPTHS.length;
+    const ehProfunda = p => ehConferir(p) || (isProMode && p === PHASE2_DEPTHS.length - 1);
+    // Só entram na conta os lances que serão de fato recalculados nesta
+    // profundidade (os estáveis são pulados) — assim a barra e o tempo
+    // restante refletem o trabalho real.
+    const entra = (mm, p) => {
+      if (ehConferir(p)) return mm._saltou;
+      // Erro grave sempre passa pela confirmação, mesmo estável: a 8 e a 12
+      // às vezes deixam de ver o mesmo lance. A profunda do Pro (até 40 s
+      // por busca) continua só para os instáveis.
+      return !mm.isBook && (!mm._stable || (mm._grave && !ehProfunda(p)));
+    };
+    const adiantarPassada = (i, p) => {
+      if (!ehProfunda(p)) { adiantar([i], passadas[p]); return; }
+      for (const fen of [fensBefore[i], fensAfter[i]]) getDeepAnalysis(fen, passadas[p], null, ehConferir(p) ? CONFERIR_MOVETIME : undefined, i);
+    };
     for (let pass = 0; pass < passadas.length; pass++) {
       const depth = passadas[pass];
-      const conferir = pass === PHASE2_DEPTHS.length;
+      const conferir = ehConferir(pass);
       if (dead()) return;
-      const deep = conferir || (isProMode && pass === PHASE2_DEPTHS.length - 1);
+      const deep = ehProfunda(pass);
       const prevDepth = pass > 0 ? PHASE2_DEPTHS[pass - 1] : PHASE1_DEPTH;
-      // Só entram na conta os lances que serão de fato recalculados nesta
-      // profundidade (os estáveis são pulados) — assim a barra e o tempo
-      // restante refletem o trabalho real.
-      const toRefine = candidates.filter(c => {
-        const mm = movesData[c.index];
-        if (conferir) return mm._saltou;
-        // Erro grave sempre passa pela confirmação, mesmo estável: a 8 e a 12
-        // às vezes deixam de ver o mesmo lance. A profunda do Pro (até 40 s
-        // por busca) continua só para os instáveis.
-        return !mm.isBook && (!mm._stable || (mm._grave && !deep));
-      });
+      const toRefine = candidates.filter(c => entra(movesData[c.index], pass));
       const passInfo = { pass, passCount: passadas.length, etapas: PHASE2_DEPTHS.length + 1, passStart: Date.now(), deep, conferir };
 
       progresso({ phase: 2, done: 0, total: toRefine.length, depth, ...passInfo });
-      if (!deep) adiantar(toRefine.map(c => c.index), depth);
+      for (const c of toRefine) adiantarPassada(c.index, pass);
 
       for (let ci = 0; ci < toRefine.length; ci++) {
         if (dead()) return;
@@ -683,6 +692,9 @@ const AnalysisEngine = (() => {
         m._stable = isStable && salto <= 1;
         m._saltou = pass > 0 && salto > 1;
         m._grave = NIVEL_ROTULO[newCls] >= 4;
+        // Já se sabe se o lance vai para a próxima passada: entra na fila agora,
+        // para nenhum motor ficar parado esperando esta acabar.
+        if (pass + 1 < passadas.length && entra(m, pass + 1)) adiantarPassada(i, pass + 1);
 
         if (newCls !== m.classification) {
           m.classification = newCls;

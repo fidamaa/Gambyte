@@ -14,10 +14,12 @@
      passada final de uma análise já começou com o Lite, a troca espera
      a análise acabar (segurarTroca).
 
-   ── Um motor por vez ───────────────────────────────────────────
-   Só um motor calcula: o completo, assim que estiver pronto (a análise
-   refaz com ele o que tinha saído do Lite); o Lite é o reserva quando o
-   completo não carrega, a internet está lenta ou o download para.
+   ── Motores em paralelo ────────────────────────────────────────
+   O completo, assim que estiver pronto, faz as buscas (a análise refaz
+   com ele o que tinha saído do Lite); o Lite é o reserva quando o completo
+   não carrega, a internet está lenta ou o download para. Havendo fila e
+   aparelho que aguente, sobem motores completos extras (reforço): uma
+   posição para cada um. Parados por um tempo, eles são desligados.
    ============================================================== */
 const StockfishManager = (() => {
   const usingMulti = false;
@@ -69,7 +71,7 @@ const StockfishManager = (() => {
   }
 
   // Cria um worker e faz o aperto de mão UCI; resolve com o worker pronto.
-  function _startWorker(url, timeoutMs) {
+  function _startWorker(url, timeoutMs, hash) {
     return new Promise((resolve, reject) => {
       let w, settled = false;
       try { w = new Worker(url); } catch (err) { reject(err); return; }
@@ -80,7 +82,7 @@ const StockfishManager = (() => {
         if (msg === 'uciok') {
           w.postMessage(`setoption name Threads value ${threadCount}`);
           // Com dois motores, cada um fica com metade da tabela de hash.
-          w.postMessage(`setoption name Hash value ${ALVO > 1 ? 64 : 128}`);
+          w.postMessage(`setoption name Hash value ${hash || (ALVO > 1 ? 64 : 128)}`);
           w.postMessage('isready');
         } else if (msg === 'readyok' && !settled) {
           settled = true; clearTimeout(t); resolve(w);
@@ -105,15 +107,82 @@ const StockfishManager = (() => {
     w.onmessageerror = () => { if (slot.w === w) _caiu(slot, 'mensagem ilegível do worker'); };
   }
 
-  function _novoSlot(w, kind) {
-    const slot = { w, kind, busy: false, item: null, lines: [], onUpdate: null, finish: null,
-                   ultimo: 0, inicio: 0, limite: 0, parouEm: 0, morto: false };
+  function _novoSlot(w, kind, extra = false) {
+    const slot = { w, kind, extra, busy: false, item: null, lines: [], onUpdate: null, finish: null,
+                   ultimo: performance.now(), inicio: 0, limite: 0, parouEm: 0, morto: false };
     slots.push(slot);
     _ligar(slot);
     console.log(`[Stockfish] motor ${slots.length} pronto: ${kind}`);
-    _avisar();
+    if (!extra) _avisar();   // o reforço não mexe no aviso da tela
     _runNext();
     return slot;
+  }
+
+  // ── Reforço: motores completos extras enquanto houver fila ──
+  // Cada um custa ~400 MB e um núcleo, por isso o limite pelo aparelho
+  // (sobrando bastante para o resto do computador) e o desligamento depois
+  // de parado. Diagnóstico: ?reforco=N.
+  const OCIOSO_MS = 30000;
+  let reforcando = false, semReforco = false, reforcoDepois = 0;
+  function _maxMotores() {
+    const forcado = parseInt(param('reforco'), 10);
+    if (forcado) return Math.max(1, Math.min(8, forcado));
+    const n = navigator.hardwareConcurrency || 2, mem = navigator.deviceMemory || 4;
+    const ua = navigator.userAgent;
+    // iPhone e iPad fecham a aba com pouca memória: um motor só.
+    if (mem < 4 || /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 1;
+    if (/Android|Mobi/.test(ua)) return n >= 6 && mem >= 8 ? 2 : 1;
+    if (mem >= 8 && n >= 12) return n >= 16 ? 4 : 3;
+    return n >= 6 ? 2 : 1;
+  }
+
+  // Só o completo já guardado no aparelho (nunca baixa de novo).
+  async function _wasmGuardado() {
+    const origem = WASM_CDN_BASE_URL ? WASM_CDN_BASE_URL.replace(/\/$/, '') + '/' + FULL_WASM : FULL_WASM;
+    if (!WASM_CDN_BASE_URL) return origem;
+    const guardado = await (await caches.open(CACHE_MOTOR)).match(origem);
+    return guardado ? URL.createObjectURL(await guardado.blob()) : null;
+  }
+
+  // Aba escondida: a pessoa está em outra coisa, não sobem mais motores.
+  const _podeReforcar = () => !semReforco && !soLite && ALVO === 1 && !document.hidden && performance.now() >= reforcoDepois &&
+    slots.length > 0 && slots.length < _maxMotores() && slots.every(s => s.kind === 'full' && !s.morto);
+
+  // Sobe só os que a fila pede (`minimo`: deixa um de prontidão).
+  async function _reforcar(minimo = 0) {
+    const pede = Math.max(minimo, analysisQueue.length);
+    if (reforcando || !pede || !_podeReforcar()) return;
+    const faltam = Math.min(pede, _maxMotores() - slots.length);
+    reforcando = true;
+    let wasm = null;
+    try {
+      wasm = await _wasmGuardado();
+      if (!wasm) { reforcoDepois = performance.now() + 30000; return; }
+      const url = FULL_FILE + '#' + encodeURIComponent(wasm);
+      await Promise.all(Array.from({ length: faltam }, () =>
+        _startWorker(url, 60000, 64).then(w => {
+          if (slots.length && slots[0].kind === 'full') _novoSlot(w, 'full', true);
+          else w.terminate();
+        })));
+    } catch (err) {
+      semReforco = true;   // faltou memória ou o arquivo: segue com os que há
+      console.warn('[Stockfish] sem motor extra:', err && err.message);
+    } finally {
+      if (wasm && wasm.startsWith('blob:')) URL.revokeObjectURL(wasm);
+      reforcando = false;
+    }
+    _runNext();   // a fila pode ter crescido enquanto subiam
+  }
+
+  // Desliga um motor extra (a busca dele, se houver, volta para a fila).
+  function _dispensar(slot) {
+    const i = slots.indexOf(slot);
+    if (i < 0) return;
+    slots.splice(i, 1);
+    const item = slot.item;
+    slot.item = null; slot.finish = null;
+    try { slot.w.onmessage = null; slot.w.onerror = null; slot.w.terminate(); } catch (e) {}
+    if (item) _devolver(item);
   }
 
   // Na reta final de uma análise feita com o Lite, a troca espera a análise
@@ -358,6 +427,9 @@ const StockfishManager = (() => {
     // também ficou parado. Empurra os prazos em vez de achar que travou.
     const pulo = agora - ultimoTique - VIGIA_MS;
     ultimoTique = agora;
+    if (!analysisQueue.length) {
+      for (const s of slots.filter(x => x.extra && !x.busy && agora - x.ultimo > OCIOSO_MS)) _dispensar(s);
+    }
     for (const s of slots) {
       if (!s.busy || s.morto || !s.item) continue;
       if (pulo > VIGIA_MS * 2 || document.hidden) {
@@ -406,6 +478,9 @@ const StockfishManager = (() => {
     if (slot.morto || !slots.includes(slot)) return;
     quedas++;
     console.warn(`[Stockfish] motor ${slot.kind} parou (${motivo}); recarregando`);
+    // Caiu um motor: os extras saem (provável falta de memória).
+    if (slot.extra) { semReforco = true; _dispensar(slot); _runNext(); return; }
+    for (const s of slots.filter(x => x.extra)) _dispensar(s);
     const item = slot.item, antigo = slot.w, kind = slot.kind;
     slot.morto = true; slot.busy = true;
     slot.item = null; slot.finish = null; slot.onUpdate = null; slot.lines = []; slot.parouEm = 0;
@@ -476,7 +551,7 @@ const StockfishManager = (() => {
         // Busca ao vivo com várias linhas: as linhas 2+ também avisam, para
         // as setas alternativas aparecerem logo depois da melhor, sem
         // esperar a busca terminar (vão se ajustando a cada profundidade).
-        if (scoreMatch && pvLineMatch && (pvNum === 1 || (slot.item && slot.item.live))) {
+        if (scoreMatch && pvLineMatch && (pvNum === 1 || (slot.item && (slot.item.live || slot.item.linhasVivas)))) {
           const type  = scoreMatch[1];
           const val   = parseInt(scoreMatch[2]);
           const depth = depthMatch ? parseInt(depthMatch[1]) : 0;
@@ -536,14 +611,34 @@ const StockfishManager = (() => {
     return Math.round(Math.max(o.min, Math.min(o.max, o[kind] / nps[kind] * 1000)));
   }
 
+  // Partida inteira em vários motores: cada um segue nos lances (par) que já
+  // estudou, pega um que ninguém estudou ou, por fim, um de outro motor. Assim
+  // a tabela de posições rende como num motor só.
+  let donos = new Map();
+  function _escolher(slot) {
+    if (slots.length === 1 || analysisQueue[0].par == null) return 0;
+    const rodando = new Set(slots.filter(s => s.busy && s.item).map(s => s.item.par));
+    const acha = f => analysisQueue.findIndex(x => x.par != null && f(x.par));
+    for (const f of [p => donos.get(p) === slot, p => !donos.has(p), p => !rodando.has(p)]) { const i = acha(f); if (i >= 0) return i; }
+    return 0;
+  }
+
   // Distribui a fila entre os motores livres.
   function _runNext() {
     _trySwap();
-    for (const slot of slots) {
-      if (!analysisQueue.length) return;
-      if (slot.busy) continue;
-      _rodar(slot, analysisQueue.shift());
+    while (analysisQueue.length) {
+      // A ao vivo volta, se der, ao motor que já vinha nela (a tabela de
+      // posições dele ajuda na posição seguinte).
+      // Com mais de um motor, a seta (ao vivo) sai primeiro.
+      const vivo = slots.length > 1 ? analysisQueue.findIndex(x => x.live) : -1;
+      const slot = (vivo >= 0 && slots.find(s => !s.busy && s.vivo)) || slots.find(s => !s.busy);
+      if (!slot) break;
+      const item = analysisQueue.splice(vivo >= 0 ? vivo : _escolher(slot), 1)[0];
+      if (item.par != null) donos.set(item.par, slot);
+      if (item.live) for (const s of slots) s.vivo = s === slot;
+      _rodar(slot, item);
     }
+    _reforcar();
   }
 
   function _rodar(slot, item) {
@@ -647,7 +742,7 @@ const StockfishManager = (() => {
         return;
       }
       const item = { fen, depth, multiPV, movesUCI, resolve, onUpdate, movetime: opts.movetime || 0, travaAuto: !!opts.travaAuto, fundo: !!opts.fundo,
-                     elo: opts.elo || 0, searchMoves: opts.searchMoves || null, urgente: !!opts.urgente, grupo: opts.grupo || null };
+                     elo: opts.elo || 0, searchMoves: opts.searchMoves || null, urgente: !!opts.urgente, grupo: opts.grupo || null, linhasVivas: !!opts.linhasVivas, par: opts.par ?? null };
       if (item.urgente) {
         // Nota rápida do lance que a pessoa acabou de fazer: fura a fila,
         // inclusive a análise ao vivo, que volta logo depois (a tabela de
@@ -656,8 +751,9 @@ const StockfishManager = (() => {
         while (pos < analysisQueue.length && analysisQueue[pos].urgente) pos++;
         analysisQueue.splice(pos, 0, item);
         if (!slots.some(sl => !sl.busy)) {
-          const sl = slots.find(x => x.item && !x.item.urgente && !x.item.preempted);
-          if (sl && slots.every(x => x.busy)) { sl.item.preempted = true; sl.onUpdate = null; _parar(sl); }
+          const sl = slots.find(x => x.item && !x.item.urgente && !x.item.preempted && !x.item.live) ||
+                     (slots.length === 1 && !_podeReforcar() ? slots.find(x => x.item && !x.item.urgente && !x.item.preempted) : null);
+          if (sl) { sl.item.preempted = true; sl.onUpdate = null; _parar(sl); }
         }
       } else if (item.fundo) analysisQueue.push(item);
       else {
@@ -692,12 +788,14 @@ const StockfishManager = (() => {
       let pos = 0;
       while (pos < analysisQueue.length && analysisQueue[pos].urgente) pos++;
       analysisQueue.splice(pos, 0, item);
+      if (slots.length === 1) _reforcar(1);   // um motor de prontidão para a nota do lance
       // Ao vivo anterior ainda rodando em algum motor: cancela.
       for (const s of slots) if (s.busy && s.item && s.item.live) { s.item.cancelled = true; s.item.preempted = false; s.onUpdate = null; _parar(s); }
-      const livre = slots.find(s => !s.busy);
-      if (livre) { _runNext(); return; }
-      const s = slots.find(x => !x.morto) || slots[0];
-      if (s && s.item && !s.item.live && !s.item.urgente && !s.item.preempted) { s.item.preempted = true; s.onUpdate = null; _parar(s); }
+      // Motor livre, ou uma busca já cancelada saindo: não interrompe mais nada.
+      if (slots.some(s => !s.busy || (s.item && s.item.cancelled))) { _runNext(); return; }
+      const s = slots.find(x => !x.morto && x.item && !x.item.live && !x.item.urgente && !x.item.preempted);
+      if (s) { s.item.preempted = true; s.onUpdate = null; _parar(s); }
+      _runNext();   // nada livre agora: pede reforço
     });
   }
 
@@ -756,6 +854,7 @@ const StockfishManager = (() => {
 
   /** Tira da fila as posições adiantadas (de uma análise que acabou). */
   function descartarFundo() {
+    donos = new Map();
     analysisQueue = analysisQueue.filter(it => {
       if (!it.fundo) return true;
       it.resolve({ evals: [0], mateNs: [null], pvLines: [null], bestMove: null, cancelled: true });
@@ -771,8 +870,8 @@ const StockfishManager = (() => {
 
   function getEngineInfo() {
     return {
-      usingMulti, threadCount, kind: engineKind(), motores: slots.length, alvo: ALVO,
-      tipos: slots.map(s => s.kind),
+      usingMulti, threadCount, kind: engineKind(), motores: slots.filter(s => !s.extra).length, alvo: ALVO,
+      tipos: slots.map(s => s.kind), extras: slots.filter(s => s.extra).length, max: ALVO > 1 || soLite ? 1 : _maxMotores(),
       carregandoCompleto: fullLoading, esperando: pendingFull.length > 0, falhou: fullFailed, poupado, lenta,
       progresso, doAparelho, nps: { ...nps },
       recuperando: slots.some(s => s.morto), quedas, semMotor: desistiu
