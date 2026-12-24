@@ -76,6 +76,19 @@ function novo({ nucleos = 16, memoria = 8, ua = 'Windows' } = {}) {
     assert.deepStrictEqual(t.buscando().sort(), ['nota1', 'vivo2']);
   }
 
+  // Lance previsto jogado: a ao vivo vai para o motor que já adiantou a posição.
+  {
+    const t = novo({ nucleos: 12 }); await t.SM.init();
+    t.SM.analyzeLive('atual', 18, () => {});
+    for (const f of ['prev1', 'prev2']) t.SM.analyzePosition(f, 18, 1, [], null, { fundo: true, grupo: 'g', chave: f });
+    await t.assentar();
+    const dono = t.motores.find(m => m.busca === 'prev2');
+    t.SM.cancelar('g'); await t.assentar();
+    t.SM.analyzeLive('prev2', 18, () => {}, { chave: 'prev2' }); await t.assentar();
+    assert.strictEqual(dono.busca, 'prev2');
+    assert.deepStrictEqual(t.buscando(), ['prev2'], 'a posição antiga parou');
+  }
+
   // Um motor só (aparelho fraco): continua como antes, a urgente passa na frente.
   {
     const t = novo({ nucleos: 2 }); await t.SM.init();

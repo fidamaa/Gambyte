@@ -43,12 +43,12 @@ const LiveEngine = (() => {
     [DEPTH_PRO]:  { cp: 27, depth: DEPTH_PRO,  pv: 'd2d4 g8f6 c2c4 e7e6 g1f3 d7d5 g2g3 d5c4 d1a4 b8c6 a2a3 f8e7 f1g2'.split(' ') },
   };
 
+  const GRUPO = 'ao-vivo-extra';   // buscas que só valem para a posição mostrada
   let token = 0;
   let timer = null;
   let setaTimer = null;
   let setaDe = null;     // resultado mais novo que já pode virar seta
   let setaDesde = 0;     // quando a posição apareceu
-  let porProf = [];      // melhor lance visto em cada profundidade desta posição
   let seta = null;       // a seta que está na tela
   let fenSeta = '';
   let modo = { arrow: true, evalBar: true };
@@ -121,7 +121,7 @@ const LiveEngine = (() => {
     if (EngineSuggestion.updateAlts) EngineSuggestion.updateAlts(alts);
   }
 
-  function semSeta() { clearTimeout(setaTimer); setaTimer = null; setaDe = null; seta = null; porProf = []; }
+  function semSeta() { clearTimeout(setaTimer); setaTimer = null; setaDe = null; seta = null; }
 
   // Põe a seta no resultado mais novo, ou mantém o lance já mostrado.
   function mirar() {
@@ -146,9 +146,7 @@ const LiveEngine = (() => {
   function apontar(r) {
     if (r.depth < 12) return;
     setaDe = r;
-    porProf[r.depth] = r.pv[0];
-    let jaFirme = r.depth >= SETA_JA;
-    for (let d = 1; d < FIRME; d++) if (porProf[r.depth - d] !== r.pv[0]) jaFirme = false;
+    const jaFirme = r.depth >= SETA_JA && r.seq >= FIRME;
     const falta = jaFirme ? 0 : (r.depth >= SETA_PROF ? SETA_MS : SETA_MAX_MS) - (performance.now() - setaDesde);
     clearTimeout(setaTimer);
     if (falta <= 0) mirar();
@@ -178,6 +176,35 @@ const LiveEngine = (() => {
     if (modo.arrow && !previa) apontar(r);
   }
 
+  // Havendo mais de um motor, o que não é a seta vai para outro.
+  function temReforco(n = 2) {
+    const i = StockfishManager.getEngineInfo();
+    return i.kind === 'full' && i.max >= n;
+  }
+
+  // Quantas profundidades seguidas o mesmo lance vem na frente (seta firme).
+  const comSeq = (res, ant) => {
+    res.seq = ant && ant.pv[0] === res.pv[0] ? ant.seq + (res.depth > ant.depth ? 1 : 0) : 1;
+    return res;
+  };
+
+  // Calcula, nos motores livres, as posições de depois destes lances: se um
+  // deles for jogado, a seta sai na hora.
+  const adiantadas = new Set();
+  function adiantar(fen, hist, lances, tok) {
+    for (const uci of lances) {
+      let filha = null;
+      try { filha = PGNParser.boardToFen(PGNParser.applyMoveUCI(PGNParser.fenToBoard(fen), uci)); } catch (e) { continue; }
+      const ja = cache.get(filha);
+      if (adiantadas.has(filha) || (ja && ja.depth >= DEPTH_FREE)) continue;
+      adiantadas.add(filha);
+      let ant = null;
+      StockfishManager.analyzePosition(hist ? hist.inicio : filha, DEPTH_FREE, 1, hist ? [...hist.lances, uci] : [], u => {
+        if (tok === token && u && u.pv && u.pv.length) guardar(filha, ant = comSeq({ cp: u.eval, pv: u.pv, depth: u.depth }, ant));
+      }, { fundo: true, grupo: GRUPO, chave: filha });
+    }
+  }
+
   /**
    * Analisa a posição mostrada no tabuleiro.
    * opts.played / opts.fenBefore: o lance que levou até aqui (para
@@ -188,6 +215,8 @@ const LiveEngine = (() => {
   function analyze(fen, opts = {}) {
     aviso(null);
     const tok = ++token;
+    StockfishManager.cancelar(GRUPO);
+    adiantadas.clear();
     modo = { arrow: opts.arrow !== false, evalBar: opts.evalBar !== false };
     if (timer) clearTimeout(timer);
     semSeta();
@@ -214,10 +243,12 @@ const LiveEngine = (() => {
     // vista: profundidade já mostrada. Quando outra busca fura a fila, a ao
     // vivo recomeça do zero, e esses resultados rasos não voltam para a tela.
     let vista = r && !previa ? r.depth : 0;
-    setaDesde = vista >= SETA_PROF ? -Infinity : performance.now();
+    setaDesde = vista >= alvo() || (vista >= SETA_PROF && r.seq >= FIRME) ? -Infinity : performance.now();
     fenSeta = fen;
     mostrar(fen, r, previa);
+    let altLinhas = null;   // alternativas vindas do outro motor
     const ver = res => {
+      if (altLinhas) { res.alts = altLinhas; res.pedido = altLinhas.length; }
       if (res.depth < Math.max(8, vista)) return;
       vista = res.depth;
       mostrar(fen, res, false);
@@ -226,22 +257,47 @@ const LiveEngine = (() => {
     // 2) Busca ao vivo (pequena espera para juntar cliques rápidos)
     const profundidade = alvo();
     const alts = querAlts(), linhas = qtdAlts() + 1;
-    if (r && !previa && r.depth >= profundidade && (!alts || (r.alts && r.pedido >= linhas))) return;
+    // Os lances mais prováveis: com três motores ou mais, os 3 primeiros de uma
+    // busca rasa, já no começo; com dois, só o melhor, no fim da busca.
+    const prever = () => {
+      if (!temReforco(3)) { const m = cache.get(fen) || r; if (m && temReforco()) adiantar(fen, hist, [m.pv[0]], tok); return; }
+      StockfishManager.analyzePosition(hist ? hist.inicio : fen, 10, 3, hist ? hist.lances : [], null, { grupo: GRUPO }).then(fim => {
+        if (tok === token && fim && !fim.cancelled) adiantar(fen, hist, (fim.pvLines || []).filter(Boolean).map(pv => pv.split(' ')[0]), tok);
+      });
+    };
+    if (r && !previa && r.depth >= profundidade && (!alts || (r.alts && r.pedido >= linhas))) {
+      if (modo.arrow && !evitar) prever();
+      return;
+    }
+    // Alternativas em outro motor: a seta sai de uma busca de 1 linha.
+    const buscarAlts = (k, extra) => {
+      const lista = l => { altLinhas = l; const r2 = cache.get(k); if (r2) { r2.alts = l; r2.pedido = linhas; if (tok === token) mostrar(fen, r2, false); } };
+      StockfishManager.analyzePosition(hist ? hist.inicio : fen, profundidade, linhas, hist ? hist.lances : [], u => {
+        if (tok === token && u && u.linhas && u.linhas.length > 1) lista(u.linhas);
+      }, { grupo: GRUPO, linhasVivas: true, ...extra }).then(fim => {
+        if (tok !== token || !fim || fim.cancelled || !fim.pvLines) return;
+        const l = fim.pvLines.map((pv, i) => ({ uci: pv ? pv.split(' ')[0] : null, ev: fim.evals[i] })).filter(a => a.uci);
+        if (l.length > 1) lista(l);
+      });
+    };
     const buscar = (k, extra) => {
       let ultimo = null;
+      const separar = alts && temReforco();
+      if (separar) buscarAlts(k, extra);
+      const juntas = alts && !separar;
       const pr = StockfishManager.analyzeLive(hist ? hist.inicio : fen, profundidade, u => {
         if (tok !== token || !u || !u.pv || !u.pv.length) return;
-        const res = { cp: u.eval, pv: u.pv, depth: u.depth };
+        const res = comSeq({ cp: u.eval, pv: u.pv, depth: u.depth }, ultimo);
         // Alternativas já durante a busca (ver StockfishManager.handleMessage).
-        if (alts && u.linhas && u.linhas.length > 1) { res.alts = u.linhas; res.pedido = u.linhas.length; }
+        if (juntas && u.linhas && u.linhas.length > 1) { res.alts = u.linhas; res.pedido = u.linhas.length; }
         ultimo = res;
         guardar(k, res);
         ver(res);
-      }, { movesUCI: hist ? hist.lances : [], multiPV: alts ? linhas : 1, ...extra });
-      if (!alts || !pr) return pr;
+      }, { movesUCI: hist ? hist.lances : [], multiPV: juntas ? linhas : 1, chave: k, ...extra });
+      if (!pr) return pr;
       // Fim da busca: as linhas extras viram as setas das alternativas.
       return pr.then(fim => {
-        if (tok === token && fim && !fim.cancelled && fim.pvLines && ultimo) {
+        if (juntas && tok === token && fim && !fim.cancelled && fim.pvLines && ultimo) {
           const lista = fim.pvLines.map((pv, i) => ({ uci: pv ? pv.split(' ')[0] : null, ev: fim.evals ? fim.evals[i] : null })).filter(a => a.uci);
           if (lista.length > 1) { ultimo.alts = lista; ultimo.pedido = linhas; guardar(k, ultimo); ver(ultimo); }
         }
@@ -250,7 +306,13 @@ const LiveEngine = (() => {
     };
     timer = setTimeout(() => {
       if (tok !== token) return;
-      if (!evitar) { buscar(chave); return; }
+      if (!evitar) {
+        const pr = buscar(chave);
+        if (!modo.arrow) return;
+        if (temReforco(3)) prever();
+        else pr.then(fim => { if (tok === token && fim && !fim.cancelled) prever(); });
+        return;
+      }
       buscar(chave, { searchMoves: opts.alternativas }).then(fim => {
         if (tok !== token || !fim || fim.cancelled) return;
         const cp = fim.evals && fim.evals[0];
@@ -314,6 +376,7 @@ const LiveEngine = (() => {
   function parar(texto) {
     aviso(null);
     token++;
+    StockfishManager.cancelar(GRUPO);
     if (timer) clearTimeout(timer);
     semSeta();
     const linhaEl = $('live-line'), profEl = $('live-depth'), evalEl = $('free-play-eval');

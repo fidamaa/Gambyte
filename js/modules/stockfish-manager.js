@@ -627,11 +627,13 @@ const StockfishManager = (() => {
   function _runNext() {
     _trySwap();
     while (analysisQueue.length) {
-      // A ao vivo volta, se der, ao motor que já vinha nela (a tabela de
-      // posições dele ajuda na posição seguinte).
+      // A ao vivo vai, se der, para o motor que já adiantou esta posição ou
+      // para o que vinha nela (a tabela de posições dele ajuda).
       // Com mais de um motor, a seta (ao vivo) sai primeiro.
       const vivo = slots.length > 1 ? analysisQueue.findIndex(x => x.live) : -1;
-      const slot = (vivo >= 0 && slots.find(s => !s.busy && s.vivo)) || slots.find(s => !s.busy);
+      const chave = vivo >= 0 && analysisQueue[vivo].chave;
+      const slot = (chave && slots.find(s => !s.busy && s.chave === chave)) ||
+                   (vivo >= 0 && slots.find(s => !s.busy && s.vivo)) || slots.find(s => !s.busy);
       if (!slot) break;
       const item = analysisQueue.splice(vivo >= 0 ? vivo : _escolher(slot), 1)[0];
       if (item.par != null) donos.set(item.par, slot);
@@ -644,6 +646,7 @@ const StockfishManager = (() => {
   function _rodar(slot, item) {
     slot.busy = true;
     slot.item = item;
+    slot.chave = item.chave || null;
     slot.inicio = slot.ultimo = performance.now();
     slot.parouEm = 0;
     const { fen, depth, multiPV, movesUCI, resolve, onUpdate } = item;
@@ -742,7 +745,7 @@ const StockfishManager = (() => {
         return;
       }
       const item = { fen, depth, multiPV, movesUCI, resolve, onUpdate, movetime: opts.movetime || 0, travaAuto: !!opts.travaAuto, fundo: !!opts.fundo,
-                     elo: opts.elo || 0, searchMoves: opts.searchMoves || null, urgente: !!opts.urgente, grupo: opts.grupo || null, linhasVivas: !!opts.linhasVivas, par: opts.par ?? null };
+                     elo: opts.elo || 0, searchMoves: opts.searchMoves || null, urgente: !!opts.urgente, grupo: opts.grupo || null, linhasVivas: !!opts.linhasVivas, par: opts.par ?? null, chave: opts.chave || null };
       if (item.urgente) {
         // Nota rápida do lance que a pessoa acabou de fazer: fura a fila,
         // inclusive a análise ao vivo, que volta logo depois (a tabela de
@@ -783,7 +786,7 @@ const StockfishManager = (() => {
         it.resolve({ evals: [null], mateNs: [null], pvLines: [null], bestMove: null, cancelled: true });
         return false;
       });
-      const item = { fen, depth, multiPV: opts.multiPV || 1, movesUCI: opts.movesUCI || [], searchMoves: opts.searchMoves || null, resolve, onUpdate, movetime: 0, live: true };
+      const item = { fen, depth, multiPV: opts.multiPV || 1, movesUCI: opts.movesUCI || [], searchMoves: opts.searchMoves || null, resolve, onUpdate, movetime: 0, live: true, chave: opts.chave || null };
       // Na frente de tudo, menos das notas rápidas de lance (urgentes).
       let pos = 0;
       while (pos < analysisQueue.length && analysisQueue[pos].urgente) pos++;
