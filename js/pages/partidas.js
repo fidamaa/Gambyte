@@ -112,6 +112,7 @@
     mostrando = POR_TELA;
     desenharLista();
     desenharFicha();
+    if (paginas) paginas(0);
     desenharExplorar();
     if (largo.matches && achadas.length && (!atual || !achadas.includes(atual))) mostrar(achadas[0], false);
   }
@@ -158,13 +159,21 @@
     const n = num(achadas.length);
     $('bp-estado').textContent = algumFiltro()
       ? (achadas.length ? `${n} ${achadas.length === 1 ? 'partida' : 'partidas'}` : 'Nenhuma partida com esses filtros. Tire um filtro ou busque outro nome.')
-      : `${n} partidas de ${nomeMes(lista.meses[0].mes).toLowerCase()}, as mais novas primeiro. ${num(lista.meses.reduce((s, m) => s + m.n, 0))} no banco todo.`;
+      : mq.matches ? `${n} partidas de ${nomeMes(lista.meses[0].mes).split(' ')[0].toLowerCase()} · ${num(lista.meses.reduce((s, m) => s + m.n, 0))} ao todo`
+        : `${n} partidas de ${nomeMes(lista.meses[0].mes).toLowerCase()}, as mais novas primeiro. ${num(lista.meses.reduce((s, m) => s + m.n, 0))} no banco todo.`;
+    $('bp-lista').innerHTML = '';
+    porLinhas(0);
+  }
+  // Acrescenta à lista as partidas de `de` até `mostrando`.
+  function porLinhas(de) {
     const jog = (nome, elo, venceu, cls, cor) => `<span class="bp-jog ${cls}${venceu ? ' bp-venceu' : ''}"><i class="bp-cor ${cor}" aria-hidden="true"></i>${esc(nome)}<span class="bp-elo">${elo || ''}</span></span>`;
-    $('bp-lista').innerHTML = achadas.slice(0, mostrando).map((g, k) =>
-      `<li><button type="button" data-k="${k}"${g === atual ? ' aria-current="true"' : ''} aria-label="${esc(g.b)} contra ${esc(g.p)}, ${RES_TXT[g.r]}, ${dataTxt(g.d)}">` +
-      `<span class="bp-data">${dataTxt(g.d)}</span>` +
-      jog(g.b, g.eb, g.r === 0, 'bp-b', 'br') + `<span class="bp-res">${RES_TXT[g.r]}</span>` + jog(g.p, g.ep, g.r === 1, 'bp-p', 'pr') +
-      `<span class="bp-ev">${g.eco ? `<span class="bp-eco">${esc(g.eco)}</span>` : ''}${esc(PT(g.ab) || '')}${g.ab ? ' · ' : ''}${esc(g.ev)}${g.n ? ` · ${Math.ceil(g.n / 2)} lances` : ''}</span></button></li>`).join('');
+    $('bp-lista').insertAdjacentHTML('beforeend', achadas.slice(de, mostrando).map((g, n) => {
+      const k = de + n;
+      return `<li><button type="button" data-k="${k}"${g === atual ? ' aria-current="true"' : ''} aria-label="${esc(g.b)} contra ${esc(g.p)}, ${RES_TXT[g.r]}, ${dataTxt(g.d)}">` +
+        `<span class="bp-data">${dataTxt(g.d)}</span>` +
+        jog(g.b, g.eb, g.r === 0, 'bp-b', 'br') + `<span class="bp-res">${RES_TXT[g.r]}</span>` + jog(g.p, g.ep, g.r === 1, 'bp-p', 'pr') +
+        `<span class="bp-ev">${g.eco ? `<span class="bp-eco">${esc(g.eco)}</span>` : ''}${esc(PT(g.ab) || '')}${g.ab ? ' · ' : ''}${esc(g.ev)}${g.n ? ` · ${Math.ceil(g.n / 2)} lances` : ''}</span></button></li>`;
+    }).join(''));
     $('bp-mais').hidden = achadas.length <= mostrando;
   }
 
@@ -219,6 +228,46 @@
   }
   montarFolhas();
   mq.addEventListener('change', montarFolhas);
+
+  /* Celular: a lista em páginas de partidas inteiras, que viram nas setas ou com o dedo (css/partidas.css).
+     Quantas cabem sai da altura da tela; as partidas entram na página aos poucos, antes de a pessoa chegar nelas. */
+  let paginas = null;
+  function montarPaginas() {
+    if (!mq.matches || paginas) return;
+    const col = document.querySelector('.bp-col'), ul = $('bp-lista'), MENOR = 64;   // altura menor de uma partida
+    const seta = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
+    col.insertAdjacentHTML('afterend', `<div class="folha-pe bp-pe vazio"><button type="button" aria-label="Página anterior">${seta}</button><span role="status"></span><button type="button" aria-label="Próxima página">${seta}</button></div>`);
+    const pe = col.nextElementSibling, [antes, n, depois] = pe.children;
+    let pag = 0, total = 0, por = 1, larg = 0, alt = 0, indo = 0;
+    const fichas = () => ($('bp-ficha').hidden ? 0 : 1);
+    function pintar() {
+      while ((pag - fichas() + 3) * por > mostrando && mostrando < achadas.length) { const de = mostrando; mostrando += POR_TELA; porLinhas(de); marcarInicio(de); }
+      n.textContent = total ? `${num(pag + 1)} de ${num(total)}` : '';
+      antes.disabled = !pag; depois.disabled = pag >= total - 1;
+      pe.classList.toggle('vazio', total < 2);
+    }
+    const marcarInicio = de => { for (let k = Math.ceil(de / por) * por; k < ul.children.length; k += por) ul.children[k].classList.add('ini'); ul.style.width = `calc(${Math.ceil(ul.children.length / por)} * 100cqw)`; };   // sempre páginas inteiras
+    function ir(p, behavior = 'instant') { pag = Math.max(0, Math.min(p, total - 1)); pintar(); col.scrollTo({ left: pag * col.clientWidth, behavior }); }
+    paginas = p => {
+      const primeira = p === undefined ? Math.max(0, pag - fichas()) * por : 0, naFicha = fichas() && !pag;
+      larg = col.clientWidth; alt = col.clientHeight;
+      const lados = larg > 560 ? 2 : 1, linhas = Math.max(1, Math.floor(alt / MENOR));
+      por = linhas * lados;
+      ul.style.setProperty('--linhas', linhas); ul.style.setProperty('--lados', lados);
+      total = fichas() + Math.ceil(achadas.length / por);
+      ul.querySelectorAll('.ini').forEach(l => l.classList.remove('ini'));
+      marcarInicio(0);
+      ir(p === undefined && !naFicha ? fichas() + Math.floor(primeira / por) : 0);
+    };
+    pe.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { indo = Date.now(); ir(pag + (b === depois ? 1 : -1), matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'); } });
+    const seguir = () => { if (col.clientWidth !== larg) return; const p = Math.round(col.scrollLeft / larg); if (p !== pag && total) { pag = p; pintar(); } };
+    col.addEventListener('scroll', () => { if (Date.now() - indo > 700) seguir(); }, { passive: true });
+    col.addEventListener('scrollend', () => { indo = 0; seguir(); });
+    new ResizeObserver(() => { if (total && (col.clientWidth !== larg || col.clientHeight !== alt)) paginas(); }).observe(col);
+    if (achadas.length) paginas(0);
+  }
+  montarPaginas();
+  mq.addEventListener('change', montarPaginas);
   addEventListener('gambyte:voltou', () => { if (lista) gravarEndereco(); });   // fechar uma janela volta um passo (menu.js): o endereço continua com os filtros
 
   // Ficha: um jogador (placar, aberturas, torneios) ou o confronto de dois.
@@ -332,7 +381,7 @@
     s.addEventListener('change', () => { F[k] = s.value; filtrar(); });
   }
   $('bp-limpar').addEventListener('click', () => { F = { ...VAZIO, j: [] }; filtrar(); });
-  $('bp-mais').addEventListener('click', () => { mostrando += POR_TELA; desenharLista(); });
+  $('bp-mais').addEventListener('click', () => { const de = mostrando; mostrando += POR_TELA; porLinhas(de); });
   if ('IntersectionObserver' in window) new IntersectionObserver(es => { if (es[0].isIntersecting && !$('bp-mais').hidden) $('bp-mais').click(); }, { rootMargin: '300px' }).observe($('bp-mais'));
 
   // ── Visor: a partida no tabuleiro ─────────────────────────────
