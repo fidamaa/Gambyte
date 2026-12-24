@@ -22,12 +22,14 @@ const LiveEngine = (() => {
   const cache = new Map();    // fen → { cp, pv, depth }  (cp do ponto de vista de quem joga)
   const CACHE_MAX = 400;
   // A seta do melhor lance só aparece firme: vinda de uma busca desta posição
-  // (nunca da prévia) com profundidade SETA_PROF, e não antes de SETA_MS. A
-  // barra, a linha e a nota não esperam. Resultado já guardado sai na hora.
+  // (nunca da prévia) com profundidade SETA_PROF, e não antes de SETA_MS. Sai
+  // antes disso se na profundidade SETA_JA o mesmo lance já vem há FIRME
+  // profundidades. A barra, a linha e a nota não esperam. Resultado já guardado
+  // sai na hora.
   // Depois de aparecer, só troca se o lance novo se mantiver como melhor por
   // FIRME profundidades, se a avaliação saltar (SALTO de chance de vitória) ou
   // na profundidade final. Aparelho lento: aos SETA_MAX_MS aceita 12.
-  const SETA_MS = 800, SETA_PROF = 14, SETA_MAX_MS = 1200, FIRME = 3, SALTO = 0.10;
+  const SETA_MS = 800, SETA_PROF = 14, SETA_MAX_MS = 1200, FIRME = 3, SALTO = 0.10, SETA_JA = 16;
   const mostradas = new Map();   // fen → { uci, cp, depth } da seta que a pessoa viu
   const DESVANTAGEM_CLARA = 150; // centipeões: abaixo de −1,50 repetir para empatar é aceitável
 
@@ -46,6 +48,7 @@ const LiveEngine = (() => {
   let setaTimer = null;
   let setaDe = null;     // resultado mais novo que já pode virar seta
   let setaDesde = 0;     // quando a posição apareceu
+  let porProf = [];      // melhor lance visto em cada profundidade desta posição
   let seta = null;       // a seta que está na tela
   let fenSeta = '';
   let modo = { arrow: true, evalBar: true };
@@ -118,7 +121,7 @@ const LiveEngine = (() => {
     if (EngineSuggestion.updateAlts) EngineSuggestion.updateAlts(alts);
   }
 
-  function semSeta() { clearTimeout(setaTimer); setaTimer = null; setaDe = null; seta = null; }
+  function semSeta() { clearTimeout(setaTimer); setaTimer = null; setaDe = null; seta = null; porProf = []; }
 
   // Põe a seta no resultado mais novo, ou mantém o lance já mostrado.
   function mirar() {
@@ -143,7 +146,10 @@ const LiveEngine = (() => {
   function apontar(r) {
     if (r.depth < 12) return;
     setaDe = r;
-    const falta = (r.depth >= SETA_PROF ? SETA_MS : SETA_MAX_MS) - (performance.now() - setaDesde);
+    porProf[r.depth] = r.pv[0];
+    let jaFirme = r.depth >= SETA_JA;
+    for (let d = 1; d < FIRME; d++) if (porProf[r.depth - d] !== r.pv[0]) jaFirme = false;
+    const falta = jaFirme ? 0 : (r.depth >= SETA_PROF ? SETA_MS : SETA_MAX_MS) - (performance.now() - setaDesde);
     clearTimeout(setaTimer);
     if (falta <= 0) mirar();
     else setaTimer = setTimeout(mirar, falta);
