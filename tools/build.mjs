@@ -546,7 +546,7 @@ const NAV = atual => `<nav class="info-nav" aria-label="Navegação do Gambyte">
   + `<a class="nav-loja" href="/gambyte-premium">Gambyte Pro</a>`
   + `</div><div class="info-nav-side"></div></nav><script src="/menu.js"></script><i id="menu-pronto" hidden></i>`;
 const FOOTER = `<footer class="info-footer"><div><strong>Gambyte</strong><p>Projeto independente de Rampini. Aprender com a prática.</p></div><nav aria-label="Informações institucionais"><a href="/sobre">Sobre</a><a href="/novidades">Novidades</a><a href="/aprender/">Biblioteca</a><a href="/como-usar">Guia de análise</a><a href="/gambyte-premium">Gambyte Pro</a><a href="/contato">Contato</a><a href="/privacidade">Privacidade</a><a href="/termos">Termos de Uso</a><a href="/licencas">Créditos e licença</a></nav><small>© 2026 Rampini</small></footer>`;
-const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=14'], cedo = '', css = '', robots = 'index,follow' }) => `<!doctype html>
+const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=15'], cedo = '', css = '', robots = 'index,follow' }) => `<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
@@ -567,7 +567,7 @@ const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=14'], ce
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site-info.css?v=63"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0a0507"><link rel="apple-touch-icon" href="/apple-touch-icon-v4.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
-<link rel="stylesheet" href="/aprender.css?v=49">${css ? `<link rel="stylesheet" href="${css}">` : ''}${js.some(j => j.startsWith('/js/tela-app.js')) ? '<link rel="stylesheet" href="/css/tela-app.css?v=31">' : ''}${url.startsWith(SITE + '/aprender/') ? '<link rel="stylesheet" href="/aprender-figuras.css?v=2">' : ''}${cedo ? `<script src="${cedo}"></script>` : ''}
+<link rel="stylesheet" href="/aprender.css?v=49">${css ? `<link rel="stylesheet" href="${css}">` : ''}${js.some(j => j.startsWith('/js/tela-app.js')) ? '<link rel="stylesheet" href="/css/tela-app.css?v=31">' : ''}${url.startsWith(SITE + '/aprender/') ? '<link rel="stylesheet" href="/aprender-figuras.css?v=3">' : ''}${cedo ? `<script src="${cedo}"></script>` : ''}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 
 ${js.map(j => `<script src="${j}" defer></script>`).join('')}
@@ -647,7 +647,7 @@ for (const art of artigos) {
     + `</div>`;
   const n = art.desenhos, rotulo = `${n} ${n > 1 ? 'ilustrações' : 'ilustração'} neste guia`;
   const capa = art.capa ? `<a class="ap-capa" href="#desenhos" aria-label="Ver os desenhos: ${rotulo}">${art.capa}<span class="ap-capa-n">${ic('tabuleiro')}${rotulo}</span></a>` : '';
-  const html = `${head({ titulo: meta.titulo, descricao: meta.descricao, url, tipo: 'article', ld, js: pzs.length ? ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=22', '/aprender.js?v=14'] : undefined })}
+  const html = `${head({ titulo: meta.titulo, descricao: meta.descricao, url, tipo: 'article', ld, js: pzs.length ? ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=22', '/aprender.js?v=15'] : undefined })}
 <body class="info-page ap-page ap-art" data-site="gambyte" data-slug="${meta.slug}">
 ${NAV('/aprender/')}
 <main class="info-content ap-content">

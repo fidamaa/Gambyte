@@ -255,6 +255,135 @@
     });
   }
 
+  /* ══ Celular: o guia em páginas ═════════════════════════════════
+     As colunas vêm do CSS (aprender-figuras.css); aqui, o tamanho das figuras, as setas, o número da página e
+     o lugar em que a pessoa parou. */
+  const EM_PAGINAS = matchMedia('(max-width: 760px) and (scripting: enabled)');
+  let guia = null;
+  function paginar(slug) {
+    const rolo = document.querySelector('.ap-content'), MENOR = 208;   // tabuleiro menor que isto não divide a página com o parágrafo
+    const rodape = document.querySelector('body>.info-footer');
+    if (rodape) rolo.append(rodape);
+    const pe = document.createElement('div');
+    pe.className = 'guia-pe';
+    pe.innerHTML = `<button type="button" aria-label="Página anterior">${svg('ant')}</button><button type="button" class="guia-sum" aria-haspopup="dialog">${svg('lista')}<span>Sumário</span><small role="status"></small></button><button type="button" aria-label="Próxima página">${svg('prox')}</button>`;
+    rolo.after(pe);
+    const [antes, sum, depois] = pe.children, conta = sum.querySelector('small');
+    const partes = [...rolo.querySelectorAll('p,h1,h2,h3,li,tr,dt,dd,figure,.pz')];
+    let pag = 0, total = 1, larg = 0, alt = 0, paginas = [], figuras = [], guardar = 0;
+    const ouvir = [];
+    rolo.querySelectorAll('table').forEach(t => { const c = [...t.rows[0].cells].map(h => h.textContent.trim()); [...t.rows].forEach(l => [...l.cells].forEach((d, i) => { d.dataset.col = c[i]; })); });
+    const paginaDe = el => { const r = el.getClientRects()[0] || el.getBoundingClientRect(); return Math.max(0, Math.min(total - 1, Math.floor((r.left - rolo.getBoundingClientRect().left + rolo.scrollLeft) / larg + .01))); };
+
+    // Cada figura ganha o maior tabuleiro que ainda deixa a legenda (e o parágrafo que a apresenta, se der) na mesma página.
+    function ajustar() {
+      const cs = getComputedStyle(rolo), H = rolo.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom), L = rolo.clientWidth - 2 * parseFloat(cs.paddingLeft);
+      const deitado = L > H * 1.6;
+      rolo.querySelectorAll('table').forEach(t => { t.classList.remove('em-cartoes'); t.classList.toggle('em-cartoes', t.offsetWidth > L + 1 || (!deitado && t.rows[0].cells.length > 2)); });
+      // deitado, o desenho da abertura fica ao lado do título; se o resumo for comprido demais para isso, sai (ele se repete no texto)
+      const cab = rolo.querySelector('.ap-cab'), res = cab && cab.querySelector('.info-summary');
+      if (cab) { cab.classList.remove('solta'); if (deitado && res && res.offsetTop + res.offsetHeight > H - 14) cab.classList.add('solta'); }
+      // parágrafo que não cabe numa página junto do próprio título continua na seguinte
+      partes.forEach(e => { if (e.matches('p,li')) { const h = e.previousElementSibling; e.classList.toggle('longo', e.offsetHeight + (h && h.matches('h1,h2,h3') ? h.offsetHeight + 24 : 0) > H); } });
+      // cada legenda da demonstração tem um tamanho: vale a maior, e nada pula durante a cena
+      rolo.querySelectorAll('.demo-leg').forEach(l => { const t = l.textContent; let m = 0; l.style.minHeight = ''; l.closest('.demo').querySelectorAll('.demo-cena').forEach(c => { l.textContent = c.dataset.leg || ''; m = Math.max(m, l.offsetHeight); }); l.textContent = t; l.style.minHeight = m + 'px'; });
+      const esqs = [...rolo.querySelectorAll('.esq')]; esqs.forEach(e => { e.style.zoom = ''; }); esqs.map(e => e.offsetHeight).forEach((h, i) => { if (h > H) esqs[i].style.zoom = H / h; });
+      const medidas = [...rolo.querySelectorAll('.tab-fig,.demo,.pz')].filter(f => f.checkVisibility()).map(f => {
+        const t = f.querySelector('.tab,.demo-palco'), pz = f.matches('.pz');
+        const p = pz ? null : f.previousElementSibling || (f.parentElement.matches('.tab-par') ? f.parentElement.previousElementSibling : null);
+        let ini = p && p.matches('p,h2,h3') ? p : null;
+        while (ini && ini.previousElementSibling && ini.previousElementSibling.matches('h2,h3')) ini = ini.previousElementSibling;
+        return { f, p: ini && p, forma: t.offsetHeight / t.offsetWidth, resto: deitado ? 0 : f.offsetHeight - t.offsetHeight + (pz ? 6 : 0), chega: ini ? f.getBoundingClientRect().top - ini.getBoundingClientRect().top : 0 };
+      });
+      // solução que deixaria o tabuleiro pequeno demais vai para a página seguinte
+      for (const m of medidas) { const x = m.f.matches('.pz') && m.f.querySelector('.pz-expl'), duas = !!x && x.offsetHeight > 0 && (deitado ? x.parentElement.offsetHeight > H : H - m.resto < MENOR); if (duas && !deitado) m.resto -= x.offsetHeight - 14; m.f.classList.toggle('duas', duas); }
+      for (const { f, p, forma, resto, chega } of medidas) {
+        const junto = !!p && (p.matches('h2,h3') || chega + resto + MENOR <= H), sobra = H - resto - (junto ? chega : 0);
+        const lado = Math.min(deitado ? L * (f.matches('.demo') ? .42 : .5) : Math.min(L, 420), Math.max(f.matches('.demo') ? 170 : 120, sobra) / forma);
+        f.style.setProperty('--lado', Math.floor(lado / 8) * 8 + 'px');
+        if (p) p.classList.toggle('junto', junto);
+      }
+    }
+    // a última coisa do texto diz quantas páginas são
+    const contar = () => Math.max(0, ...[...rolo.querySelectorAll('.ap-corpo>*,.ap-cta,.ap-card,.info-footer>*')].map(paginaReal)) + 1;
+    const paginaReal = e => { const r = [...e.getClientRects()].pop(); return r ? Math.floor((r.left - rolo.getBoundingClientRect().left + rolo.scrollLeft) / rolo.clientWidth + .01) : 0; };
+    function montar(onde) {
+      const ali = onde === undefined ? lugar() : onde;
+      rolo.querySelectorAll('.guia-marca').forEach(m => m.remove());
+      rolo.classList.add('medindo');
+      rolo.querySelectorAll('.pz.duas').forEach(z => z.classList.remove('duas'));
+      ajustar();
+      rolo.classList.remove('medindo');
+      larg = rolo.clientWidth; alt = rolo.clientHeight;
+      // o Chrome às vezes guarda a divisão anterior: trocar o número de colunas obriga a dividir de novo
+      rolo.style.columnCount = 2; rolo.offsetWidth; rolo.style.columnCount = '';
+      const x0 = rolo.getBoundingClientRect().left - rolo.scrollLeft, qual = e => { const r = e.getClientRects()[0]; return r ? Math.floor((r.left - x0) / larg + .01) : -1; };
+      paginas = partes.map(qual);
+      total = contar();
+      figuras = [...rolo.querySelectorAll('.tab-fig,.pz,.ap-card')].map(f => [qual(f), f]);
+      rolo.insertAdjacentHTML('beforeend', Array.from({ length: total }, (_, k) => `<i class="guia-marca" style="left:${k * 100}%"></i>`).join(''));
+      ir(ali instanceof Element ? paginaDe(ali) : ali ? Math.max(0, paginas[ali[0]] || 0) + ali[1] : 0, 'instant');
+    }
+    // a parte que abre a página de agora (a página muda de número com a tela e a letra; a parte, não)
+    function lugar() {
+      if (!paginas.length) return null;
+      let k = paginas.indexOf(pag);
+      if (k < 0) { k = 0; paginas.forEach((p, i) => { if (p >= 0 && p < pag) k = i; }); }
+      return [k, pag - paginas[k]];
+    }
+    function virou() {
+      conta.textContent = `${pag + 1} de ${total}`;
+      antes.disabled = !pag; depois.disabled = pag >= total - 1;
+      for (const [p, f] of figuras) if (p >= pag - 1 && p <= pag + 2) f.querySelectorAll('img[loading=lazy]').forEach(i => { i.loading = 'eager'; });
+      ouvir.forEach(f => f());
+      clearTimeout(guardar);
+      guardar = setTimeout(anotar, 400);
+    }
+    const anotar = () => { estado.pag = estado.pag || {}; estado.pag[slug] = lugar(); gravar(); };
+    function ir(p, modo) {
+      pag = Math.max(0, Math.min(total - 1, p));
+      rolo.scrollTo({ left: pag * larg, top: 0, behavior: modo || (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth') });
+      virou();
+    }
+    const mostrar = el => ir(paginaDe(el), 'instant');
+    let indo = 0;
+    pe.addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (b === antes || b === depois) { indo = Date.now(); ir(pag + (b === depois ? 1 : -1)); }
+    });
+    // arrastar para o lado, busca do navegador, Tab e links: quem anda é o navegador; aqui só se acompanha
+    rolo.addEventListener('scroll', () => {
+      if (rolo.clientWidth !== larg) return;   // girando: quem acerta é montar()
+      const p = Math.round(rolo.scrollLeft / larg);
+      if (p !== pag && Date.now() - indo > 700) { pag = p; virou(); }
+    }, { passive: true });
+    rolo.addEventListener('scrollend', () => { indo = 0; if (rolo.clientWidth !== larg) return; const p = Math.round(rolo.scrollLeft / larg); if (p !== pag) { pag = p; virou(); } });
+    document.addEventListener('click', e => {
+      const a = e.target.closest('a[href^="#"]'), alvo = a && document.getElementById(decodeURIComponent(a.hash.slice(1)));
+      if (!alvo || !rolo.contains(alvo) || e.defaultPrevented) return;
+      e.preventDefault();
+      mostrar(alvo);
+      history.replaceState(null, '', a.hash);
+    });
+    document.addEventListener('keydown', e => {
+      const d = { ArrowRight: 1, ArrowLeft: -1, PageDown: 1, PageUp: -1 }[e.key];
+      if (d && !e.defaultPrevented && !document.querySelector('dialog[open]')) { e.preventDefault(); ir(pag + d); }
+    });
+    addEventListener('pagehide', anotar);
+    let pedido = 0;
+    const refazer = () => { if (!pedido) pedido = requestAnimationFrame(() => { pedido = 0; if (EM_PAGINAS.matches) montar(); }); };
+    function vigiar() {
+      new ResizeObserver(() => { if (rolo.clientWidth !== larg || rolo.clientHeight !== alt) refazer(); }).observe(rolo);
+      rolo.addEventListener('toggle', e => requestAnimationFrame(() => montar(e.target.open ? e.target.lastElementChild : undefined)), true);   // a resposta aberta aparece
+      const alturas = new WeakMap(), muda = new ResizeObserver(es => { for (const { target: t } of es) { const h = t.offsetHeight; if (alturas.has(t) && alturas.get(t) !== h) refazer(); alturas.set(t, h); } });
+      rolo.querySelectorAll('.pz-lado').forEach(e => muda.observe(e));
+      // a letra pode chegar depois da conta (rede lenta)
+      document.fonts?.addEventListener('loadingdone', refazer);
+      addEventListener('load', () => { if (contar() !== total) refazer(); });
+    }
+    return { montar, vigiar, mostrar, sum, ouvir, paginaDe, agora: () => pag, parte: () => (total > 1 ? pag / (total - 1) : 1) };
+  }
+
   /* ══ Artigo ══════════════════════════════════════════════════════ */
   function artigo() {
     const slug = document.body.dataset.slug;
@@ -262,6 +391,8 @@
     if (!slug || !corpo) return;
     estado.ultimo = slug;
     gravar();
+    if (EM_PAGINAS.matches && window.GambyteFolha) guia = paginar(slug);
+    EM_PAGINAS.addEventListener('change', e => { if (e.matches && !guia) location.reload(); });
 
     /* Vindo do DNA (?de=dna&ponto=pecas): no fim do guia, o treino com as
        posições desse ponto e a volta ao diagnóstico */
@@ -301,6 +432,7 @@
     document.body.appendChild(barra);
     const fio = barra.firstChild;
     const progresso = () => {
+      if (guia && EM_PAGINAS.matches) return guia.parte();
       const r = corpo.getBoundingClientRect();
       const total = r.height - innerHeight * 0.6;
       return Math.min(1, Math.max(0, total > 0 ? (-r.top + innerHeight * 0.4) / total : 1));
@@ -328,17 +460,24 @@
     const fim = document.querySelector('.ap-fim');
     if (fim && 'IntersectionObserver' in window) {
       const obs = new IntersectionObserver(es => {
-        if (es.some(e => e.isIntersecting) && !estado.lidos[slug] && !desmarcou) { marcar(true, true); obs.disconnect(); }
+        if (es.some(e => e.isIntersecting) && !estado.lidos[slug] && !desmarcou) { marcar(true, !guia); obs.disconnect(); }
       });
       obs.observe(fim);
     }
 
     folha(progresso, slug);
+    if (guia) guia.ouvir.push(() => { fio.style.transform = `scaleX(${progresso()})`; });
     addEventListener('scroll', () => { fio.style.transform = `scaleX(${progresso()})`; }, { passive: true });
-    fio.style.transform = `scaleX(${progresso()})`;
+    if (!guia) fio.style.transform = `scaleX(${progresso()})`;
 
     document.querySelectorAll('.tab-fig[data-passos]').forEach(diagramaVivo);
     if (window.GambytePuzzle) document.querySelectorAll('.pz[data-pz]').forEach(el => { const d = (dados().pz || {})[el.dataset.pz]; if (d) new GambytePuzzle.Puzzle(el, d, { dica: true }); });
+    if (guia) {
+      const trecho = performance.getEntriesByType('navigation')[0]?.name.includes(':~:');   // link para um trecho do texto (Google): quem leva é o navegador
+      const alvo = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      // depois do script inteiro: as demonstrações, lá embaixo, ainda escolhem a versão de celular; e só então o texto entra (.montado)
+      queueMicrotask(() => { guia.montar(alvo || (!trecho && (estado.pag || {})[slug]) || null); guia.vigiar(); document.querySelector('.ap-content').classList.add('montado'); });
+    }
   }
 
   /* Folha flutuante: o sumário do guia e a trilha inteira (índice lateral) */
@@ -372,6 +511,24 @@
       + (temSum ? `<ol class="ap-folha-lista" data-painel="sum">${itens.map((h, n) => `<li><a href="#${h.id}"><span class="ap-folha-num">${h === pratica ? svg('check') : n + 1}</span><span>${esc(h.textContent)}</span></a></li>`).join('')}</ol>` : '')
       + (guias.length ? `<ol class="ap-folha-lista ap-folha-trilha" data-painel="trilha"${temSum ? ' hidden' : ''}>${listaTrilha}</ol>` : '');
     btn.setAttribute('aria-controls', el.id);
+    if (guia) return sumarioEmFolha();
+    // No celular o mesmo conteúdo abre na folha do site, que vira páginas em vez de rolar.
+    function sumarioEmFolha() {
+      const listas = [...el.querySelectorAll('[data-painel]')], abas = el.querySelector('.ap-folha-abas');
+      const d = window.GambyteFolha(temSum ? 'Neste guia' : 'Trilha de estudo', ...listas);
+      d.classList.add('guia-folha');
+      if (abas) d.querySelector('strong').replaceWith(abas);
+      document.body.append(d);
+      const trocar = a => { listas.forEach(l => { l.hidden = l.dataset.painel !== a; }); abas?.querySelectorAll('[data-aba]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.aba === a))); };
+      abas?.addEventListener('click', e => { const b = e.target.closest('[data-aba]'); if (b) trocar(b.dataset.aba); });
+      guia.sum.addEventListener('click', () => {
+        let k = -1;
+        itens.forEach((h, n) => { if (guia.paginaDe(h) <= guia.agora()) k = n; });
+        d.querySelectorAll('[data-painel="sum"] a').forEach((a, n) => { a.classList.toggle('atual', n === k); if (n === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+        d.showModal();
+      });
+      d.addEventListener('click', e => { if (e.target.closest('a[href^="#"]')) d.close(); });
+    }
     document.body.append(btn, fundo, el);
     const links = [...el.querySelectorAll('[data-painel="sum"] a')];
     let aba = temSum ? 'sum' : 'trilha';
@@ -533,7 +690,8 @@
     if (!palco) return;
     // Celular (tela de toque ou estreita): cenas próprias, de app, e o dedo no lugar da seta.
     const temCel = !!fig.querySelector('.demo-cena[data-tela="cel"]');
-    const cel = temCel && (matchMedia('(hover: none) and (pointer: coarse)').matches || palco.clientWidth < 500);
+    const deitado = matchMedia('(min-width: 561px) and (max-width: 760px) and (max-height: 500px)').matches;   // a cena alta do celular não cabe
+    const cel = temCel && !deitado && (matchMedia('(hover: none) and (pointer: coarse)').matches || palco.clientWidth < 500);
     palco.classList.toggle('cel', cel);
     const cenas = [...fig.querySelectorAll('.demo-cena')].filter(c => !c.dataset.tela || c.dataset.tela === (cel ? 'cel' : 'pc'));
     const leg = fig.querySelector('.demo-leg'), pontos = fig.querySelector('.demo-pontos'), btn = fig.querySelector('.demo-play');
