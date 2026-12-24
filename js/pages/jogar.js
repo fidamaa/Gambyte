@@ -438,7 +438,13 @@
     const foco = vis.find(b => b.dataset.ab === aberturaId) || vis[0];
     for (const b of bs) { b.setAttribute('aria-checked', String(b.dataset.ab === aberturaId)); b.tabIndex = b === foco ? 0 : -1; }
     const m = bs.find(b => b.dataset.ab === aberturaId);
+    rotuloEstilo();
     if (rolar && m) m.parentNode.scrollTop = m.offsetTop - m.parentNode.offsetTop - 40;
+  }
+  // celular: o botão que abre a caixa dos estilos mostra o escolhido (js/tela-app.js)
+  function rotuloEstilo() {
+    const ab = estilo === 'abertura' && $('jg-abertura').querySelector('[aria-checked="true"]');
+    $('jg-estilo-botao').querySelector('b').textContent = (ab || document.querySelector(`[data-estilo="${estilo}"]`)).textContent;
   }
   // Busca da lista de aberturas: sem acento e sem maiúscula.
   const semAcento = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -929,6 +935,7 @@
     for (const b of document.querySelectorAll('[data-cor]')) b.setAttribute('aria-checked', String(b.dataset.cor === corPedida));
     for (const b of document.querySelectorAll('[data-estilo]')) { const s = b.dataset.estilo === estilo; b.setAttribute('aria-checked', String(s)); b.tabIndex = s ? 0 : -1; }
     $('jg-estilo-desc').textContent = ESTILO_DESC[estilo] || ESTILO_DESC[''];
+    rotuloEstilo();
     $('jg-abertura-campo').hidden = estilo !== 'abertura';
     if (estilo === 'abertura' && !$('jg-abertura').dataset.montada) montarAberturas();
     const box = $('jg-escolhido');
@@ -1046,6 +1053,7 @@
     teclasGrupo(cores, 'data-cor', porCor);
     const porEstilo = b => { estilo = b.dataset.estilo; mudou(); };
     $('jg-estilos').addEventListener('click', e => { const b = e.target.closest('[data-estilo]'); if (b) porEstilo(b); });
+    for (const b of $('jg-estilos').children) b.dataset.desc = ESTILO_DESC[b.dataset.estilo];   // celular: a descrição embaixo do nome
     teclasGrupo($('jg-estilos'), 'data-estilo', porEstilo);
     const porAbertura = b => { aberturaId = b.dataset.ab; marcarAbertura(false); guardarPref(); limparFinal(); };
     $('jg-abertura').addEventListener('click', e => { const b = e.target.closest('[data-ab]'); if (b) porAbertura(b); });

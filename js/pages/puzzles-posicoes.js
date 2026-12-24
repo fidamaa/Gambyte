@@ -99,7 +99,9 @@
   const linkDNA = exemplo ? '/dna?exemplo#plano' : '/dna#plano';
 
   function vazio(html) {
+    if (window.TelaApp) TelaApp.desligar();
     box.innerHTML = `<div class="pp-vazio"><h1>Suas posições</h1>${html}</div>`;
+    if (window.TelaApp) TelaApp.atualizar();
   }
 
   function render() {

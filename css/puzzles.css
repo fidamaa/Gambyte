@@ -26,7 +26,7 @@
   .ta .ta-fala .pz-msg{font-size:calc(16.5px*var(--f,1))!important}
   .ta .ta-fala :is(.pz-dica,.pzp-seguinte){font-size:calc(14.5px*var(--f,1))!important;line-height:1.35!important}
   .ta .ta-fala .pz-expl{font-size:calc(14px*var(--f,1));line-height:1.35}
-  .ta .pz-expl .lances{font-size:calc(13.5px*var(--f,1));line-height:1.4}
+  .ta .pz-expl .lances{font-size:13.5px;line-height:1.4}
   .ta .pz-expl .pzp-tt{margin:2px 0 0!important;font-size:inherit!important;line-height:inherit!important}
   .ta .ta-fala[data-aperto="1"] .pz-expl :is(strong,.pzp-tt),.ta .ta-fala[data-aperto="2"] .pz-expl :is(strong,.pzp-tt),.ta .ta-fala[data-aperto="2"] .pzp-seguinte{display:none}
   .ta .ta-fala[data-aperto="3"] .pz-expl :is(strong,.pzp-tt,.pp-expl),.ta .ta-fala[data-aperto="3"] .pzp-seguinte{display:none}
