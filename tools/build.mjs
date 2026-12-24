@@ -248,6 +248,7 @@ const ICONES = {
   check: '<path d="M20 6 9 17l-5-5"/>',
   refazer: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
   esq: '<path d="m15 18-6-6 6-6"/>',
+  play: '<circle cx="12" cy="12" r="9"/><path d="m10 8.5 5.5 3.5-5.5 3.5z"/>',
   fechar: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   dir: '<path d="m9 18 6-6-6-6"/>',
   robo: '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 13h.01M15 13h.01M9 17h6"/>',
@@ -672,7 +673,7 @@ ${dadosJS({ guias: guiasJSON, pz: Object.fromEntries(pzs.map(p => [p.id, p.dados
    Aula ao vivo: o tabuleiro joga sozinho as etapas de tools/aula-basica.mjs
    (js/pages/aula-basica.js mostra). O resumo por escrito, em cartões com
    diagrama, vem de tools/basico.html. */
-const B5 = 'xadrez-em-5-minutos', B5_CSS = '/basico.css?v=14';
+const B5 = 'xadrez-em-5-minutos', B5_CSS = '/basico.css?v=15';
 const B5_DATA = [ultimaData('tools/basico.html'), ultimaData('tools/aula-basica.mjs')].sort().pop();
 
 /* Uma etapa da aula → os quadros que a página mostra, um por lance:
@@ -819,6 +820,11 @@ for (const a of rapidas) {
   const niveisTrilha = NIVEIS.filter(n => n[0] !== 'consulta');
   const portas = `<a class="bb-porta bb-porta-um" href="/aprender/${B5}"><strong>Nunca jogou</strong><p>Uma aula ao vivo: o tabuleiro joga e explica.</p><span class="bb-porta-pe">Começar <small>5 min</small></span></a>`
     + niveisTrilha.map(([id, nome, , lista]) => `<a class="bb-porta" id="trilha-${id}" href="/aprender/${lista[0]}" data-nivel="${id}" data-guias="${lista.join(' ')}"><span class="bb-nv" data-n="${NIVEL_N[id]}" aria-hidden="true"><i></i><i></i><i></i></span><strong>${nome}</strong><p>${PORTA_TXT[id]}</p><span class="bb-porta-pe"><span class="bb-porta-ir">Começar</span> <small>${lista.length} guias</small></span></a>`).join('');
+  // Celular: a página é uma tela só, e estes botões abrem as partes dela em caixas (biblioteca.js)
+  const caixa = (qual, dentro) => `<button type="button" class="bb-cx" data-caixa="${qual}" aria-haspopup="dialog">${dentro}</button>`;
+  const CURTO = { atencao: 'Cálculo', estrategia: 'Estratégia', defesa: 'Defesa', partidas: 'Partidas', gambyte: 'O Gambyte' };   // uma linha no botão; a caixa traz o nome inteiro
+  const caixas = `<nav class="bb-caixas" aria-label="Treinar">${caixa('aulas', ic('play') + 'Aulas rápidas')}<a class="bb-cx" href="/aberturas">${ic('aberturas')}Treinar aberturas</a><a class="bb-cx" href="/partidas">${ic('tabuleiro')}Jogos de mestres</a>${caixa('mais', ic('livro') + 'Ver mais')}</nav>`
+    + `<nav class="bb-caixas bb-assuntos" aria-label="Guias por assunto">${CATEGORIAS.map(([id, nome]) => [id, nome, artigos.filter(a => a.meta.categoria === id).length]).filter(c => c[2]).map(([id, nome, n]) => caixa('c-' + id, `<span>${CURTO[id] || nome}</span><small>${n} ${n > 1 ? 'guias' : 'guia'}</small>`)).join('')}</nav>`;
   const DESTAQUES = ['garfo', 'padroes-de-mate', 'partida-da-opera'].map(s => porSlug[s]).filter(Boolean);
   const destaque = a => `<a class="bb-card" href="/aprender/${a.meta.slug}" data-slug="${a.meta.slug}">${miniatura(a.miniatura)}<span><span class="bb-card-k">${nomeCat(a.meta.categoria)}</span><strong>${esc(curto(a.meta.titulo))}</strong><span class="bb-card-d">${esc(a.meta.descricao)}</span>${metaDe(a)}</span></a>`;
   const temas = CATEGORIAS.map(([id, nome]) => {
@@ -831,7 +837,7 @@ for (const a of rapidas) {
   }];
   const total = artigos.reduce((n, a) => n + a.meta.minutos, 0);
   const recente = artigos.map(a => a.meta.atualizado).sort().pop();
-  fs.writeFileSync(path.join(OUT, 'index.html'), `${head({ titulo: 'Biblioteca de xadrez: guias, glossário e banco de partidas', descricao, url, tipo: 'website', ld, css: B5_CSS, js: ['/biblioteca.js?v=4'] })}
+  fs.writeFileSync(path.join(OUT, 'index.html'), `${head({ titulo: 'Biblioteca de xadrez: guias, glossário e banco de partidas', descricao, url, tipo: 'website', ld, css: B5_CSS, js: ['/biblioteca.js?v=5'] })}
 <body class="info-page ap-page ap-hub-page" data-site="gambyte">
 ${NAV('/aprender/')}
 <main class="info-content ap-content ap-hub bb">
@@ -844,6 +850,7 @@ ${NAV('/aprender/')}
   `<a href="${href}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONES[i]}</svg><span><strong>${nome}</strong><small>${sub}</small></span></a>`).join('')}</nav></div>
 <section class="bb-trilha" id="trilha" aria-labelledby="trilha-t"><h2 id="trilha-t">Por onde começar</h2>
 <div class="bb-portas">${portas}</div><p class="bb-h2p">Cada nível é uma trilha curta, em ordem. O que você lê fica marcado neste aparelho.</p></section></div>
+${caixas}
 <section id="aulas" aria-labelledby="aulas-t"><h2 id="aulas-t">Aulas rápidas</h2><p class="bb-h2p">O tabuleiro joga e explica, passo a passo. Um minuto ou dois cada.</p>
 <div class="bb-aulas">${rapidas.map(a => `<a class="bb-aula" href="/aprender/${a.id}"><span class="bb-aula-tab">${miniatura(a.e[0].q.at(-1).f + ' w - - 0 1')}</span><strong>${esc(a.n)}</strong><small>${a.e.length} passos no tabuleiro</small></a>`).join('')}</div></section>
 <div class="bb-artigos"><h2 id="artigos">Artigos</h2><p>Guias escritos para ler com calma, com diagramas e exemplos.</p></div>

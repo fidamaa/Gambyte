@@ -192,6 +192,7 @@
     const b = e.target.closest('[data-atalho],[data-j],[data-ev],[data-ab]');
     if (!b) return;
     const d = b.dataset;
+    if (folhas.explorar) folhas.explorar.close();
     if (d.atalho === 'sorte') {
       const g = achadas[Math.floor(Math.random() * achadas.length)];
       if (g) { mostrar(g); if (largo.matches) $('bp-visor').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
@@ -204,11 +205,21 @@
     filtrar();
   });
 
-  // Celular: os filtros ficam recolhidos atrás de um botão.
-  $('bp-filtros-btn').addEventListener('click', () => {
-    const aberto = $('bp-filtros').classList.toggle('aberto');
-    $('bp-filtros-btn').setAttribute('aria-expanded', String(aberto));
-  });
+  // Celular: a página é uma tela só, com a lista rolando por dentro; o resto abre em folhas (GambyteFolha, menu.js)
+  const folhas = {}, mq = matchMedia('(max-width: 760px)');
+  function montarFolhas() {
+    if (!mq.matches || folhas.sobre) return;
+    const main = document.querySelector('main.bp');
+    folhas.explorar = GambyteFolha('Explorar', $('bp-explorar'));
+    folhas.filtros = GambyteFolha('Filtros e ordem', $('bp-filtros'));
+    folhas.sobre = GambyteFolha('Banco de partidas', ...main.querySelectorAll('.info-summary, .est-abas, .bp-nota, .ap-sobre'), document.querySelector('body>.info-footer'));
+    main.append(...Object.values(folhas));
+    $('bp-lista').before($('bp-ficha'));
+    document.querySelector('.bp-bts').addEventListener('click', e => { const b = e.target.closest('[data-folha]'); if (b) folhas[b.dataset.folha].showModal(); });
+  }
+  montarFolhas();
+  mq.addEventListener('change', montarFolhas);
+  addEventListener('gambyte:voltou', () => { if (lista) gravarEndereco(); });   // fechar uma janela volta um passo (menu.js): o endereço continua com os filtros
 
   // Ficha: um jogador (placar, aberturas, torneios) ou o confronto de dois.
   function desenharFicha() {
@@ -454,22 +465,19 @@
     setTimeout(() => { b.textContent = 'Copiar PGN'; }, 1600);
   });
 
-  // Celular: o visor cobre a tela; o botão Voltar do aparelho fecha.
+  // Celular: o visor cobre a tela; o botão Voltar do aparelho fecha (menu.js, JANELAS).
   function abrirVisor() {
     if ($('bp-visor').classList.contains('aberto')) return;
     $('bp-visor').classList.add('aberto');
     document.documentElement.classList.add('bp-travado');
-    history.pushState({ visor: 1 }, '', location.href);
     $('bp-fechar').focus();
   }
-  function fecharVisor() { if (history.state && history.state.visor) history.back(); else esconderVisor(); }
-  function esconderVisor() {
+  function fecharVisor() {
     parar();
     $('bp-visor').classList.remove('aberto');
     document.documentElement.classList.remove('bp-travado');
     $('bp-lista').querySelector('button[aria-current="true"]')?.focus();
   }
-  addEventListener('popstate', () => { if ($('bp-visor').classList.contains('aberto')) esconderVisor(); });
   $('bp-fechar').addEventListener('click', fecharVisor);
 
   $('bp-lista').addEventListener('click', e => {

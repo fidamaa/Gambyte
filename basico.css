@@ -244,6 +244,50 @@
 .bb .bb-artigos p{margin:0;font-size:15px;color:var(--info-muted)}
 @media (max-width:1100px){.bb-aulas{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:560px){.bb-aulas{grid-template-columns:1fr 1fr;gap:10px}.bb .bb-artigos h2{font-size:28px}}
+/* Celular: a Biblioteca é uma tela só. Busca, níveis e botões à vista; o resto abre em caixas (biblioteca.js).
+   Sem JavaScript, a página continua inteira, rolando. */
+.bb-caixas{display:none}
+@media (max-width:760px) and (scripting:enabled){
+  body.ap-hub-page{display:flex;flex-direction:column;box-sizing:border-box;height:100vh;height:100dvh;min-height:0;padding-bottom:calc(59px + env(safe-area-inset-bottom));overflow:hidden}
+  .ap-hub-page>.info-nav{flex:none}
+  .ap-hub-page>.ap-content.ap-hub.bb{flex:1;min-height:0;box-sizing:border-box;width:100%;max-width:none;margin:0;padding:8px 12px;overflow-y:auto;display:grid;grid-template-rows:auto minmax(min-content,1.1fr) auto minmax(min-content,1.6fr);gap:8px}
+  .ap-hub-page>.info-footer,.bb>:is(#aulas,#todos,.bb-artigos,.bb-sobre,.ap-cta,[aria-labelledby="dest-t"],[aria-labelledby="tb-t"]),.bb-topo :is(.bb-sub,.bb-treino,.bb-h2p,.bb-porta p){display:none}
+  .bb-topo,.bb-intro,.bb-trilha{display:contents}
+  .bb-topo :is(h1,h2){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .bb-topo .bb-busca{max-width:none;height:46px;box-sizing:border-box}
+  .bb-topo .bb-portas{grid-template-columns:1fr 1fr;grid-auto-rows:minmax(min-content,1fr);gap:8px}
+  .bb-topo .bb-porta{box-sizing:border-box;justify-content:center;gap:2px;min-height:54px;padding:6px 12px;border-radius:14px}
+  .bb-topo .bb-porta strong{font-size:19px}
+  .bb-topo .bb-porta-pe{margin:0;padding:0;font-size:13.5px}.bb-topo .bb-porta-pe small{font-size:13px}
+  .bb-topo .bb-busca input{text-overflow:ellipsis}
+  .bb-topo .bb-porta .bb-nv{position:absolute;top:10px;right:12px}
+  .bb-porta.completo .bb-nv{display:none}
+
+  .bb-caixas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .bb-caixas.bb-assuntos{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(min-content,1fr)}
+  .bb .bb-cx{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:58px;padding:6px 3px;border:0;border-radius:14px;background:#ffffff0d;color:#e2dadd!important;font:500 14px/1.15 'Outfit',sans-serif;text-align:center;text-decoration:none!important;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .bb-cx svg{flex:none;width:22px;height:22px;color:#f6c3bd}
+  .bb-cx small{font-size:13px;color:var(--info-muted)}
+  .bb-cx:active{background:#ffffff17}
+  .bb-cx:focus-visible{outline:2px solid #fecac4;outline-offset:-3px}
+
+  /* buscando: a lista toma o lugar dos botões */
+  .ap-hub-page>.ap-content.ap-hub.bb.buscando{display:flex;flex-direction:column;overflow:hidden}
+  .bb.buscando .bb-busca{flex:none}
+  .bb.buscando>#todos{display:block;flex:1;min-height:0;overflow-y:auto;padding:0 12px}
+  .bb.buscando>#todos>:is(h2,.bb-h2p){display:none}
+
+  /* dentro das caixas */
+  .bb-folha .ta-folha-corpo>*{margin:0 4px 16px!important}
+  .bb-folha .ta-folha-corpo>.bb-tema>h3,.bb-folha #aulas>h2{display:none}
+  .bb-folha .ta-folha-corpo>p{font-size:15.5px;line-height:1.5;color:var(--info-muted)}
+  .bb-folha .bb-item{padding-top:12px;padding-bottom:12px}.bb-folha .bb-item-d{-webkit-line-clamp:2}
+  .bb-folha ol{list-style:none;padding:0!important}.bb-folha ol li{margin:0!important}
+  .bb-folha .btn-ap{box-sizing:border-box;display:flex;justify-content:center;align-items:center;min-height:48px;text-align:center}
+  .bb-folha :is(section,.bb-dest){margin-bottom:0}
+}
+@media (max-width:760px) and (min-height:700px) and (scripting:enabled){.bb-topo .bb-porta p{display:block;line-height:1.3!important}.bb-topo .bb-porta-pe{margin-top:3px}.bb-cx>span{font-size:15px}}
+@media (max-width:340px) and (scripting:enabled){.bb-topo .bb-porta .bb-nv{display:none}.bb-pop .ap-mini{width:96px}.ap-hub-page>.ap-content.ap-hub.bb,.bb-topo .bb-portas,.bb-caixas{gap:6px}}
 .av .av-depois{margin:0!important;font-size:14.5px!important;line-height:1.4!important;color:var(--info-muted)!important}
 .av .av-depois[hidden]{display:none}
 /* antes de começar: com ou sem narração */

@@ -20,7 +20,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
   const JANELAS = [['html.gaveta-aberta .nav-gaveta', '.nav-gaveta-fechar'], ['dialog[open]'],
     ['.tab-cores-pop:not([hidden])', '.fecha-topo>button'], ['#config-tab-pop:not([hidden])', '.fecha-topo>button'],
     ['#pgn-menu:not([hidden])', '.fecha-topo>button'], ['#foto-pop:not([hidden])', '.fecha-topo>button'],
-    ['.promo', '.promo-x'], ['.jg-res-fundo:not([hidden])', '#jg-res-fechar'], ['.dc-fundo', '.dc-x'],
+    ['.promo', '.promo-x'], ['.bp-visor.aberto', '#bp-fechar'], ['.jg-res-fundo:not([hidden])', '#jg-res-fechar'], ['.dc-fundo', '.dc-x'],
     ['.fb-fundo', '.fb-x'], ['.app-modal-fundo', '.app-modal-x'],
     ['html.ap-folha-aberta .ap-folha', '.ap-folha-x'], ['.av-corpo.aberta .av-cols', '.av-fechar'], ['.modal-overlay.visible', '.modal-close']];
   const celular = matchMedia('(max-width: 760px), (pointer: coarse)');
@@ -49,6 +49,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
     history.scrollRestoration = 'auto';
     if (nosso) desfazendo = false;
     else { passos--; achar(); const topo = abertas[abertas.length - 1]; if (topo) fechar(topo); }
+    dispatchEvent(new Event('gambyte:voltou'));   // o endereço é o de antes da janela: quem guarda filtros nele grava de novo
     queueMicrotask(acertar);
   }, true);
   new MutationObserver(acertar).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden', 'open'] });
@@ -211,7 +212,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
      Esquerda: o logo nas páginas da barra de baixo, Voltar nas outras; no meio
      o título; à direita o canto de sempre (🔥, Pro, perfil). CSS em site-info.css. */
   const TITULO = { aberturas: 'Aberturas', 'como-usar': 'Guia de análise', sobre: 'Sobre', contato: 'Contato', novidades: 'Novidades',
-    'gambyte-premium': 'Gambyte Pro', 'gambyte-login': 'Perfil', partidas: 'Banco de partidas', aula: 'Sala de aula', licencas: 'Créditos', privacidade: 'Privacidade', termos: 'Termos' };
+    'gambyte-premium': 'Gambyte Pro', 'gambyte-login': 'Perfil', partidas: 'Partidas', aula: 'Sala de aula', licencas: 'Créditos', privacidade: 'Privacidade', termos: 'Termos' };
   function montarTopoApp(nav) {
     const chave = location.pathname.replace(/\.html$/, '').replace(/^\/+|\/+$/g, '').replace(/(^|\/)index$/, '');
     const principal = ['', 'puzzles', 'jogar', 'dna', 'aprender'].includes(chave);
