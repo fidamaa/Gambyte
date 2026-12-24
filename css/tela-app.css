@@ -456,6 +456,8 @@ body.em-analise .ta-barra{display:none}
    (pg-entra, com transform) prenderia a tela fixa nele e a apresentação apareceria
    por baixo. Aqui só a opacidade. */
 html.ta-on:not(.montando):not(.pg-saindo) body>.container{animation:ta-entra .2s ease-out}
+/* na saída também: com transform a tela descia a altura da barra antes de sumir */
+html.ta-on.pg-saindo body>.container{animation:ta-sai .15s ease-in forwards}
 
 /* Puzzles, Aberturas e Jogar: o rodapé só aparece dentro do ⋯. Fora dele
    (antes da tela montar, ou no fade de saída da página) ele piscava. */
@@ -551,6 +553,6 @@ html.ta-on:not(.montando):not(.pg-saindo) body>.container{animation:ta-entra .2s
   .ta-so .jg-escolhido{grid-area:quem;align-self:stretch;min-height:0}.ta-so .jg-estilo-botao{grid-area:estilo;min-height:48px}.ta-so .jg-comecar{grid-area:vai;min-height:48px}
   .ta-so .jg-motor{display:none}
   .ta-f-estilo .jg-ab-lista{height:160px}
-  /* o puzzle do dia fica do lado dos botões, sem cobrir o tabuleiro */
-  body.info-page[data-site]>.ppa.pzd-faixa{left:calc(var(--tr) + var(--ta-w) + 8px)!important}
+  /* o puzzle do dia fica na barra de cima, sem cobrir o tabuleiro */
+  body.info-page[data-site]>.ppa.pzd-faixa{left:calc(var(--tr) + var(--ta-w))!important}
 }

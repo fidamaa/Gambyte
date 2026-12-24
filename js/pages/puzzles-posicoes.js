@@ -268,7 +268,10 @@
 @media(max-width:700px){.ppa,body.info-page[data-site]>.ppa{left:12px;right:12px;width:auto;bottom:calc(84px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){.ppa{animation:none}}
 .ppa.pzd-faixa,body.info-page[data-site]>.ppa.pzd-faixa{position:static;width:auto;max-width:none;margin:0 0 12px;box-shadow:none;animation:none}
-@media(max-width:760px){body.info-page[data-site]>.ppa.pzd-faixa{position:fixed;left:8px;right:8px;top:calc(46px + env(safe-area-inset-top));bottom:auto;margin:0;gap:10px;padding:5px 8px 5px 12px;border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.55)}
+@media(max-width:760px){body.info-page[data-site]>.ppa.pzd-faixa{position:fixed;inset:0 48px auto 0;height:calc(44px + env(safe-area-inset-top));margin:0;gap:9px;padding:env(safe-area-inset-top) 0 0 12px;border:0;border-radius:0;background:#1f1519;box-shadow:none;animation:pzd-desce .25s ease-out}
+@keyframes pzd-desce{from{transform:translateY(-100%)}}@keyframes pzd-sobe{to{transform:translateY(-100%)}}
+html.pz-montando body>.ppa.pzd-faixa{opacity:0}html.pg-saindo body.info-page[data-site]>.ppa.pzd-faixa{animation:pzd-sobe .15s ease-in forwards}
+body.info-page[data-site]>.pzd-faixa .ppa-x{width:40px;height:44px}.pzd-faixa .ppa-txt{min-width:0;white-space:nowrap}.pzd-faixa .ppa-txt small{overflow:hidden;text-overflow:ellipsis}
 body.info-page[data-site]>.pzd-faixa .ppa-n{display:none}.pzd-faixa .ppa-txt{gap:0}.pzd-faixa .ppa-txt b{font-size:13.5px}.pzd-faixa .ppa-txt small{font-size:11.5px}.pzd-faixa .ppa-ir{padding:8px 12px}}
 </style>`);
   }
@@ -305,8 +308,8 @@ body.info-page[data-site]>.pzd-faixa .ppa-n{display:none}.pzd-faixa .ppa-txt{gap
   }
   rotulos();
 
-  // Faixa da primeira visita, acima do tabuleiro (no celular, fixa no alto,
-  // por cima da tela de app). Uma vez só: fechou, resolveu ou já fez, não volta.
+  // Faixa da primeira visita, acima do tabuleiro (no celular, na barra de cima,
+  // como o convite do app: não cobre o enunciado). Uma vez só: fechou, resolveu ou já fez, não volta.
   const FAIXA = 'gambyte_pzd_faixa_v1';
   function marcarFaixa() { try { localStorage.setItem(FAIXA, '1'); } catch (e) { /* ok */ } document.querySelector('.pzd-faixa')?.remove(); }
   function faixa() {

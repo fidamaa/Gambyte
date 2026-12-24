@@ -551,6 +551,8 @@ body[data-site] :is(.hp-atencao,.hp-info){border-left:1px solid #ffffff0f}
 /* Analisar em tela muito baixa: o lugar do título é do Chess.com/Lichess (css/tela-app.css) */
 @media(max-width:760px) and (orientation:portrait) and (max-height:620px){
   .info-nav.nav-app-inicio>.nav-app-titulo{visibility:hidden}
+  /* e aparece junto com a página, por baixo da barra, em vez de surgir quando ela sai */
+  html.ta-on:not(.em-aula) body[data-site="gambyte"]:not(.em-analise)>.info-nav.nav-app-inicio{background:none}
 }
 /* tela estreita: Voltar só com a seta, para o título caber (o texto segue para leitor de tela) */
 @media(min-width:381px) and (max-width:760px){.nav-app-voltar,.ta-topo .ta-voltar{box-sizing:border-box;width:102px!important;white-space:nowrap}} /* a fonte carregando não muda a largura */
