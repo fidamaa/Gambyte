@@ -15,6 +15,8 @@
 [[tab fen="3r4/p3kppp/1p6/8/4P3/1P6/P4PPP/3R1K2 w - - 0 1" lances="1. Rxd8 Kxd8" mostra="antes" marca="d1 d8" leg="Jogam as brancas, com um peão a mais. A torre preta disputa a única coluna aberta."]]
 <p>[[l fen="3r4/p3kppp/1p6/8/4P3/1P6/P4PPP/3R1K2 w - - 0 1" 1. Rxd8 Kxd8]] leva a um final de peões em que o peão a mais decide: o rei branco vai ao centro e a maioria do lado do rei cria um peão passado. O motor avalia a troca como o melhor lance, claramente melhor que manter as torres. A regra prática: <strong>em finais de peões, um peão a mais quase sempre basta; em finais de torre, muitas vezes não</strong>. Antes de trocar a última peça, conte os lances do final de peões, como mostra o guia de <a href="/aprender/finais-de-rei-e-peao">finais de rei e peão</a>.</p>
 
+[[tab fen="3k4/p4ppp/1p6/8/4P3/1P6/P4PPP/5K2 w - - 0 1" setas="f1e2e3" leg="Depois da troca de torres: o rei branco sai na frente, rumo ao centro."]]
+
 <h2 id="contra-jogo">Primeiro corte o contra-jogo</h2>
 <p>Antes de avançar com o seu plano, pergunte: “o que o adversário quer fazer?”. Se ele tem um ataque ao rei, uma torre na sétima fileira ou um peão passado, neutralize isso primeiro. Esse pensamento preventivo, que Aron Nimzowitsch chamou de <strong>profilaxia</strong> em <em>Meu Sistema</em> (1925), é a base da técnica: com o contra-jogo cortado, a vantagem não foge.</p>
 <p>Na prática, isso significa:</p>
@@ -24,8 +26,15 @@
 <li>trocar a peça mais ativa do adversário, mesmo que seja a sua melhor peça.</li>
 </ul>
 
+<div class="tab-par">
+[[tab fen="3r2k1/p4ppp/8/8/8/1N6/5PPP/R5K1 w - - 0 1" lances="1. Rxa7 Rd1#" mostra="antes" setas="a1a7 d8d1" leg="Pegar o peão sem olhar: 1.Txa7 e 1...Td1 é mate."]]
+[[tab fen="3r2k1/p4ppp/8/8/8/1N6/5PPP/R5K1 w - - 0 1" lances="1. g3" mostra="antes" setas="g2g3" leg="Cortar o contra-jogo primeiro: 1.g3 abre uma casa de fuga. O peão de a7 continua lá."]]
+</div>
+
 <h2 id="duas-fraquezas">O princípio das duas fraquezas e “não ter pressa”</h2>
 <p>Em <em>Endgame Strategy</em>, Mikhail Shereshevsky reúne dois princípios que valem bem além dos finais. O primeiro é o das <strong>duas fraquezas</strong>: uma única fraqueza costuma ser defensável; quando o adversário precisa defender dois pontos distantes, as peças dele não dão conta. O segundo é <strong>não ter pressa</strong>: se o adversário não tem contra-jogo, não há motivo para forçar. Melhore as peças, o rei e a estrutura antes do avanço decisivo. Lances calmos e seguros dão ao adversário a chance de errar, e não o contrário.</p>
+
+[[tab fen="8/5p2/4k1p1/8/P3K3/6P1/5P2/8 w - - 0 1" lances="1. a5 Kd6 2. a6 Kc6 3. a7 Kb7 4. a8=Q+ Kxa8 5. Ke5" mostra="antes" setas="a4a8 e4e5f6" leg="Duas fraquezas: o peão passado em a puxa o rei preto para um lado, e o rei branco ataca os peões do outro."]]
 
 <h2 id="final">Rumo ao final</h2>
 <p>Quando a vantagem é pequena, o caminho é chegar a um final em que ela pesa. Algumas orientações de técnica:</p>
@@ -35,6 +44,15 @@
 <li><strong>Torre atrás do peão passado.</strong> Nos finais de torre, a torre fica melhor atrás do peão passado, seja seu ou do adversário (veja os <a href="/aprender/finais-de-torre#principios">princípios dos finais de torre</a>).</li>
 <li><strong>Conte antes de correr.</strong> Numa corrida de peões, conte os lances até a promoção dos dois lados, e lembre que o adversário pode promover com xeque.</li>
 </ul>
+
+<div class="tab-par">
+[[tab fen="r7/5pk1/6p1/P6p/7P/6P1/5PK1/R7 w - - 0 1" setas="a1a5 a5a6" leg="Torre atrás do peão passado: a cada avanço ela ganha espaço. O motor vê as brancas ganhando."]]
+[[tab fen="R7/5pk1/6p1/P6p/7P/6P1/r4PK1/8 w - - 0 1" setas="a2a5" leg="Torre na frente do próprio peão: fica presa. Os mesmos peões, e o motor vê empate."]]
+</div>
+<div class="tab-par">
+[[tab fen="8/8/8/P4k2/8/7p/8/4K3 w - - 0 1" lances="1. a6 h2 2. a7 h1=Q+" mostra="antes" setas="a5a8 h3h1" leg="Correr sem contar: o peão preto promove com xeque e a dama nova ainda vigia a8."]]
+[[tab fen="8/8/8/P4k2/8/7p/8/4K3 w - - 0 1" lances="1. Kf1 h2 2. Kg2" mostra="antes" setas="e1f1g2" leg="Contar primeiro: o rei para o peão preto, e o peão branco decide depois."]]
+</div>
 
 <h2 id="identificar">Como saber que a vantagem está escapando</h2>
 <p>Na análise das suas partidas no Gambyte, a vantagem que escapa aparece como uma avaliação que cai de +2 ou mais para perto de zero sem que você tenha perdido material de forma óbvia. Se isso acontece em várias partidas, o problema não é tático, é de técnica: os lances que você joga com a partida ganha. O seu <a href="/dna">DNA</a> conta esses momentos como “vantagem que escapa”.</p>

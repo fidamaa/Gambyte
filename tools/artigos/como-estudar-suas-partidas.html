@@ -1,5 +1,15 @@
-<!--meta {"titulo":"Como estudar as próprias partidas: um método em cinco etapas","descricao":"O que anotar logo depois do jogo, como revisar sem motor, como usar a análise sem virar refém dela e como montar um caderno de erros que realmente muda o seu jogo.","categoria":"estrategia","ordem":31,"relacionados":["pecas-indefesas","gestao-do-tempo"]}-->
+<!--meta {"icone":"lupa","titulo":"Como estudar as próprias partidas: um método em cinco etapas","descricao":"O que anotar logo depois do jogo, como revisar sem motor, como usar a análise sem virar refém dela e como montar um caderno de erros que realmente muda o seu jogo.","categoria":"estrategia","ordem":31,"relacionados":["pecas-indefesas","gestao-do-tempo"]}-->
 <p>Analisar as próprias partidas é o hábito de treino mais recomendado por treinadores, e também o mais mal executado. A versão comum, que é abrir a análise, olhar a porcentagem de precisão e partir para o próximo jogo, não ensina quase nada. O método abaixo leva de vinte a trinta minutos por partida e separa o que o motor sabe do que <em>você</em> precisa aprender.</p>
+
+<figure class="esq capa">
+<ol class="esq-fluxo" aria-label="As cinco etapas, na ordem">
+<li><b>Anote</b><span>o que pensou, logo após o jogo</span></li>
+<li><b>Revise sem motor</b><span>ache os próprios erros</span></li>
+<li><b>Confira no motor</b><span>os maiores saltos primeiro</span></li>
+<li><b>Dê nome à causa</b><span>não vi, calculei errado, relógio…</span></li>
+<li><b>Registre no caderno</b><span>uma lição por erro</span></li>
+</ol>
+<figcaption>De 20 a 30 minutos por partida, sempre nesta ordem.</figcaption></figure>
 
 <h2 id="etapa-1">Etapa 1: anote o que você pensou, logo depois do jogo</h2>
 <p>A informação mais valiosa de uma partida não está no PGN. Está na sua cabeça e desaparece em poucas horas: o que você estava calculando, do que tinha medo, em que lance achou que estava ganhando. Assim que o jogo terminar, antes de qualquer análise, escreva de três a cinco linhas:</p>
@@ -21,6 +31,10 @@
 </ul>
 <p>Esta etapa é a que mais gente pula e é a que mais treina. Encontrar o próprio erro sozinho fixa o padrão de um jeito que ler a resposta não fixa. Dez minutos são suficientes.</p>
 
+<details class="ap-resposta"><summary>Ver a resposta no tabuleiro</summary>
+[[tab fen="rn1qkbnr/ppp2p1p/3p2p1/4N3/2B1P1b1/2N5/PPPP1PPP/R1BQK2R b KQkq - 0 5" lances="5... Bxd1 6. Bxf7+ Ke7 7. Nd5#" leg="As pretas pegam a dama e levam mate: 6.Bxf7+ Re7 7.Cd5."]]
+</details>
+
 <h2 id="etapa-3">Etapa 3: confira com o motor</h2>
 <p>Agora sim, cole o PGN no <a href="/">analisador</a>. O objetivo aqui é conferir as suas conclusões, e não substituí-las. Olhe nesta ordem:</p>
 <ol>
@@ -29,6 +43,10 @@
 <li><strong>As chances perdidas.</strong> Lances em que havia um ganho claro e você jogou outra coisa. São padrões táticos que você ainda não reconhece.</li>
 <li><strong>Os lances que você marcou e o motor considera bons.</strong> Também são informação: sua desconfiança estava errada, e vale entender o motivo.</li>
 </ol>
+<figure class="esq">
+<div class="esq-dois"><div><strong>Queda brusca</strong><svg class="esq-g" viewBox="0 0 160 96" role="img" aria-label="A linha cai de uma vez num único lance."><path class="eixo" d="M8 6V90"/><path class="meio" d="M8 48H154"/><polyline points="8,48 30,44 52,40 74,36 92,34 100,74 124,76 152,78"/><circle class="erro" cx="100" cy="74" r="5"/><text x="12" y="14">brancas</text><text x="12" y="90">pretas</text></svg></div><div><strong>Descida lenta</strong><svg class="esq-g" viewBox="0 0 160 96" role="img" aria-label="A linha desce aos poucos, lance após lance."><path class="eixo" d="M8 6V90"/><path class="meio" d="M8 48H154"/><polyline points="8,44 32,47 56,52 80,57 104,63 128,70 152,76"/><text x="12" y="14">brancas</text><text x="12" y="90">pretas</text></svg></div></div>
+<figcaption>Formato do gráfico de vantagem. Queda de uma vez: erro tático. Descida aos poucos: problema de plano ou de estrutura.</figcaption></figure>
+
 <div class="ap-erro"><strong>Armadilha comum</strong><p>Olhar o melhor lance sugerido, pensar “ah, claro” e seguir em frente. Reconhecer um lance bom depois que ele é mostrado é muito mais fácil do que encontrá-lo. Antes de olhar a seta, pare na posição e tente achar a melhoria por um minuto.</p></div>
 <p>Quando o lance do motor não fizer sentido, use o Modo Livre para jogar a resposta que você daria. Normalmente a refutação aparece em dois ou três lances. Se ainda assim não ficar claro, anote a posição e siga adiante: algumas sugestões de motor dependem de cálculo que não é praticável para humanos, e não vale a pena insistir nelas.</p>
 

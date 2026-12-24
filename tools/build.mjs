@@ -181,7 +181,7 @@ function diagrama(arq, a) {
     // fixo="1": confere os lances mas o diagrama não vira passo a passo
     if (!a.fixo) passos = { i: a.mostra === 'antes' ? 0 : r.passos.length - 1, f: r.passos.map(p => p.fen), l: r.passos.map(p => p.lance) };
   }
-  if (!miniaturaAtual) miniaturaAtual = fen;
+  if (!miniaturaAtual || a.capa) miniaturaAtual = fen;
   diagramasAtual++;
   const st = PGNParser.fenToBoard(fen);
   // quem NÃO tem a vez não pode estar em xeque (posição impossível)
@@ -204,10 +204,12 @@ function diagrama(arq, a) {
     cel += `<span class="${cls}"${coord}>${img}</span>`;
   }
   const vez = a.vez === 'nao' ? '' : `<span class="tab-vez ${st.turn === 'w' ? 'vb' : 'vp'}">${st.turn === 'w' ? 'Jogam as brancas' : 'Jogam as pretas'}</span>`;
-  return `<figure class="tab-fig"${passos ? ` data-passos="${esc(JSON.stringify(passos))}"` : ''}><div class="tab" role="img" aria-label="Diagrama de xadrez: ${esc(pecas.join(', '))}.">${cel}${setas(arq, a.setas)}</div>`
+  const desenho = cel + setas(arq, a.setas);
+  if (!capaAtual || a.capa) capaAtual = `<span class="tab">${desenho.replaceAll(' loading="lazy"', '')}</span>`;
+  return `<figure class="tab-fig"${passos ? ` data-passos="${esc(JSON.stringify(passos))}"` : ''}><div class="tab" role="img" aria-label="Diagrama de xadrez: ${esc(pecas.join(', '))}.">${desenho}</div>`
     + `<figcaption>${vez}${a.leg ? `<span>${a.leg}</span>` : ''}</figcaption></figure>`;
 }
-let miniaturaAtual = null, diagramasAtual = 0;
+let miniaturaAtual = null, capaAtual = null, diagramasAtual = 0;
 
 /* Setas sobre o diagrama: setas="e2e4 g1f3"; o salto do cavalo vira um L,
    mais casas fazem um caminho ("h1h2f2f1") e um "." no fim deixa a seta
@@ -286,7 +288,7 @@ const artigos = fs.readdirSync(SRC).filter(f => f.endsWith('.html')).sort().map(
   for (const k of ['titulo', 'descricao', 'categoria', 'ordem']) if (meta[k] == null) falha(arq, `meta sem "${k}"`);
   if (!CATEGORIAS.some(c => c[0] === meta.categoria)) falha(arq, `categoria desconhecida: ${meta.categoria}`);
   let corpo = bruto.slice(m[0].length);
-  miniaturaAtual = null; diagramasAtual = 0;
+  miniaturaAtual = null; capaAtual = null; diagramasAtual = 0;
 
   // [[partida id="x" titulo="..."]] PGN [[/partida]]
   corpo = corpo.replace(/\[\[partida ([^\]]*)\]\]([\s\S]*?)\[\[\/partida\]\]/g, (_, at, pgn) => {
@@ -332,7 +334,11 @@ const artigos = fs.readdirSync(SRC).filter(f => f.endsWith('.html')).sort().map(
   meta.palavras = texto.split(/\s+/).filter(Boolean).length;
   meta.minutos = Math.max(2, Math.round(meta.palavras / 190));
   const subt = [...corpo.matchAll(/<h2 id="([^"]+)">([\s\S]*?)<\/h2>/g)].map(x => ({ id: x[1], t: x[2] }));
-  return { meta, corpo, subt, miniatura: miniaturaAtual, diagramas: diagramasAtual };
+  // esquemas (relógio, etapas de estudo): <figure class="esq">; o marcado com "capa" abre o guia
+  const esqCapa = corpo.match(/<figure class="esq capa">\n?([\s\S]*?)<figcaption>/);
+  if (esqCapa) capaAtual = `<span class="esq">${esqCapa[1].replace(/ (role|aria-label)="[^"]*"/g, '')}</span>`;
+  const desenhos = diagramasAtual + (corpo.match(/<figure class="esq/g) || []).length;
+  return { meta, corpo: corpo.replace(/<figure class="(tab-fig|esq)/, '<figure id="desenhos" class="$1'), subt, miniatura: miniaturaAtual, capa: capaAtual, desenhos };
 }).filter(Boolean);
 
 artigos.sort((a, b) => a.meta.ordem - b.meta.ordem);
@@ -540,7 +546,7 @@ const NAV = atual => `<nav class="info-nav" aria-label="Navegação do Gambyte">
   + `<a class="nav-loja" href="/gambyte-premium">Gambyte Pro</a>`
   + `</div><div class="info-nav-side"></div></nav><script src="/menu.js"></script><i id="menu-pronto" hidden></i>`;
 const FOOTER = `<footer class="info-footer"><div><strong>Gambyte</strong><p>Projeto independente de Rampini. Aprender com a prática.</p></div><nav aria-label="Informações institucionais"><a href="/sobre">Sobre</a><a href="/novidades">Novidades</a><a href="/aprender/">Biblioteca</a><a href="/como-usar">Guia de análise</a><a href="/gambyte-premium">Gambyte Pro</a><a href="/contato">Contato</a><a href="/privacidade">Privacidade</a><a href="/termos">Termos de Uso</a><a href="/licencas">Créditos e licença</a></nav><small>© 2026 Rampini</small></footer>`;
-const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=13'], cedo = '', css = '', robots = 'index,follow' }) => `<!doctype html>
+const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=14'], cedo = '', css = '', robots = 'index,follow' }) => `<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
@@ -561,7 +567,7 @@ const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=13'], ce
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site-info.css?v=63"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0a0507"><link rel="apple-touch-icon" href="/apple-touch-icon-v4.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
-<link rel="stylesheet" href="/aprender.css?v=49">${css ? `<link rel="stylesheet" href="${css}">` : ''}${js.some(j => j.startsWith('/js/tela-app.js')) ? '<link rel="stylesheet" href="/css/tela-app.css?v=31">' : ''}${cedo ? `<script src="${cedo}"></script>` : ''}
+<link rel="stylesheet" href="/aprender.css?v=49">${css ? `<link rel="stylesheet" href="${css}">` : ''}${js.some(j => j.startsWith('/js/tela-app.js')) ? '<link rel="stylesheet" href="/css/tela-app.css?v=31">' : ''}${url.startsWith(SITE + '/aprender/') ? '<link rel="stylesheet" href="/aprender-figuras.css?v=1">' : ''}${cedo ? `<script src="${cedo}"></script>` : ''}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 
 ${js.map(j => `<script src="${j}" defer></script>`).join('')}
@@ -569,8 +575,9 @@ ${js.map(j => `<script src="${j}" defer></script>`).join('')}
 <!-- Página gerada por tools/build.mjs — edite o fragmento em tools/artigos/ e rode o build. -->`;
 
 const nomeCat = id => CATEGORIAS.find(c => c[0] === id)[1];
+const mini = a => a.miniatura && !a.meta.icone ? miniatura(a.miniatura) : `<span class="ap-mini ap-mini-ic" aria-hidden="true">${ic(a.meta.icone || a.meta.categoria)}</span>`;
 const cartao = a => `<a class="ap-card" href="/aprender/${a.meta.slug}" data-slug="${a.meta.slug}" data-nivel="${nivelDe(a.meta.slug)[0]}">`
-  + (a.miniatura ? miniatura(a.miniatura) : `<span class="ap-mini ap-mini-ic" aria-hidden="true">${ic(a.meta.categoria)}</span>`)
+  + mini(a)
   + `<span class="ap-card-txt"><span class="ap-card-cat">${nomeCat(a.meta.categoria)}<span class="ap-card-nivel" data-nivel="${nivelDe(a.meta.slug)[0]}">${nivelDe(a.meta.slug)[1]}</span></span><strong>${esc(a.meta.titulo)}</strong><span class="ap-card-desc">${esc(a.meta.descricao)}</span>`
   + `<span class="ap-card-pe"><span class="ap-card-min">${ic('relogio')}${a.meta.minutos} min de leitura</span><span class="ap-card-lido">${ic('check')}Lido</span></span></span></a>`;
 
@@ -637,17 +644,21 @@ for (const art of artigos) {
   const rapida = RAPIDAS.find(r => r.guia === meta.slug);
   const chips = `<div class="ap-chips">${rapida ? `<a class="ap-chip ap-chip-link" href="/aprender/aula-${rapida.guia}">${ic('tabuleiro')}Aula rápida: ${rapida.etapas.length} passos no tabuleiro</a>` : ''}<a class="ap-chip ap-chip-link" href="/aprender/#trilha${nv[0] === 'consulta' ? '' : `-${nv[0]}`}">${ic('trilha')}${nv[0] === 'consulta' ? 'Consulta' : `${nv[1]} · guia ${doNivel} de ${nv[3].length}`}</a><span class="ap-chip">${ic(meta.categoria)}${nomeCat(meta.categoria)}</span><span class="ap-chip">${ic('relogio')}${meta.minutos} min</span>`
     + (pzs.length ? `<a class="ap-chip ap-chip-link" href="#pratique">${ic('alvo')}${pzs.length} ${pzs.length > 1 ? 'exercícios' : 'exercício'}</a>` : '')
-    + (art.diagramas ? `<span class="ap-chip">${ic('tabuleiro')}${art.diagramas} ${art.diagramas > 1 ? 'diagramas' : 'diagrama'}</span>` : '')
     + `</div>`;
-  const html = `${head({ titulo: meta.titulo, descricao: meta.descricao, url, tipo: 'article', ld, js: pzs.length ? ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=22', '/aprender.js?v=13'] : undefined })}
+  const n = art.desenhos, rotulo = `${n} ${n > 1 ? 'ilustrações' : 'ilustração'} neste guia`;
+  const capa = art.capa ? `<a class="ap-capa" href="#desenhos" aria-label="Ver os desenhos: ${rotulo}">${art.capa}<span class="ap-capa-n">${ic('tabuleiro')}${rotulo}</span></a>` : '';
+  const html = `${head({ titulo: meta.titulo, descricao: meta.descricao, url, tipo: 'article', ld, js: pzs.length ? ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=22', '/aprender.js?v=14'] : undefined })}
 <body class="info-page ap-page ap-art" data-site="gambyte" data-slug="${meta.slug}">
 ${NAV('/aprender/')}
 <main class="info-content ap-content">
 <article>
+<header class="ap-cab${capa ? ' ap-cab-capa' : ''}">
 <p class="info-kicker"><a href="/aprender/">Biblioteca</a> / ${nomeCat(meta.categoria)}</p>
 <h1>${esc(meta.titulo)}</h1>
+${capa}
 <p class="info-summary">${esc(meta.descricao)}</p>
 ${chips}
+</header>
 <p class="ap-meta">Por Rampini · Publicado em <time datetime="${meta.publicado}">${dataExtenso(meta.publicado)}</time>${meta.atualizado !== meta.publicado ? ` · atualizado em <time datetime="${meta.atualizado}">${dataExtenso(meta.atualizado)}</time>` : ''}</p>
 ${['gambyte'].includes(meta.categoria) || ['notacao-algebrica', 'glossario', 'exportar-pgn', 'como-estudar-suas-partidas', 'gestao-do-tempo'].includes(meta.slug) ? '' : '<p class="ap-notacao">Os lances usam a notação do PGN: K é rei, Q dama, R torre, B bispo e N cavalo. <a href="/aprender/notacao-algebrica">Como ler a notação</a></p>'}
 ${sumario}
@@ -829,7 +840,7 @@ for (const a of rapidas) {
   const destaque = a => `<a class="bb-card" href="/aprender/${a.meta.slug}" data-slug="${a.meta.slug}">${miniatura(a.miniatura)}<span><span class="bb-card-k">${nomeCat(a.meta.categoria)}</span><strong>${esc(curto(a.meta.titulo))}</strong><span class="bb-card-d">${esc(a.meta.descricao)}</span>${metaDe(a)}</span></a>`;
   const temas = CATEGORIAS.map(([id, nome]) => {
     const lista = artigos.filter(a => a.meta.categoria === id);
-    return lista.length ? `<section class="bb-tema" id="c-${id}" aria-labelledby="ct-${id}"><h3 id="ct-${id}">${nome}<small>${lista.length} ${lista.length > 1 ? 'guias' : 'guia'}</small></h3><ul>${lista.map(a => `<li><a class="bb-item" href="/aprender/${a.meta.slug}" data-slug="${a.meta.slug}"><span class="bb-item-t">${esc(curto(a.meta.titulo))}</span><span class="bb-item-d">${esc(a.meta.descricao)}</span>${metaDe(a)}</a></li>`).join('')}</ul></section>` : '';
+    return lista.length ? `<section class="bb-tema" id="c-${id}" aria-labelledby="ct-${id}"><h3 id="ct-${id}">${nome}<small>${lista.length} ${lista.length > 1 ? 'guias' : 'guia'}</small></h3><ul>${lista.map(a => `<li><a class="bb-item" href="/aprender/${a.meta.slug}" data-slug="${a.meta.slug}">${mini(a)}<span class="bb-item-t">${esc(curto(a.meta.titulo))}</span><span class="bb-item-d">${esc(a.meta.descricao)}</span>${metaDe(a)}</a></li>`).join('')}</ul></section>` : '';
   }).join('');
   const ld = [{
     '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Biblioteca de xadrez do Gambyte', description: descricao, inLanguage: 'pt-BR', url,
@@ -842,7 +853,7 @@ for (const a of rapidas) {
 ${NAV('/aprender/')}
 <main class="info-content ap-content ap-hub bb">
 <div class="bb-topo"><div class="bb-intro"><h1>Biblioteca</h1>
-<p class="bb-sub">${artigos.length} guias de xadrez em português, do primeiro lance aos finais. Escolha pelo seu nível ou pelo assunto.</p>
+<p class="bb-sub">${artigos.length} guias de xadrez em português, do primeiro lance aos finais, com desenhos no tabuleiro. Escolha pelo seu nível ou pelo assunto.</p>
 <label class="bb-busca">${ic('lupa')}<input type="search" placeholder="O que você quer aprender? Garfo, roque, finais…" aria-label="Buscar guia" autocomplete="off"></label>
 <nav class="bb-treino" aria-label="Treinar no tabuleiro">${[
   ['/aberturas', 'aberturas', 'Treino de aberturas', `${ABERTURAS.length} aberturas para jogar lance a lance`],

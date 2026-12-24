@@ -68,7 +68,7 @@
   }
   // células na ordem a8..h1, com ou sem tabuleiro virado (data-sq)
   function celulas(tab) {
-    const filhos = [...tab.children];
+    const filhos = [...tab.children].filter(e => e.tagName !== 'svg');
     if (!filhos[0] || !filhos[0].dataset.sq) return filhos;
     const cel = [];
     filhos.forEach(c => { cel[idx(c.dataset.sq)] = c; });
@@ -487,6 +487,8 @@
       ctrl.querySelector('[data-ir="inicio"]').disabled = ctrl.querySelector('[data-ir="ant"]').disabled = i === 0;
       ctrl.querySelector('[data-ir="prox"]').disabled = ctrl.querySelector('[data-ir="fim"]').disabled = i === ult;
       if (anterior) animar(cel, anterior, agora, imgsAntes);
+      const seta = tab.querySelector('.tab-setas');
+      if (seta) seta.style.display = i === ini ? '' : 'none';
     }
     ctrl.addEventListener('click', e => {
       const b = e.target.closest('[data-ir]');

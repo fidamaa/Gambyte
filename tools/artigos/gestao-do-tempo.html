@@ -1,4 +1,4 @@
-<!--meta {"titulo":"Gestão do relógio: como distribuir o tempo em blitz e partidas rápidas","descricao":"Como ler os ritmos de jogo, quanto tempo gastar em cada fase, em que tipo de lance vale a pena parar para pensar e o que fazer quando o tempo está acabando.","categoria":"estrategia","ordem":32,"relacionados":["como-estudar-suas-partidas","pecas-indefesas"]}-->
+<!--meta {"icone":"relogio","titulo":"Gestão do relógio: como distribuir o tempo em blitz e partidas rápidas","descricao":"Como ler os ritmos de jogo, quanto tempo gastar em cada fase, em que tipo de lance vale a pena parar para pensar e o que fazer quando o tempo está acabando.","categoria":"estrategia","ordem":32,"relacionados":["como-estudar-suas-partidas","pecas-indefesas"]}-->
 <p>O relógio é uma peça da partida. Uma posição ganha com cinco segundos contra um minuto frequentemente se perde, e muitas gafes atribuídas a “falta de atenção” são, na verdade, lances jogados sem tempo para a verificação mais básica. Administrar o relógio é uma habilidade separada do xadrez em si, e pode ser treinada.</p>
 
 <h2 id="ritmos">Como ler um ritmo de jogo</h2>
@@ -13,6 +13,13 @@
 </tbody></table></div>
 <p>As faixas exatas variam de um site para outro. O que importa é o efeito do incremento: em 3+2, uma partida de quarenta lances dá a cada jogador mais de quatro minutos no total, e sempre haverá pelo menos dois segundos para o próximo lance. Em 3+0, quando o tempo acaba, acabou. <strong>Para quem quer melhorar, ritmos com incremento ensinam mais</strong>, porque as partidas são decididas no tabuleiro até o final.</p>
 
+<figure class="esq">
+<div class="esq-barras" role="img" aria-label="Numa partida de 40 lances, 3+0 dá 3 minutos por jogador; 3+2 dá 4 minutos e 20 segundos.">
+<div class="esq-b"><b>3+0</b><span class="esq-trilho"><i style="width:69%"></i></span><em>3:00</em></div>
+<div class="esq-b"><b>3+2</b><span class="esq-trilho"><i style="width:69%"></i><i class="mais" style="width:31%"></i></span><em>4:20</em></div>
+</div>
+<figcaption>Tempo de cada jogador numa partida de 40 lances. A parte clara é o incremento: 2 segundos por lance.</figcaption></figure>
+
 <h2 id="orcamento">Um orçamento de tempo por fase</h2>
 <p>Sem um plano, a tendência é gastar muito no começo, quando a posição ainda é conhecida, e ficar sem tempo quando ela se complica. Uma divisão de referência para uma partida de dez minutos:</p>
 <div class="ap-tabela-wrap"><table class="ap-tabela">
@@ -23,6 +30,14 @@
 <tr><td>Final</td><td>31 em diante</td><td>2 a 3 minutos de reserva</td><td>Finais exigem precisão, e erros de um tempo custam meio ponto.</td></tr>
 </tbody></table></div>
 <p>A proporção vale para outros ritmos: cerca de 10% na abertura, 65% no meio-jogo e 25% guardados para o final. Um controle simples durante a partida é olhar o relógio no lance 15 e no lance 30. Se no lance 15 você já gastou mais da metade do tempo, acelere os lances que não forem críticos.</p>
+
+<figure class="esq capa">
+<div class="esq-fases" role="img" aria-label="Orçamento de uma partida de 10 minutos: abertura, lances 1 a 10, até 1 minuto; meio-jogo, lances 11 a 30, 6 a 7 minutos; final, do lance 31 em diante, 2 a 3 minutos de reserva.">
+<div style="flex:15"><b>1 min</b><span>Abertura</span><small>1–10</small></div>
+<div class="forte" style="flex:60"><b>6 a 7 min</b><span>Meio-jogo</span><small>lances 11–30</small></div>
+<div style="flex:25"><b>2 a 3 min</b><span>Final</span><small>31 em diante</small></div>
+</div>
+<figcaption>Partida de 10 minutos: a maior fatia fica para o meio-jogo. No lance 15, confira se não passou da metade.</figcaption></figure>
 
 <h2 id="quando-pensar">Onde vale a pena gastar tempo</h2>
 <p>Nem todo lance merece o mesmo tempo. A maioria é rotina; alguns poucos decidem a partida. Os sinais de um momento crítico:</p>
@@ -67,3 +82,6 @@
 <h2 id="na-analise">O relógio na análise das partidas</h2>
 <p>Os PGNs exportados por sites de xadrez costumam trazer o tempo restante depois de cada lance, em marcações como <code>{[%clk 0:01:12]}</code>. O Gambyte ignora essas marcações ao analisar, mas elas são úteis para você: abra o PGN em um editor de texto e veja quanto tempo havia no relógio em cada lance marcado como erro ou gafe.</p>
 <p>Dois padrões aparecem com frequência. No primeiro, os erros se concentram nos últimos lances, todos com poucos segundos: o problema é de distribuição de tempo, e a causa está nos lances <em>anteriores</em>, em que o tempo foi gasto. No segundo, os erros acontecem com bastante tempo no relógio e foram jogados em dois ou três segundos: o problema é de pressa, e a solução é a rotina de verificação antes de cada lance. Anotar a causa “relógio” no <a href="/aprender/como-estudar-suas-partidas#etapa-5">caderno de erros</a> ajuda a perceber qual dos dois é o seu caso.</p>
+<figure class="esq">
+<div class="esq-dois"><div><strong>Falta de tempo</strong><svg class="esq-g" viewBox="0 0 160 96" role="img" aria-label="O relógio cai cedo e os erros aparecem no fim, quase sem tempo."><path class="eixo" d="M8 6V84H154"/><polyline points="8,18 36,30 62,52 90,66 120,77 152,80"/><circle class="erro" cx="112" cy="74" r="5"/><circle class="erro" cx="132" cy="79" r="5"/><circle class="erro" cx="148" cy="80" r="5"/><text x="12" y="14">relógio</text><text x="154" y="95" text-anchor="end">lances</text></svg></div><div><strong>Pressa</strong><svg class="esq-g" viewBox="0 0 160 96" role="img" aria-label="O relógio continua cheio, mas há erros em lances jogados depressa."><path class="eixo" d="M8 6V84H154"/><polyline points="8,18 36,22 62,27 90,30 120,35 152,39"/><circle class="erro" cx="62" cy="27" r="5"/><circle class="erro" cx="90" cy="30" r="5"/><circle class="erro" cx="120" cy="35" r="5"/><text x="12" y="14">relógio</text><text x="154" y="95" text-anchor="end">lances</text></svg></div></div>
+<figcaption>Os pontos são os erros. À esquerda, o problema nasceu antes, onde o tempo foi gasto. À direita, havia tempo e ele não foi usado.</figcaption></figure>

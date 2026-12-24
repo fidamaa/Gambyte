@@ -1,0 +1,76 @@
+/* Ilustrações da Biblioteca: o desenho que abre cada guia, os esquemas
+   (relógio, etapas de estudo) e as miniaturas da lista. Carregado depois de
+   aprender.css pelas páginas que tools/build.mjs gera. */
+.ap-capa{display:flex;flex-direction:column;align-items:center;gap:8px;width:250px;margin:14px auto 16px;text-decoration:none!important}
+.ap-capa>.tab,.ap-capa>.esq{display:grid;width:100%}
+.ap-capa>.esq{display:block;margin:0;padding:12px}
+.ap-capa .tab .c[data-r]::before,.ap-capa .tab .c[data-f]::after{content:none}
+.ap-capa-n{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--info-accent)}
+.ap-capa-n svg{width:14px;height:14px}
+.ap-capa:focus-visible{outline:2px solid #fecac4;outline-offset:4px;border-radius:10px}
+.ap-content figure.tab-fig,.ap-content figure.esq{scroll-margin-top:90px}
+@media(min-width:900px){
+  .ap-cab-capa{display:grid;grid-template-columns:minmax(0,1fr) 250px;column-gap:32px;align-content:start}
+  .ap-cab-capa>*{grid-column:1}
+  .ap-cab-capa>.ap-capa{grid-column:2;grid-row:1/span 6;align-self:center;margin:0}
+}
+
+/* esquemas */
+.esq{box-sizing:border-box;display:block;margin:26px auto;width:min(100%,520px);padding:16px;border:1px solid var(--info-line);border-radius:16px;background:var(--info-surface);color:var(--info-text)}
+figure.esq>figcaption{margin-top:12px;font-size:15px;line-height:1.55;color:var(--info-muted);text-align:center}
+.esq-b{display:grid;grid-template-columns:34px minmax(0,1fr) 40px;align-items:center;gap:10px;margin:6px 0;font-size:14px}
+.esq-b b{font-weight:600}.esq-b em{font-style:normal;text-align:right;color:var(--info-muted)}
+.esq-trilho{display:flex;gap:2px;height:16px}
+.esq-trilho i{border-radius:4px;background:#a52a4c}.esq-trilho i.mais{background:#f6c3bd}
+.esq-fases{display:flex;gap:3px}
+.esq-fases>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:62px;padding:10px 3px;border-radius:10px;background:#ffffff10;text-align:center;line-height:1.25}
+.esq-fases>.forte{background:#a52a4c;color:#fff1ea}
+.esq-fases b{font-size:15px;font-weight:600}.esq-fases span{font-size:13px}.esq-fases small{font-size:12px;opacity:.8}
+.esq-dois{display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:center}
+.esq-dois strong{display:block;margin-bottom:6px;font-size:14px}
+.esq-g{display:block;width:100%;height:auto}
+.esq-g .eixo{fill:none;stroke:#6b555b;stroke-width:1.5}
+.esq-g .meio{fill:none;stroke:#6b555b;stroke-width:1;stroke-dasharray:3 4}
+.esq-g polyline{fill:none;stroke:#f6c3bd;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.esq-g .erro{fill:#d0446a;stroke:#fff1ea;stroke-width:1.5}
+.esq-g text{font-size:11px;fill:#b5a7ac}
+.ap-content ol.esq-fluxo{list-style:none;margin:0;padding:0;counter-reset:e}
+.ap-content .esq-fluxo li{position:relative;counter-increment:e;display:flex;flex-direction:column;margin:0;padding:0 0 12px 40px;line-height:1.35}
+.esq-fluxo li::before{content:counter(e);position:absolute;left:0;top:2px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#a52a4c;color:#fff1ea;font-size:14px;font-weight:600}
+.esq-fluxo li:not(:last-child)::after{content:"";position:absolute;left:13px;top:33px;bottom:2px;width:2px;background:#6b555b}
+.ap-content .esq-fluxo li:last-child{padding-bottom:0}
+.esq-fluxo b{font-size:15px;font-weight:600}.esq-fluxo span{font-size:13.5px;color:var(--info-muted)}
+.ap-capa .esq-fluxo li{padding-bottom:5px;justify-content:center;min-height:26px}
+.ap-capa .esq-fluxo span{display:none}
+.ap-capa .esq-fluxo li::before{width:22px;height:22px;top:2px;font-size:12px}
+.ap-capa .esq-fluxo li:not(:last-child)::after{left:10px;top:25px}
+.ap-capa .esq-fluxo li{padding-left:32px}
+.ap-capa .esq-fases b{font-size:13.5px;white-space:nowrap}.ap-capa .esq-fases span{font-size:12.5px}.ap-capa .esq-fases>div{min-width:70px}
+
+.ap-resposta{margin:20px 0;border:1px solid var(--info-line);border-radius:14px;padding:0 14px}
+.ap-resposta>summary{min-height:48px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:600;color:var(--info-accent)}
+
+/* miniaturas na lista da Biblioteca */
+.bb-item,.bb-folha .bb-item{grid-template-columns:52px minmax(0,1fr);column-gap:12px;align-items:start;align-content:start}
+.bb-item>.ap-mini{grid-row:1/span 3;width:52px;height:52px;border-radius:8px;margin-top:3px}
+.bb-item>.ap-mini-ic svg{width:24px;height:24px}
+
+/* celular: o desenho cabe na primeira tela */
+@media(max-width:760px){
+  .info-content.ap-content:has(>article>.ap-cab){margin-top:8px}
+  .ap-cab .info-kicker{margin:0}
+  .ap-content .ap-cab h1{font-size:26px;line-height:1.15;letter-spacing:-.3px;margin:6px 0 0}
+  .ap-capa{width:min(210px,62vw);margin:10px auto 12px}
+  .ap-capa:has(>.esq){width:min(320px,100%)}
+  .ap-cab .ap-chips{gap:6px}
+  .ap-cab .ap-chip{min-height:30px;padding:3px 10px;font-size:13px}
+}
+
+/* setas sobre o tabuleiro e casa em vermelho (os guias não carregam basico.css) */
+.tab{position:relative}
+.tab .c.x{box-shadow:inset 0 0 0 4px #d9534f;background-image:linear-gradient(#d9534f40,#d9534f40)}
+.tab-setas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.tab-setas polyline{fill:none;stroke:#f0a63a;stroke-width:.17;stroke-linecap:round;stroke-linejoin:round;opacity:.92}
+.tab-setas polygon{fill:#f0a63a;opacity:.92}
+.tab-setas .tr polyline{stroke-dasharray:.22 .2;opacity:.75}
+.tab-setas .tr polygon{opacity:.75}
