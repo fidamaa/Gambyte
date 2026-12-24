@@ -245,6 +245,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
     el.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; alto = !el.scrollTop; }, { passive: true });
     el.addEventListener('touchend', e => { const t = e.changedTouches[0]; if (x0 != null && ((lado && t.clientX - x0 > 70) || (alto && t.clientY - y0 > 70))) fechar(); x0 = null; }, { passive: true });
   }
+  window.GambyteArrasta = arrastarFecha;   // as folhas da tela de app (js/tela-app.js) fecham do mesmo jeito
   // Cabeçalho das janelas pequenas (aparência, setas, compartilhar, foto): título e o X da folha do "Mais".
   window.GambyteTopo = (el, titulo, fechar) => {
     if (!el.dataset.arrasta) { el.dataset.arrasta = '1'; arrastarFecha(el, () => fechar()); }

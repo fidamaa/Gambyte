@@ -22,8 +22,6 @@
     abrir.innerHTML = `<span>${temPartida ? 'Voltar para a partida' : 'Ir direto para o tabuleiro'}</span>`;
     TelaApp.atualizar();
     marcarEntrada();
-    const t = $('.ta-topo strong');
-    if (t) t.textContent = titulo;
     // a barra do site (fora do tabuleiro) acompanha
     const nav = $('body > .info-nav'), nt = nav && nav.querySelector('.nav-app-titulo');
     if (nt) { nt.textContent = tabuleiro ? titulo : 'Analisar'; nav.classList.toggle('nav-app-inicio', tabuleiro); }
@@ -33,6 +31,7 @@
   // entrou ou saiu da tela de app (botão, giro do aparelho): tabuleiro e gráfico medem de novo
   addEventListener('gambyte:tela', () => {
     marcarEntrada();
+    if ($('.ta-topo strong')) $('.ta-topo strong').textContent = titulo;
     if (typeof UIController !== 'undefined' && $('#board-canvas').width) UIController.resizeBoard();
     setTimeout(() => dispatchEvent(new Event('resize')));
   });
