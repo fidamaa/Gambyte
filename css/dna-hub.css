@@ -336,6 +336,9 @@ body .dc-fundo.dc-fundo.dc-fundo{position:fixed;z-index:20000}
   body:is(.dna-carregando,.dna-sem-conta) .dna-corpo.dna-corpo{display:none!important}
   .dna-page :is(.dna-topo,.dna-vazio,.vg-topo,.vg){grid-column:1/-1; min-width:0}
   .dna-page .dna-topo{max-width:none; margin:0}
+  /* sem partidas ainda: o desenho encolhe para o texto e os botões caberem */
+  .dna-page .dna-vazio:not([hidden]){grid-row:2/4; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:14px 18px}
+  .dna-page .dna-vazio-radar{flex:1 1 0; min-height:0; max-height:150px; height:auto} .dna-page .dna-vazio :is(h2,p,.dna-vazio-acoes){flex:none} .dna-page .dna-vazio p{margin-bottom:16px; line-height:1.5}
   .dna-page .dna-topo:not(:has(>:not([hidden]))){display:none}
 
   .dna-page .dna-exemplo.dna-semconta:not([hidden]){display:flex; gap:8px; align-items:stretch; max-width:none; margin:0}
@@ -348,10 +351,24 @@ body .dc-fundo.dc-fundo.dc-fundo{position:fixed;z-index:20000}
   .dna-exemplo .ta-folha-corpo span{font-size:15.5px}
   .dna-exemplo #dex-sair{box-sizing:border-box; width:100%; min-height:48px; margin-top:16px; justify-content:center; border:1px solid var(--border2); font:600 15px 'Outfit',sans-serif; cursor:pointer}
 
-  /* uma conta só: não há o que escolher, fica a linha do andamento */
-  .dna-page .dna-contas{margin:0; gap:6px} .dna-page .dc-lbl,.dna-page .dc-fontes button small,.dna-page .dc-topo:has(button:only-child){display:none}
-  .dna-page .dc-topo,.dna-page .dc-fontes{width:100%; box-sizing:border-box} .dna-page .dc-fontes button{flex:1; min-height:38px; font-size:14px}
-  .dna-page .dc-status{gap:4px 8px; font-size:14px; line-height:1.35}
+  /* contas vinculadas: uma linha de altura fixa em todo estado; o resto fica na folha */
+  .dna-page .dna-contas{margin:0}
+  .dc-linha{position:relative; display:flex; gap:8px; height:44px; overflow:hidden; box-sizing:border-box; border:1px solid var(--border2); border-radius:12px; background:#ffffff08}
+  .dc-abre{flex:1; min-width:0; display:flex; align-items:center; gap:8px; padding:0 12px; border:0; background:none; color:#f8f5f6; font:500 15px/1.2 'Outfit',sans-serif; text-align:left; cursor:pointer}
+  .dc-abre>span{flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .dc-abre em{flex:none; font-style:normal; font-size:14px; color:var(--text2)}
+  .dc-abre .tj-ic{display:block; flex:none; width:18px; height:18px; color:var(--text2)}
+  .dc-sinal{flex:none; display:none} .girando .dc-sinal{display:block}
+  .certo .dc-sinal{display:block; width:8px; height:8px; border-radius:50%; background:#3fd69a} .certo .dc-sinal>*{display:none}
+  .dc-linha.erro .dc-abre>span{color:#f0a48d}
+  .dc-linha .dc-continuar{flex:none; align-self:center; min-height:34px; margin-right:5px; padding:0 12px; font-size:14px}
+  .dc-linha .dc-continuar[hidden]{display:none} .dc-linha:has(.dc-continuar:not([hidden])) :is(em,.tj-ic){display:none}
+  .dc-feito{position:absolute; inset:auto 0 0; height:3px; background:var(--marca,#a52a4c); transform:scaleX(0); transform-origin:0 50%; transition:transform .6s cubic-bezier(.2,.75,.2,1)}
+  .dna-page .dna-contas .dc-status{display:block; font-size:15.5px; line-height:1.5} .dna-contas .dc-status>:is(.carregador,.dc-barra,.dc-ok,.dc-continuar){display:none} .dna-contas .dc-status .dc-erro{display:block; margin-top:8px}
+  .dna-page .dc-topo{display:block; margin-top:16px} .dna-page .dc-topo:has(button:only-child){display:none}
+  .dna-page .dc-lbl{display:block; margin-bottom:8px; font-size:14px} .dna-page .dc-fontes{display:grid; gap:8px; padding:0; border:0; background:none}
+  .dna-page .dc-fontes button{display:flex; justify-content:space-between; align-items:center; min-height:46px; padding:0 14px; border:1px solid var(--border2); border-radius:12px; font-size:15px}
+  .dna-page .dc-fontes button[aria-pressed="true"]{border-color:#f6c3bd}
 
   .dna-page .vg-topo{display:grid; grid-template-columns:minmax(0,1fr); gap:8px; margin:0}
   .dna-page .vg-eu{margin:0 2px}
@@ -430,14 +447,11 @@ body .dc-fundo.dc-fundo.dc-fundo{position:fixed;z-index:20000}
   .ta-folha .ex-corpo .ex-tab{grid-area:1/1; box-shadow:none; justify-self:start; width:min(100%,44dvh)} .ta-folha .ex-corpo .ex-prox{grid-area:1/2; align-self:start}
   .ta-folha .ex-prox button{grid-template-columns:minmax(0,1fr); gap:0; min-height:44px; padding:5px 8px} .ta-folha .ex-prox :is(.ex-bar,.ex-ir){display:none} .ta-folha .ex-pn{text-align:left}
 }
-@media (max-width:760px) and (max-height:640px){
-  .dna-page .dna-contas:has(button+button) .dc-status:has(.dc-ok):not(:has(.dc-erro)){display:none}
-}
 /* celular pequeno: o tabuleirinho e a faixa dos números ficam para as folhas */
 @media (max-width:340px){
   .dna-page .vg .dg-1{grid-template-columns:minmax(0,1fr); grid-template-areas:"txt" "num" "ac"} .dna-page .vg .dg-1 .dg-des,.dna-page .vg-numeros small{display:none}
-  .dna-page .vg-numeros li+li,.dna-page .vg-numeros li{padding:7px 2px}
-  .dna-page .dc-status{font-size:13px}
+  .dna-page .vg-numeros li+li,.dna-page .vg-numeros li{padding:5px 2px}
+  .dna-page .vg .dg-falta{padding:8px 12px} .dg-falta p{margin:4px 0 10px; line-height:1.4}
 }
 @media (max-width:760px) and (min-height:641px){
   .dna-page :is(.dna-tj,.dna-sec>summary){min-height:66px}
@@ -445,8 +459,9 @@ body .dc-fundo.dc-fundo.dc-fundo{position:fixed;z-index:20000}
 }
 @media (min-width:561px) and (max-width:760px) and (max-height:500px){
   body.dna-page{padding-bottom:0}
-  .dna-page main.dna{padding-block:4px; gap:6px 10px}
-  .dna-page:not(.dna-sem-conta) :is(.dna-topo,.vg-topo){grid-column:1/3; align-content:center} .dna-page .vg{grid-column:3/-1; grid-row:1/3}
+  .dna-page main.dna{padding-block:4px; gap:6px 10px} .dna-page:not(.dna-sem-conta) main.dna{grid-template-rows:auto minmax(min-content,1fr) auto}
+  .dna-page .dna-vazio:not([hidden]){grid-row:2/4} .dna-page .dna-vazio-radar{display:none}
+  .dna-page:not(.dna-sem-conta) :is(.dna-topo,.vg-topo){grid-column:1/3} .dna-page:not(.dna-sem-conta) .vg-topo{align-content:center} .dna-page .vg{grid-column:3/-1; grid-row:1/3}
   .dna-page .vg .dg-1 h2{font-size:19px}
   .dna-page .vg .dg-1{grid-template-columns:minmax(0,1fr); grid-template-areas:"txt" "num" "ac"; padding:8px 12px} .dna-page .vg .dg-1 .dg-des,.dna-page .vg-numeros small{display:none}
   .dna-page :is(.dna-tj,.dna-sec>summary),.dna-page .dna-sec[open]>summary{flex-direction:row; gap:8px; min-height:46px}

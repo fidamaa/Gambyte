@@ -35,9 +35,10 @@
     evolucao: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
     metodo: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
   };
+  const CAVALO = '<span class="carregador"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><i></i></span>';
   const CURTO = { erros: 'Erros', aberturas: 'Aberturas', evolucao: 'Evolução' };
   const secoes = [...document.querySelectorAll('.dna-sec')], folhas = {};
-  let treino, teia, exemplo;
+  let treino, teia, exemplo, contas;
   function montarFolhas() {
     if (!mq.matches || folhas.erros) return;
     for (const s of secoes) {
@@ -60,15 +61,29 @@
     $('#dna-exemplo').prepend(Object.assign(document.createElement('button'), { type: 'button', className: 'dna-ex-sobre', innerHTML: `<span>DNA de exemplo</span>${svg(ICONE.metodo)}` }));
     $('#dna-exemplo').append(exemplo);
     $('#dex-sair').addEventListener('click', () => exemplo.close());
+    // Contas vinculadas: à vista, uma linha de altura fixa; o texto inteiro e a escolha da conta, na folha.
+    contas = GambyteFolha('Suas partidas', $('#dc-status'), $('.dc-topo'));
+    $('#dna-contas').innerHTML = `<div class="dc-linha"><button type="button" class="dc-abre" aria-haspopup="dialog"><i class="dc-sinal" aria-hidden="true">${CAVALO}</i><span role="status"></span><em></em>${svg(ICONE.metodo)}</button><button type="button" class="dc-continuar" hidden>Continuar</button><i class="dc-feito" aria-hidden="true"></i></div>`;
+    $('#dna-contas').append(contas);
     $('#sec-aberturas .sec-dentro').insertAdjacentHTML('afterbegin', '<ol class="dg dna-ab-pior"></ol>');
   }
   window.DNACelular = {
+    // a linha das contas (js/pages/dna-contas.js): só o conteúdo muda, a altura nunca
+    andamento(a) {
+      if (!contas) return;
+      const l = $('.dc-linha'), t = l.querySelector('[role=status]');
+      for (const k of ['girando', 'certo', 'erro']) l.classList.toggle(k, a[k]);
+      if (t.textContent !== a.texto) t.textContent = a.texto;
+      l.querySelector('.dc-continuar').hidden = !a.falta;
+      l.querySelector('.dc-feito').style.transform = `scaleX(${a.feito})`;
+    },
+    fonte(nome) { if (contas) $('.dc-linha em').textContent = nome; },
     vale: () => mq.matches && !!folhas.erros,
     // a seção aberta manda (js/pages/dna-hub.js); aqui a folha dela só acompanha
     abrir(qual) {
       for (const k in folhas) {
         const d = folhas[k];
-        if (k === qual && !d.open) { [treino, teia, exemplo].forEach(x => x.open && x.close()); if (mq.matches) d.showModal(); }
+        if (k === qual && !d.open) { [treino, teia, exemplo, contas].forEach(x => x.open && x.close()); if (mq.matches) d.showModal(); }
         else if (k !== qual && d.open) d.close();
       }
     },
@@ -89,6 +104,8 @@
     const f = e.target.closest('[data-folha]');
     if (f) ({ teia, treino })[f.dataset.folha].showModal();
     if (e.target.closest('.dna-ex-sobre')) exemplo.showModal();
+    if (e.target.closest('.dc-abre')) contas.showModal();
+    if (e.target.closest('.dc-linha .dc-continuar')) DNASync.sincronizar();
     if (e.target.closest('.dna-ver-metodo')) DNAHub.ir('metodo');
     // nome da teia ou abertura da lista: a folha vai até a parte que explica
     const ver = e.target.closest('#dna-radar [data-k]') ? '#dna-radar-info' : e.target.closest('#ex-aberturas button') ? '.ex-palco' : '';

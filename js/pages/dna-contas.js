@@ -7,7 +7,7 @@
   const $ = id => document.getElementById(id);
   const NOME = { chesscom: 'Chess.com', lichess: 'Lichess' };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  let sincronizou = false, t = 0, vinculado = false, exemplo = false, fase = '';
+  let sincronizou = false, t = 0, vinculado = false, exemplo = false, fase = '', falhou = false;
   // Sem conta vinculada, o DNA de exemplo aparece direto (sem clique), até a pessoa sair dele.
   const K_SAIU = 'gambyte_dna_saiu_exemplo';
   let saiuDoExemplo = false;
@@ -22,8 +22,8 @@
       if (vinculado && !PlayerDNA.ler().length) {
         const v = $('dna-vazio');
         const emDia = fase === 'em-dia';   // já procurou e não achou nada
-        v.querySelector('h2').textContent = emDia ? 'Ainda não há partidas suas aqui' : 'Montando o seu DNA';
-        v.querySelector('p').textContent = emDia ? 'Não achamos partidas recentes nas suas contas. Jogue uma por lá e volte aqui: ela entra sozinha.' : 'As suas partidas mais recentes estão sendo analisadas, uma por uma. O seu nível aparece já na primeira; com 5, o seu pior problema e o treino para ele.';
+        v.querySelector('h2').textContent = emDia && falhou ? 'Não deu para buscar as suas partidas' : emDia ? 'Ainda não há partidas suas aqui' : 'Montando o seu DNA';
+        v.querySelector('p').textContent = emDia && falhou ? 'O site das partidas não respondeu. Abra esta página de novo daqui a pouco: a busca recomeça sozinha.' : emDia ? 'Não achamos partidas recentes nas suas contas. Jogue uma por lá e volte aqui: ela entra sozinha.' : 'As suas partidas mais recentes estão sendo analisadas, uma por uma. O seu nível aparece já na primeira; com 5, o seu pior problema e o treino para ele.';
         const ac = v.querySelector('.dna-vazio-acoes'); if (ac) ac.hidden = !emDia;
       }
     };
@@ -37,6 +37,7 @@
     const op = (k, rot) => `<button type="button" data-fonte="${k}" aria-pressed="${atual === k || (sites.length === 1 && k === sites[0])}">${rot}</button>`;
     box.innerHTML = (sites.length > 1 ? op('ambos', 'As duas') : '') +
       sites.map(k => op(k, `${NOME[k]} <small>${esc(cs[k])}</small>`)).join('');
+    if (window.DNACelular) DNACelular.fonte(sites.length > 1 ? (atual === 'ambos' ? 'As duas' : NOME[atual] || '') : '');
   }
 
   // A troca de página espera o DNA montar, no máximo 3 s (site-info.css).
@@ -100,13 +101,14 @@
     if (!b) return;
     DNASync.definirFonte(b.dataset.fonte);
     aplicar();
+    if (b.closest('dialog')) b.closest('dialog').close();
   });
 
   // Andamento da sincronização
   DNASync.onChange(st => {
     const box = $('dc-status');
     if (!box) return;
-    fase = st.fase;
+    fase = st.fase; falhou = !!st.erro;
     const fila = DNASync.fila().length, n = PlayerDNA.ler().length;
     let html = '';
     if (st.fase === 'buscando') html = '<span class="carregador" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><i></i></span>Procurando partidas novas nas suas contas…';
@@ -118,6 +120,15 @@
     else if (st.fase === 'parado' && fila) html = `${fila} ${fila === 1 ? 'partida espera' : 'partidas esperam'} análise. <button type="button" class="dc-continuar" data-continuar>Continuar</button>`;
     if (st.erro) html += `<span class="dc-erro">${esc(st.erro)}</span>`;
     box.innerHTML = html;
+    if (window.DNACelular) {
+      const q = n === 1 ? 'partida' : 'partidas', falta = st.fase === 'parado' && fila;
+      DNACelular.andamento({
+        girando: /^(buscando|preparando|analisando)$/.test(st.fase), certo: st.fase === 'em-dia' && !st.erro, erro: !!st.erro, falta: !!falta,
+        feito: st.fase === 'analisando' && st.total ? st.feitas / st.total : 0,
+        texto: st.erro ? (falta ? 'A análise parou' : 'A busca falhou') : falta ? `${fila} para analisar`
+          : { buscando: 'Buscando partidas', preparando: 'Preparando a análise', analisando: `Analisando ${Math.min(st.feitas + 1, st.total)} de ${st.total}`, 'em-dia': `Em dia: ${n} ${q}` }[st.fase] || 'Suas partidas',
+      });
+    }
     if (st.nova || st.fase === 'em-dia') redesenhar();
   });
   $('dc-status').addEventListener('click', e => { if (e.target.closest('[data-continuar]')) DNASync.sincronizar(); });
