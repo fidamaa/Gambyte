@@ -243,7 +243,8 @@
      op = { dica: mostra o botão Dica, aoErrar(), aoTerminar({acertou, limpo}),
             inicio: texto enquanto o 1º lance (d.o) é jogado,
             aceitar(uci, k): outro lance que também vale (encerra o puzzle),
-            aoLance(k, certo): a cada tentativa do jogador (k = índice em d.m) } */
+            aoLance(k, certo): a cada tentativa do jogador (k = índice em d.m),
+            desvio(uci, k): lances novos (d.m inteiro) se este também vale e a linha muda daqui em diante } */
   function Puzzle(raiz, d, op) {
     op = op || {};
     raiz.classList.remove('treme');
@@ -252,7 +253,8 @@
     [...tab.children].forEach(c => { cel[idx(c.dataset.sq)] = c; });
     const msgEl = raiz.querySelector('.pz-msg'), bts = raiz.querySelector('.pz-bts');
     const dicaEl = raiz.querySelector('.pz-dica'), explEl = raiz.querySelector('.pz-expl');
-    const m = d.m, o = d.o ? 1 : 0;
+    const o = d.o ? 1 : 0;
+    let m = d.m;
     const fens = [d.f];
     for (const u of m) fens.push(jogar(fens[fens.length - 1], u));
     const meu = fens[o].split(' ')[1];
@@ -325,7 +327,8 @@
       if (travado || fim) return;
       setas.limpar();
       soltar(); marcas('h');
-      const p = casas[idx(de)], sol = m[k];
+      const p = casas[idx(de)];
+      let sol = m[k];
       let uci = de + para;
       if (/[Pp]/.test(p) && /[18]$/.test(para)) {
         const casa = tab.querySelector(`[data-sq="${para}"]`);
@@ -337,7 +340,11 @@
         }
         uci += promo || (sol.slice(0, 4) === uci && sol[4] ? sol[4] : 'q');
       }
-      const depois = jogar(fen, uci);
+      const depois = jogar(fen, uci), nova = uci !== sol && op.desvio ? op.desvio(uci, k) : null;
+      if (nova) {
+        m = nova; sol = uci; fens.length = k + 1;
+        for (const u of m.slice(k)) fens.push(jogar(fens[fens.length - 1], u));
+      }
       const outro = uci !== sol && !!depois && !ehMate(depois) && !!op.aceitar && op.aceitar(uci, k);
       const certo = uci === sol || (depois && ehMate(depois)) || outro;
       if (op.aoLance) op.aoLance(k, certo);

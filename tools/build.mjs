@@ -23,6 +23,7 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { legais, ehMate, lancesDeMate, acharSan, completarFen } from './regras.mjs';
 import { ABERTURAS } from './aberturas.mjs';
+import { arvores, posicao } from './aberturas-arvore.mjs';
 import { AULAS } from './aula-basica.mjs';
 import { RAPIDAS } from './aulas-rapidas.mjs';
 import { gerarPzDia } from './pz-dia.mjs';
@@ -960,32 +961,41 @@ ${FOOTER}
     let st = PGNParser.fenToBoard(PGNParser.INITIAL_FEN);
     for (const san of seq.split(' ')) { st = PGNParser.applyMove(st, san); if (!st) break; livro.add(pos(PGNParser.boardToFen(st))); }
   }
-  const ids = new Set();
-  const dados = ABERTURAS.map(a => {
-    if (ids.has(a.id)) falha(arq, `abertura repetida: ${a.id}`);
-    ids.add(a.id);
-    const usadas = new Set(), brancas = a.lado === 'w';
-    const linhas = a.linhas.map(l => {
-      const sans = l.lances.split(' ');
-      if (!jogar(arq, PGNParser.INITIAL_FEN, l.lances)) return null;
-      if ((sans.length % 2 === 1) !== brancas) falha(arq, `${a.id}/${l.id}: a linha tem que terminar num lance de quem treina`);
-      let fen = PGNParser.INITIAL_FEN;
-      const m = [], p = [];
-      sans.forEach((san, i) => {
-        const x = acharSan(fen, san);
-        m.push(x.uci); fen = x.fen;
-        const ate = sans.slice(0, i + 1).join(' ');
-        if (!livro.has(pos(fen))) falha(arq, `${a.id}/${l.id}: "${ate}" sai da base ECO`);
-        const meu = (i % 2 === 0) === brancas;
-        if (meu) { usadas.add(ate); if (!a.por[ate]) falha(arq, `${a.id}/${l.id}: falta o porquê de "${ate}"`); }
-        p.push(meu ? a.por[ate] || '' : '');
-      });
-      return { id: l.id, nome: l.nome, san: sans, m, p };
-    }).filter(Boolean);
-    for (const k of Object.keys(a.por)) if (!usadas.has(k)) falha(arq, `${a.id}: porquê sem linha: "${k}"`);
-    return { id: a.id, nome: a.nome, lado: a.lado, guia: a.guia || '', resumo: a.resumo, linhas };
+  if (new Set(ABERTURAS.map(a => a.id)).size !== ABERTURAS.length) falha(arq, 'abertura repetida');
+  const { jogos: jogosBanco, pos: freq } = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/aberturas-freq.json'), 'utf8'));
+  // nó no JSON: [pai, san, uci, frase, setas, %, erro]. %: das partidas do banco que passaram pela posição
+  // (só com 50 ou mais); -1 = a mais comum de 20 a 49 partidas; null = sem número.
+  const dados = arvores(m => falha(arq, m)).map(a => {
+    const lista = [], indice = new Map([[a.raiz, -1]]);
+    for (const [cam, n] of a.nos) {
+      if (n === a.raiz) continue;
+      if (!n.fora && !livro.has(pos(n.fen))) falha(arq, `${a.id}: "${cam}" sai da base ECO`);
+      const pai = a.nos.get(cam.split(' ').slice(0, -1).join(' '));
+      let q = null;
+      if (pai.filhos.length > 1 && !n.meu && !n.erro) {
+        const c = freq[posicao(pai.fen)];
+        if (!c) falha(arq, `${a.id}: bifurcação sem contagem em "${cam}" (rode node tools/aberturas-freq.mjs)`);
+        else {
+          const tot = Object.values(c).reduce((x, y) => x + y, 0), v = c[n.san.replace(/[+#]/g, '')] || 0;
+          if (tot >= 50 && v) q = Math.round(v / tot * 100);
+          else if (tot >= 20 && v && v === Math.max(...Object.values(c))) q = -1;
+        }
+      }
+      indice.set(n, lista.length);
+      lista.push([indice.get(pai), n.san, n.uci, n.txt, n.setas, q, n.erro && !n.meu && !pai.erro ? 1 : 0]);
+    }
+    const folha = l => indice.get(l.nos[l.nos.length - 1]);
+    // miniatura e tabuleiro de entrada: o tronco das linhas principais; se for curto demais, a primeira linha
+    const orig = ABERTURAS.find(x => x.id === a.id).linhas.map(l => l.lances.split(' '));
+    let tronco = 0;
+    while (orig.every(l => l[tronco] && l[tronco] === orig[0][tronco])) tronco++;
+    const cara = orig[0].slice(0, a.mini || (tronco > 1 ? Math.min(tronco, 8) : 8)).join(' ');
+    return { id: a.id, nome: a.nome, lado: a.lado, guia: a.guia || '', resumo: a.resumo, mini: a.nos.get(cara).fen.split(' ')[0], n: lista,
+      linhas: a.linhas.filter(l => !l.erro).map(l => ({ id: l.id, nome: l.nome, m: l.nos.map(n => n.uci), f: folha(l) })),
+      desvios: a.linhas.filter(l => l.erro).map(l => ({ id: l.id, nome: l.nome, f: folha(l) })) };
   });
-  const totalLinhas = dados.reduce((n, a) => n + a.linhas.length, 0);
+  const quantas = a => a.linhas.length + a.desvios.length;
+  const totalLinhas = dados.reduce((n, a) => n + quantas(a), 0);
   const url = `${SITE}/aberturas`;
   const titulo = 'Treino de aberturas de xadrez: jogue as linhas da teoria';
   const descricao = `Treine ${dados.length} aberturas e ${totalLinhas} variantes no tabuleiro, da Italiana e da Espanhola à Siciliana, Caro-Kann, Índia do Rei e Nimzo-Índia. Você joga, o site responde com a teoria e explica cada lance.`;
@@ -1000,36 +1010,37 @@ ${FOOTER}
     ['/partidas', 'tabuleiro', 'Partidas de mestres', 'Torneios entre jogadores 2200+']].map(([href, ic, nome, sub]) =>
     `<a href="${href}"${href === atual ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICONES[ic]}</svg><span><strong>${nome}</strong><small>${sub}</small></span></a>`).join('')}</nav>`;
   const semAcento = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  const itemLinha = (l, i) => `<li><button type="button" data-i="${i}"${i ? '' : ' aria-current="true"'}><span>${esc(l.nome)}</span><small class="ab-st nova">Nova</small></button></li>`;
-  fs.writeFileSync(path.join(ROOT, 'aberturas.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/aberturas.css?v=9', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=22', '/js/tela-app.js?v=14', '/js/pages/aberturas.js?v=4', '/js/modules/aberturas-nuvem.js?v=1'], cedo: '/js/pz-cedo.js' })}
+  fs.writeFileSync(path.join(ROOT, 'aberturas.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/aberturas.css?v=10', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=23', '/js/tela-app.js?v=14', '/js/pages/aberturas.js?v=5', '/js/modules/aberturas-nuvem.js?v=1'], cedo: '/js/pz-cedo.js' })}
 <body class="info-page ap-page pzp-page abp-page" data-site="gambyte">
 ${NAV('')}
 <main class="info-content ap-content pzp abp">
 ${estudoAbas('/aberturas')}
 <section class="pzp-palco" aria-label="Treino">
 <div class="pz pzp-pz"><div class="pz-tab">${tabPuzzle(PGNParser.INITIAL_FEN, false)}</div><div class="pz-lado">
-<div class="pzp-topo"><div><h1>Treino de aberturas</h1><p class="pzp-sub">Você joga a sua parte, o site responde com a teoria.</p></div></div>
-<div class="ab-escolha"><label class="ab-busca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Buscar abertura ou variante" aria-label="Buscar abertura ou variante" autocomplete="off" spellcheck="false"></label><div class="ab-caixa">${[['w', 'Com as brancas'], ['b', 'Com as pretas']].map(([lado, rot]) => `<p class="ab-grupo">${rot}</p><ul>${dados.filter(a => a.lado === lado).map(a => `<li><button type="button" data-ab="${a.id}" data-busca="${esc(semAcento([a.nome, a.resumo, ...a.linhas.map(l => l.nome)].join(' ')))}" aria-pressed="${a === a0}"><span>${esc(a.nome)}</span><small class="ab-prog">0/${a.linhas.length}</small></button></li>`).join('')}</ul>`).join('')}<p class="ab-nada" hidden>Nenhuma abertura com esse nome.</p></div></div>
-<p class="pz-kicker">${esc(a0.nome)} · ${esc(a0.linhas[0].nome)}</p>
+<div class="pzp-topo"><div><h1>Treino de aberturas</h1><p class="pzp-sub">Aprenda cada vertente pela resposta do adversário, depois pratique.</p></div></div>
+<div class="ab-barra"><button type="button" class="ab-abrir" aria-haspopup="dialog"><canvas width="96" height="96" aria-hidden="true"></canvas><span><small>Abertura</small><b>${esc(a0.nome)}</b></span>${ic('dir')}</button></div>
+<p class="pz-kicker">${esc(a0.nome)}</p>
 <p class="pz-obj"></p>
 <p class="pz-msg" role="status" aria-live="polite"></p>
 <noscript><p>O treino precisa do JavaScript ligado.</p></noscript>
-<p class="ab-porque" hidden></p>
+<p class="ab-porque" aria-live="polite">${esc(a0.resumo)}</p>
 <div class="pz-expl" hidden><strong>Linha:</strong> <span class="lances pz-linha"></span></div>
 <div class="pz-bts"></div>
 <form class="pz-digitar" autocomplete="off"><label for="pz-lance" class="pz-digitar-rot">Ou digite o lance</label><input id="pz-lance" type="text" autocapitalize="off" spellcheck="false" placeholder="ex.: Nf3 ou Cf3"><button type="submit" class="pz-bt">Jogar</button></form>
-<div class="ab-linhas"><p class="ab-linhas-tit"><span class="ab-resumo">${esc(a0.resumo)}</span></p><ol class="ab-lista">${a0.linhas.map(itemLinha).join('')}</ol><p class="ab-guia"${a0.guia ? '' : ' hidden'}><a href="/aprender/${a0.guia}">Ler o guia da abertura</a></p></div>
+<div class="ab-vert"><p class="ab-vert-tit"><b>Vertentes</b> <span class="ab-vert-n"></span></p><div class="ab-mapa"><ul>${a0.linhas.map(l => `<li><span class="ab-folha">${esc(l.nome)}</span></li>`).join('')}</ul></div><p class="ab-guia"${a0.guia ? '' : ' hidden'}><a href="/aprender/${a0.guia}">Ler o guia da abertura</a></p></div>
+<div class="ab-sel"><label class="ab-busca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Buscar abertura ou variante" aria-label="Buscar abertura ou variante" autocomplete="off" spellcheck="false"></label><div class="ab-lados" role="group" aria-label="De que lado você joga"><button type="button" data-lado="w" aria-pressed="true">Com as brancas</button><button type="button" data-lado="b" aria-pressed="false">Com as pretas</button></div>${[['w', 'Com as brancas'], ['b', 'Com as pretas']].map(([lado, rot]) => `<ul class="ab-cartoes" data-lado="${lado}" aria-label="${rot}">${dados.filter(a => a.lado === lado).map(a => `<li><button type="button" data-ab="${a.id}" data-busca="${esc(semAcento([a.nome, a.resumo, ...a.linhas.concat(a.desvios).map(l => l.nome)].join(' ')))}"><canvas width="112" height="112" aria-hidden="true"></canvas><span><b>${esc(a.nome)}</b><small class="ab-resumo">${esc(a.resumo)}</small><small class="ab-prog">0 de ${quantas(a)}</small></span></button></li>`).join('')}</ul>`).join('')}<p class="ab-nada" hidden>Nenhuma abertura com esse nome.</p></div>
 </div></div>
 </section>
 <section class="ap-sobre"><h2>Como funciona</h2>
-<p>Escolha a abertura e jogue os lances do seu lado, tocando na peça e depois na casa ou arrastando. O site responde com o lance da teoria. Se o seu lance não for o da linha, ele volta, a casa de saída e a de chegada do lance certo ficam marcadas e uma frase explica o porquê. A cada lance certo aparece também a ideia por trás dele.</p>
+<p>Toque na abertura para trocar. Em Aprender, a aula anda lance a lance, com a ideia de cada um, e para nos momentos em que o adversário pode escolher: toque no que ele jogou e veja a sua resposta. Em Praticar, você joga e o adversário varia: responde mais vezes com os lances comuns e com os que você errou. O mapa das vertentes mostra as que você já domina.</p>
+<p>Na prática, jogue os lances do seu lado, tocando na peça e depois na casa ou arrastando. O site responde com o lance da teoria. Se o seu lance não for o da linha, ele volta, a casa de saída e a de chegada do lance certo ficam marcadas e uma frase explica o porquê. A cada lance certo aparece também a ideia por trás dele.</p>
 <p>Cada variante tem a própria agenda de revisão. Fez a linha inteira sem erro e sem ajuda, ela volta em 1, 3, 7 e depois 21 dias; errou, volta amanhã. Depois de três revisões seguidas sem erro, em dias diferentes, a variante fica marcada como dominada. O progresso fica guardado neste aparelho e, se você entrar na sua conta, também nela.</p>
-<p>São ${dados.length} aberturas e ${totalLinhas} variantes principais. Cada posição das linhas está na base aberta de aberturas do Lichess (classificação ECO), a mesma que o analisador usa para dar nome à abertura da sua partida, e cada lance foi conferido pelo motor de regras do Gambyte.</p>
+<p>São ${dados.length} aberturas e ${totalLinhas} variantes. Cada posição de teoria está na base aberta de aberturas do Lichess (classificação ECO), a mesma que o analisador usa para dar nome à abertura da sua partida, e cada lance foi conferido pelo motor de regras do Gambyte. Nas aberturas com mais respostas, algumas linhas seguem além da base: esses lances foram conferidos no Stockfish. As porcentagens são de ${jogosBanco.toLocaleString('pt-BR')} partidas de torneios entre jogadores 2200+, as mesmas da página <a href="/partidas">Partidas de mestres</a>.</p>
 <h2>Perguntas rápidas</h2>
 <div class="home-faq">
 <details><summary>Qual abertura escolher?</summary><p>Uma de brancas e uma contra 1.e4 já cobrem a maior parte das suas partidas. Para começar, a Italiana ou a Londres de brancas, e a Caro-Kann ou a Francesa de pretas, que têm planos claros e poucas armadilhas. A Siciliana e o Gambito da Dama pedem mais teoria e recompensam quem já joga há um tempo.</p></details>
 <details><summary>Preciso decorar todas as variantes?</summary><p>Não. Decore a linha principal e entenda por que cada lance é jogado: a frase que aparece a cada acerto é para isso. Quem sabe o porquê encontra um bom lance quando o adversário sai da teoria.</p></details>
-<details><summary>E se o adversário jogar outra coisa?</summary><p>Na partida real ele vai sair da linha cedo ou tarde. Siga os princípios de abertura (centro, desenvolvimento, rei seguro) e depois analise a partida no Gambyte: o analisador mostra o nome da abertura e onde a teoria acabou.</p></details>
+<details><summary>E se o adversário jogar outra coisa?</summary><p>É o que o modo Aprender mostra: nos momentos que importam, as respostas mais usadas e o que fazer contra cada uma. Mesmo assim, na partida real ele vai sair da linha cedo ou tarde. Siga os princípios de abertura (centro, desenvolvimento, rei seguro) e depois analise a partida no Gambyte: o analisador mostra o nome da abertura e onde a teoria acabou.</p></details>
 <details><summary>Quanto tempo por dia?</summary><p>Cinco a dez minutos bastam. As variantes que vencem a revisão aparecem sozinhas, então é só abrir a página e jogar as que estiverem marcadas para hoje.</p></details>
 </div></section>
 <aside class="ap-cta"><div><strong>Quer entender os planos primeiro?</strong><p>Os guias de aberturas explicam as ideias da Italiana, do Gambito da Dama e da Siciliana, com diagramas.</p></div><a class="btn-ap btn-ap-solid" href="/aprender/#todos">Ver os guias</a></aside>

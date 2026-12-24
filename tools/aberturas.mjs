@@ -140,7 +140,7 @@ export const ABERTURAS = [
     resumo: 'Bispo em f4 e a pirâmide c3, d4 e e3: o mesmo plano contra quase tudo.',
     linhas: [
       { id: 'contra-d5', nome: 'Contra ...d5 e ...c5', lances: 'd4 d5 Nf3 Nf6 Bf4 c5 e3 Nc6 Nbd2 e6 c3' },
-      { id: 'contra-qb6', nome: 'Contra ...Qb6 (Peão Envenenado)', lances: 'd4 Nf6 Nf3 d5 Bf4 c5 e3 Qb6 Nc3' },
+      { id: 'contra-qb6', nome: 'Contra ...Qb6 (Peão Envenenado)', lances: 'd4 d5 Nf3 Nf6 Bf4 c5 e3 Qb6 Nc3' },
       { id: 'contra-g6', nome: 'Contra o fianqueto (...g6)', lances: 'd4 Nf6 Nf3 g6 Bf4 Bg7 e3 d6 h3 c5 Be2' },
     ],
     por: {
@@ -152,8 +152,6 @@ export const ABERTURAS = [
       'd4 d5 Nf3 Nf6 Bf4 c5 e3 Nc6 Nbd2 e6 c3': 'Fecha a pirâmide c3, d4 e e3, que segura o centro.',
       'd4 Nf6 Nf3': 'Desenvolve o cavalo e mantém as opções abertas.',
       'd4 Nf6 Nf3 d5 Bf4': 'Tira o bispo de c1 antes de jogar e3: essa é a marca do Sistema Londres.',
-      'd4 Nf6 Nf3 d5 Bf4 c5 e3': 'Apoia d4, atacado pelo peão de c5, e abre a saída do bispo de f1.',
-      'd4 Nf6 Nf3 d5 Bf4 c5 e3 Qb6 Nc3': 'Desenvolve e deixa b2 como isca: se a dama tomar o peão, Nb5 ameaça Nc7+ e a dama preta corre perigo.',
       'd4 Nf6 Nf3 g6 Bf4': 'O bispo sai antes de e3, como em todo Londres.',
       'd4 Nf6 Nf3 g6 Bf4 Bg7 e3': 'Apoia d4 e libera o bispo de f1.',
       'd4 Nf6 Nf3 g6 Bf4 Bg7 e3 d6 h3': 'Dá ao bispo de f4 a casa h2 para recuar quando as pretas jogarem ...Nh5 ou ...e5.',
