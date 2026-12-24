@@ -104,6 +104,7 @@ html.ta-on body .nav-abas{z-index:41;background:#1c1216}
 .ta .jg-lances-topo{display:none}
 .ta .jg-tab{display:block;padding:0}
 .ta .board-wrapper{margin:0 auto;border-radius:0!important;box-shadow:none!important}
+.ta .board-wrapper canvas{border-radius:0!important} /* de borda a borda, canto reto */
 .ta .jg-jogador{width:100%;min-height:0;margin:0;padding:0;border:0;background:none}
 .ta .jg-status{font-size:15px}
 .ta #jg-baixo .jg-av{width:28px;height:28px}
@@ -358,7 +359,12 @@ html.ta-on:not(.montando):not(.pg-saindo) body>.container{animation:ta-entra .2s
   .ta .li-placar b{font-size:15px}
   .ta .li-placar small{font-size:11px}
   .ta .lance-info:has(>.li-placar)~.opening-banner{display:none}
-  /* busca sem partida: o topo da tela dá o lugar dele à caixa de busca; o tabuleiro não se mexe */
-  body.an-tabuleiro:not(.em-analise) .ta .ta-topo{display:none}
-  body.an-tabuleiro:not(.em-analise) .ta .ta-barra{height:calc(var(--ta-cx) + var(--ta-hh))}
+  /* busca sem partida: o campo sobe para o lugar do título, entre Voltar e ⋯; o tabuleiro não se mexe */
+  body.an-tabuleiro:not(.em-analise) .ta .ta-topo :is(strong,.ta-lado){visibility:hidden}
+  body:not(.em-analise) .ta-barra .hero-campo{position:fixed;z-index:41;top:calc(env(safe-area-inset-top) + 2px);left:52px;right:52px;height:40px;border:1px solid #3a2b30;border-radius:12px;background:#1e1519}
+  body:not(.em-analise) .ta-barra .hero-topo>.hero-atalhos{position:fixed;z-index:42;top:calc(env(safe-area-inset-top) + 2px);right:54px;max-width:55%}
+  body:not(.em-analise) .ta-barra:has(.hero-atalhos:not(:empty)) .hero-campo{padding-right:56%}
+  body:not(.em-analise) .ta-barra:has(.hero-atalhos:not(:empty)) #hero-input::placeholder{color:transparent} /* as etiquetas ocupam o lugar do texto de fundo */
+  body:not(.em-analise) .ta-barra:has(#hero-input:not(:placeholder-shown)) .hero-campo.hero-campo{padding-right:8px}
+  @media(min-width:381px){body:not(.em-analise) .ta-barra .hero-campo{left:112px}} /* com a palavra Voltar */
 }
