@@ -299,3 +299,10 @@
 .av-inicio button{min-height:48px;border:1px solid #423338;border-radius:12px;background:none;color:#f1ecee;font:600 16px 'Outfit',sans-serif;cursor:pointer}
 .av-inicio button.av-sim{border-color:#f6c3bd;background:var(--marca,#a52a4c);color:#fff1ea}
 .av-inicio button:focus-visible{outline:2px solid #fecac4;outline-offset:2px}
+@media (min-width:561px) and (max-width:760px) and (max-height:500px){
+  body.ap-hub-page{padding-bottom:0}
+  .ap-hub-page>.ap-content.ap-hub.bb{padding-block:4px;gap:6px}
+  .bb-topo .bb-portas{gap:6px;grid-template-columns:repeat(4,minmax(0,1fr))}.bb-topo .bb-porta strong{font-size:17px}.bb-topo .bb-porta .bb-nv{display:none}
+  .bb-caixas{gap:6px}.bb-caixas.bb-assuntos{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .bb .bb-cx{min-height:44px;gap:2px;padding:4px 3px}.bb-caixas:not(.bb-assuntos) .bb-cx{flex-direction:row;gap:8px}
+}

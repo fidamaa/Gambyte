@@ -8,7 +8,7 @@
    TelaApp.desligar() antes de refazer o próprio HTML. */
 window.TelaApp = (function () {
   const $ = s => document.querySelector(s);
-  const mq = matchMedia('(max-width: 760px)');
+  const mq = matchMedia('(max-width: 760px)'), deitado = matchMedia('(min-width: 561px) and (max-width: 760px) and (max-height: 500px)');
   const SOBRE = ['Sobre o Gambyte', ['.info-footer']];
   const PUZZLE = { fala: ['.pz-obj', '.pz-msg', '.pz-dica', '.ab-porque', '.pz-expl', '.pzp-seguinte'], tab: '.pz-tab', acoes: ['.pz-bts'] };
   const ANALISE = { raiz: '.container', titulo: 'Tabuleiro', inicio: true, voltar: () => dispatchEvent(new Event('gambyte:tela-voltar')),
@@ -65,7 +65,7 @@ window.TelaApp = (function () {
   const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 
   const JANELA = '.modal-overlay.visible,.app-modal-fundo,.fb-fundo,.dc-fundo';
-  let atual = null, caixa = null, raizAtual = null, lugares = [];
+  let atual = null, deitada = false, caixa = null, raizAtual = null, lugares = [];
 
   // Muda a peça de lugar e deixa uma marca para ela voltar depois.
   function mover(sels, destino, raiz) {
@@ -80,7 +80,7 @@ window.TelaApp = (function () {
   // Toda caixa que sobe por cima da tela: título, X e o miolo, que rola se for comprido.
   const folhaHTML = (classe, titulo, miolo) => `<dialog class="ta-folha ${classe}" aria-label="${titulo}"><div class="ta-folha-topo"><strong>${titulo}</strong><button type="button" class="ta-ic" data-ta="fechar" aria-label="Fechar">${svg(X)}</button></div>${miolo}</dialog>`;
   function ligar(t, raiz) {
-    atual = t; raizAtual = raiz;
+    atual = t; raizAtual = raiz; deitada = deitado.matches;
     caixa = document.createElement('div');
     caixa.className = 'ta';
     const justa = t.justa && innerHeight - innerWidth < 340 ? t.justa : {};
@@ -184,10 +184,11 @@ window.TelaApp = (function () {
     dispatchEvent(new Event('gambyte:tela'));
   }
   function atualizar() {
-    // deitado não: o tabuleiro ficaria minúsculo (screen não muda com o teclado aberto)
-    const t = mq.matches && innerWidth < screen.height ? TELAS.find(x => x.quando()) : null;
+    // a sala de aula ao vivo (painel) não tem a tela deitada
+    const t = mq.matches ? TELAS.find(x => x.quando() && !(x.painel && deitado.matches)) : null;
     const raiz = t && $(t.raiz);
-    if ((t || null) === atual && (raiz || null) === raizAtual) return;
+    // girou o aparelho: monta de novo, porque a faixa e os números mudam de lugar
+    if ((t || null) === atual && (raiz || null) === raizAtual && (!t || deitada === deitado.matches)) return;
     desligar();
     if (t) ligar(t, raiz);
   }

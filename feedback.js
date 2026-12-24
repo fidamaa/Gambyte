@@ -25,7 +25,7 @@
   .fb-botao span{display:none}
 }
 /* No celular o botão cobria botões da página; fica o link "Enviar feedback" do rodapé */
-@media(max-width:600px){.fb-botao{display:none!important}}
+@media(max-width:760px){.fb-botao{display:none!important}}
 .fb-fundo{position:fixed!important;inset:0;z-index:200!important;background:#0008;display:flex;align-items:flex-end;justify-content:flex-end;padding:16px}
 @media(max-width:600px){.fb-fundo{align-items:flex-end;justify-content:center;padding:0}}
 .fb-caixa{width:min(380px,100%);background:#1b1215;border:1px solid #35292d;border-radius:16px;padding:18px;color:#f2eaed;font-family:'Outfit',system-ui,sans-serif;box-shadow:0 20px 50px #000a}

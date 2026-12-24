@@ -11,6 +11,24 @@ document.addEventListener('toggle', e => {
 let pausa = 0;   // o download do motor avisa a cada 1%: uma vez por quadro basta
 addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimationFrame(() => { pausa = 0; pausarFechadas(); }); });
 
+/* Celular deitado e tablet em pé usam a tela de app do celular (regras até 760 px): a página é montada com
+   740 ou 760 de largura e o navegador amplia até a tela. Roda antes do primeiro quadro. A sala de aula fica de fora. */
+(function () {
+  const meta = document.querySelector('meta[name="viewport"]'), v = window.visualViewport, normal = 'width=device-width, initial-scale=1';
+  if (!meta || !v || !matchMedia('(pointer: coarse)').matches || /^\/aula(\.html)?$/.test(location.pathname)) return;
+  function ajustar() {
+    const larg = v.width * v.scale, lado = Math.min(screen.width, screen.height);   // largura de verdade, com qualquer viewport
+    const deitado = /^landscape/.test(screen.orientation?.type || (larg > v.height * v.scale ? 'landscape' : ''));
+    const w = larg <= 760 || document.documentElement.classList.contains('em-aula') ? 0 : deitado ? (lado < 600 ? 740 : 0) : lado <= 950 ? 760 : 0;
+    const novo = w ? 'width=' + w : normal;
+    if (meta.content !== novo && (w || /^width=\d/.test(meta.content))) meta.content = novo;
+  }
+  ajustar();
+  addEventListener('resize', ajustar);
+  screen.orientation?.addEventListener?.('change', ajustar);
+  new MutationObserver(ajustar).observe(document.documentElement, { attributeFilter: ['class'] });
+})();
+
 /* Celular: o Voltar (botão do Android, gesto da borda no iPhone) fecha a janela aberta em vez de sair da
    página. Um lugar só para todas: olha quais estão abertas, guarda um passo no histórico por janela e, no
    Voltar, fecha a última pelo X dela. Fechou de outro jeito (X, toque fora, arrastar), o passo é desfeito. */
@@ -719,7 +737,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
 
   function carregarFeedback() {
     if (document.querySelector('script[src^="/feedback.js"]')) return;
-    const sc = document.createElement('script'); sc.src = '/feedback.js?v=6'; sc.defer = true; document.head.appendChild(sc);
+    const sc = document.createElement('script'); sc.src = '/feedback.js?v=7'; sc.defer = true; document.head.appendChild(sc);
   }
 
   // Estatísticas próprias (migração 0018; descritas em privacidade.html).
