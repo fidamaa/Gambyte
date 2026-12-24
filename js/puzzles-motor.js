@@ -484,9 +484,9 @@
     // Lance digitado (teclado e leitor de tela); false se não é legal aqui.
     this.digitar = txt => {
       if (travado || fim) return false;
-      const uci = PGNParser.lanceDoTexto(txt, fen, legais(fen).map(x => x.uci));
+      const uci = PGNParser.lanceDoTexto(txt, fen, legais(fen).flatMap(({ uci: u }) => (u[4] ? ['q', 'r', 'b', 'n'].map(x => u.slice(0, 4) + x) : [u])));
       if (!uci) return false;
-      tentar(uci.slice(0, 2), uci.slice(2, 4), false);
+      tentar(uci.slice(0, 2), uci.slice(2, 4), false, 'rbn'.includes(uci[4] || '-') ? uci[4] : null);
       return true;
     };
     this.lado = meu;

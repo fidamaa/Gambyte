@@ -136,9 +136,10 @@ button.ab-folha:hover{background:#ffffff0a}
 .abp .ta-justa{--ta-bt:54px;--ab-barra:50px;--ta-cx:min(190px,calc(var(--alts) - var(--ta-hh) - var(--ta-w) - var(--ta-bt) - 5px - var(--ab-barra)))}
 .abp .ta-justa.ab-baixa{--ab-barra:0px}
 .abp .pz .ab-baixa>.ab-barra{position:absolute;left:0;bottom:0;z-index:1;width:43%;height:calc(var(--ta-bt) + 5px);padding:4px 0 2px 8px}
-.ab-baixa .ab-abrir{height:100%;min-height:0;gap:8px;padding:3px 8px 3px 4px}
-.ab-baixa .ab-abrir b{-webkit-line-clamp:2;font-size:15px;line-height:1.1}
-.ab-baixa .ab-abrir>svg{width:16px;height:16px}
+.ab-baixa .ab-abrir{height:100%;min-height:0;gap:6px;padding:3px 5px 3px 4px}
+.ab-baixa .ab-abrir b{-webkit-line-clamp:2;font-size:clamp(13px,3.6vw,14px);line-height:1.15;hyphens:auto;hyphenate-limit-chars:10;overflow-wrap:anywhere}
+.ab-baixa .ab-abrir>svg{width:14px;height:14px}
+.ab-baixa .ab-abrir canvas{width:32px;height:32px}
 .abp .pz:not([data-modo="entrada"]) .ab-baixa>.ab-barra{display:none}
 .abp .pz[data-modo="entrada"] .ab-baixa .pz-bts{min-width:0;padding-left:41.5%}
 .abp .pz[data-modo="entrada"] .ab-baixa .pz-bt{padding:3px 0;font-size:13px!important}

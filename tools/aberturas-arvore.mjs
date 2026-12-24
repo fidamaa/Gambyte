@@ -38,9 +38,14 @@ function atacadas(fen, casa) {
     nó = { san, uci, fen, k (meios-lances já jogados), txt, meu, fora, setas, filhos } */
 export function arvores(falha = m => { throw new Error(m); }) {
   return ABERTURAS.map(a => {
-    const brancas = a.lado === 'w', ramos = lerRamos(RAMOS[a.id]), porCaminho = new Map(Object.entries(a.por)), porPosicao = new Map();
+    const brancas = a.lado === 'w', blocos = lerRamos(RAMOS[a.id]), ramos = blocos.filter(r => r.id !== '~'), porCaminho = new Map(Object.entries(a.por)), porPosicao = new Map();
     const base = a.linhas.map(l => ({ id: l.id, nome: l.nome, erro: false, passos: l.lances.split(' ').map(san => ({ san })) }));
     const linhas = base.map(l => ramos.find(r => r.id === l.id) || l).concat(ramos.filter(r => !base.some(l => l.id === r.id)));
+    // bloco "~": só frases para lances que já existem nas linhas
+    for (const b of blocos.filter(r => r.id === '~')) {
+      let cam = '';
+      for (const p of b.passos) { cam += (cam ? ' ' : '') + p.san; if (p.txt && !a.por[cam]) porCaminho.set(cam, p.txt); }
+    }
     const raiz = { k: 0, fen: PGNParser.INITIAL_FEN, filhos: [] }, nos = new Map([['', raiz]]);
     const ids = new Set();
     for (const l of linhas) {

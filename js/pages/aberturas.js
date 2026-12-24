@@ -172,7 +172,7 @@
     pilha = [arvore(A)];
     tabuleiro(INICIO);
     msg(''); el.obj.textContent = ''; el.expl.hidden = true;
-    avancar();
+    if (bifurca(pilha[0])) { setas(null); parada(); } else avancar();   // a Réti começa por Cf3 ou por e4
   }
   // Próxima parada: o lance dele sem comentário passa direto para a sua resposta.
   function avancar(escolhido) {
@@ -195,7 +195,7 @@
   }
   function voltar() {
     clearTimeout(timer);
-    if (pilha.length < 3) { entrada(A, L); return; }
+    if (pilha.length < (bifurca(pilha[0]) ? 2 : 3)) { entrada(A, L); return; }
     pilha.pop();
     const n = pilha[pilha.length - 1];
     mostrar(n, true); setas(n);
@@ -206,6 +206,7 @@
     const n = pilha[pilha.length - 1], fs = filhos(n), antes = pilha[pilha.length - 2];
     const veio = n.meu && n.pai !== antes && n.pai.pai ? num(n.pai) + ' ' : '';
     let t = n.meu ? `<b>${veio}${n.k % 2 || !veio ? num(n) : n.san}</b> ${esc(n.txt)}` : `<b>Ele joga ${num(n)}</b> ${esc(n.txt)}`;
+    if (!n.pai) t = '<b>Posição inicial</b> Esta abertura tem mais de um começo.';
     if (n.meu && veio && !(n.k % 2)) t = `<b>${num(n.pai)} ${n.san}</b> ${esc(n.txt)}`;
     if (fs.length > 1) t += fs[0].meu ? ' <strong>Qual caminho você quer seguir?</strong>' : ` <strong>O que ele jogou?</strong>${fs.some(f => f.q > 0) ? ' <small>% nas partidas de mestres</small>' : ''}`;
     if (n.folha) t += ` <strong>Fim da vertente: ${esc(n.folha.nome)}.</strong>`;
@@ -222,8 +223,8 @@
     botoes(`<button type="button" class="pz-bt ab-op ab-op-volta" data-ab-acao="voltar" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC.antes}</svg></button>`
       + (fs.length < 5 ? `<button type="button" class="pz-bt ab-op ab-op-volta" data-ab-acao="inicio" aria-label="Início"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC.inicio}</svg></button>` : '')
       + fs.map((f, i) => {
-        const sub = f.meu ? folhas(f)[0].nome : f.erro ? 'erro' : f.q > 0 ? f.q + '%' : f.q < 0 ? 'mais comum' : f.q === 0 ? '<1%' : 'mais raro';
-        return `<button type="button" class="pz-bt ab-op${f.erro ? ' ab-op-erro' : f.meu ? ' ab-op-meu' : ''}" data-ab-op="${i}"><b>${f.san}</b><small>${esc(sub)}</small><span>${esc(f.txt)}</span></button>`;
+        const sub = !f.pai.pai && folhas(f)[1] ? folhas(f).length + ' vertentes' : f.meu ? folhas(f)[0].nome : f.erro ? 'erro' : f.q > 0 ? f.q + '%' : f.q < 0 ? 'mais comum' : f.q === 0 ? '<1%' : 'mais raro';
+        return `<button type="button" class="pz-bt ab-op${f.erro ? ' ab-op-erro' : f.meu && f.pai.pai ? ' ab-op-meu' : ''}" data-ab-op="${i}"><b>${f.san}</b><small>${esc(sub)}</small><span>${esc(f.txt)}</span></button>`;
       }).join(''));
     bts().classList.add('ab-ops');
     bts().dataset.n = fs.length;
