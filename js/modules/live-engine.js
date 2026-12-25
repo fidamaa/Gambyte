@@ -85,6 +85,34 @@ const LiveEngine = (() => {
     cache.set(fen, r);
   }
 
+  // Posições de abertura já calculadas com o Stockfish 18 completo, na mesma
+  // profundidade da busca ao vivo (um arquivo por plano): a seta e a nota saem
+  // na hora. Sem o arquivo, ou fora dele, tudo segue pelo motor.
+  let prontas = null, prontasDe = 0;
+  function buscarProntas() {
+    const d = alvo();
+    if (prontasDe === d) return;
+    prontasDe = d; prontas = null;
+    fetch(`js/data/aberturas-${d}.json?v=1`).then(r => r.ok ? r.json() : null)
+      .then(j => { if (prontasDe === d) prontas = j; }).catch(() => {});
+  }
+  // Peças, vez, roques e en passant (este só quando há peão para capturar).
+  function chavePronta(fen) {
+    const [pecas, vez, roques, ep] = fen.split(' ');
+    const fila = pecas.split('/')[vez === 'w' ? 3 : 4].replace(/\d/g, n => '.'.repeat(n));
+    const c = 'abcdefgh'.indexOf(ep[0]), peao = vez === 'w' ? 'P' : 'p';
+    return `${pecas} ${vez} ${roques} ${c >= 0 && (fila[c - 1] === peao || fila[c + 1] === peao) ? ep : '-'}`;
+  }
+  // O resultado guardado desta posição; se faltar, o do arquivo.
+  function guardado(fen) {
+    const r = cache.get(fen) || null, x = prontas && !(r && r.depth >= prontasDe) && prontas[chavePronta(fen)];
+    if (!x) return r;
+    const [cp, ...pv] = x.split(' ');
+    guardar(fen, { cp: +cp, pv, depth: prontasDe, seq: FIRME });
+    return cache.get(fen);
+  }
+  if (window.requestIdleCallback) addEventListener('load', () => setTimeout(() => requestIdleCallback(buscarProntas), 1500));
+
   // Linha prevista em notação de partida: "12. Nf3 Nc6 13. Bb5 a6 …"
   function linhaSAN(fen, pv) {
     if (!pv || !pv.length) return '';
@@ -239,7 +267,7 @@ const LiveEngine = (() => {
     for (const uci of lances) {
       const filha = depois(fen, uci);
       if (!filha) continue;
-      const ja = cache.get(filha);
+      const ja = guardado(filha);
       if (adiantadas.get(filha) >= prof || (ja && ja.depth >= prof)) continue;
       adiantadas.set(filha, prof);
       let ant = null;
@@ -277,7 +305,8 @@ const LiveEngine = (() => {
     const chave = evitar ? `${fen}|sem:${[...evitar].sort().join(',')}` : fen;
 
     // 1) Resposta imediata
-    let r = cache.get(chave) || null, previa = false;
+    if (fen !== INICIAL) buscarProntas();   // jogou antes da folga da página, ou o plano mudou
+    let r = (evitar ? cache.get(chave) : guardado(fen)) || null, previa = false;
     if (fen === INICIAL && (!r || r.depth < alvo())) r = INICIAL_PRONTA[alvo()] || r;
     if (!r && opts.played && opts.fenBefore) {
       const ant = cache.get(opts.fenBefore);

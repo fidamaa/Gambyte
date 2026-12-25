@@ -3,12 +3,12 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), assert = r
 const ler = f => fs.readFileSync(path.join(__dirname, '..', 'js/modules', f), 'utf8');
 const FEN = 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3', A = 'f1b5', B = 'f1c4', C = 'd2d4', D = 'b1c3';
 
-function novo({ motores = 4, alternativas = false } = {}) {
+function novo({ motores = 4, alternativas = false, arquivo = null } = {}) {
   let agora = 0; const tarefas = [], els = {}, buscas = [], tela = { seta: null, trocas: [], finas: [] };
   const el = id => els[id] || (els[id] = { textContent: '', classList: { toggle() {} } });
   el('show-alt-arrows').checked = alternativas;
   const pedir = (fen, prof, linhas, sobe, extra = {}) => { let fim; const p = new Promise(ok => { fim = ok; }); buscas.push({ fen, prof, linhas, sobe, fim, ...extra }); return p; };
-  const g = { console, Math, Map, Set, Object, Promise, performance: { now: () => agora }, localStorage: { getItem: () => null }, document: { getElementById: el },
+  const g = { window: {}, fetch: () => ({ then: () => ({ then: f => { f(arquivo); return { catch() {} }; } }) }), console, Math, Map, Set, Object, Promise, performance: { now: () => agora }, localStorage: { getItem: () => null }, document: { getElementById: el },
     setTimeout: (f, ms) => { const t = { f, em: agora + ms }; tarefas.push(t); return t; }, clearTimeout: t => { const i = tarefas.indexOf(t); if (i >= 0) tarefas.splice(i, 1); },
     EvalBar: { update() {} }, EngineSuggestion: { updateArrow: u => { if (u && u !== tela.seta) tela.trocas.push(u); tela.seta = u; }, updateAlts: l => { tela.finas = (l || []).slice(1).map(x => x.uci); } },
     StockfishManager: { getEngineInfo: () => ({ kind: 'full', max: motores }), cancelar() {}, analyzeLive: (f, p, sobe, o) => pedir(f, p, o.multiPV, sobe, { viva: true }), analyzePosition: (f, p, l, m, sobe, o) => pedir(f, p, l, sobe, o) } };
@@ -44,4 +44,10 @@ for (const motores of [1, 2, 4]) {
   for (let d = 10; d <= 16; d++) t.viva(d, A, 40); assert.deepStrictEqual([...t.tela.finas], [B, C]);
   t.alts(14, [[A, 40], [C, 30], [D, 20]]); t.alts(15, [[A, 40], [B, 30], [C, 20]]); assert.deepStrictEqual([...t.tela.finas], [B, C]);
   for (let d = 16; d <= 20; d++) t.alts(d, [[A, 40], [C, 30], [D, 20]]); assert.deepStrictEqual([...t.tela.finas], [D, C]); }
+{ // Posição do arquivo de aberturas: seta na hora, sem busca. Outro roque ou en passant possível é outra posição.
+  const EP = 'rnbqkbnr/ppp1p1pp/8/3pPp2/8/8/PPPP1PPP/RNBQKBNR w KQkq ', t = novo({ arquivo: { [FEN.slice(0, -4)]: '40 f1b5 a7a6', [EP + '-']: '50 d2d4', [EP + 'f6']: '60 e5f6' } });
+  assert.deepStrictEqual(t.tela.trocas, [A]); assert(!t.buscas.some(b => b.viva)); assert.strictEqual(t.L.melhorDe(FEN).depth, 18);
+  const ve = fen => { t.L.analyze(fen); t.passa(40); return t.tela.seta; };
+  assert.strictEqual(ve(FEN.replace('KQkq', 'Qkq')), null); assert.strictEqual(ve(EP + 'f6 0 3'), 'e5f6'); assert.strictEqual(ve(EP + '- 0 3'), 'd2d4');
+  assert.strictEqual(ve(FEN.replace(' w ', ' b ')), null); }
 console.log('seta: tudo certo');
