@@ -26,11 +26,21 @@ const PGNParser = (() => {
     return {
       board,
       turn: parts[1],
-      castling: parts[2],
+      castling: roquesDe(parts[2] || '-', board),
       ep: parts[3],
       half: parseInt(parts[4]),
       full: parseInt(parts[5])
     };
+  }
+
+  // Só há roque com o rei e a torre em casa. Um direito sobrando (torre capturada
+  // no canto) faz o Stockfish 18 travar ou inventar mate.
+  const ROQUES = { K: [7, 7, 'R', 'K'], Q: [7, 0, 'R', 'K'], k: [0, 7, 'r', 'k'], q: [0, 0, 'r', 'k'] };
+  function roquesDe(direitos, board) {
+    return [...direitos].filter(d => {
+      const r = ROQUES[d];
+      return !r || (board[r[0]][r[1]] === r[2] && board[r[0]][4] === r[3]);
+    }).join('') || '-';
   }
 
   function boardToFen(state) {
@@ -204,16 +214,7 @@ const PGNParser = (() => {
     }
 
     // Update castling rights
-    if (pieceType === 'K') {
-      newState.castling = newState.castling
-        .replace(isWhite ? 'K' : 'k', '').replace(isWhite ? 'Q' : 'q', '') || '-';
-    }
-    if (pieceType === 'R') {
-      if (sourceSquare === 'a1') newState.castling = newState.castling.replace('Q', '') || '-';
-      if (sourceSquare === 'h1') newState.castling = newState.castling.replace('K', '') || '-';
-      if (sourceSquare === 'a8') newState.castling = newState.castling.replace('q', '') || '-';
-      if (sourceSquare === 'h8') newState.castling = newState.castling.replace('k', '') || '-';
-    }
+    newState.castling = roquesDe(newState.castling, newState.board);
 
     // Half-move clock
     if (pieceType === 'P' || isCapture) newState.half = 0;
@@ -578,16 +579,7 @@ const PGNParser = (() => {
     }
 
     // ── Update castling rights ─────────────────────────────────────
-    if (pieceLetter === 'K') {
-      newState.castling = newState.castling
-        .replace(isWhite ? 'K' : 'k', '').replace(isWhite ? 'Q' : 'q', '') || '-';
-    }
-    if (pieceLetter === 'R') {
-      if (from === 'a1') newState.castling = newState.castling.replace('Q', '') || '-';
-      if (from === 'h1') newState.castling = newState.castling.replace('K', '') || '-';
-      if (from === 'a8') newState.castling = newState.castling.replace('q', '') || '-';
-      if (from === 'h8') newState.castling = newState.castling.replace('k', '') || '-';
-    }
+    newState.castling = roquesDe(newState.castling, newState.board);
 
     // ── Clocks ─────────────────────────────────────────────────────
     if (pieceLetter === 'P' || isCapture) newState.half = 0;
