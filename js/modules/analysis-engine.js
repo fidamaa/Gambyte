@@ -270,7 +270,7 @@ const AnalysisEngine = (() => {
   // sem ter passado pela 8 e pela 12, ele errava mais (Ópera, 15. Bxd7+
   // virava gafe em 3 de 6 análises com troca, e em 0 de 6 só com o completo).
   // recomeco: { mudo } na chamada que refaz. mudo = os lances já tinham
-  // rótulo: a tela fica com eles até o resultado novo ficar pronto.
+  // rótulo: a tela fica com eles até a leitura rápida refazer todos os lances.
   async function analyze(parsedGame, recomeco = null) {
     aborted = false;
     StockfishManager.descartarFundo();
@@ -297,7 +297,7 @@ const AnalysisEngine = (() => {
       isCheckmate: false      // FIX 5: lance final de xeque-mate
     }));
 
-    const mudo = !!(recomeco && recomeco.mudo);
+    let mudo = !!(recomeco && recomeco.mudo);
     const progresso = d => { if (onProgress) onProgress(recomeco ? { ...d, completo: true, movesData: mudo ? undefined : d.movesData } : d); };
     const atualizou = m => { if (onMoveUpdate && !mudo) onMoveUpdate(m, [...movesData]); };
     let usouRapido = false;
@@ -527,6 +527,7 @@ const AnalysisEngine = (() => {
     }
 
     // --- PHASE 2: Refinement ---
+    if (mudo) { mudo = false; movesData.forEach(atualizou); }   // daqui em diante os números andam ao vivo de novo
     // Prioritize moves with high loss or interesting evaluations
     const candidates = movesData
       .filter(m => !m.isBook && m.evalBefore !== null)

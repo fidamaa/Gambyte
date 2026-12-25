@@ -255,7 +255,7 @@
   /* ── Veredito: a conclusão da partida em poucas linhas ──────────
      Quem jogou melhor, onde a partida virou e o melhor momento; o
      resto (fases, treino, leitura do gráfico) fica na aba Resumo. */
-  let lancesAtuais = null, parsedAtual = null, placarCel = '';
+  let lancesAtuais = null, parsedAtual = null;
   window.addEventListener('gambyte:lances', e => { const d = e.detail || {}; lancesAtuais = d.movesData; parsedAtual = d.parsed; });
   function lanceBtn(m) { return `<button type="button" class="vd-lance" data-ir-lance="${m.index}">${esc(rotulo(m))}</button>`; }
   function renderVeredito() {
@@ -288,17 +288,12 @@
     const bom = moves.find(m => m && m.classification === 'brilliant') || moves.find(m => m && m.classification === 'great');
     const linha3 = bom ? `Melhor momento: ${lanceBtn(bom)}, ${esc((InsightsEngine.NOMES[bom.classification] || '').toLowerCase())} de ${esc(nome(bom.color))}.` : '';
     const nTente = typeof TenteDeNovo !== 'undefined' ? TenteDeNovo.momentos().length : 0;
-    box.innerHTML = `<div class="vd-texto"><strong class="vd-tit">${esc(titulo)}</strong><p>${linha1} ${linha2}${linha3 ? ' ' + linha3 : ''}</p></div>
+    box.innerHTML = `<div class="vd-texto"><strong class="vd-tit">${esc(titulo)}</strong><p><span class="vd-prec">${linha1} </span>${linha2}${linha3 ? ' ' + linha3 : ''}</p></div>
       <div class="vd-bts">${nTente ? `<button type="button" class="vd-tente" data-vd-tente>Tente de novo <small>${nTente} ${nTente === 1 ? 'momento' : 'momentos'}</small></button>` : ''}<button type="button" class="vd-mais" data-vd-resumo>Ver o resumo completo</button></div>`
       + (nTente && viraramPosicoes() ? '<p class="vd-pos" style="flex-basis:100%;margin:2px 0 0;font-size:13px;color:#a09297">Esses erros já viraram puzzles em <a href="/puzzles?posicoes=1" style="color:#f6c3bd">Suas posições</a>.</p>' : '');
     const aviso = p && p.parou ? esc(p.parou.texto) : '';
     if (aviso) box.innerHTML += `<p class="vd-pos" style="flex-basis:100%;margin:2px 0 0;font-size:13px;color:#f6c3bd">${aviso}</p>`;
     box.hidden = false;
-    // celular: resultado e precisão no cartão do topo, enquanto nenhum lance está marcado
-    const lado = (c, v) => `<span><small>${esc(nome(c))}</small><b>${pc(v)}</b></span>`;
-    placarCel = `<div class="li-placar"><strong>${esc(titulo)}</strong>${lado('white', aW)}${lado('black', aB)}<button type="button" data-placar-resumo>Ver o resumo</button>${aviso ? `<em>${aviso}</em>` : ''}</div>`;
-    const info = $('lance-info');
-    if (info && info.closest('.ta') && !(ultimoIdx >= 0)) info.innerHTML = placarCel;
   }
   // Os erros desta partida entraram no treino do DNA (Suas posições nos Puzzles)? Só quando o DNA guardou os lances dela.
   function viraramPosicoes() {
@@ -325,7 +320,7 @@
     if (falta > 0) scrollBy({ top: falta, behavior: reduzir ? 'auto' : 'smooth' });
   }, 60));
   window.addEventListener('gambyte:pov', () => { if (!$('veredito')?.hidden) renderVeredito(); });
-  window.addEventListener('gambyte:partida', () => { placarCel = ''; const v = $('veredito'); if (v) { v.hidden = true; v.innerHTML = ''; } });
+  window.addEventListener('gambyte:partida', () => { const v = $('veredito'); if (v) { v.hidden = true; v.innerHTML = ''; } });
   // Digitar um lance testa uma variante na posição mostrada (teclado e leitor de tela).
   const fLance = $('lance-digitado'), iLance = $('lance-texto');
   if (fLance && iLance) {
@@ -420,7 +415,7 @@
     const box = $('lance-info');
     if (!box) return;
     const md = parsed && parsed.movesData && parsed.movesData[idx];
-    if (!parsed || idx < 0 || !md || !parsed.moves || !parsed.moves.length) { box.innerHTML = box.closest('.ta') ? placarCel : ''; return; }
+    if (!parsed || idx < 0 || !md || !parsed.moves || !parsed.moves.length) { box.innerHTML = box._html = ''; return; }
     const cls = md.classification;
     const label = cls && typeof MoveClassifier !== 'undefined' ? (MoveClassifier.LABELS[cls] || cls) : '';
     const brancas = md.color === 'white';
@@ -452,15 +447,51 @@
         }
       } catch (e) { /* sem a frase */ }
     }
-    box.innerHTML = html;
+    if (box._html !== html) box.innerHTML = box._html = html;   // durante a análise chega quatro vezes por segundo
   }
-  // celular: do cartão do topo até a aba Resumo (o clique na aba já rola a tela até ela)
-  $('lance-info')?.addEventListener('click', e => { if (e.target.closest('[data-placar-resumo]')) $('side-tab-resumo')?.click(); });
+
+  /* ── Celular: precisão e rating na faixa do alto ───────────────
+     Os números são os do cartão dos jogadores (ui-controller.js); aqui só muda o texto que mudou.
+     Durante a análise ficam sempre à vista; depois, enquanto nenhum lance está marcado. */
+  const MINIMO = 5;   // lances fora do livro para o número dizer alguma coisa durante a análise
+  const escrever = (id, t) => { const e = $(id); if (e.textContent !== t) e.textContent = t; };
+  const analisando = () => $('progress-container').classList.contains('visible');
+  function placarEstado() { $('placar').classList.toggle('lance', !analisando() && ultimoIdx >= 0); }
+  function placarNumeros(moves) {
+    const minimo = analisando() ? MINIMO : 1;
+    for (const c of ['white', 'black']) {
+      const vale = moves.filter(m => m && m.color === c && m.evalAfter != null && m.classification !== 'book').length >= minimo;
+      if (!vale) { if (!moves.length) { escrever('pl-p-' + c, '—'); escrever('pl-r-' + c, '—'); } continue; }   // recomeçou com outro motor: ficam os que já estavam
+      escrever('pl-p-' + c, $(c + '-acc').textContent);
+      escrever('pl-r-' + c, $(c + '-rating').textContent);
+    }
+  }
+  window.addEventListener('gambyte:partida', e => {
+    const h = ((e.detail || {}).parsed || {}).headers || {};
+    $('placar').hidden = !temPartida;
+    ultimoIdx = -1;
+    escrever('pl-n-white', h.White || 'Brancas'); escrever('pl-n-black', h.Black || 'Pretas');
+    escrever('pl-tit', 'Analisando');
+    placarNumeros([]); placarEstado();
+  });
+  window.addEventListener('gambyte:progresso', () => {
+    queueMicrotask(() => analisando() && escrever('pl-tit', $('progress-title').textContent.split(' · ')[0]));   // o título muda logo depois do aviso
+  });
+  // uma variante jogada à mão também avisa: os números da faixa continuam os da partida
+  window.addEventListener('gambyte:lances', e => { const d = e.detail || {}; if (temPartida && d.movesData && !FreePlay.isActive()) placarNumeros(d.movesData); });
+  window.addEventListener('gambyte:analise-concluida', () => {
+    const p = UIController.partida(), r = ((p && p.headers) || {}).Result;
+    if (!temPartida || !p || !p.movesData) return;
+    escrever('pl-tit', p.parou ? 'Lida em parte' : { '1-0': 'Brancas venceram', '0-1': 'Pretas venceram', '1/2-1/2': 'Empate' }[r] || 'Partida analisada');
+    placarNumeros(p.movesData); placarEstado();
+  });
+  $('placar')?.addEventListener('click', e => { if (e.target.closest('[data-placar-resumo]')) $('side-tab-resumo')?.click(); });
   let ultimoParsed = null, ultimoIdx = -1;
   window.addEventListener('gambyte:lance-atual', e => {
     const d = e.detail || {};
     ultimoParsed = d.parsed; ultimoIdx = d.idx;
     renderInfo(d.parsed, d.idx);
+    placarEstado();
     document.querySelectorAll('.momento').forEach(b => b.classList.toggle('ativo', +b.dataset.irLance === d.idx));
   });
   window.addEventListener('gambyte:lances', () => { if (ultimoParsed) renderInfo(ultimoParsed, ultimoIdx); });
