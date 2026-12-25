@@ -31,7 +31,7 @@ const ChartRenderer = (() => {
 
   let _lastW = 0, _lastH = 0;
   let _estado = null;   // dados do último desenho, usados pela interação
-  let _hover = -1;
+  let _hover = -1, _virada = -1;   // _virada: índice do lance em que a partida virou (relatório)
   const _ligados = new WeakSet();
 
   function chance(cp) {
@@ -48,6 +48,7 @@ const ChartRenderer = (() => {
   function ligar(canvas) {
     if (_ligados.has(canvas)) return;
     _ligados.add(canvas);
+    ro?.observe(canvas);
     canvas.style.cursor = 'pointer';
     const indice = ev => {
       if (!_estado) return -1;
@@ -88,10 +89,14 @@ const ChartRenderer = (() => {
 
   // No celular o gráfico mora numa caixa: fechada, fica para quando abrir (o observador desenha antes de aparecer).
   let pendente = null;
-  const ro = window.ResizeObserver && new ResizeObserver(() => { if (pendente && !pendente.closest('dialog:not([open])')) desenhar(pendente); });
+  // Também quando ele muda de tamanho (na tela de app ele troca de lugar no relatório).
+  const ro = window.ResizeObserver && new ResizeObserver(([e]) => {
+    const c = e.target;
+    if (_estado && c.clientWidth && (pendente || c.clientWidth !== _lastW || c.clientHeight !== _lastH) && !c.closest('dialog:not([open])')) desenhar(c);
+  });
   function desenhar(canvas) {
     pendente = null;
-    if (ro && canvas.closest('dialog:not([open])')) { pendente = canvas; ro.observe(canvas); return; }
+    if (ro && canvas.closest('dialog:not([open])')) { pendente = canvas; return; }
     const { moves, evals, activeIdx } = _estado;
     const W = canvas.clientWidth || _lastW || 400;
     const H = canvas.clientHeight || _lastH || 150;
@@ -105,7 +110,7 @@ const ChartRenderer = (() => {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
 
-    const pad = { l: 0, r: 0, t: 0, b: 18 };
+    const pad = { l: 0, r: 0, t: 0, b: H < 80 ? 0 : 18 };   // baixinho (relatório no celular): sem os números dos lances
     const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
     const n = evals.length;
     _estado.pad = pad; _estado.pw = pw;
@@ -180,6 +185,20 @@ const ChartRenderer = (() => {
     }
     ctx.restore();
 
+    // Onde a partida virou: etiqueta ao lado do ponto, no lado do gráfico que está livre
+    const vi = _virada < 0 || _hover >= 0 ? -1 : moves.findIndex(m => m.index === _virada);
+    if (vi >= 0) {
+      ctx.font = '600 12px "Outfit", sans-serif';
+      const tw = ctx.measureText('Virada').width + 14, th = 19, py = y(evals[vi]);
+      const tx = x(vi) - tw - 8 > 2 ? x(vi) - tw - 8 : x(vi) + 8, ty = Math.max(2, Math.min(pad.t + ph - th - 2, py - th / 2));
+      ctx.fillStyle = '#a52a4c';
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(tx, ty, tw, th, 6) : ctx.rect(tx, ty, tw, th);
+      ctx.fill();
+      ctx.fillStyle = '#fff1ea'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText('Virada', tx + 7, ty + th / 2 + 1);
+    }
+
     // Etiqueta do lance sob o mouse: número, lance e avaliação
     if (_hover >= 0 && _hover < n && moves[_hover]) {
       const m = moves[_hover];
@@ -201,6 +220,7 @@ const ChartRenderer = (() => {
       ctx.textBaseline = 'alphabetic';
     }
 
+    if (!pad.b) return;
     // Números dos lances
     ctx.fillStyle = C.rotulo;
     ctx.font = '10px "JetBrains Mono", monospace';
@@ -244,5 +264,8 @@ const ChartRenderer = (() => {
     ctx.fillText(W < 380 ? 'A vantagem aparece aqui na análise.' : 'A vantagem de cada lado aparece aqui durante a análise.', W / 2, mid - 10);
   }
 
-  return { render, clear };
+  // i: índice do lance (-1 tira a etiqueta)
+  function marcarVirada(canvas, i) { if (i === _virada) return; _virada = i; if (_estado) desenhar(canvas); }
+
+  return { render, clear, marcarVirada };
 })();

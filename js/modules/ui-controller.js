@@ -467,7 +467,7 @@ const UIController = (() => {
   // No celular a lista mora numa caixa: fechada, medir a rolagem só atrasaria o lance.
   const _listaFechada = () => !!els.movesList.closest('dialog:not([open])');
 
-  function renderBoardAtMove(idx) {
+  function renderBoardAtMove(idx, mudo) {
     if (!parsedGameRef) return;
     const fensAft = parsedGameRef.fensAfter;
 
@@ -491,7 +491,7 @@ const UIController = (() => {
       const m = ms[currentMoveIdx];
       BoardUI.renderWithAnim(board, m.from, m.to, null, null, { reverso: true, hlFrom: fromSq, hlTo: toSq });
     } else {
-      BoardUI.renderWithAnim(board, fromSq, toSq, null, null, idx === currentMoveIdx + 1 ? {} : { prev: null });
+      BoardUI.renderWithAnim(board, fromSq, toSq, null, null, idx === currentMoveIdx + 1 ? { mudo } : { prev: null, mudo });
     }
 
     // Engine arrow
@@ -715,6 +715,7 @@ const UIController = (() => {
     _branchBaseCtx = null;
 
     parsedGameRef = parsedGame;
+    if (currentMoveIdx >= 0) { EngineSuggestion.updateArrow(null); EngineSuggestion.updateAlts(null); }   // a seta era de um lance da outra partida
     currentMoveIdx = -1;
 
     const headers = parsedGame.headers;
@@ -1187,7 +1188,8 @@ const UIController = (() => {
     // Link compartilhado (?p=...&l=...): abrir a partida num lance.
     partida: () => parsedGameRef,
     alternativasDoLance: () => { if (currentMoveIdx >= 0) _alternativasExtras(currentMoveIdx); },
-    irPara: idx => { if (_temPartida()) renderBoardAtMove(Math.max(-1, Math.min(idx, parsedGameRef.fensAfter.length - 1))); },
+    // mudo: sem o som do lance (a página foi até ele sozinha)
+    irPara: (idx, mudo) => { if (_temPartida()) renderBoardAtMove(Math.max(-1, Math.min(idx, parsedGameRef.fensAfter.length - 1)), mudo); },
     // Sala de aula ao vivo (aula-ao-vivo.js): a posição mostrada, a lista de
     // lances até ela e um lance pedido por um aluno (como se fosse no tabuleiro).
     fenAtual: () => (FreePlay.isActive() ? FreePlay.currentFEN() : _fenRevisao()),

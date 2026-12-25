@@ -164,6 +164,7 @@
       if (on && p.hidden) { p.hidden = false; if (!reduzir) { p.classList.remove('entrando'); void p.offsetWidth; p.classList.add('entrando'); } }
       else if (!on) p.hidden = true;
     });
+    $('side-panel').classList.toggle('no-resumo', qual === 'resumo');
     if (lembrar) { try { localStorage.setItem(KEY_ABA, qual); } catch (e) { /* sem armazenamento */ } }
     window.dispatchEvent(new Event('resize'));   // a coluna recalcula a altura
   }
@@ -246,54 +247,79 @@
     const md = (e.detail || {}).movesData || [];
     if (cobertura && !cobertura.hidden && md.some(m => m && m.evalAfter != null)) cobrirTabuleiro(false);
   });
-  window.addEventListener('gambyte:analise-concluida', () => {
-    cobrirTabuleiro(false);
-    const r = $('side-tab-resumo');
-    if (r && r.getAttribute('aria-selected') !== 'true') r.classList.add('novo');
-  });
+  window.addEventListener('gambyte:analise-concluida', () => cobrirTabuleiro(false));
 
-  /* ── Veredito: a conclusão da partida em poucas linhas ──────────
-     Quem jogou melhor, onde a partida virou e o melhor momento; o
-     resto (fases, treino, leitura do gráfico) fica na aba Resumo. */
-  let lancesAtuais = null, parsedAtual = null;
-  window.addEventListener('gambyte:lances', e => { const d = e.detail || {}; lancesAtuais = d.movesData; parsedAtual = d.parsed; });
-  function lanceBtn(m) { return `<button type="button" class="vd-lance" data-ir-lance="${m.index}">${esc(rotulo(m))}</button>`; }
+  /* ── Relatório do fim da análise ───────────────────────────────
+     Quem jogou melhor, onde a partida virou e o que fazer agora. Dois estados, em classes do body:
+       fim-relatorio: a análise acabou (ou a pessoa voltou ao começo); o tabuleiro mostra a virada
+       fim-revendo:   "Rever a partida", um momento-chave por toque
+     Fora deles, a análise de sempre. No computador o quadro fica no alto da aba Resumo, ao lado do
+     tabuleiro; no celular, na faixa do alto e na fileira de botões (css/tela-app.css). */
+  let estado = '', indo = false, mexeu = false;
+  const pronta = () => { const p = temPartida && UIController.partida(); return p && p.movesData ? p : null; };
+  const nomeDe = c => (((pronta() || {}).headers || {})[c === 'white' ? 'White' : 'Black']) || (c === 'white' ? 'Brancas' : 'Pretas');
+  const nota = m => (InsightsEngine.NOMES[m.classification] || '').toLowerCase();
+  const lanceBtn = m => `<button type="button" class="vd-lance" data-ir-lance="${m.index}">${esc(rotulo(m))}</button>`;
+  const ficou = v => v >= 29000 ? 'mate' : v >= 300 ? 'ganha' : v >= 120 ? 'melhor' : v > -120 ? 'igual' : v > -300 ? 'pior' : 'perdida';
+
+  // Uma frase com os números desta partida; marca: como o lance aparece (botão ou negrito).
+  function fraseVirada(v, moves, marca) {
+    if (!v) {
+      const b = moves.filter(m => m && m.evalAfter != null).map(m => (m.color === 'white' ? m.evalAfter : -m.evalAfter));
+      const fim = b[b.length - 1] || 0, maior = b.reduce((t, x) => (Math.abs(x) > Math.abs(t) ? x : t), 0);
+      const quem = esc(nomeDe(maior > 0 ? 'white' : 'black'));
+      return Math.abs(maior) < 120 ? 'Sem erros graves: a partida ficou igual do começo ao fim.'
+        : Math.abs(fim) < 120 ? `Sem erros graves: ${quem} chegou a ficar melhor, e a partida voltou a ficar igual.`
+        : `Sem erros graves: a vantagem de ${esc(nomeDe(fim > 0 ? 'white' : 'black'))} cresceu aos poucos.`;
+    }
+    const m = v.lance, inicio = `${v.virou ? 'A partida virou em' : 'O lance que mais pesou foi'} ${marca(m)}, ${nota(m)} de ${esc(nomeDe(m.color))}`;
+    if (v.depois <= -29000) return `${inicio}: deixou mate em ${Math.max(1, 30000 + v.depois)}.`;
+    if (v.antes >= 29000) return `${inicio}: tinha mate e deixou escapar.`;
+    if (v.virou) return `${inicio}: a posição foi de ${ficou(v.antes)} a ${ficou(v.depois)}.`;
+    return `${inicio}, mas ${v.depois >= 120 ? 'a vantagem continuou' : v.depois <= -120 ? `a posição já era ${ficou(v.antes)}` : 'a partida seguiu igual'}.`;
+  }
+
+  // Os botões são os mesmos no quadro (computador) e na fileira do celular.
+  function botoesFim(moves) {
+    const lista = momentosDe(moves), n = typeof TenteDeNovo !== 'undefined' ? TenteDeNovo.momentos().length : 0;
+    if (estado === 'revendo') {
+      const k = Math.max(1, lista.filter(m => m.index <= ultimoIdx).length);
+      return `<button type="button" class="fim-pri" data-vd-rever>${k < lista.length ? 'Próximo<span class="fim-nome"> momento</span>' : 'Ver relatório'}<small>${k} de ${lista.length}</small></button>`
+        + '<button type="button" class="fim-sair" data-vd-sair>Relatório</button>';
+    }
+    return `<button type="button" class="fim-pri" data-vd-rever>Rever a partida${lista.length ? `<small>${lista.length} ${lista.length === 1 ? 'momento' : 'momentos'}</small>` : ''}</button>`
+      + (n ? `<button type="button" class="fim-seg" data-vd-tente>Refazer meus erros<small>${n} ${n === 1 ? 'lance' : 'lances'}</small></button>` : '');
+  }
+
   function renderVeredito() {
-    const box = $('veredito');
-    if (!box) return;
-    // análise guardada (F5): o fim chega antes do evento dos lances; a partida aberta já tem tudo
-    const pa = typeof UIController !== 'undefined' && UIController.partida();
-    const p = pa && pa.movesData ? pa : parsedAtual, moves = pa && pa.movesData ? pa.movesData : lancesAtuais;
-    if (!temPartida || !moves || !moves.some(m => m && m.classification) || typeof InsightsEngine === 'undefined') { box.hidden = true; return; }
-    const h = (p && p.headers) || {};
-    const nome = c => (c === 'white' ? h.White : h.Black) || (c === 'white' ? 'Brancas' : 'Pretas');
+    const box = $('veredito'), p = pronta();
+    if (!p) { box.hidden = true; box.innerHTML = $('fim-bts').innerHTML = ''; return; }
+    const moves = p.movesData, bts = botoesFim(moves);
+    $('fim-bts').innerHTML = bts;
+    if (estado === 'revendo') {
+      const lista = momentosDe(moves), k = Math.max(1, lista.filter(m => m.index <= ultimoIdx).length);
+      box.innerHTML = `<div class="vd-texto"><strong class="vd-tit">Momento ${k} de ${lista.length}</strong><div class="lance-info">${$('lance-info')._html || ''}</div></div><div class="vd-bts">${bts}</div>`;
+      box.hidden = false;
+      return;
+    }
+    const r = (p.headers || {}).Result, v = InsightsEngine.virada(moves, r);
     const aW = InsightsEngine.calcAccuracy(moves, 'white'), aB = InsightsEngine.calcAccuracy(moves, 'black');
-    const pc = v => v == null ? '—' : String(v).replace('.', ',') + '%';
-    const r = h.Result;
-    const titulo = r === '1-0' ? `Vitória de ${nome('white')}` : r === '0-1' ? `Vitória de ${nome('black')}` : r === '1/2-1/2' ? 'Empate' : 'Partida analisada';
-    const melhorLado = aW != null && aB != null && Math.abs(aW - aB) >= 1 ? (aW > aB ? 'white' : 'black') : null;
-    let linha1 = melhorLado
-      ? `${esc(nome(melhorLado))} jogou melhor: ${pc(melhorLado === 'white' ? aW : aB)} de precisão, contra ${pc(melhorLado === 'white' ? aB : aW)}.`
+    const pc = x => InsightsEngine.pct(x), melhor = aW != null && aB != null && Math.abs(aW - aB) >= 1 ? (aW > aB ? 'white' : 'black') : '';
+    const titulo = r === '1-0' ? `Vitória de ${nomeDe('white')}` : r === '0-1' ? `Vitória de ${nomeDe('black')}` : r === '1/2-1/2' ? 'Empate' : 'Partida analisada';
+    const quem = melhor
+      ? `${esc(nomeDe(melhor))} jogou melhor: ${pc(melhor === 'white' ? aW : aB)} de precisão, contra ${pc(melhor === 'white' ? aB : aW)}.`
       : `Os dois lados jogaram parecido: ${pc(aW)} e ${pc(aB)} de precisão.`;
-    let linha2 = '';
-    // O lance que mais pesou: entre gafes, erros e chances perdidas primeiro;
-    // só sem nenhum deles vale a maior imprecisão.
-    const graves = moves.filter(m => m && ['blunder', 'mistake', 'miss'].includes(m.classification));
-    const perda = m => InsightsEngine.moveLoss(m);
-    const pior = (graves.length ? graves : moves.filter(m => m && m.classification === 'inaccuracy')).sort((a, b) => perda(b) - perda(a))[0];
-    if (pior) {
-      const m = pior;
-      linha2 = `O lance que mais pesou foi ${lanceBtn(m)}: ${esc((InsightsEngine.NOMES[m.classification] || '').toLowerCase())} de ${esc(nome(m.color))}.`;
-    } else linha2 = 'Nenhum lance isolado decidiu: não houve erro com perda relevante.';
     const bom = moves.find(m => m && m.classification === 'brilliant') || moves.find(m => m && m.classification === 'great');
-    const linha3 = bom ? `Melhor momento: ${lanceBtn(bom)}, ${esc((InsightsEngine.NOMES[bom.classification] || '').toLowerCase())} de ${esc(nome(bom.color))}.` : '';
-    const nTente = typeof TenteDeNovo !== 'undefined' ? TenteDeNovo.momentos().length : 0;
-    box.innerHTML = `<div class="vd-texto"><strong class="vd-tit">${esc(titulo)}</strong><p><span class="vd-prec">${linha1} </span>${linha2}${linha3 ? ' ' + linha3 : ''}</p></div>
-      <div class="vd-bts">${nTente ? `<button type="button" class="vd-tente" data-vd-tente>Tente de novo <small>${nTente} ${nTente === 1 ? 'momento' : 'momentos'}</small></button>` : ''}<button type="button" class="vd-mais" data-vd-resumo>Ver o resumo completo</button></div>`
-      + (nTente && viraramPosicoes() ? '<p class="vd-pos" style="flex-basis:100%;margin:2px 0 0;font-size:13px;color:#a09297">Esses erros já viraram puzzles em <a href="/puzzles?posicoes=1" style="color:#f6c3bd">Suas posições</a>.</p>' : '');
-    const aviso = p && p.parou ? esc(p.parou.texto) : '';
-    if (aviso) box.innerHTML += `<p class="vd-pos" style="flex-basis:100%;margin:2px 0 0;font-size:13px;color:#f6c3bd">${aviso}</p>`;
+    box.innerHTML = `<div class="vd-texto"><strong class="vd-tit">${esc(titulo)}</strong><p class="vd-frase">${fraseVirada(v, moves, lanceBtn)}</p>
+      <p><span class="vd-prec">${quem} </span>${bom ? `Melhor momento: ${lanceBtn(bom)}, ${nota(bom)} de ${esc(nomeDe(bom.color))}.` : ''}</p></div><div class="vd-bts">${bts}</div>`
+      + (viraramPosicoes() ? '<p class="vd-pos">Os erros desta partida já viraram puzzles em <a href="/puzzles?posicoes=1">Suas posições</a>.</p>' : '')
+      + (p.parou ? `<p class="vd-pos">${esc(p.parou.texto)}</p>` : '');
     box.hidden = false;
+    // celular: a mesma frase embaixo dos números, e quem jogou melhor em destaque
+    $('pl-frase').innerHTML = fraseVirada(v, moves, m => `<b>${esc(rotulo(m))}</b>`);
+    $('placar').dataset.melhor = melhor;
+    $('placar').classList.toggle('virou', !!v && v.virou);
+    ChartRenderer.marcarVirada($('chart'), v && v.virou ? v.lance.index : -1);
   }
   // Os erros desta partida entraram no treino do DNA (Suas posições nos Puzzles)? Só quando o DNA guardou os lances dela.
   function viraramPosicoes() {
@@ -303,24 +329,75 @@
       return !!item && [item.w, item.b].some(l => l && l.tr && l.tr.det && l.tr.det.length);
     } catch (e) { return false; }
   }
-  $('veredito')?.addEventListener('click', e => {
-    const l = e.target.closest('[data-ir-lance]');
-    if (l) { document.querySelector(`.move-item[data-index="${l.dataset.irLance}"]`)?.click(); $('board-wrapper')?.scrollIntoView({ behavior: reduzir ? 'auto' : 'smooth', block: 'center' }); return; }
-    if (e.target.closest('[data-vd-tente]')) { TenteDeNovo.abrir(); return; }
-    if (e.target.closest('[data-vd-resumo]')) { mostrarAbaLateral('resumo', true); $('side-panel')?.scrollIntoView({ behavior: reduzir ? 'auto' : 'smooth', block: 'start' }); }
-  });
-  // Computador: o veredito nasce acima do tabuleiro e o empurrava para fora da tela.
-  // Quem estava olhando para ele não vê pulo: o tabuleiro fica parado e depois desliza até caber.
-  window.addEventListener('gambyte:analise-concluida', () => setTimeout(() => {
-    const t = $('board-wrapper'), antes = t && t.getBoundingClientRect();
+
+  function mudarEstado(novo) {
+    estado = novo;
+    const fora = document.documentElement.classList.contains('em-aula');   // a sala de aula tem a tela dela
+    document.body.classList.toggle('fim-relatorio', estado === 'relatorio' && !fora);
+    document.body.classList.toggle('fim-revendo', estado === 'revendo' && !fora);
     renderVeredito();
-    if (!t || t.closest('.ta') || antes.top >= innerHeight || antes.bottom <= 0) return;
-    scrollBy(0, t.getBoundingClientRect().top - antes.top);
-    const r = t.getBoundingClientRect(), falta = Math.min(r.bottom + 12 - innerHeight, r.top - 8);
-    if (falta > 0) scrollBy({ top: falta, behavior: reduzir ? 'auto' : 'smooth' });
-  }, 60));
-  window.addEventListener('gambyte:pov', () => { if (!$('veredito')?.hidden) renderVeredito(); });
-  window.addEventListener('gambyte:partida', () => { const v = $('veredito'); if (v) { v.hidden = true; v.innerHTML = ''; } });
+    caberNaFaixa();
+    window.dispatchEvent(new Event('gambyte:relatorio'));   // o gráfico troca de lugar no celular (js/tela-app.js)
+  }
+  // celular: a faixa tem altura fixa; com letra grande, a explicação para na última linha inteira (o toque abre o resto)
+  function caberNaFaixa() {
+    const cx = document.querySelector('.ta-analise .ta-fala>div'), pq = cx && cx.querySelector('.li-porque'), pl = $('placar');
+    if (!cx || !estado) return;
+    if (estado === 'relatorio') { pl.classList.remove('justo'); pl.classList.toggle('justo', pl.scrollHeight > pl.clientHeight + 3); }
+    else if (pq) pq.style.webkitLineClamp = Math.max(1, Math.floor((cx.getBoundingClientRect().bottom - pq.getBoundingClientRect().top - 2) / parseFloat(getComputedStyle(pq).lineHeight)));
+  }
+  const irLance = (i, mudo) => { indo = true; try { if (mudo) UIController.irPara(i, true); else document.querySelector(`.move-item[data-index="${i}"]`)?.click(); } finally { indo = false; } };
+  function abrirRelatorio(mudo) {
+    const p = pronta(), v = InsightsEngine.virada(p.movesData, (p.headers || {}).Result);
+    if (v) irLance(v.lance.index, mudo);
+    mudarEstado('relatorio');
+  }
+  function rever() {
+    const p = pronta();
+    if (!p) return;
+    const lista = momentosDe(p.movesData), prox = estado === 'revendo' ? lista.find(m => m.index > ultimoIdx) : lista[0];
+    if (prox) { irLance(prox.index); mudarEstado('revendo'); }
+    else if (estado === 'revendo') abrirRelatorio();
+    else { irLance(0); mudarEstado(''); }   // partida limpa: do primeiro lance
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-vd-rever],[data-vd-tente],[data-vd-sair]');
+    if (!b) return;
+    if (b.matches('[data-vd-tente]')) TenteDeNovo.abrir();
+    else if (b.matches('[data-vd-sair]')) abrirRelatorio();
+    else rever();
+  });
+  $('veredito').addEventListener('click', e => {
+    const l = e.target.closest('[data-ir-lance]');
+    if (l) document.querySelector(`.move-item[data-index="${l.dataset.irLance}"]`)?.click();
+  });
+  window.addEventListener('gambyte:analise-concluida', () => {
+    if (!pronta()) return;
+    // Quem já anda pelos lances, joga uma variante ou tem uma caixa aberta fica onde está: só o ponto na aba avisa.
+    const livre = !mexeu && ultimoIdx < 0 && !FreePlay.isActive() && !document.querySelector('dialog[open],.modal-overlay.visible') && !document.documentElement.classList.contains('em-aula');
+    const naLista = $('side-tab-lances').getAttribute('aria-selected') === 'true';
+    if (!livre) { mudarEstado(ultimoIdx < 0 && !FreePlay.isActive() ? 'relatorio' : ''); $('side-tab-resumo').classList.toggle('novo', $('side-tab-resumo').getAttribute('aria-selected') !== 'true'); return; }
+    abrirRelatorio(true);
+    if (document.querySelector('.ta')) return;
+    if (naLista) mostrarAbaLateral('resumo');
+    // computador: os números grandes e o tabuleiro inteiro na mesma tela
+    const t = $('board-wrapper').getBoundingClientRect(), n = document.querySelector('.players-row').getBoundingClientRect();
+    const falta = Math.min(document.querySelector('.nav-controls').getBoundingClientRect().bottom + 8 - innerHeight, n.top - 8);
+    if (falta > 0 && t.top < innerHeight && t.bottom > 0) scrollBy({ top: falta, behavior: reduzir ? 'auto' : 'smooth' });
+  });
+  window.addEventListener('gambyte:pov', () => { if (pronta()) renderVeredito(); });
+  window.addEventListener('gambyte:tela', () => { if (estado) mudarEstado(estado); });
+  window.addEventListener('gambyte:partida', () => { mexeu = false; ChartRenderer.marcarVirada($('chart'), -1); mudarEstado(''); });
+  // a pessoa foi a outro lance: um passo para o lado continua a revisão; o começo mostra o relatório
+  window.addEventListener('gambyte:lance-atual', e => {
+    const idx = e.detail.idx, antes = ultimoIdx;
+    if (idx >= 0) mexeu = true;
+    if (indo) return;
+    const novo = !pronta() ? '' : idx < 0 ? 'relatorio' : estado === 'revendo' && Math.abs(idx - antes) === 1 ? 'revendo' : '';
+    if (novo !== estado || novo === 'revendo') queueMicrotask(() => mudarEstado(novo));   // depois de o quadro do lance trocar
+  });
+  // jogou uma variante no tabuleiro: volta aos botões de sempre
+  window.addEventListener('gambyte:lances', () => { if (estado && FreePlay.isActive() && FreePlay.lineLength() > 0) mudarEstado(''); });
   // Digitar um lance testa uma variante na posição mostrada (teclado e leitor de tela).
   const fLance = $('lance-digitado'), iLance = $('lance-texto');
   if (fLance && iLance) {
@@ -367,29 +444,31 @@
   let ultimos = [];
   function rotulo(m) { return `${Math.floor(m.index / 2) + 1}${m.color === 'white' ? '.' : '...'} ${m.san || ''}`; }
 
+  // gafes, erros, chances perdidas e os lances ótimos; com menos de três, também imprecisões
+  function momentosDe(moves) {
+    const de = (...c) => moves.filter(m => m && c.includes(m.classification));
+    let lista = de('blunder', 'mistake', 'miss', 'brilliant', 'great');
+    if (lista.length < 3) lista = lista.concat(de('inaccuracy').slice(0, 4));
+    return lista.sort((a, b) => a.index - b.index);
+  }
+
   function renderMomentos(movesData, idx) {
     const box = $('momentos');
     if (!box) return;
     ultimos = movesData || [];
     if (!temPartida || !ultimos.some(m => m && m.classification)) { box.hidden = true; box.innerHTML = box._html = ''; return; }
-    const graves = ultimos.filter(m => m && ['blunder', 'mistake', 'miss'].includes(m.classification));
-    const bons = ultimos.filter(m => m && ['brilliant', 'great'].includes(m.classification));
-    let lista = graves.concat(bons);
-    if (lista.length < 3) lista = lista.concat(ultimos.filter(m => m && m.classification === 'inaccuracy').slice(0, 4));
-    lista.sort((a, b) => a.index - b.index);
-    const nErros = graves.length;
+    const lista = momentosDe(ultimos), nErros = ultimos.filter(m => m && ['blunder', 'mistake', 'miss'].includes(m.classification)).length;
     box.hidden = false;
-    // celular: o veredito fica no fim do Resumo; o "Tente de novo" aparece aqui também (só com a análise pronta)
+    // celular: o "Refazer meus erros" aparece aqui também (só com a análise pronta)
     const pa = typeof TenteDeNovo !== 'undefined' && UIController.partida();
     const nTente = pa && pa.movesData ? TenteDeNovo.momentos().length : 0;
-    const html = `<div class="momentos-tit"><b>Momentos-chave</b><span>${nErros ? `${nErros} ${nErros === 1 ? 'lance decidiu' : 'lances pesaram'}` : 'sem erros graves'}</span>${nTente ? '<button type="button" class="momentos-tente" data-vd-tente>Tente de novo</button>' : ''}</div>` +
+    const html = `<div class="momentos-tit"><b>Momentos-chave</b><span>${nErros ? `${nErros} ${nErros === 1 ? 'lance decidiu' : 'lances pesaram'}` : 'sem erros graves'}</span>${nTente ? '<button type="button" class="momentos-tente" data-vd-tente>Refazer erros</button>' : ''}</div>` +
       (lista.length
         ? `<div class="momentos-lista" role="list">${lista.map(m => `<button type="button" role="listitem" class="momento${m.index === idx ? ' ativo' : ''}" data-ir-lance="${m.index}" style="--c:${COR[m.classification]}" title="${NOME[m.classification]}: ${rotulo(m)}"><i></i>${rotulo(m)}<small>${NOME[m.classification]}</small></button>`).join('')}</div>`
         : '<p class="momentos-vazio">Nenhum lance grave até aqui.</p>');
     if (box._html !== html) box.innerHTML = box._html = html;
   }
   $('momentos')?.addEventListener('click', e => {
-    if (e.target.closest('[data-vd-tente]')) { TenteDeNovo.abrir(); return; }
     const b = e.target.closest('[data-ir-lance]');
     if (!b) return;
     document.querySelector(`.move-item[data-index="${b.dataset.irLance}"]`)?.click();
@@ -424,6 +503,7 @@
     let html = '';
     if (label) html += `<span class="li-selo" title="${esc(label)}">${typeof Selos !== 'undefined' ? Selos.svg(cls, 22) : esc(label)}</span>`;
     html += `<span class="li-san">${esc(rotulo({ index: idx, color: md.color, san: parsed.moves[idx] }))}</span>`;
+    if (cls) html += `<span class="li-quem">${esc(NOME[cls] || label)} de ${esc((parsed.headers || {})[brancas ? 'White' : 'Black'] || (brancas ? 'Brancas' : 'Pretas'))}</span>`;   // só na revisão
     if (evBrancas != null) html += `<span class="li-eval" title="Avaliação depois do lance (do ponto de vista das brancas)">${fmtEval(evBrancas)}</span>`;
     const jogou = (md.playedMoveUCI || '').slice(0, 4);
     if (md.bestMoveUCI && fenAntes && md.bestMoveUCI.slice(0, 4) !== jogou && cls !== 'book') {
@@ -443,7 +523,12 @@
           const frase = DNATreino.explicar({ f: fenAntes, s: md.san || parsed.moves[idx], j: md.playedMoveUCI, m: md.bestMoveUCI, pv: md.pvMelhor || [], r: md.pvDepois || [],
             e: Math.max(-3000, Math.min(3000, md.bestEval ?? md.evalBefore ?? 0)), a: Math.max(-3000, Math.min(3000, md.evalAfter ?? 0)), t });
           // o "Melhor: X" já aparece ao lado
-          if (frase) html += `<span class="li-porque">${esc(frase.replace(/ O melhor era [^.]+\.$/, ''))}</span>`;
+          // e a frase fala com "você": no lance do outro lado entra o nome
+          if (frase) {
+            const quem = md.color === TenteDeNovo.lado(parsed) ? '' : (parsed.headers || {})[brancas ? 'White' : 'Black'] || (brancas ? 'As brancas' : 'As pretas');
+            const f = frase.replace(/ O melhor era [^.]+\.$/, '');
+            html += `<span class="li-porque">${esc(/^As /.test(quem) || !quem ? f : f.replace(/[Vv]ocê(?![a-z])/g, () => quem))}</span>`;
+          }
         }
       } catch (e) { /* sem a frase */ }
     }

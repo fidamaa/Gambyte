@@ -5,7 +5,8 @@
 (function () {
   const raiz = document.documentElement, $ = s => document.querySelector(s);
   const mq = matchMedia('(max-width: 760px)');
-  let temPartida = false, titulo = 'Tabuleiro';
+  let temPartida = false;
+  const titulo = 'Tabuleiro';   // os nomes ficam na faixa, com os números
 
   const abrir = document.createElement('button');
   abrir.type = 'button';
@@ -36,11 +37,9 @@
     setTimeout(() => dispatchEvent(new Event('resize')));
   });
   addEventListener('gambyte:partida', e => {
-    const p = (e.detail && e.detail.parsed) || {}, h = p.headers || {};
+    const p = (e.detail && e.detail.parsed) || {};
     temPartida = !!(p.moves && p.moves.length);
-    titulo = temPartida ? `${h.White || 'Brancas'} × ${h.Black || 'Pretas'}` : 'Tabuleiro';
     if (temPartida || p.startFEN) mostrar(true);
-    else if ($('.ta-topo strong')) $('.ta-topo strong').textContent = titulo;
   });
   mostrar(mq.matches);
 })();

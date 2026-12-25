@@ -200,6 +200,27 @@ const InsightsEngine = (() => {
       .sort((a, b) => a.move.index - b.move.index);
   }
 
+  /**
+   * Onde a partida virou. Com vencedor: o erro grave do outro lado a partir do qual ele nunca mais
+   * teve menos de 60% de chance. Sem esse lance (empate, abandono ganho): o erro que mais custou em chance de vitória.
+   * antes e depois: avaliação do lado de quem jogou. virou: mudou quem estava melhor.
+   */
+  function virada(moves, resultado) {
+    const EP = MoveClassifier.epFromCp, ms = moves.filter(m => m && m.evalAfter != null && m.classification);
+    const graves = ms.filter(m => ['blunder', 'mistake', 'miss'].includes(m.classification));
+    const antes = m => m.bestEval ?? m.evalBefore ?? 0, custo = m => EP(antes(m)) - EP(m.evalAfter);
+    let lance = (graves.length ? graves : ms.filter(m => m.classification === 'inaccuracy')).sort((a, b) => custo(b) - custo(a))[0];
+    const venceu = { '1-0': 'white', '0-1': 'black' }[resultado];
+    if (venceu) {
+      let k = ms.length;
+      while (k && EP(ms[k - 1].color === venceu ? ms[k - 1].evalAfter : -ms[k - 1].evalAfter) >= 0.6) k--;
+      if (ms[k] && ms[k].color !== venceu && graves.includes(ms[k])) lance = ms[k];
+    }
+    if (!lance) return null;
+    const lado = v => v >= 120 ? 1 : v <= -120 ? -1 : 0, a = antes(lance), d = lance.evalAfter;
+    return { lance, antes: a, depois: d, virou: lado(a) !== lado(d) };
+  }
+
   /** Contagem de lances por grupo, para a barra de distribuição do perfil. */
   function distribution(moves, color) {
     const cm = moves.filter(m => m.color === color && m.classification);
@@ -463,7 +484,7 @@ const InsightsEngine = (() => {
   }
 
   return {
-    calcAccuracy, calcPhaseAccuracy, findCriticalMoment,
+    calcAccuracy, calcPhaseAccuracy, findCriticalMoment, virada,
     findBiggestBlunder, estimateRating, playerProfile,
     chartInsights, suggestions, dna, moveInsight, detectPatterns,
     keyMoments, distribution, headline, moveLoss, moveLabel, describeEval, pct, phaseVerdict, NOMES

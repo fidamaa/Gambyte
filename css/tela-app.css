@@ -333,8 +333,39 @@ body:not(.em-analise) .ta .chart-section{display:none}
 .ta-analise #btn-fantasmas{order:2}
 .ta-analise #btn-fantasmas::after{content:"Fantasmas"}
 .ta-analise #btn-fantasmas[aria-pressed="true"]{border-color:#f6c3bd80;background:#f6c3bd14;color:#fff6f9}
+/* Fim da análise (js/pages/index-redesign.js). Relatório: os números onde estavam, a frase da virada embaixo deles, o gráfico
+   no lugar da linha do motor e dois botões grandes. Revendo: o lance explicado na faixa e "Próximo momento". Nada muda de tamanho. */
+:is(.fim-relatorio,.fim-revendo) .ta-analise .ta-acoes{min-height:var(--ta-bt)}
+:is(.fim-relatorio,.fim-revendo) .ta-analise .ta-acoes .ta-atalho,:is(.fim-relatorio,.fim-revendo) .ta-analise #btn-fantasmas{display:none}
+.fim-relatorio .ta-analise .ta-acoes .nav-btn{display:none}
+.fim-relatorio .ta-analise .ta-acoes .ta-atalho[data-abre="relatorio"]{display:flex}
+.fim-relatorio .ta-analise .live-bar{display:none}.fim-relatorio .ta-analise .ta-info{padding-block:7px 3px}
+:is(.fim-relatorio,.fim-revendo) .ta-analise .fim-bts{display:contents}
+.ta-analise .fim-bts button{flex:1.25 1 0;min-width:0;height:calc(var(--ta-bt) - 4px);align-self:center;margin:0 0 0 6px;padding:0 4px;border:1px solid #f6c3bd73;border-radius:12px;background:none;color:#fecac4;font:600 15px/1.15 'Outfit',sans-serif;order:4}
+.ta-analise .fim-bts .fim-pri{flex-grow:1.5;border-color:transparent;background:var(--marca,#a52a4c);color:#fff1ea}
+.ta-analise .fim-bts small{display:block;margin-top:2px;font-size:12.5px;font-weight:500;opacity:.85}
+.ta-analise .fim-bts .fim-sair{flex:1 1 0;order:0;margin:0;border-color:transparent;font-weight:500;font-size:13px;color:#d7ced1}
+/* celular baixo: a frase não cabe; o lance ao lado dos números diz que é a virada, e o toque abre o Resumo */
+.fim-relatorio .placar.virou .pl-lance small{font-size:0}.fim-relatorio .placar.virou .pl-lance small::after{content:'Virada';font-size:12px}
+.ta-analise .fim-bts .fim-nome,.fim-relatorio .ta-analise .fim-bts small{display:none}
+.fim-revendo .ta-analise .placar.placar{display:none}
+.fim-revendo .ta .li-quem{max-width:44%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fim-revendo .ta-analise .ta-fala:not(.toda) .li-eval{display:none}   /* a barra embaixo do tabuleiro já mostra */
+.fim-revendo .ta-analise .ta-fala>div{justify-content:flex-start;padding-block:6px 0}   /* o selo sempre no mesmo lugar */
+@media(max-height:670px) and (min-height:501px){.fim-revendo .ta-analise .ta-fala>div{padding-block:1px 0}}
+.fim-revendo .ta-analise .placar~.lance-info.lance-info{display:flex!important}
+.fim-relatorio .placar[data-melhor="white"] :is(#pl-n-black,#pl-p-black),.fim-relatorio .placar[data-melhor="black"] :is(#pl-n-white,#pl-p-white){color:#a99ca1}
+@media(min-height:671px),(max-height:500px){
+  .fim-relatorio .ta-analise .placar:not([hidden]){grid-template:auto repeat(2,minmax(min-content,1fr)) max-content/minmax(0,1fr) auto auto;gap:0 8px}
+  .fim-relatorio .ta-analise .placar.justo>:is(small,.pl-tit){display:none}   /* letra grande: os títulos cedem o lugar */
+  .fim-relatorio .placar button:not(#pl-frase){display:none}
+  .fim-relatorio .placar .pl-tit{visibility:visible;padding:0;font-size:13px;color:#f6c3bd}
+  .fim-relatorio .placar #pl-frase{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;grid-area:4/1/5/-1;width:auto;min-height:0;margin:0;padding:0;border-radius:0;background:none;color:#e6dee1;font:400 13.5px/1.22 'Outfit',sans-serif;text-align:left}
+  #pl-frase b{min-width:0;font-size:inherit;line-height:inherit;color:#fff}
+}
 /* Peças fantasmas ligadas: os lances previstos no lugar da busca ou do texto do lance */
-.ta-analise.com-fant .ta-barra,.ta-analise.com-fant .ta-fala>div>:not(#fant){display:none!important}
+body:not(.fim-relatorio,.fim-revendo) .ta-analise.com-fant :is(.ta-barra,.ta-fala>div>:not(#fant)){display:none!important}
+:is(.fim-relatorio,.fim-revendo) .ta-analise .fant.fant{display:none}
 body:not(.em-analise) .ta-analise.com-fant .ta-fala.ta-fala{display:flex}
 .ta-analise .fant{display:flex;align-items:center;gap:8px;margin:0;padding:0;border:0}
 .ta-analise .fant[hidden]{display:none}
@@ -428,7 +459,6 @@ body.em-analise .ta-rolagem>.live-bar,.ta-relatorio .moves-section>.section-titl
 .ta .side-pane .moves-list{max-height:none!important}
 .ta .pane-resumo:not([hidden]){display:flex;flex-direction:column;gap:12px}
 .ta .pane-resumo>:is(.players-row,.veredito,.rating-nota){order:-1;margin:0}
-.ta .vd-mais{display:none}
 .ta-rolo .ta-caixas{padding:14px 10px 18px}
 .ta-caixas>details:has(>.ta-cx:empty),.ta-caixas>details:has(:is(#history-panel,#jg-hist)[hidden]){display:none}
 /* sem partida, a aba Lances mostra só o aviso */

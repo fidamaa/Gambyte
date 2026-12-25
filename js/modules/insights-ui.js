@@ -96,8 +96,7 @@ const InsightsUI = (() => {
   }
   /* A partida contada em três frases, por regras (sem IA): onde o jogador
      estava bem, onde a partida virou e o que custou. O lance da virada é o
-     mesmo do veredito: o que mais perdeu entre gafes, erros e chances
-     perdidas (sem eles, a maior imprecisão). Avaliações do lado do jogador. */
+     mesmo do relatório (InsightsEngine.virada). Avaliações do lado do jogador. */
   function historia(cor) {
     const ms = _moves.filter(m => m && m.evalAfter != null);
     if (!ms.length) return '';
@@ -106,9 +105,7 @@ const InsightsUI = (() => {
     const ir = m => `<button type="button" class="rs-ir" data-goto="${m.index}">${esc(InsightsEngine.moveLabel(m))}</button>`;
     const voce = _pov !== 'both';
     const quem = voce ? 'Você' : esc(nome(cor));
-    const graves = ms.filter(m => GRAVES.includes(m.classification));
-    const pior = (graves.length ? graves : ms.filter(m => m.classification === 'inaccuracy'))
-      .sort((a, b) => InsightsEngine.moveLoss(b) - InsightsEngine.moveLoss(a))[0];
+    const pior = (InsightsEngine.virada(ms, resultado()) || {}).lance;
     // 1. Onde estava bem: até a posição ficar pior que −1,00 pela primeira vez;
     //    o melhor momento é um lance do próprio jogador, fora do livro
     const ruim = ms.find(m => doLado(m, m.evalAfter) < -100);

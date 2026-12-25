@@ -63,7 +63,7 @@ const TenteDeNovo = (() => {
       if (!dlg) {
         dlg = document.createElement('dialog');
         dlg.className = 'tdn';
-        dlg.setAttribute('aria-label', 'Tente de novo');
+        dlg.setAttribute('aria-label', 'Refazer meus erros');
         dlg.addEventListener('close', () => { if (puzzle && puzzle.parar) puzzle.parar(); puzzle = null; dlg.innerHTML = ''; });
         dlg.addEventListener('click', e => {
           if (e.target === dlg || e.target.closest('[data-tdn="fechar"]')) dlg.close();
@@ -80,7 +80,7 @@ const TenteDeNovo = (() => {
     const G = window.GambytePuzzle;
     if (puzzle && puzzle.parar) puzzle.parar();
     if (pos >= fila.length) {
-      dlg.innerHTML = `<div class="tdn-fim"><p class="pz-kicker">Tente de novo</p>
+      dlg.innerHTML = `<div class="tdn-fim"><p class="pz-kicker">Refazer meus erros</p>
         <p class="tdn-placar">Você acertou <b>${acertos} de ${fila.length}</b>.</p>
         <p>${acertos < fila.length ? 'Os que você errou voltam no <a href="/puzzles?posicoes=1">Suas posições</a> para fixar.' : 'Todos certos. Esses momentos não vão te pegar de novo.'}</p>
         <div class="pz-bts"><button type="button" class="pz-bt pz-bt-prox" data-tdn="fechar">Voltar à análise</button></div></div>`;
@@ -91,7 +91,7 @@ const TenteDeNovo = (() => {
     const nLance = Math.floor(i / 2) + 1 + (m.color === 'white' ? '.' : '...');
     const nome = (InsightsEngine.NOMES[m.classification] || '').toLowerCase();
     dlg.innerHTML = `<div class="pz tdn-pz"><div class="pz-tab">${G.tabuleiroHTML(f, virado)}</div><div class="pz-lado">
-      <div class="tdn-topo"><p class="pz-kicker">Tente de novo · ${pos + 1} de ${fila.length}</p><button type="button" class="tdn-x" data-tdn="fechar" aria-label="Fechar">×</button></div>
+      <div class="tdn-topo"><p class="pz-kicker">Refazer meus erros · ${pos + 1} de ${fila.length}</p><button type="button" class="tdn-x" data-tdn="fechar" aria-label="Fechar">×</button></div>
       <p class="pz-obj">No lance ${nLance} você jogou <b>${esc(m.san || partida.moves[i])}</b> (${esc(nome)}).</p>
       <p class="pz-msg" role="status" aria-live="polite"></p>
       <div class="pz-expl" hidden><strong>Lance do motor:</strong> <span class="lances pz-linha"></span><p class="tdn-expl"></p></div>

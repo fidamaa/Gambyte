@@ -13,7 +13,7 @@ window.TelaApp = (function () {
   const PUZZLES = ['Puzzles', '<path d="M4 7h9a4 4 0 0 1 0 8H5"/><path d="m8 11-4 4 4 4"/>', '', 'puzzles'];
   const PUZZLE = { fala: ['.pz-obj', '.pz-msg', '.pz-dica', '.ab-porque', '.pz-expl', '.pzp-seguinte'], tab: '.pz-tab', acoes: ['.pz-bts'] };
   const ANALISE = { raiz: '.container', titulo: 'Tabuleiro', inicio: true, voltar: () => dispatchEvent(new Event('gambyte:tela-voltar')),
-    barra: ['#hero'], fala: ['#progress-container', '#placar', '#lance-info', '#opening-banner'], tab: '.board-panel-inner', resumo: ['.players-row', '.veredito', '.rating-nota'], fecha: '.move-item,[data-ir-lance]' };
+    barra: ['#hero'], fala: ['#progress-container', '#placar', '#lance-info', '#opening-banner'], tab: '.board-panel-inner', resumo: ['.players-row'], fecha: '.move-item,[data-ir-lance]' };
   /* justa: na tela baixa a faixa embaixo do tabuleiro sai; `fala` vai para a caixa de cima e `lado`, para os
      números em destaque à direita dela. folhas: [nome, título, peças, itens], caixas que abrem por um botão (data-abre).
      quando: a tela vale agora? · raiz: onde ela é montada (os scripts procuram
@@ -57,9 +57,9 @@ window.TelaApp = (function () {
     { ...ANALISE, quando: () => $('html.em-aula body.an-tabuleiro'), info: ['#fant', '#free-play-bar', '.chart-section'], acoes: ['.nav-controls'], painel: '.side-panel',
       folha: [['Digitar um lance', ['#lance-digitado']], ['Motor da análise', ['.hero-rodape']], ['Análises guardadas', ['#history-panel']], SOBRE] },
     // Fora da aula: uma tela só. As abas da análise abrem em "Lances" (relatorio) e as ferramentas, em Opções.
-    { ...ANALISE, quando: () => $('body.an-tabuleiro'), fala: [...ANALISE.fala, '#fant'], info: ['#free-play-bar'], acoes: ['#btn-fantasmas', '.nav-controls'],
-      relatorio: '.side-panel', ferramentas: '#tab-ferr', resumo: ['.players-row', '.veredito', '.chart-section', '.rating-nota'],
-      fecha: '[data-ir-lance]:not(#side-lances *),[data-goto],[data-vd-tente],#chart,#btn-flip,.tab-cores-btn[aria-label^="Aparência"]',
+    { ...ANALISE, quando: () => $('body.an-tabuleiro'), fala: [...ANALISE.fala, '#fant'], info: ['#free-play-bar'], acoes: ['#btn-fantasmas', '.nav-controls', '.fim-bts'],
+      relatorio: '.side-panel', ferramentas: '#tab-ferr', resumo: ['.players-row', '.chart-section'],
+      fecha: '[data-ir-lance]:not(#side-lances *),[data-goto],[data-vd-tente],[data-vd-rever],[data-vd-sair],#chart,#btn-flip,.tab-cores-btn[aria-label^="Aparência"]',
       atalhos: [['Lances', '<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>', 'relatorio'],
         ['Opções', '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', 'abrir']],
       folha: [['Digitar um lance', ['#lance-digitado']], ['Análises guardadas', ['#history-panel']], ['Motor da análise', ['.hero-rodape']],
@@ -69,6 +69,8 @@ window.TelaApp = (function () {
   const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 
   const JANELA = '.modal-overlay.visible,.app-modal-fundo,.fb-fundo,.dc-fundo';
+  let porGrafico = null;
+  addEventListener('gambyte:relatorio', () => porGrafico?.());
   let atual = null, deitada = false, caixa = null, raizAtual = null, lugares = [];
 
   // Muda a peça de lugar e deixa uma marca para ela voltar depois.
@@ -137,15 +139,20 @@ window.TelaApp = (function () {
       // sem lugar embaixo do tabuleiro (medidas do css/tela-app.css), a linha do motor fica no alto desta caixa
       if (alto - largo < 318) corpo.append(z('#free-play-bar'));
       mover([t.relatorio], corpo, raiz);
-      // telefone alto: o gráfico cabe embaixo do tabuleiro
-      if (alto - largo >= 420) mover(['.chart-section'], z('.ta-info'), raiz);
       mover(t.resumo, z('[data-side-pane="resumo"]'), raiz);
     }
     if (t.relatorio) mover(['.side-tabs'], z('.ta-relatorio .ta-folha-topo'), raiz);   // as abas da análise no lugar do título: ficam à vista em todas as páginas
     const folha = z('.ta-opcoes'), relatorio = z('.ta-relatorio'), rolo = z('.ta-rolo');
+    // telefone alto: o gráfico cabe embaixo do tabuleiro; médio: só no relatório do fim, no lugar da linha do motor; senão, no Resumo
+    porGrafico = t.relatorio && (() => {
+      const g = $('.chart-section'), fim = document.body.classList.contains('fim-relatorio') && !relatorio.open;
+      const alvo = alto - largo >= 420 || fim && alto - largo >= 318 ? z('.ta-info') : z('[data-side-pane="resumo"]');
+      if (g.parentNode !== alvo) alvo.append(g);
+    });
+    porGrafico?.();
     const fechar = () => caixa.querySelectorAll('dialog[open]').forEach(d => d.close());
     // o gráfico só tem tamanho com a caixa aberta
-    const abrirRelatorio = () => { if (relatorio.open) return; fechar(); relatorio.showModal(); encaixar(); dispatchEvent(new Event('resize')); };
+    const abrirRelatorio = () => { if (relatorio.open) return; fechar(); relatorio.showModal(); porGrafico(); encaixar(); dispatchEvent(new Event('resize')); };
     // Lances: a caixa fica na metade de baixo e o tabuleiro inteiro cabe acima dela (só transform), para tocar num
     // lance e ver a posição. Nas outras abas ela vai até a faixa do alto, que mostra a precisão e o rating.
     function encaixar() {
@@ -156,7 +163,7 @@ window.TelaApp = (function () {
       if (lances) tab.style.setProperty('--s', Math.min(1, (innerHeight - relatorio.offsetHeight - tab.offsetTop - 6) / tab.offsetHeight));
       rolagem.scrollTop = 0;   // Lances abre sempre na contagem, mesmo com um lance marcado
     }
-    if (relatorio) relatorio.addEventListener('close', encaixar);
+    if (relatorio) relatorio.addEventListener('close', () => { porGrafico?.(); encaixar(); });
     caixa.querySelectorAll('.ta-folha-topo').forEach(b => window.GambyteArrasta?.(b, fechar));
     // fechou a folha: os menus abertos dentro dela fecham também
     if (t.ferramentas) folha.addEventListener('close', () => folha.querySelectorAll('.tab-ferr-pop:not([hidden]) .fecha-topo>button').forEach(b => b.click()));
@@ -180,6 +187,7 @@ window.TelaApp = (function () {
       if (relatorio && e.target.closest('[data-side]')) requestAnimationFrame(encaixar);   // depois de a aba trocar, antes de desenhar
       // aba da análise: sobe até ela ocupar a tela
       if (rolo && e.target.closest('[data-side]')) rolo.scrollTo({ top: z('.ta-painel').offsetTop, behavior: 'smooth' });
+      if (e.target.closest('.fim-relatorio .pl-lance')) { $('#pl-frase').click(); return; }
       const explicacao = e.target.closest('.pl-lance') || !e.target.closest('button') && e.target.closest('.lance-info:has(.li-porque),.ta-fala.mais>div:first-child');
       z('.ta-fala').classList.toggle('toda', !!explicacao && !z('.ta-fala.toda'));
       if (e.target.closest('#btn-sala')) { $('#side-tab-aula').click(); abrirRelatorio(); }
@@ -212,7 +220,7 @@ window.TelaApp = (function () {
     }
     caixa.remove();
     for (const s of ['#board-wrapper', '.side-panel']) delete $(s)?.scrollIntoView;
-    lugares = []; atual = caixa = raizAtual = null;
+    lugares = []; porGrafico = null; atual = caixa = raizAtual = null;
     document.documentElement.classList.remove('ta-on');
     dispatchEvent(new Event('gambyte:tela'));
   }
