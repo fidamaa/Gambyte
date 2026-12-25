@@ -568,7 +568,7 @@ const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=15'], ce
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site-info.css?v=65"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0a0507"><link rel="apple-touch-icon" href="/apple-touch-icon-v4.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
-<link rel="stylesheet" href="/aprender.css?v=49">${css ? `<link rel="stylesheet" href="${css}">` : ''}${js.some(j => j.startsWith('/js/tela-app.js')) ? '<link rel="stylesheet" href="/css/tela-app.css?v=35">' : ''}${url.startsWith(SITE + '/aprender/') ? '<link rel="stylesheet" href="/aprender-figuras.css?v=3">' : ''}${cedo ? `<script src="${cedo}"></script>` : ''}
+<link rel="stylesheet" href="/aprender.css?v=49">${css ? `<link rel="stylesheet" href="${css}">` : ''}${js.some(j => j.startsWith('/js/tela-app.js')) ? '<link rel="stylesheet" href="/css/tela-app.css?v=36">' : ''}${url.startsWith(SITE + '/aprender/') ? '<link rel="stylesheet" href="/aprender-figuras.css?v=3">' : ''}${cedo ? `<script src="${cedo}"></script>` : ''}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 
 ${js.map(j => `<script src="${j}" defer></script>`).join('')}

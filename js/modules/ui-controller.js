@@ -594,7 +594,7 @@ const UIController = (() => {
   function _barraRevisao(fen) {
     if (fen && fen === _fenMate) { LiveEngine.fimDeJogo(fen); return; }
     if (els.progressContainer.classList.contains('visible')) {
-      LiveEngine.parar('Análise da partida em andamento…');
+      LiveEngine.parar(document.querySelector('.ta-analise') ? '' : 'Análise da partida em andamento…');   // no celular a faixa do alto já mostra o andamento
       return;
     }
     LiveEngine.analyze(fen, { arrow: false, evalBar: false });
