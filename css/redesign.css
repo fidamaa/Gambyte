@@ -480,6 +480,23 @@ button.ha-chip{gap:7px; padding:7px 13px; cursor:pointer; font:inherit; font-siz
 .hero-rodape .motor-status{flex-direction:row; flex-wrap:wrap; gap:2px 14px; flex-basis:auto; font-size:11.5px; opacity:.75}
 .lances-vazio{margin:0; padding:14px; border:1px dashed var(--linha); border-radius:12px; color:var(--text2); font-size:13.5px; line-height:1.5}
 body.em-analise .lances-vazio{display:none}
+/* lances à mão: a precisão e o rating dos dois no lugar do texto, no mesmo quadro (js/pages/index-redesign.js) */
+.lances-vazio{display:grid}
+.lances-vazio>span{grid-area:1/1}
+.lances-vazio>.mao-num,.a-mao .lances-vazio>span{visibility:hidden}
+.a-mao .lances-vazio>.mao-num{visibility:visible}
+.mao-num{display:grid; grid-template-columns:1fr auto auto; gap:2px 22px; align-content:center; line-height:1.2; color:var(--text)}
+.mao-num :is(small,b){text-align:right}
+.mao-num small{font-size:12px; color:var(--text2)}
+.mao-num b{font-size:18px; font-weight:600; font-variant-numeric:tabular-nums}
+.mao-num b+b{color:#a9c8f5}
+.pl-quem::before{content:""; display:inline-block; width:9px; height:9px; margin-right:6px; border-radius:2px; background:#f1ecee}
+.pl-pretas::before{background:#0a0507; box-shadow:inset 0 0 0 1.5px #a99ca1}
+/* os últimos lances que o motor leu, o mais novo à direita */
+.an-fita{display:flex; flex-direction:row-reverse; flex:1 1 0; min-width:0; gap:16px; overflow:hidden; white-space:nowrap; color:var(--text2); -webkit-mask:linear-gradient(90deg,transparent,#000 28px); mask:linear-gradient(90deg,transparent,#000 28px)}
+.an-fita span{flex:none; display:flex; align-items:center; gap:5px}
+.an-fita span:first-child{color:var(--text)}
+.live-bar .an-fita,.ta-analise .progress-container .an-fita{display:none}
 @media (max-width:760px){
   .hero-foto-btn{order:2; padding:0 12px}
   .hero-foto-btn span{display:none}

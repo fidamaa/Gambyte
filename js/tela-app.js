@@ -176,7 +176,7 @@ window.TelaApp = (function () {
       // janela do site aberta por um botão da folha: a folha cobriria a janela
       else if (e.target.closest('dialog')) setTimeout(() => { if ($(JANELA)) fechar(); });
       if (rolo && voltarAoTabuleiro) rolo.scrollTo({ top: 0, behavior: 'smooth' });
-      if (relatorio && e.target.closest('[data-placar-resumo]')) abrirRelatorio();
+      if (relatorio && e.target.closest('body:not(.a-mao) [data-placar-resumo]')) abrirRelatorio();
       if (relatorio && e.target.closest('[data-side]')) requestAnimationFrame(encaixar);   // depois de a aba trocar, antes de desenhar
       // aba da análise: sobe até ela ocupar a tela
       if (rolo && e.target.closest('[data-side]')) rolo.scrollTo({ top: z('.ta-painel').offsetTop, behavior: 'smooth' });

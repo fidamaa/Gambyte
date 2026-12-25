@@ -237,6 +237,7 @@ const App = (() => {
     UIController.showResults(parsedGame);
     UIController.initMovesList(parsedGame);
     currentMovesData = [];
+    pintou = false;
     // Recursos de exportação do Pro e histórico local usam o resultado pronto.
     if (parsedGame.parou) UIController.showError(parsedGame.parou.texto);
     ProTools.setGame(parsedGame);
@@ -256,7 +257,7 @@ const App = (() => {
         if (etapa !== diag.ultimaEtapa) { diag.ultimaEtapa = etapa; marcar('etapa', etapa); }
         UIController.updateProgress(data);
         if (data.movesData) {
-          currentMovesData = data.movesData;
+          currentMovesData = juntar(data.movesData);
           refazerPaineis();
         }
         // ── INSIGHTS PROGRESSIVOS (Gambyte Pro) ──────────────────────
@@ -270,7 +271,7 @@ const App = (() => {
         }
       },
       onMoveUpdate(moveData, allMoves) {
-        currentMovesData = allMoves;
+        currentMovesData = juntar(allMoves);
         UIController.updateMoveElement(moveData);
         refazerPaineis();
       },
@@ -291,17 +292,22 @@ const App = (() => {
     }
   }
 
-  // Números e gráfico durante a análise: no máximo 4 vezes por segundo (o
-  // motor avisa bem mais que isso, e refazer tudo travava o celular).
-  let paineis = 0;
+  // O motor completo pode assumir no meio e reler tudo: o lance a que ele ainda
+  // não chegou fica com a leitura anterior, senão os números voltavam ao começo.
+  const juntar = novos => novos.map((m, i) => (m.evalAfter == null && currentMovesData[i]) || m);
+
+  // Números e gráfico durante a análise: já no primeiro lance avaliado e depois no
+  // máximo 4 vezes por segundo (o motor avisa bem mais, e refazer tudo travava o celular).
+  let paineis = 0, pintou = false;
   function refazerPaineis() {
     if (paineis) return;
     paineis = setTimeout(() => {
       paineis = 0;
       if (!analyzing || !currentMovesData.length) return;   // acabou ou trocou de partida
+      pintou = true;
       UIController.updateChart(currentMovesData);
       UIController.updatePlayerStats(currentMovesData);
-    }, 250);
+    }, pintou ? 250 : 0);
   }
 
   // Fim da análise, feita agora ou guardada: mostra o resultado completo.

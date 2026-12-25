@@ -456,39 +456,73 @@
   /* ── Celular: precisão e rating na faixa do alto ───────────────
      Os números são os do cartão dos jogadores (ui-controller.js); aqui só muda o texto que mudou.
      Ficam sempre à vista; com um lance marcado, ele toma o lugar do botão do resumo. */
-  const MINIMO = 5;   // lances fora do livro para o número dizer alguma coisa durante a análise
   const escrever = (id, t) => { const e = $(id); if (e.textContent !== t) e.textContent = t; };
   const analisando = () => $('progress-container').classList.contains('visible');
-  function placarEstado() { $('placar').classList.toggle('lance', !analisando() && ultimoIdx >= 0); }
+  function placarEstado() {
+    $('placar').classList.toggle('lance', !analisando() && ultimoIdx >= 0);
+    if (!temPartida || !analisando() || FreePlay.isActive()) $('free-play-bar').classList.remove('com-fita');
+  }
   function placarNumeros(moves) {
-    const minimo = analisando() ? MINIMO : 1;
-    for (const c of ['white', 'black']) {
-      const vale = moves.filter(m => m && m.color === c && m.evalAfter != null && m.classification !== 'book').length >= minimo;
-      if (!vale) { if (!moves.length) { escrever('pl-p-' + c, '—'); escrever('pl-r-' + c, '—'); } continue; }   // recomeçou com outro motor: ficam os que já estavam
-      escrever('pl-p-' + c, $(c + '-acc').textContent);
-      escrever('pl-r-' + c, $(c + '-rating').textContent);
+    const vale = moves.some(m => m && m.classification);
+    for (const c of ['white', 'black']) for (const [k, de] of [['p', '-acc'], ['r', '-rating']]) {
+      const t = vale ? $(c + de).textContent : '—';
+      escrever(`pl-${k}-${c}`, t); escrever(`mn-${k}-${c}`, t);
     }
+  }
+  /* Os lances que o motor acabou de ler, com o selo, o mais novo à direita: no celular na linha
+     livre embaixo do tabuleiro (tela alta), no computador ao lado do andamento. */
+  const fitas = document.querySelectorAll('.an-fita');
+  function fita(moves, ate) {
+    const l = moves.slice(Math.max(0, ate - 5), ate + 1).filter(m => m && m.classification).reverse();
+    const html = l.map(m => `<span>${Selos.svg(m.classification, 16)}${esc(rotulo(m))}</span>`).join('');
+    for (const f of fitas) if (f._html !== html) f.innerHTML = f._html = html;
+    $('free-play-bar').classList.toggle('com-fita', !!html);
+  }
+  /* Lances jogados à mão, sem partida aberta: no celular a faixa toma o lugar da busca, que volta no
+     botão ou no começo; no computador os números ficam no quadro do texto de ajuda (body.a-mao; com a busca de volta, também a-busca). */
+  let nMao = 0, buscaEm = 0;
+  const marcarMao = () => document.body.classList.toggle('a-mao', nMao > 0 && !temPartida && !document.documentElement.classList.contains('em-aula'));   // na sala de aula a tela é outra
+  window.addEventListener('gambyte:tela', marcarMao);
+  function lancesAMao(moves) {
+    nMao = moves.length;
+    if (nMao !== buscaEm) buscaEm = 0;
+    marcarMao();
+    document.body.classList.toggle('a-busca', nMao === buscaEm);
+    $('placar').hidden = !nMao;
+    placarNumeros(moves);
   }
   window.addEventListener('gambyte:partida', e => {
     const h = ((e.detail || {}).parsed || {}).headers || {};
     $('placar').hidden = !temPartida;
+    document.body.classList.remove('a-mao', 'a-busca');
+    escrever('pl-bt', temPartida ? 'Ver o resumo' : 'Abrir partida');
     ultimoIdx = -1;
     escrever('pl-n-white', h.White || 'Brancas'); escrever('pl-n-black', h.Black || 'Pretas');
     escrever('pl-tit', 'Analisando');
-    placarNumeros([]); placarEstado();
+    placarNumeros([]); fita([], -1); placarEstado();
   });
   window.addEventListener('gambyte:progresso', () => {
     queueMicrotask(() => analisando() && escrever('pl-tit', $('progress-title').textContent.split(' · ')[0]));   // o título muda logo depois do aviso
   });
   // uma variante jogada à mão também avisa: os números da faixa continuam os da partida
-  window.addEventListener('gambyte:lances', e => { const d = e.detail || {}; if (temPartida && d.movesData && !FreePlay.isActive()) placarNumeros(d.movesData); });
+  window.addEventListener('gambyte:lances', e => {
+    const d = e.detail || {};
+    if (!d.movesData) return;
+    if (!temPartida) lancesAMao(d.movesData);
+    else if (!FreePlay.isActive()) { placarNumeros(d.movesData); if (analisando()) fita(d.movesData, d.avaliado); }
+    placarEstado();
+  });
   window.addEventListener('gambyte:analise-concluida', () => {
     const p = UIController.partida(), r = ((p && p.headers) || {}).Result;
     if (!temPartida || !p || !p.movesData) return;
     escrever('pl-tit', p.parou ? 'Lida em parte' : { '1-0': 'Brancas venceram', '0-1': 'Pretas venceram', '1/2-1/2': 'Empate' }[r] || 'Partida analisada');
     placarNumeros(p.movesData); placarEstado();
   });
-  $('placar')?.addEventListener('click', e => { if (e.target.closest('[data-placar-resumo]')) $('side-tab-resumo')?.click(); });
+  $('placar')?.addEventListener('click', e => { 
+    if (!e.target.closest('[data-placar-resumo]')) return;
+    if (temPartida) $('side-tab-resumo')?.click();
+    else { buscaEm = nMao; document.body.classList.add('a-busca'); }
+  });
   let ultimoParsed = null, ultimoIdx = -1;
   window.addEventListener('gambyte:lance-atual', e => {
     const d = e.detail || {};

@@ -221,7 +221,7 @@ html.an-entrada .an-abrir:focus-visible{outline:3px solid #fecac4;outline-offset
 .ta-com-painel .ta-fala>div:has(>.progress-container.visible){overflow:clip}
 /* o lance marcado troca na hora: a transição refazia o layout a cada quadro ao navegar */
 .ta .move-item,.ta .move-item::before{transition:none}
-body:not(.em-analise) .ta-fala:has(>div>.progress-container){display:none}
+body:not(.em-analise,.a-mao) .ta-fala:has(>div>.progress-container),.a-busca .ta-analise .ta-fala{display:none}
 .ta-com-painel .board-panel-inner{display:flex!important;flex-direction:column;gap:0;width:100%}
 .ta-com-painel .board-wrapper{width:100%}
 /* barra de avaliação deitada, logo abaixo do tabuleiro: quem está embaixo no tabuleiro fica à esquerda */
@@ -271,6 +271,7 @@ body:not(.em-analise) .ta .chart-section{display:none}
 .ta-analise .ta-info{flex-direction:column;justify-content:center;gap:4px;padding:0 12px;overflow:hidden}
 .ta-analise .ta-tab{overflow:hidden}
 .ta-analise .live-bar{width:100%;min-width:0;height:28px;padding:0}
+.ta-analise .com-fita>span{display:none}.ta-analise .com-fita>.an-fita{display:flex;font-size:15px;line-height:28px}
 .ta-analise .ta-fala{padding:2px 8px 3px}
 .ta-analise .ta-fala>div{overflow:hidden;padding:1px 11px;gap:0}
 /* o lance de um lado, o porquê do outro: até três linhas; inteiro em Lances */
@@ -292,8 +293,6 @@ body:not(.em-analise) .ta .chart-section{display:none}
 .ta-analise .ta-fala.toda .placar{flex:none}
 .placar small,.pl-tit{display:none}
 .pl-tit,.pl-quem{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pl-quem::before{content:"";display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:2px;background:#f1ecee}
-.pl-pretas::before{background:#0a0507;box-shadow:inset 0 0 0 1.5px #a99ca1}
 .placar b{min-width:3.4em;text-align:right;font-size:17.5px;line-height:1.1;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
 .placar b+b{min-width:2.4em;color:#a9c8f5}
 .placar button{grid-area:1/4/-1/5;align-self:stretch;margin:2px 0;padding:0 6px;border:0;border-radius:10px;background:var(--marca,#a52a4c);color:#fff1ea;font:600 13.5px/1.15 'Outfit',sans-serif}
@@ -433,7 +432,7 @@ body.em-analise .ta-rolagem>.live-bar,.ta-relatorio .moves-section>.section-titl
 .ta-rolo .ta-caixas{padding:14px 10px 18px}
 .ta-caixas>details:has(>.ta-cx:empty),.ta-caixas>details:has(:is(#history-panel,#jg-hist)[hidden]){display:none}
 /* sem partida, a aba Lances mostra só o aviso */
-body:not(.em-analise) .ta .lances-vazio~:not(:has(.move-item)){display:none!important}
+body:not(.em-analise,.a-mao) .ta .lances-vazio~:not(:has(.move-item)){display:none!important}.a-mao .ta .lances-vazio{display:none}.a-mao .ta #side-lances :is(.classification-legend,.moves-section){display:block}   /* site-info.css esconde sem partida */
 /* na entrada o tabuleiro é só a prévia: sem os selos do último lance */
 html.an-entrada #board-wrapper>:not(canvas,.an-abrir,.board-coords-ranks,.board-coords-files){display:none!important}
 
@@ -518,7 +517,7 @@ html.an-entrada #board-wrapper>:not(canvas,.an-abrir,.board-coords-ranks,.board-
 /* lista de partidas e avisos abrem por cima, sem empurrar o tabuleiro */
 .ta-barra :is(.hero-painel.aberto,.error-msg.visible){position:absolute;left:8px;right:8px;top:100%;z-index:30;margin:0;max-height:60dvh;overflow-y:auto;background:#1a1114}
 .ta-barra .hero{margin:0}
-body.em-analise .ta-barra{display:none}
+body:is(.em-analise,.a-mao:not(.a-busca)) .ta-barra{display:none}
 /* Início no celular: a tela de app fica dentro do .container; a entrada do site
    (pg-entra, com transform) prenderia a tela fixa nele e a apresentação apareceria
    por baixo. Aqui só a opacidade. */

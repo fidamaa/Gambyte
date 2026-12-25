@@ -780,6 +780,7 @@ const UIController = (() => {
 
   function initMovesList(parsedGame) {
     parsedGameRef = parsedGame;
+    _avaliado = -1;
     const { moves } = parsedGame;
     els.movesList.innerHTML = '';
     moveElementsRef = [];
@@ -949,7 +950,9 @@ const UIController = (() => {
     return (v >= 0 ? '+' : '') + (v / 100).toFixed(2);
   }
 
+  let _avaliado = -1;   // o último lance que o motor leu ou releu
   function updateMoveElement(moveData) {
+    _avaliado = moveData.index;
     const el = moveElementsRef[moveData.index];
     if (!el) return;
     const cls = moveData.classification || '';
@@ -1040,11 +1043,18 @@ const UIController = (() => {
     // foi mexida, e gravá-los aqui apagava o resto da partida (contagem e
     // precisão paravam ali, e depois desse lance o selo e a barra sumiam).
     if (parsedGameRef && !_branchBaseCtx) parsedGameRef.movesData = movesData;
+    const avisar = () => _avisar('gambyte:lances', { movesData, parsed: parsedGameRef, idx: currentMoveIdx, avaliado: _avaliado }, true);
+    // Lance de livro jogado à mão não passa pelo motor: conta como na partida analisada (100%).
+    const lidos = movesData.map(m => (m && m.classification === 'book' && m.evalAfter == null ? { ...m, evalBefore: 0, evalAfter: 0, bestEval: 0 } : m));
     // Nada avaliado ainda (tabuleiro vazio, Modo Livre): mostra traços, não 100%.
-    if (!movesData.some(m => m && m.evalAfter != null)) { _resetPlayerStats(); return; }
+    if (!lidos.some(m => m && m.evalAfter != null)) { _resetPlayerStats(); avisar(); return; }
 
-    const wStats = MoveClassifier.computeStats(movesData, true);
-    const bStats = MoveClassifier.computeStats(movesData, false);
+    // Partida ainda no meio: quem só tem lances de livro parte do alto, com os seus 100%,
+    // e não dos 1500 que o cálculo dá a quem não tem lances para julgar.
+    const noMeio = !!_branchBaseCtx || lidos.some(m => m && m.evalAfter == null);
+    const stats = brancas => { const s = MoveClassifier.computeStats(lidos, brancas); return noMeio && !s.lances ? { ...s, lances: 1 } : s; };
+    const wStats = stats(true);
+    const bStats = stats(false);
 
     // Nível dos dois lados juntos: precisão, equilíbrio da partida,
     // adversário e rating do PGN (ver RatingModel.estimarPartida).
@@ -1070,7 +1080,7 @@ const UIController = (() => {
       cntEls.white[cls].textContent = movesData.filter(m => m.color==='white' && m.classification===cls).length;
       cntEls.black[cls].textContent = movesData.filter(m => m.color==='black' && m.classification===cls).length;
     }
-    _avisar('gambyte:lances', { movesData, parsed: parsedGameRef, idx: currentMoveIdx }, true);
+    avisar();
   }
 
   // ── Overlay de classificação no tabuleiro ─────────────────────

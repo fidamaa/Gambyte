@@ -12,7 +12,7 @@
   abrir.className = 'an-abrir';
   $('#board-wrapper').append(abrir);
 
-  if (mq.matches) $('#lances-vazio').textContent = 'Arraste as peças para jogar: o motor responde na hora. Para analisar uma partida sua, digite seu usuário ou cole o PGN na barra acima do tabuleiro.';
+  if (mq.matches) $('#lances-vazio span').textContent = 'Arraste as peças para jogar: o motor responde na hora. Para analisar uma partida sua, digite seu usuário ou cole o PGN na barra acima do tabuleiro.';
 
   const marcarEntrada = () => raiz.classList.toggle('an-entrada', mq.matches && !raiz.classList.contains('ta-on'));
   mq.addEventListener('change', marcarEntrada);
