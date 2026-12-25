@@ -279,6 +279,22 @@
     return `${inicio}, mas ${v.depois >= 120 ? 'a vantagem continuou' : v.depois <= -120 ? `a posição já era ${ficou(v.antes)}` : 'a partida seguiu igual'}.`;
   }
 
+  // Rever a partida: por que este momento importa, com o que a análise já mediu. Só entra no lance sem a frase dele (.li-porque).
+  function importa(m) {
+    const a = m.bestEval ?? m.evalBefore, d = m.evalAfter;
+    if (a == null || d == null) return '';
+    if (['brilliant', 'great'].includes(m.classification)) {
+      if (d >= 29000) return 'Força o mate.';
+      const outra = (m.altUCI || []).find(x => x && x.ev != null && x.uci && x.uci.slice(0, 4) !== (m.playedMoveUCI || '').slice(0, 4));
+      if (outra && outra.ev < d && ficou(outra.ev) !== ficou(d)) return `Só ele ${d >= 120 ? `deixa a posição ${ficou(d)}; os outros,` : `${d > -120 ? 'mantém a posição igual' : 'segura a posição'}; os outros a deixam`} ${outra.ev >= 120 ? 'só ' : ''}${ficou(outra.ev)}.`;
+      return m.classification === 'brilliant' ? `Entrega material, e a posição fica ${ficou(d)}.` : `Entre os melhores lances: a posição fica ${ficou(d)}.`;
+    }
+    if (d <= -29000) return `Deixou mate em ${Math.max(1, 30000 + d)}.`;
+    if (a >= 29000) return 'Tinha mate e deixou escapar.';
+    if (ficou(a) !== ficou(d)) return `A posição foi de ${ficou(a)} a ${ficou(d)}.`;
+    return d > -120 ? `A posição seguiu ${ficou(d)}, com menos folga.` : `A posição já era ${ficou(d)} e piorou.`;
+  }
+
   // Os botões são os mesmos no quadro (computador) e na fileira do celular.
   function botoesFim(moves) {
     const lista = momentosDe(moves), n = typeof TenteDeNovo !== 'undefined' ? TenteDeNovo.momentos().length : 0;
@@ -341,10 +357,18 @@
   }
   // celular: a faixa tem altura fixa; com letra grande, a explicação para na última linha inteira (o toque abre o resto)
   function caberNaFaixa() {
-    const cx = document.querySelector('.ta-analise .ta-fala>div'), pq = cx && cx.querySelector('.li-porque'), pl = $('placar');
+    const cx = document.querySelector('.ta-analise .ta-fala>div'), pq = cx && cx.querySelector('.li-porque,.li-importa'), pl = $('placar');
     if (!cx || !estado) return;
-    if (estado === 'relatorio') { pl.classList.remove('justo'); pl.classList.toggle('justo', pl.scrollHeight > pl.clientHeight + 3); }
-    else if (pq) pq.style.webkitLineClamp = Math.max(1, Math.floor((cx.getBoundingClientRect().bottom - pq.getBoundingClientRect().top - 2) / parseFloat(getComputedStyle(pq).lineHeight)));
+    pl.classList.remove('justo');
+    pl.classList.toggle('justo', estado === 'relatorio' ? pl.scrollHeight > pl.clientHeight + 3 : $('pl-n-white').clientWidth < $('pl-p-white').clientWidth);   // revisão: sem lugar para o nome, fica a cor
+    const q = estado === 'revendo' && cx.querySelector('.li-quem');
+    if (q) { q.style.visibility = ''; if (pl.classList.contains('justo') && q.scrollWidth > q.clientWidth) q.style.visibility = 'hidden'; }   // o selo já diz a nota
+    if (estado === 'revendo' && pq) {
+      pq.style.display = '';
+      const linhas = Math.floor((cx.getBoundingClientRect().bottom - pq.getBoundingClientRect().top - 1) / parseFloat(getComputedStyle(pq).lineHeight));
+      pq.style.webkitLineClamp = Math.max(1, linhas);
+      if (linhas < 1 && !document.querySelector('.ta-fala.toda')) pq.style.display = 'none';   // nem uma linha inteira: fica para o toque
+    }
   }
   const irLance = (i, mudo) => { indo = true; try { if (mudo) UIController.irPara(i, true); else document.querySelector(`.move-item[data-index="${i}"]`)?.click(); } finally { indo = false; } };
   function abrirRelatorio(mudo) {
@@ -503,7 +527,7 @@
     let html = '';
     if (label) html += `<span class="li-selo" title="${esc(label)}">${typeof Selos !== 'undefined' ? Selos.svg(cls, 22) : esc(label)}</span>`;
     html += `<span class="li-san">${esc(rotulo({ index: idx, color: md.color, san: parsed.moves[idx] }))}</span>`;
-    if (cls) html += `<span class="li-quem">${esc(NOME[cls] || label)} de ${esc((parsed.headers || {})[brancas ? 'White' : 'Black'] || (brancas ? 'Brancas' : 'Pretas'))}</span>`;   // só na revisão
+    if (cls) html += `<span class="li-quem">${esc(NOME[cls] || label)}<i> de ${esc((parsed.headers || {})[brancas ? 'White' : 'Black'] || (brancas ? 'Brancas' : 'Pretas'))}</i></span>`;   // só na revisão
     if (evBrancas != null) html += `<span class="li-eval" title="Avaliação depois do lance (do ponto de vista das brancas)">${fmtEval(evBrancas)}</span>`;
     const jogou = (md.playedMoveUCI || '').slice(0, 4);
     if (md.bestMoveUCI && fenAntes && md.bestMoveUCI.slice(0, 4) !== jogou && cls !== 'book') {
@@ -532,6 +556,7 @@
         }
       } catch (e) { /* sem a frase */ }
     }
+    if (['blunder', 'mistake', 'miss', 'inaccuracy', 'brilliant', 'great'].includes(cls) && !html.includes('li-porque')) html += `<span class="li-importa">${esc(importa(md))}</span>`;   // só na revisão
     if (box._html !== html) box.innerHTML = box._html = html;   // durante a análise chega quatro vezes por segundo
     // celular: o lance cabe numa célula da faixa, ao lado dos dois jogadores; o resto abre no toque (js/tela-app.js)
     const cel = $('pl-lance'), curto = `${label && typeof Selos !== 'undefined' ? Selos.svg(cls, 18) : ''}<span>${esc(md.san || parsed.moves[idx])}<small>${html.includes('li-porque') ? 'Por quê?' : fmtEval(evBrancas)}</small></span>`;

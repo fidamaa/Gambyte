@@ -280,9 +280,9 @@ body:not(.em-analise) .ta .chart-section{display:none}
 .ta-analise .li-eval{padding:2px 7px}
 /* o porquê: três linhas (duas na tela baixa); tocar abre o texto inteiro por cima do tabuleiro */
 .ta.ta-analise .li-porque{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:14.5px;line-height:1.35}
-.ta-analise .ta-fala.toda{position:relative;z-index:6;overflow:visible}
+.ta-analise .ta-fala.toda{position:relative;z-index:41;overflow:visible}
 .ta-analise .ta-fala.toda>div{position:absolute;inset:2px 8px auto;width:auto;height:auto;min-height:calc(100% - 8px);padding:12px;box-shadow:0 14px 34px #000c}
-.ta.ta-analise .toda .li-porque{display:block;font-size:15px;line-height:1.45}
+.ta.ta-analise .toda .li-porque,.fim-revendo .ta.ta-analise .toda .li-importa{display:block!important;font-size:15px;line-height:1.45}
 .ta-analise .toda .lance-info{gap:8px}
 .placar{display:none}
 /* precisão e rating dos dois: uma linha para cada, no mesmo lugar durante e depois da análise. As linhas dividem a altura
@@ -348,12 +348,30 @@ body:not(.em-analise) .ta .chart-section{display:none}
 /* celular baixo: a frase não cabe; o lance ao lado dos números diz que é a virada, e o toque abre o Resumo */
 .fim-relatorio .placar.virou .pl-lance small{font-size:0}.fim-relatorio .placar.virou .pl-lance small::after{content:'Virada';font-size:12px}
 .ta-analise .fim-bts .fim-nome,.fim-relatorio .ta-analise .fim-bts small{display:none}
-.fim-revendo .ta-analise .placar.placar{display:none}
-.fim-revendo .ta .li-quem{max-width:44%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fim-revendo .ta-analise .placar button{display:none}
+.fim-revendo .ta .li-quem{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fim-revendo .ta.ta-analise .li-importa{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;margin:0;font-size:14.5px;line-height:1.25}
+.fim-revendo .ta.ta-analise .li-porque{line-height:1.25}
+/* a revisão na altura de sempre: os números dos dois numa linha; embaixo, o lance e o motivo */
+@media(min-height:501px){
+  .fim-revendo .ta-analise .placar:not([hidden]){flex:none;grid-template:auto/minmax(0,1fr) auto auto minmax(0,1fr) auto auto;gap:0 6px;font-size:13.5px}
+  .fim-revendo .placar :is(small,.pl-tit){display:none}
+  .fim-revendo .placar .pl-quem{grid-column:auto}.fim-revendo .placar .pl-pretas{margin-left:8px}
+  .fim-revendo .placar b{min-width:0;font-size:15.5px}
+  .fim-revendo .ta-analise .ta-fala:not(.toda) .lance-info.lance-info{grid-template-columns:auto auto minmax(0,1fr) auto;align-content:start;align-items:center;gap:2px 8px;margin-top:3px}
+  .fim-revendo .placar.justo .pl-quem{font-size:0;text-align:right}.fim-revendo .placar.justo~.lance-info .li-quem i{display:none}
+  .fim-revendo .ta-analise .ta-fala:not(.toda) :is(.li-porque,.li-importa){grid-column:1/-1}
+  .fim-revendo .ta-analise .ta-fala:not(.toda) .li-alt{display:none}
+}
 .fim-revendo .ta-analise .ta-fala:not(.toda) .li-eval{display:none}   /* a barra embaixo do tabuleiro já mostra */
-.fim-revendo .ta-analise .ta-fala>div{justify-content:flex-start;padding-block:6px 0}   /* o selo sempre no mesmo lugar */
-@media(max-height:670px) and (min-height:501px){.fim-revendo .ta-analise .ta-fala>div{padding-block:1px 0}}
+.fim-revendo .ta-analise .ta-fala>div{justify-content:flex-start;padding-block:4px 0}   /* o selo sempre no mesmo lugar */
+@media(max-height:670px) and (min-height:501px){.fim-revendo .ta-analise .ta-fala>div{padding-block:0}
+  .fim-revendo .ta-analise .ta-fala:not(.toda) .lance-info.lance-info{gap:0 8px;margin:0;line-height:17px}
+  .fim-revendo .placar b{line-height:17px}.fim-revendo .li-selo{height:17px;align-self:center}}
+@media(min-height:760px){.fim-revendo .placar b{font-size:18px}.fim-revendo .ta-analise .placar:not([hidden]){font-size:15px}
+  .fim-revendo .ta-analise .ta-fala:not(.toda) .lance-info.lance-info{gap:6px 8px;margin-top:6px}.fim-revendo .ta.ta-analise :is(.li-porque,.li-importa){font-size:15.5px}}
 .fim-revendo .ta-analise .placar~.lance-info.lance-info{display:flex!important}
+@media(min-height:501px){.fim-revendo .ta-analise .ta-fala:not(.toda) .placar~.lance-info.lance-info{display:grid!important}}
 .fim-relatorio .placar[data-melhor="white"] :is(#pl-n-black,#pl-p-black),.fim-relatorio .placar[data-melhor="black"] :is(#pl-n-white,#pl-p-white){color:#a99ca1}
 @media(min-height:671px),(max-height:500px){
   .fim-relatorio .ta-analise .placar:not([hidden]){grid-template:auto repeat(2,minmax(min-content,1fr)) max-content/minmax(0,1fr) auto auto;gap:0 8px}
@@ -378,7 +396,7 @@ body:not(.em-analise) .ta-analise.com-fant .ta-fala.ta-fala{display:flex}
 @media(max-height:670px){
   .ta.ta-analise .lance-info{gap:0 8px;font-size:14px;line-height:18px}
   .ta.ta-analise .li-selo svg{width:18px;height:18px}
-  .ta.ta-analise :not(.toda)>div>.lance-info .li-porque{-webkit-line-clamp:2;font-size:13px;line-height:15px}
+  .ta.ta-analise :not(.toda)>div>.lance-info :is(.li-porque,.li-importa){-webkit-line-clamp:2;font-size:13px;line-height:15px}
 }
 .ta-analise .ta-info .chart-section{flex:1;align-self:stretch;min-height:0;height:auto;max-height:96px;order:0}
 

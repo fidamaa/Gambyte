@@ -784,8 +784,10 @@ body:not(.em-analise) .rating-nota{display:none}
 .vd-bts .fim-pri:hover{background:#b93358}
 .vd-bts small{margin-left:8px; font-size:13px; font-weight:500; opacity:.8}
 .vd-bts button:focus-visible,.fim-bts button:focus-visible{outline:2px solid #fecac4; outline-offset:2px}
-.fim-bts,.pl-frase,.li-quem{display:none}
+.fim-bts,.pl-frase,.li-quem,.li-importa{display:none}
+.fim-revendo .li-importa{display:block; flex-basis:100%; margin:2px 0 6px; font-size:14px; line-height:1.5; color:#e6dee1}
 .fim-revendo .li-quem{display:inline; color:var(--text)}
+.li-quem i{font-style:normal}
 /* aba Resumo no computador: o gráfico sobe para junto da conclusão */
 .side-panel.no-resumo>.side-pane{order:1}
 .side-panel.no-resumo>.chart-section{border-top:0!important; border-bottom:1px solid var(--linha)!important}

@@ -188,7 +188,7 @@ window.TelaApp = (function () {
       // aba da análise: sobe até ela ocupar a tela
       if (rolo && e.target.closest('[data-side]')) rolo.scrollTo({ top: z('.ta-painel').offsetTop, behavior: 'smooth' });
       if (e.target.closest('.fim-relatorio .pl-lance')) { $('#pl-frase').click(); return; }
-      const explicacao = e.target.closest('.pl-lance') || !e.target.closest('button') && e.target.closest('.lance-info:has(.li-porque),.ta-fala.mais>div:first-child');
+      const explicacao = e.target.closest('.pl-lance') || !e.target.closest('button') && e.target.closest('.lance-info:has(.li-porque),.fim-revendo .lance-info,.ta-fala.mais>div:first-child');
       z('.ta-fala').classList.toggle('toda', !!explicacao && !z('.ta-fala.toda'));
       if (e.target.closest('#btn-sala')) { $('#side-tab-aula').click(); abrirRelatorio(); }
       if (acao === 'menu') $('.info-menu-btn').click();
