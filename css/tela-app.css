@@ -56,7 +56,7 @@ html.ta-on body .nav-abas{z-index:41;background:#1c1216}
 .ta-acoes>:is(.pz-bts,.av-bts){flex:1;display:flex;flex-wrap:nowrap;gap:4px}
 /* com o atalho (Temas, js/tela-app.js) os botões ficam lado a lado, todos da mesma largura */
 .ta-acoes:has(>.ta-atalho)>.pz-bts{display:contents}
-.ta-acoes .pz-bt{flex:1 1 0!important;flex-direction:column;gap:3px;min-width:0;min-height:var(--ta-bt);padding:6px 4px;border-color:transparent;background:none;font-size:13px;line-height:1.15;text-align:center;font-family:inherit;color:#d7ced1}
+.ta-acoes .pz-bt{flex:1 1 0!important;flex-direction:column;gap:3px;min-width:min-content;min-height:var(--ta-bt);padding:6px 4px;border-color:transparent;background:none;font-size:13px;line-height:1.15;text-align:center;font-family:inherit;color:#d7ced1}
 .av .ta-acoes .av-bts .pz-bt{padding:3px}
 .ta-acoes .pz-bt[hidden]{display:none}
 .ta-acoes .pz-bt svg{order:-1;width:23px;height:23px}
@@ -264,7 +264,7 @@ body:not(.em-analise) .ta .chart-section{display:none}
 /* avaliação: faixa de borda a borda colada no tabuleiro, com o número dentro, do lado de quem está melhor */
 .ta-analise .eval-bar-wrapper{position:relative;height:18px;padding:0;gap:0}
 .ta-analise .eval-bar-track{height:18px;border:0;border-radius:0}
-.ta-analise .eval-bar-label{position:absolute;z-index:1;top:0;left:7px;font-size:13px;font-weight:700;line-height:18px;color:#1a1114!important}
+.ta-analise .eval-bar-label{position:absolute;z-index:1;top:50%;left:7px;font-size:13px;font-weight:700;line-height:1;transform:translateY(-50%);color:#1a1114!important}
 .ta-analise .eval-bar-label.negative,.ta-analise .virada .eval-bar-label:not(.negative){left:auto;right:7px}
 .ta-analise .virada .eval-bar-label.negative{right:auto;left:7px}
 .ta-analise .eval-bar-label.negative{color:#f8f5f6!important}
@@ -284,18 +284,30 @@ body:not(.em-analise) .ta .chart-section{display:none}
 .ta.ta-analise .toda .li-porque{display:block;font-size:15px;line-height:1.45}
 .ta-analise .toda .lance-info{gap:8px}
 .placar{display:none}
-/* precisão e rating dos dois: uma tabela, no mesmo lugar durante e depois da análise */
-.ta-analise .placar:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto auto 74px;gap:0 12px;align-items:center;font-size:14px;line-height:18px}
-.ta-analise:not(.com-resumo) .placar.lance,.ta-analise .placar:not([hidden],.lance)~:is(.lance-info,.opening-banner),.ta-analise.com-resumo .placar:not([hidden])~:is(.lance-info,.opening-banner){display:none!important}
-.placar small,.pl-tit{font-size:12px;line-height:13px;color:#a99ca1}
-.placar small{text-align:right}
+/* precisão e rating dos dois: uma linha para cada, no mesmo lugar durante e depois da análise. As linhas dividem a altura
+   da faixa (sem altura em px): a letra maior do telefone cresce dentro delas em vez de empurrar o segundo jogador para fora. */
+.ta-analise .placar:not([hidden]){display:grid;flex:1 1 0;min-height:0;grid-template:repeat(2,minmax(0,1fr))/minmax(0,1fr) auto auto minmax(74px,auto);gap:0 10px;align-items:center;font-size:14.5px;line-height:1.15}
+.ta-analise .placar:not([hidden])~:is(.lance-info,.opening-banner){display:none!important}
+.ta-analise .ta-fala.toda .placar.lance~.lance-info{display:flex!important}
+.ta-analise .ta-fala.toda .placar{flex:none}
+.placar small,.pl-tit{display:none}
 .pl-tit,.pl-quem{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pl-quem::before{content:"";display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:2px;background:#f1ecee}
 .pl-pretas::before{background:#0a0507;box-shadow:inset 0 0 0 1.5px #a99ca1}
-.placar b{text-align:right;font-size:17.5px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
-.placar b+b{min-width:42px;color:#a9c8f5}
-.placar button{grid-area:1/4/4/5;min-height:44px;padding:0 6px;border:0;border-radius:10px;background:var(--marca,#a52a4c);color:#fff1ea;font:600 13.5px/1.15 'Outfit',sans-serif}
-@media(min-height:671px),(max-height:500px){.ta-analise .placar:not([hidden]){gap:4px 14px;font-size:16px;line-height:28px}.placar b{font-size:23px}.placar b+b{min-width:54px}.placar small,.pl-tit{font-size:13px;line-height:17px}}
+.placar b{min-width:3.4em;text-align:right;font-size:17.5px;line-height:1.1;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
+.placar b+b{min-width:2.4em;color:#a9c8f5}
+.placar button{grid-area:1/4/-1/5;align-self:stretch;margin:2px 0;padding:0 6px;border:0;border-radius:10px;background:var(--marca,#a52a4c);color:#fff1ea;font:600 13.5px/1.15 'Outfit',sans-serif}
+.placar [data-placar-resumo]{width:min-content;min-width:74px;justify-self:end}   /* em duas linhas: a largura fica para o nome */
+.placar .pl-lance{display:none;align-items:center;justify-content:center;gap:6px;background:#2b1d22;box-shadow:inset 0 0 0 1px #4a363c;text-align:left;white-space:nowrap}
+.placar.lance .pl-lance{display:flex}.placar.lance [data-placar-resumo]{display:none}
+.pl-lance svg{flex:none;width:18px;height:18px}
+.placar .pl-lance small{display:block;font-size:12px;font-weight:500;color:#f6c3bd}
+@media(min-height:671px),(max-height:500px){.ta-analise .placar:not([hidden]){grid-template-rows:auto repeat(2,minmax(0,1fr));font-size:16px}.placar b{font-size:21px}
+  .placar small,.pl-tit{display:block;font-size:12.5px;color:#a99ca1}.placar>small{text-align:right}}
+/* deitado a caixa é alta: o lance vai inteiro embaixo dos dois jogadores */
+@media(max-height:500px){.ta-analise .placar:not([hidden]){flex:none;grid-template-rows:repeat(3,auto);gap:6px 12px}.placar.lance .pl-lance{display:none}.ta-analise .placar.lance:not([hidden]){grid-template-columns:minmax(0,1fr) auto auto}
+  .ta-analise:not(.com-resumo) .placar.lance~.lance-info{display:flex!important;margin-top:8px}}
+@media(max-width:340px){.ta-acoes .pz-bt.pz-bt,.ta-analise .ta-acoes :is(.pz-bt,.nav-btn,.tab-cores-btn){min-width:0}}
 /* andamento: o fio no pé da faixa e o carregador no lugar do botão */
 .ta-analise .ta-fala>div{position:relative}
 .ta-analise .progress-container.visible{position:absolute;inset:0;overflow:hidden;border-radius:13px;pointer-events:none}
@@ -306,7 +318,7 @@ body:not(.em-analise) .ta .chart-section{display:none}
 .ta-analise .ta-acoes{gap:0;padding:0 4px;border-top:0}
 .ta.ta-analise .nav-controls{display:contents}
 .ta-analise :is(#nav-start,#nav-end,.fant-dica){display:none!important}
-.ta-analise .ta-acoes :is(.pz-bt,.nav-btn,.tab-cores-btn){flex:1 1 0!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:auto;min-width:0;height:var(--ta-bt);min-height:0;margin:0;padding:0;border:1px solid transparent;border-radius:12px;background:none;color:#d7ced1;font:500 12.5px/1.1 'Outfit',sans-serif}
+.ta-analise .ta-acoes :is(.pz-bt,.nav-btn,.tab-cores-btn){flex:1 1 0!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:auto;min-width:min-content;height:var(--ta-bt);min-height:0;margin:0;padding:0;border:1px solid transparent;border-radius:12px;background:none;color:#d7ced1;font:500 12.5px/1.1 'Outfit',sans-serif}
 .ta-analise .ta-acoes :is(.pz-bt,.nav-btn,.tab-cores-btn) svg{order:-1;width:24px;height:24px}
 .ta-analise .ta-acoes .nav-btn{order:3;background:#ffffff0d}
 .ta-analise .ta-acoes .nav-btn+.nav-btn{margin-left:4px}
@@ -371,14 +383,22 @@ html.ta-on:not(.em-aula) .an-tabuleiro>.tab-cores-pop:not([hidden]){display:grid
 .ta-relatorio .side-tabs{position:static;order:-1;flex:1;min-width:0;height:48px;padding:0;border:0;background:none}
 .ta-relatorio .side-tabs button{min-height:44px;font-size:14.5px;line-height:1.15}
 .ta-relatorio .side-pane{padding:8px 0 0!important}.ta-relatorio :is(.side-pane,.moves-list,#insights-section){max-height:none!important;overflow:visible!important}
-.ta-relatorio .cls-detalhes{order:1}
+/* Lances: a contagem dos dois lados primeiro, em duas colunas, e a lista logo embaixo; os momentos-chave fecham */
+.ta-relatorio .pane-lances{gap:6px!important}.ta-relatorio .pane-lances>.momentos{order:1;margin-top:8px}
+.ta-relatorio .cls-detalhes{flex:none;margin:0;padding:0 0 6px;border:0;border-bottom:1px solid #3a2b30;border-radius:0}
+.ta-relatorio .legend-header{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ta-relatorio .legend-grid{display:grid;grid-auto-flow:column;grid-template:repeat(5,auto)/repeat(2,minmax(min-content,1fr));gap:0 8px;margin:0 -6px}
+.ta-relatorio .legend-row{display:flex;align-items:center;gap:4px;min-height:23px;padding:0;margin:0;border:0}
+.ta-relatorio .legend-grid .legend-label{flex:1;min-width:min-content;gap:5px;font-size:13px;line-height:1.05;white-space:normal}.ta-relatorio .legend-selo{width:17px}
+.ta-relatorio .moves-section{margin-top:0;padding-top:0}
+.ta-relatorio .legend-counts{flex:none;gap:3px}
 .ta-relatorio .momentos-tente{min-height:44px;padding:0 16px;font-size:14px;white-space:nowrap}
 .ta-relatorio .momento{min-height:40px;font-size:13px}
 .ta-relatorio .momento *{font-size:13px}
 /* a lista longa só desenha o que está à vista */
 .ta-relatorio .move-pair{content-visibility:auto;contain-intrinsic-size:auto 40px;align-items:center}
 .ta-relatorio .move-item{min-height:40px;box-sizing:border-box}
-.ta-relatorio .legend-count.legend-count{font-size:13px}
+.ta-relatorio .legend-count.legend-count{width:auto;min-width:21px;height:auto;padding:1px 2px;font-size:13px;line-height:1.2}
 .ta-relatorio .live-bar{height:34px;padding:0 4px}
 .ta-relatorio .chart-section{order:-1;height:120px}
 .ta-relatorio .players-row{display:none}   /* está na faixa */

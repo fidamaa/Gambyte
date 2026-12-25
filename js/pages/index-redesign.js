@@ -448,11 +448,14 @@
       } catch (e) { /* sem a frase */ }
     }
     if (box._html !== html) box.innerHTML = box._html = html;   // durante a análise chega quatro vezes por segundo
+    // celular: o lance cabe numa célula da faixa, ao lado dos dois jogadores; o resto abre no toque (js/tela-app.js)
+    const cel = $('pl-lance'), curto = `${label && typeof Selos !== 'undefined' ? Selos.svg(cls, 18) : ''}<span>${esc(md.san || parsed.moves[idx])}<small>${html.includes('li-porque') ? 'Por quê?' : fmtEval(evBrancas)}</small></span>`;
+    if (cel && cel._html !== curto) { cel.innerHTML = cel._html = curto; cel.title = label; }
   }
 
   /* ── Celular: precisão e rating na faixa do alto ───────────────
      Os números são os do cartão dos jogadores (ui-controller.js); aqui só muda o texto que mudou.
-     Durante a análise ficam sempre à vista; depois, enquanto nenhum lance está marcado. */
+     Ficam sempre à vista; com um lance marcado, ele toma o lugar do botão do resumo. */
   const MINIMO = 5;   // lances fora do livro para o número dizer alguma coisa durante a análise
   const escrever = (id, t) => { const e = $(id); if (e.textContent !== t) e.textContent = t; };
   const analisando = () => $('progress-container').classList.contains('visible');

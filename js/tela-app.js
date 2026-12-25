@@ -154,9 +154,7 @@ window.TelaApp = (function () {
       caixa.classList.toggle('com-resumo', relatorio.open && !lances);
       if (!relatorio.open) return;
       if (lances) tab.style.setProperty('--s', Math.min(1, (innerHeight - relatorio.offsetHeight - tab.offsetTop - 6) / tab.offsetHeight));
-      rolagem.scrollTop = 0;
-      const marcado = lances && rolagem.querySelector('.move-item.active');
-      if (marcado) rolagem.scrollTop = marcado.getBoundingClientRect().top - rolagem.getBoundingClientRect().top - rolagem.clientHeight / 2 + 20;
+      rolagem.scrollTop = 0;   // Lances abre sempre na contagem, mesmo com um lance marcado
     }
     if (relatorio) relatorio.addEventListener('close', encaixar);
     caixa.querySelectorAll('.ta-folha-topo').forEach(b => window.GambyteArrasta?.(b, fechar));
@@ -182,7 +180,7 @@ window.TelaApp = (function () {
       if (relatorio && e.target.closest('[data-side]')) requestAnimationFrame(encaixar);   // depois de a aba trocar, antes de desenhar
       // aba da análise: sobe até ela ocupar a tela
       if (rolo && e.target.closest('[data-side]')) rolo.scrollTo({ top: z('.ta-painel').offsetTop, behavior: 'smooth' });
-      const explicacao = !e.target.closest('button') && e.target.closest('.lance-info:has(.li-porque),.ta-fala.mais>div:first-child');
+      const explicacao = e.target.closest('.pl-lance') || !e.target.closest('button') && e.target.closest('.lance-info:has(.li-porque),.ta-fala.mais>div:first-child');
       z('.ta-fala').classList.toggle('toda', !!explicacao && !z('.ta-fala.toda'));
       if (e.target.closest('#btn-sala')) { $('#side-tab-aula').click(); abrirRelatorio(); }
       if (acao === 'menu') $('.info-menu-btn').click();
