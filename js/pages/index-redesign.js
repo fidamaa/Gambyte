@@ -523,7 +523,8 @@
     const label = cls && typeof MoveClassifier !== 'undefined' ? (MoveClassifier.LABELS[cls] || cls) : '';
     const brancas = md.color === 'white';
     const evBrancas = md.evalAfter == null ? null : (brancas ? md.evalAfter : -md.evalAfter);
-    const fenAntes = (parsed.fensBefore && parsed.fensBefore[idx]) || (idx === 0 ? (parsed.startFEN || PGNParser.INITIAL_FEN) : parsed.fensAfter[idx - 1]);
+    const fenDe = i => (parsed.fensBefore && parsed.fensBefore[i]) || (i === 0 ? (parsed.startFEN || PGNParser.INITIAL_FEN) : parsed.fensAfter[i - 1]);
+    const fenAntes = fenDe(idx);
     let html = '';
     if (label) html += `<span class="li-selo" title="${esc(label)}">${typeof Selos !== 'undefined' ? Selos.svg(cls, 22) : esc(label)}</span>`;
     html += `<span class="li-san">${esc(rotulo({ index: idx, color: md.color, san: parsed.moves[idx] }))}</span>`;
@@ -538,28 +539,19 @@
     if (mostrarAlts && alts.length && fenAntes && cls !== 'book') {
       html += `<span class="li-alt">Também: ${alts.map(a => `<b>${esc(san(fenAntes, a.uci))}</b>`).join(', ')}</span>`;
     }
-    // Por que foi erro, numa frase com os lances (as mesmas regras do plano de treino do DNA)
-    if (['blunder', 'mistake', 'miss', 'inaccuracy'].includes(cls) && fenAntes && typeof DNATreino !== 'undefined' && md.pvDepois) {
-      try {
-        const L = DNATreino.custoDe(md);
-        if (L >= 0.05) {
-          const t = DNATreino.causaDe(md, fenAntes);
-          const frase = DNATreino.explicar({ f: fenAntes, s: md.san || parsed.moves[idx], j: md.playedMoveUCI, m: md.bestMoveUCI, pv: md.pvMelhor || [], r: md.pvDepois || [],
-            e: Math.max(-3000, Math.min(3000, md.bestEval ?? md.evalBefore ?? 0)), a: Math.max(-3000, Math.min(3000, md.evalAfter ?? 0)), t });
-          // o "Melhor: X" já aparece ao lado
-          // e a frase fala com "você": no lance do outro lado entra o nome
-          if (frase) {
-            const quem = md.color === TenteDeNovo.lado(parsed) ? '' : (parsed.headers || {})[brancas ? 'White' : 'Black'] || (brancas ? 'As brancas' : 'As pretas');
-            const f = frase.replace(/ O melhor era [^.]+\.$/, '');
-            html += `<span class="li-porque">${esc(/^As /.test(quem) || !quem ? f : f.replace(/[Vv]ocê(?![a-z])/g, () => quem))}</span>`;
-          }
-        }
-      } catch (e) { /* sem a frase */ }
+    // O que o lance faz, o que deixa solto e o que o melhor conseguia (as regras ficam em dna-treino.js).
+    // Só refaz a conta quando o motor muda alguma coisa neste lance.
+    const ant = idx > 0 && parsed.movesData[idx - 1], chave = [fenAntes, cls, ant && ant.playedMoveUCI, md.playedMoveUCI, md.evalAfter, md.bestEval, md.pvMelhor, md.pvDepois].join();
+    if (cls && typeof DNATreino !== 'undefined' && box._chave !== chave) {
+      box._chave = chave; box._frase = '';
+      try { box._frase = DNATreino.comentar(md, fenAntes, ant && { u: ant.playedMoveUCI, f: fenDe(idx - 1) }).texto; } catch (e) { /* sem a frase */ }
     }
+    const frase = cls ? box._frase : '';
+    if (frase) html += `<span class="li-porque">${esc(frase)}</span>`;
     if (['blunder', 'mistake', 'miss', 'inaccuracy', 'brilliant', 'great'].includes(cls) && !html.includes('li-porque')) html += `<span class="li-importa">${esc(importa(md))}</span>`;   // só na revisão
     if (box._html !== html) box.innerHTML = box._html = html;   // durante a análise chega quatro vezes por segundo
     // celular: o lance cabe numa célula da faixa, ao lado dos dois jogadores; o resto abre no toque (js/tela-app.js)
-    const cel = $('pl-lance'), curto = `${label && typeof Selos !== 'undefined' ? Selos.svg(cls, 18) : ''}<span>${esc(md.san || parsed.moves[idx])}<small>${html.includes('li-porque') ? 'Por quê?' : fmtEval(evBrancas)}</small></span>`;
+    const cel = $('pl-lance'), curto = `${label && typeof Selos !== 'undefined' ? Selos.svg(cls, 18) : ''}<span>${esc(md.san || parsed.moves[idx])}<small>${frase && COR[cls] && cls !== 'brilliant' && cls !== 'great' ? 'Por quê?' : fmtEval(evBrancas)}</small></span>`;
     if (cel && cel._html !== curto) { cel.innerHTML = cel._html = curto; cel.title = label; }
   }
 

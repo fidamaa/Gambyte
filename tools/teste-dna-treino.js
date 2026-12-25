@@ -63,4 +63,40 @@ caso('peça deixada sem defesa vira exercício pelo lado do adversário', () => 
   // posicional sem padrão concreto não vira exercício
   assert.strictEqual(T.exercicio({ f: fen, j: 'a2a3', m: 'b1c3', t: ['plano', ''], l: 0.2, u: 1 }), null);
 });
+// O comentário do lance no painel da análise
+const diz = (fen, j, x, ant) => T.comentar(Object.assign(lance(fen, j), { classification: 'blunder' }, x), fen, ant).texto;
+caso('comentário: a resposta que castiga e o que ela ganha', () => {
+  assert.strictEqual(diz('rnb1kbnr/ppp3pp/4p3/3pP3/3P3q/8/PPP3PP/RNBQKBNR w kq - 1 6', 'g2g3', { bestMoveUCI: 'e1e2', bestEval: -14, evalAfter: -284,
+    pvMelhor: ['e1e2', 'g8h6', 'b1c3', 'f8e7'], pvDepois: ['h4e4', 'e1f2', 'e4h1', 'g1f3', 'b8c6', 'b1c3'] }),
+  'Permite Qe4+, que ganha uma torre (7. Kf2 Qxh1) e faz um garfo no rei e na torre de h1.');
+});
+caso('comentário: não culpa o lance por uma resposta que também existia depois do melhor', () => {
+  // h3 ataca o bispo de g4 com c5 ou com Nbd7
+  assert.strictEqual(diz('rn1q1rk1/ppp1ppbp/3p1np1/3P4/2B1P1b1/2N2N2/PPP2PPP/R1BQ1RK1 b - - 8 7', 'c7c5', { classification: 'inaccuracy', bestMoveUCI: 'b8d7', bestEval: -18, evalAfter: -70,
+    pvMelhor: ['b8d7', 'a2a4', 'c7c6', 'c4e2'], pvDepois: ['h2h3', 'g4f3', 'd1f3', 'a7a6'] }), '');
+});
+caso('comentário: recaptura não é ganho, e a troca ruim diz a conta', () => {
+  const fen = '1r1qk2r/pp3p1p/2nb1np1/1Q1p1p2/3P4/P1N1B3/1PP2PPP/R3K1NR w KQk - 2 12';
+  assert.ok(diz(fen, 'c3d5', { bestMoveUCI: 'e3g5', bestEval: 14, evalAfter: -331, pvMelhor: ['e3g5', 'e8g8', 'c3d5', 'c6d4', 'd5f6', 'd8f6', 'g5f6', 'd4b5'],
+    pvDepois: ['f6d5', 'e3h6', 'd6f8', 'b5e2', 'd8e7', 'h6d2', 'f8g7', 'e1c1'] }).startsWith('A troca em d5 perde um cavalo por um peão: 12... Nxd5.'));
+  assert.strictEqual(diz('r2qkbnr/ppp1pppp/2n5/3pP3/3P4/5b2/PPP1BPPP/RNBQK2R w KQkq - 0 6', 'e2f3', { classification: 'best-move', bestMoveUCI: 'e2f3', bestEval: 114, evalAfter: 116,
+    pvDepois: ['e7e6', 'e1g1', 'g8e7', 'f1e1'] }, { u: 'g4f3', f: 'r2qkbnr/ppp1pppp/2n5/3pP3/3P2b1/5N2/PPP1BPPP/RNBQK2R b KQkq - 5 5' }), 'Recaptura o bispo de f3.');
+});
+caso('comentário: mate permitido e livro sem frase', () => {
+  const fen = '8/7p/R5p1/1p2b1k1/8/1P2n2P/P1P2p2/4R2K w - - 0 38', x = { bestMoveUCI: 'e1b1', bestEval: 58, evalAfter: -29999, pvMelhor: ['e1b1', 'e5c3'], pvDepois: ['f2f1q'] };
+  assert.ok(diz(fen, 'e1e3', x).startsWith('Permite mate em 1: 38... f1=Q#. Rb1 impedia o mate com fxe1=Q#'));
+  assert.strictEqual(diz(fen, 'e1e3', Object.assign({}, x, { classification: 'book' })), '');
+});
+caso('comentário: só diz "ganha" quando o ganho é do lance', () => {
+  // o peão de g4 já estava solto antes de Kg2
+  assert.strictEqual(diz('r2qk2r/pp3p2/2p1pp2/8/2BP2p1/6P1/PPP1QP2/2RR1K2 w kq - 0 19', 'f1g2', { classification: 'good', bestMoveUCI: 'e2g4', bestEval: 368, evalAfter: 374,
+    pvMelhor: ['e2g4', 'f6f5', 'g4f3', 'd8g5'], pvDepois: ['d8d6', 'e2g4', 'f6f5', 'g4e2', 'e8e7'] }), '');
+});
+caso('comentário: chance perdida mostra a linha até o ganho', () => {
+  assert.strictEqual(diz('r2qk2r/pp1n1pp1/2pbpn2/6N1/2BP2p1/2N5/PPP1QPP1/R1BR2K1 w kq - 2 13', 'c3e4', { classification: 'mistake', bestMoveUCI: 'g5f7', bestEval: 461, evalAfter: 216,
+    pvMelhor: ['g5f7', 'd8e7', 'f7h8', 'e8c8', 'h8g6'], pvDepois: ['f6e4', 'e2e4', 'd7f6', 'e4e2', 'd8d7'] }), 'Deixa passar Nxf7 (13... Qe7 14. Nxh8).');
+});
+caso('comentário: promoção guardada só com origem e destino', () => {
+  assert.strictEqual(diz('8/4P3/6k1/8/8/8/8/4K3 w - - 0 1', 'e7e8', { classification: 'best-move', san: 'e8=Q+', bestMoveUCI: 'e7e8q', bestEval: 900, evalAfter: 900, pvDepois: ['g6f6', 'e8d7'] }), 'Promove o peão a dama.');
+});
 console.log(n + ' casos ok');

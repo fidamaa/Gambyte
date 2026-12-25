@@ -553,6 +553,303 @@ const DNATreino = (() => {
   }
   const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 
+  /* ── O comentário do lance no painel da análise ─────────────────
+     Uma ou duas frases com o que o lance faz, o que deixa solto, a resposta que
+     castiga e o que o melhor lance conseguia. Cada parte é um fato visto no
+     tabuleiro (com as recapturas) ou na linha do motor, e só vale como motivo se
+     muda entre o lance jogado e o melhor. O que não passa na conferência não é dito. */
+  const xeque = (st, branco) => PGNParser.isInCheck(st.board, branco);
+  const passar = st => Object.assign({}, st, { turn: st.turn === 'w' ? 'b' : 'w', ep: '-' });
+  const naCasa = (b, sq) => { const [r, c] = rc(sq); return b[r][c]; };
+  const nomeDe = (b, sq) => { const p = naCasa(b, sq); return p ? NOME_PECA[p.toLowerCase()] + ' de ' + sq : ''; };
+  const contra = n => n.replace(/^o /, 'do ').replace(/^a /, 'da ');
+  const juntar = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1];
+  const casasDe = (b, brancas) => { const o = []; for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (b[r][c] && ehBranca(b[r][c]) === brancas) o.push(nomeCasa(r, c)); return o; };
+  const sanEm = (st, u) => { try { return PGNParser.uciToSan(st, u) || u; } catch (e) { return u; } };
+  const LONGE = { r: 1, b: 1, q: 1 };
+  // Lances legais da peça em `de` (sem roque nem en passant)
+  function lancesDe(st, de) {
+    const b = st.board, [r, c] = rc(de), p = b[r][c], eu = ehBranca(p), d = eu ? -1 : 1, peao = p.toLowerCase() === 'p';
+    const casas = ataques(b, r, c).filter(([x, y]) => b[x][y] ? ehBranca(b[x][y]) !== eu : !peao);
+    if (peao && dentro(r + d, c) && !b[r + d][c]) { casas.push([r + d, c]); if (r === (eu ? 6 : 1) && !b[r + 2 * d][c]) casas.push([r + 2 * d, c]); }
+    return casas.map(([x, y]) => de + nomeCasa(x, y) + (peao && (x === 0 || x === 7) ? 'q' : '')).filter(u => { const nv = aplicar(st, u); return nv && !xeque(nv, eu); });
+  }
+  // o site guarda o lance só com origem e destino; a peça da promoção está na notação
+  const comPromo = (st, u, san) => u && u.length === 4 && /[18]/.test(u[3]) && /p/i.test(naCasa(st.board, u.slice(0, 2))) ? u + (/=([QRBN])/.exec(san) || ' q')[1].toLowerCase() : u;
+  const podeIr = (st, u) => { const p = naCasa(st.board, u.slice(0, 2)); return !!p && ehBranca(p) === (st.turn === 'w') && lancesDe(st, u.slice(0, 2)).some(x => x.slice(0, 4) === u.slice(0, 4)); };
+  // O que quem joga ganha capturando em sq, com as recapturas (0: nada)
+  function ganhoEm(st, sq) {
+    const eu = st.turn === 'w', alvo = naCasa(st.board, sq), [r, c] = rc(sq);
+    if (!alvo || ehBranca(alvo) === eu || alvo.toLowerCase() === 'k') return 0;
+    const x = capturaEm(st, sq, eu, r, c);
+    return x ? Math.max(0, val(alvo) + (x.promo ? 800 : 0) - ganhoEm(x.nv, sq)) : 0;
+  }
+  function capturaEm(st, sq, eu = st.turn === 'w', r = rc(sq)[0], c = rc(sq)[1]) {
+    for (const a of atacantes(st.board, r, c, eu).sort((x, y) => val(x.p) - val(y.p))) {
+      const promo = a.p.toLowerCase() === 'p' && (r === 0 || r === 7), u = nomeCasa(a.r, a.c) + sq + (promo ? 'q' : ''), nv = aplicar(st, u);
+      if (nv && !xeque(nv, eu)) return { u, nv, promo };
+    }
+    return null;
+  }
+  function mateEmUm(st) {
+    const eu = st.turn === 'w';
+    for (const de of casasDe(st.board, eu)) for (const u of lancesDe(st, de)) if (xeque(aplicar(st, u), !eu) && /#$/.test(sanEm(st, u))) return u;
+    return null;
+  }
+  // O material que muda de dono na linha, somadas as recapturas que faltam na última casa. `antes`: o que `eu`
+  // tinha acabado de perder ali. pendente: o que o lado que saiu perdendo ainda captura no fim.
+  function balanco(st, linha, eu, antes) {
+    const mais = [], menos = antes ? [antes] : [];
+    let s = st, ult = '', misto = false;
+    const anda = u => {
+      const nv = aplicar(s, u); if (!nv) return false;
+      const lado = (s.turn === 'w') === eu ? mais : menos, para = u.slice(2, 4), p = naCasa(s.board, u.slice(0, 2)).toLowerCase();
+      const alvo = naCasa(s.board, para) || (p === 'p' && u[0] !== u[2] ? 'p' : '');
+      if (alvo) lado.push(alvo.toLowerCase());
+      if (u[4]) lado.push('promo');
+      ult = alvo ? para : ''; s = nv; return true;
+    };
+    for (const u of linha) if (!anda(u)) break;
+    while (ult && ganhoEm(s, ult)) anda(capturaEm(s, ult).u);
+    const g = p => (p === 'b' ? 'n' : p);   // cavalo e bispo valem o mesmo: um pelo outro se cancela
+    for (let i = mais.length - 1; i >= 0; i--) { const j = menos.findIndex(x => g(x) === g(mais[i])); if (j >= 0) { misto = misto || menos[j] !== mais[i]; mais.splice(i, 1); menos.splice(j, 1); } }
+    const soma = l => l.reduce((t, x) => t + (x === 'promo' ? 800 : val(x)), 0), saldo = soma(mais) - soma(menos), venceu = saldo >= 0 ? eu : !eu, vez = (s.turn === 'w') === venceu;
+    const pendente = () => casasDe(s.board, venceu).map(sq => ganhoEm(vez ? passar(s) : s, sq)).sort((x, y) => y - x)[vez && !xeque(s, venceu) ? 1 : 0] || 0;
+    return { mais, menos, saldo, misto, pendente };
+  }
+  const UM = { p: 'um peão', n: 'um cavalo', b: 'um bispo', r: 'uma torre', q: 'a dama', m: 'uma peça' };
+  function lista(l) {
+    const pecas = l.filter(x => x !== 'p').sort((x, y) => (val(y) || 300) - (val(x) || 300)), n = l.length - pecas.length;
+    const DOIS = { n: 'dois cavalos', b: 'dois bispos', r: 'duas torres', m: 'duas peças' };
+    return juntar([...new Set(pecas)].map(x => pecas.filter(y => y === x).length > 1 ? DOIS[x] || '' : UM[x]).concat(n ? ['', 'um peão', 'dois peões', 'três peões'][n] || n + ' peões' : []));
+  }
+  // Nome do que se ganhou; '' quando não cabe num nome curto e certo
+  function nomeMaterial(mais, menos, misto) {
+    if (mais.concat(menos).includes('promo') || mais.length + menos.length > 4) return '';
+    const menor = menos.length === 1 && 'nb'.includes(menos[0]), r = mais.indexOf('r'), geral = l => misto ? l.map(x => 'nb'.includes(x) ? 'm' : x) : l;
+    if (menor && r >= 0 && mais.every((x, i) => i === r || x === 'p')) return juntar(['a qualidade'].concat(lista(mais.filter((x, i) => i !== r)) || []));
+    return lista(geral(mais)) + (menos.length ? ' por ' + lista(geral(menos)).replace(/^a dama/, 'uma dama') : '');
+  }
+  // O ganho que aparece em até 5 lances e que a linha inteira confirma. O fim da linha do motor é menos certo: no
+  // quinto lance só conta uma peça inteira, e recaptura recusada só conta de dois peões para cima. A peça que o
+  // outro lado leva por vontade própria para a casa da captura (sem xeque nem ameaça de mate) não é ganho do lance.
+  function ganhoNaLinha(st, linha, eu, antes, castigo, jogado) {
+    const fim = balanco(st, linha, eu, antes), L = []; let resto = null;
+    if (fim.saldo < 100) return null;
+    for (let n = 1, s = st, nosso = null, base = 0; n <= Math.min(jogado ? 3 : 5, linha.length); n += 2) {   // no lance jogado, ganho no quinto lance da linha quase sempre dependia de defesa ruim
+      const presa = naCasa(s.board, linha[n - 1].slice(2, 4));
+      s = aplicar(s, linha[n - 1]); if (!s) break;
+      const sq = linha[n - 1].slice(2, 4), volta = ganhoEm(s, sq) > 0 && linha[n] && linha[n].slice(2, 4) !== sq, recusa = volta && n < 5, b = balanco(st, linha.slice(0, recusa ? n + 1 : n), eu, antes);
+      const certo = fim.saldo - (linha.length >= n + 3 ? 0 : resto == null ? resto = fim.pendente() : resto);
+      if (n > 1 && b.saldo >= 100 && sq === linha[n - 2].slice(2, 4) && !xeque(nosso, !eu) && !mateEmUm(passar(nosso))) break;
+      if (n === 1) base = val(presa) - val(antes);
+      const conta = b.saldo >= (n > 3 ? 300 : recusa ? 200 : 100) && b.saldo <= certo + 100;
+      // o ganho que depende da resposta: não pode ser peça que já estava solta, nem ter resposta que o evite, nem deixar outra peça nossa cair
+      const evita = conta && n === 3 && !forcado(nosso, linha[1], sq, b.saldo * 0.6 - base);
+      if (conta && n > 1 && ((!castigo && (evita || (presa && presa === naCasa(st.board, sq) && ganhoEm(st, sq) >= 100)))
+        || (!xeque(s, !eu) && casasDe(s.board, eu).some(x => x !== sq && ganhoEm(s, x) > b.saldo - 100)))) break;
+      const nome = conta ? nomeMaterial(b.mais, b.menos, b.misto) : '';
+      if (nome) L.push({ n, incerto: evita, ate: recusa && naCasa(s.board, linha[n].slice(2, 4)) ? n + 1 : n, nome, saldo: b.saldo, so: !b.menos.length && b.mais.length === 1 ? b.mais[0] : '' });
+      if ((volta && !nome) || evita || !linha[n]) break;
+      nosso = s; s = aplicar(s, linha[n]); if (!s) break;
+    }
+    const C = L.some(x => !x.incerto) ? L.filter(x => !x.incerto) : L, max = Math.max(...C.map(x => x.saldo));
+    return C.find(x => x.saldo >= max * 0.6) || null;
+  }
+
+  // Depois do nosso lance (st), toda resposta ainda deixa ganhar `falta`? `sq`: a casa que a linha do motor captura
+  function forcado(st, resposta, sq, falta) {
+    const deles = st.turn === 'w', m = !xeque(st, deles) && mateEmUm(passar(st));   // com ameaça de mate, só vale a resposta que o evita
+    return casasDe(st.board, deles).every(de => lancesDe(st, de).every(r => {
+      const nv = aplicar(st, r), pede = falta + val(naCasa(st.board, r.slice(2, 4))), alvo = de === sq ? r.slice(2, 4) : sq;
+      return r === resposta || pede <= 0 || ganhoEm(nv, alvo) >= pede || casasDe(nv.board, deles).some(x => x !== alvo && ganhoEm(nv, x) >= pede) || (m && podeIr(nv, m) && /#$/.test(sanEm(nv, m)));
+    }));
+  }
+
+  // Os fatos sobre o lance `u`, do mais forte para o mais fraco. Cada um traz a frase no presente
+  // e no imperfeito (o que o melhor lance fazia); `sobre` diz de que casa ou material ele fala.
+  function oQueFaz(st0, u, linha, ev, ant, jogado, castigo) {
+    const eu = st0.turn === 'w', st1 = aplicar(st0, u), F = [];
+    if (!st1) return F;
+    const b0 = st0.board, b1 = st1.board, de = u.slice(0, 2), para = u.slice(2, 4), [pr, pc] = rc(para);
+    const era = naCasa(b0, de).toLowerCase(), alvo = b0[pr][pc], fen1 = PGNParser.boardToFen(st1);
+    const diz = (k, peso, sobre, pres, imp, x) => F.push(Object.assign({ k, peso, sobre, pres, imp, u }, x));
+    if (/#$/.test(sanEm(st0, u))) { diz('mate', 100, '', 'é xeque-mate', 'era xeque-mate'); return F; }
+    if (ev >= 29000) {
+      // a nota do lance jogado é de depois dele: a conta começa no lance seguinte
+      const n = 30000 - ev, ate = 2 * n - (jogado ? 0 : 1), l = n <= 3 && linha.length > ate - (jogado ? 0 : 1) ? ` (${linhaTxt(fen1, linha.slice(1, jogado ? ate + 1 : ate), 6)})` : '', q = jogado ? `mais ${n} lance${n > 1 ? 's' : ''}` : n;
+      diz('mateN', 99, '', `força mate em ${q}${l}`, `forçava mate em ${q}${l}`, { n }); return F;
+    }
+    const emXeque = xeque(st0, eu), daXeque = xeque(st1, !eu), solta = ganhoEm(st1, para) > 0, vez = passar(st1), cai = sq => ganhoEm(vez, sq);
+
+    // Material: a captura que fica, a recaptura, a troca ou o que a linha ganha
+    const volta = ant && ant.sq === para && alvo ? ant.p : null, g = ganhoNaLinha(st0, linha, eu, volta, castigo, jogado), txt = g && g.ate > 1 ? ` (${linhaTxt(fen1, linha.slice(1, g.ate), 5)})` : '';
+    const livre = g && val(alvo) >= 300 && !atacantes(b0, pr, pc, !eu).length ? ' de graça' : '', ganho = g ? { ganho: g.saldo, n: g.n, ate: g.ate, nome: g.nome, incerto: g.incerto } : {};
+    if (volta) diz('recaptura', g ? 82 : 45, para, `recaptura ${nomeDe(b0, para)}` + (g ? ` e ganha ${g.nome}${txt}` : ''), `recapturava ${nomeDe(b0, para)}` + (g ? ` e ganhava ${g.nome}${txt}` : ''), ganho);
+    else if (alvo && (g ? g.n === 1 && g.so === alvo.toLowerCase() : val(alvo) - ganhoEm(st1, para) >= 100 && balanco(st0, linha, eu).saldo >= 100))
+      diz('captura', g ? 90 : 75, para, `captura${livre} ${nomeDe(b0, para)}`, `capturava${livre} ${nomeDe(b0, para)}`, ganho);
+    else if (g) diz('ganha', 88, g.nome, `ganha ${g.nome}${txt}`, `ganhava ${g.nome}${txt}`, ganho);
+    else if (alvo && era !== 'p' && val(era) === val(alvo) && linha[1] && linha[1].slice(2, 4) === para) {
+      const t = era !== alvo.toLowerCase() ? `${NOME_PECA[era]} pel${NOME_PECA[alvo.toLowerCase()]}` : era === 'q' ? 'as damas' : era === 'r' ? 'uma torre pela outra' : `um ${NOME_PECA_S[era]} pelo outro`;
+      diz('troca', 30, para, `troca ${t}`, `trocava ${t}`);
+    }
+
+    if (u[4] && !solta) diz('promove', 91, para, `promove o peão a ${NOME_PECA_S[u[4]]}`, `promovia o peão a ${NOME_PECA_S[u[4]]}`);
+
+    // Garfo, cravada, espeto e ataque descoberto: só se a captura que eles prometem ganha mesmo
+    const cai2 = sq => linha.some((x, i) => i > 1 && i % 2 === 0 && x.slice(2, 4) === sq);   // a linha captura ali
+    const gi = golpeInfo(st0, u, !eu), novo = sq => !ataques(b0, ...rc(de)).some(([r, c]) => nomeCasa(r, c) === sq), rei = sq => /k/i.test(naCasa(b1, sq)), presas = new Set();
+    if (gi && gi.tipo === 'garfo' && !solta) {
+      const al = gi.alvos.filter(sq => rei(sq) || cai(sq) >= 200).sort((x, y) => val(naCasa(b1, y)) - val(naCasa(b1, x)));
+      if (al.length >= 2) { const l = juntar(al.map(sq => (rei(sq) ? 'o rei' : nomeDe(b1, sq)).replace(/^o /, 'no ').replace(/^a /, 'na '))); 
+        const outros = juntar(al.filter(sq => !rei(sq)).map(sq => nomeDe(b1, sq)));
+        if (g && al.some(cai2)) { al.forEach(sq => presas.add(sq)); diz('garfo', 85, al.join(), `faz um garfo ${l}`, `fazia um garfo ${l}`); }
+        else if (daXeque) diz('garfo', 58, al.join(), `dá xeque e ataca ${outros}`, `dava xeque e atacava ${outros}`);
+      }
+    } else if (gi && gi.tipo === 'cravada' && !solta && novo(gi.frente)) {
+      const sem = Object.assign({}, vez, { board: b1.map(l => l.slice()) }), [r, c] = rc(gi.frente); sem.board[r][c] = '';
+      if (rei(gi.atras) || ganhoEm(sem, gi.atras) >= 200) { const t = `${nomeDe(b1, gi.frente)} ${rei(gi.atras) ? 'no rei' : nomeDe(b1, gi.atras).replace(/^o /, 'no ').replace(/^a /, 'na ')}`; diz('crava', 55, gi.frente, `crava ${t}`, `cravava ${t}`); }
+    } else if (gi && gi.tipo === 'espeto' && !solta && novo(gi.frente) && cai(gi.frente) >= 200) {
+      const t = `${nomeDe(b1, gi.frente)}, com ${nomeDe(b1, gi.atras)} atrás na mesma linha (espeto)`;
+      presas.add(gi.frente); diz('espeto', 72, gi.frente, `ataca ${t}`, `atacava ${t}`);
+    } else if (gi && gi.tipo === 'descoberto' && (!solta || g) && (rei(gi.alvo) || (cai(gi.alvo) >= 200 && (daXeque || !ataques(b1, ...rc(gi.alvo)).some(([r, c]) => nomeCasa(r, c) === gi.de))))) {
+      const t = `${contra(nomeDe(b1, gi.de))} contra ${rei(gi.alvo) ? 'o rei' : nomeDe(b1, gi.alvo)}`;
+      presas.add(gi.alvo); diz('descoberto', 70, gi.alvo, `abre o ataque ${t}`, `abria o ataque ${t}`);
+    }
+
+    if (daXeque && linha[1] && /k/i.test(naCasa(b1, linha[1].slice(0, 2))) && (eu ? /[kq]/ : /[KQ]/).test(st1.castling)
+      && (castigo || casasDe(b1, !eu).every(sq => rei(sq) || lancesDe(st1, sq).every(r => { const nv = aplicar(st1, r); return casasDe(nv.board, !eu).some(x => ganhoEm(nv, x) >= 100); }))))   // tapar ou capturar perde material
+      diz('tiraRoque', 57, '', `dá xeque e tira o roque (a melhor saída é ${sanEm(st1, linha[1])})`, `dava xeque e tirava o roque (a melhor saída era ${sanEm(st1, linha[1])})`);
+
+    // O que o lance ameaça: o que ele ganharia se o outro lado passasse a vez
+    const mutuo = (sq, a) => val(naCasa(b1, a)) === val(naCasa(b1, sq)) && ataques(b1, ...rc(sq)).some(([r, c]) => nomeCasa(r, c) === a);
+    if (!daXeque && !solta) {
+      const m1 = mateEmUm(vez), st2 = linha[1] && aplicar(st1, linha[1]);
+      if (m1) { const s = sanEm(vez, m1); diz('ameacaMate', 84, m1, `ameaça mate com ${s}`, `ameaçava mate com ${s}`); }
+      const novas = casasDe(b1, !eu).filter(sq => !presas.has(sq) && !(m1 && m1.slice(2, 4) === sq)).map(sq => ({ sq, v: cai(sq) })).filter(o => o.v >= 100 && o.v > ganhoEm(st0, o.sq) && ganhoEm(st1, o.a = capturaEm(vez, o.sq).u.slice(0, 2)) < 100 && !mutuo(o.sq, o.a)
+        // a resposta esperada ignora a ameaça e o motor não captura: ela não é de verdade
+        && !(st2 && linha[2] && naCasa(st2.board, o.sq) === naCasa(b1, o.sq) && ganhoEm(st2, o.sq) >= 100 && !cai2(o.sq))).sort((x, y) => y.v - x.v);
+      const boas = novas.filter(o => o.v >= 200).slice(0, 2), certa = o => cai2(o.sq) || (st2 && !xeque(st2, eu) && naCasa(st2.board, o.sq) === naCasa(b1, o.sq) && ganhoEm(st2, o.sq) < 100);
+      const usa = boas.length ? boas : novas.filter(certa).slice(0, 1);
+      if (usa.length) {
+        const presa = usa.length === 1 && boas.length && !lancesDe(st1, usa[0].sq).length ? ', que não pode sair' : '', l = juntar(usa.map(o => nomeDe(b1, o.sq))) + presa;
+        const G = g && g.n > 1 && usa.length === 1 && linha[g.n - 1].slice(2, 4) === usa[0].sq && F.find(x => x.k === 'ganha');
+        if (G && !boas.length) { /* "ganha um peão" já diz */ }
+        else if (G) { G.pres = `ataca ${l}${presa && ','} e ${G.pres}`; G.imp = `atacava ${l}${presa && ','} e ${G.imp}`; }
+        else diz('ameaca', boas.length ? 60 : 26, usa.map(o => o.sq).join(), `ameaça capturar ${l}`, `ameaçava capturar ${l}`, { v: usa[0].v });
+      }
+    }
+
+    if (era === 'q' && !alvo && !solta && !daXeque) {
+      const q = casasDe(b1, !eu).find(sq => /q/i.test(naCasa(b1, sq)));
+      if (q && ataques(b1, pr, pc).some(([r, c]) => nomeCasa(r, c) === q) && !ataques(b0, ...rc(de)).some(([r, c]) => nomeCasa(r, c) === q)) diz('ofereceTroca', 27, q, 'oferece a troca das damas', 'oferecia a troca das damas');
+    }
+
+    // O que o lance defende: o que o outro lado ganharia se fosse a vez dele, antes e depois
+    if (!emXeque) {
+      const deles = passar(st0), m0 = mateEmUm(deles);
+      if (m0 && !mateEmUm(st1)) { const s = sanEm(deles, m0); diz('impedeMate', 86, m0, `impede o mate com ${s}`, `impedia o mate com ${s}`); }
+      const risco = casasDe(b0, eu).map(sq => ({ sq, v: ganhoEm(deles, sq) })).filter(o => o.v >= 100).sort((x, y) => y.v - x.v)[0];
+      if (risco && !ganhoEm(st1, risco.sq === de ? para : risco.sq)) {
+        const x = capturaEm(deles, risco.sq), at = x.u.slice(0, 2), forte = risco.v >= 200, quem = nomeDe(b0, risco.sq), t = `${quem} do ataque ${contra(nomeDe(b0, at))}`;
+        const cobre = ataques(b1, pr, pc).some(([r, c]) => nomeCasa(r, c) === risco.sq), corta = LONGE[naCasa(b0, at).toLowerCase()] && entre(...rc(at), ...rc(risco.sq), pr, pc);
+        if (risco.sq === de) { if (!alvo && forte) diz('salva', 65, de, `tira ${t}`, `tirava ${t}`); }
+        else if (para !== at && (cobre || corta)) diz('defende', forte ? 64 : 28, risco.sq, `defende ${quem}`, `defendia ${quem}`);
+      }
+    }
+
+    // Sem tática: só o que dá para apontar no tabuleiro
+    const semPeao = (b, col) => b.every(l => (l[col] || '').toLowerCase() !== 'p');
+    if (era === 'k' && Math.abs(u.charCodeAt(0) - u.charCodeAt(2)) === 2) diz('roque', 50, '', 'tira o rei do centro', 'tirava o rei do centro');
+    else if (alvo || solta || u[4]) return F.sort((x, y) => y.peso - x.peso);
+    else if (era === 'p') {
+      let passado = eu ? pr <= 4 : pr >= 3;
+      for (let r = pr + (eu ? -1 : 1); r >= 0 && r < 8; r += eu ? -1 : 1) for (const c of [pc - 1, pc, pc + 1]) if (dentro(r, c) && b1[r][c] && b1[r][c].toLowerCase() === 'p' && (ehBranca(b1[r][c]) !== eu || c === pc)) passado = false;
+      if (passado) diz('passado', 40, para, 'avança o peão passado', 'avançava o peão passado');
+    } else if (era === 'r' && de[0] !== para[0] && !semPeao(b0, rc(de)[1]) && semPeao(b1, pc)) diz('coluna', 38, para[0], `põe a torre na coluna ${para[0]}, que está aberta`, `punha a torre na coluna ${para[0]}, que está aberta`);
+    else if (era === 'k' && !emXeque && pecasMenoresMaiores(b0) <= 4) {
+      const longe = sq => { const [r, c] = rc(sq); return Math.max(Math.abs(r - 3.5), Math.abs(c - 3.5)); };
+      if (longe(para) < longe(de)) diz('reiCentro', 25, '', 'leva o rei para perto do centro', 'levava o rei para perto do centro');
+    }
+    return F.sort((x, y) => y.peso - x.peso);
+  }
+
+  const DEFESA = { salva: 1, defende: 1, impedeMate: 1 }, ERROS = { blunder: 1, mistake: 1, miss: 1, inaccuracy: 1 };
+  // O fato principal (a recaptura vem antes de tudo) e, se somar alguma coisa, mais um
+  const doisFatos = L => { const F = L.filter(x => x.k === 'recaptura').concat(L.filter(x => x.k !== 'recaptura')); return F.slice(0, 1).concat(F.slice(1).find(x => (x.peso >= 50 || (F[0].peso < 50 && x.peso >= 26)) && !(F[0].ganho && DEFESA[x.k]) && x.k !== 'tiraRoque' && !(x.sobre && F[0].sobre.includes(x.sobre))) || []); };
+  // Junta os fatos sem repetir o "e": "recaptura X, ganha Y e ameaça Z"
+  const unir = (F, t) => F.length < 2 ? F[0][t] : F[0][t].replace(/,? e (ganh|ataca|tira(?:va)? o roque)/, ', $1') + (/^d(á|ava) xeque e /.test(F[1][t]) ? ', ' : ' e ') + F[1][t];
+  // md: o lance analisado; f0: a posição antes; ant: { u, f } do lance anterior (para saber se é recaptura)
+  function comentar(md, f0, antes) {
+    const st0 = ler(f0), j = st0 && md && comPromo(st0, md.playedMoveUCI, md.san), st1 = aplicar(st0, j), nada = { texto: '', fatos: [] };
+    if (!st1 || !md.classification || md.classification === 'book' || md.evalAfter == null || !md.pvDepois) return nada;
+    const eu = st0.turn === 'w', b0 = st0.board, b1 = st1.board, fen1 = PGNParser.boardToFen(st1), resp = md.pvDepois, r0 = resp[0], best = md.bestMoveUCI;
+    const de = j.slice(0, 2), para = j.slice(2, 4), frases = [], fatos = [];
+    const diz = (t, ...f) => { frases.push((/^[a-h]x?[a-h]?[1-8]/.test(t) ? t : cap(t)) + '.'); fatos.push(...f); }, fim = () => ({ texto: frases.join(' '), fatos });
+    const perdida = (f, u) => { const b = f && u && ler(f), p = b && naCasa(b.board, u.slice(2, 4)); return p ? { sq: u.slice(2, 4), p: p.toLowerCase() } : null; };
+    const ant = antes ? perdida(antes.f, antes.u) : null, J = oQueFaz(st0, j, [j].concat(resp), md.evalAfter, ant, true);
+
+    if (!ERROS[md.classification] || !best || best.slice(0, 4) === j.slice(0, 4)) {
+      const dada = md.classification === 'brilliant' && casasDe(b1, eu).map(sq => ({ sq, v: ganhoEm(st1, sq) })).filter(o => o.v >= 200).sort((x, y) => y.v - x.v)[0];
+      if (dada && r0) diz(r0.slice(2, 4) === dada.sq ? `entrega ${nomeDe(b1, dada.sq)} (${linhaTxt(fen1, resp, 3)})` : `deixa ${nomeDe(b1, dada.sq)} para o adversário capturar, e mesmo assim a melhor resposta é ${sanEm(st1, r0)}`, { k: 'entrega', sobre: dada.sq });
+      const F = doisFatos(J);
+      if (F.length) diz(unir(F, 'pres'), ...F);
+      const alt = (md.altUCI || [])[1];
+      if (md.classification === 'great' && alt && alt.ev != null && alt.ev < 29000 && md.bestEval != null && best && best.slice(0, 4) === j.slice(0, 4) && ep(clampCp(md.bestEval)) - ep(clampCp(alt.ev)) >= 0.1)
+        diz(`era o único lance bom: o segundo melhor, ${sanEm(st0, alt.uci)}, ${alt.ev <= -29000 ? 'levava mate' : 'levava a avaliação para ' + fmtEv(eu ? alt.ev : -alt.ev)}`, { k: 'unico', u: alt.uci, ev: alt.ev });
+      return fim();
+    }
+
+    const stB = aplicar(st0, best), pm = md.pvMelhor && md.pvMelhor[0] === best ? md.pvMelhor : [best], melhor = sanEm(st0, best);
+    const M = oQueFaz(st0, best, pm, md.bestEval, ant).filter(x => !J.some(y => y.k === x.k && y.sobre === x.sobre));
+    const deixou = balanco(st0, pm, eu).saldo, perdeu = -balanco(st0, [j].concat(resp), eu).saldo, piorou = deixou + perdeu >= 100, queda = clampCp(md.bestEval ?? md.evalBefore) - clampCp(md.evalAfter), vale = x => piorou && queda >= 0.35 * Math.min(x.ganho, 300);
+    const fatosM = () => doisFatos(M.filter(x => !x.ganho || vale(x)));
+    // depois de dizer o castigo, um mérito pequeno do melhor lance só faz barulho
+    const doMelhor = (passou, ln = '') => { const F = fatosM().filter((x, i, a) => !ln || (a[0].peso >= 55 && !(a[0].ate > 1))); if (F.length && (!frases.length || F[0].peso >= 45)) diz(`${passou && (ln || F[0].peso >= 70) ? 'deixa passar ' + melhor + ', que' : melhor} ${unir(F, 'imp')}${ln}`, ...F.map(x => Object.assign({ best: 1 }, x))); else if (ln) diz(`deixa passar ${melhor}${ln}`, { best: 1, k: 'linha' }); };
+    if (md.evalAfter <= -29000 && !(md.bestEval <= -29000)) { const n = 30000 + md.evalAfter; diz(`permite mate em ${n}: ${linhaTxt(fen1, resp, 5)}`, { k: 'permiteMate', n }); doMelhor(); return fim(); }
+    if (md.bestEval >= 29000) { doMelhor(true); return fim(); }
+
+    // A resposta que castiga. Só conta o que ela faz agora e não faria depois do melhor lance.
+    const R = r0 ? oQueFaz(st1, r0, resp, -md.evalAfter, perdida(f0, j), false, true).filter(x => !DEFESA[x.k] && x.peso >= 55) : [], G = R.find(x => x.ganho && vale(x));
+    const RB = !G && stB && r0 && podeIr(stB, r0) ? oQueFaz(stB, r0, [r0], 0, perdida(f0, best)) : [];
+    const F = R.filter(x => !x.ganho && x.k !== 'recaptura' && !RB.some(y => y.k === x.k && y.sobre === x.sobre)), K = G || F.filter(x => x.k === 'captura').map(x => Object.assign({ n: 1, ate: 1 }, x))[0];
+    if (ant && best.slice(2, 4) === ant.sq && para !== ant.sq && piorou) { diz(`deixa de recapturar em ${ant.sq} (${melhor})`, { k: 'naoRecaptura', sobre: ant.sq }); M.splice(0, M.length, ...M.filter(x => x.k !== 'recaptura')); }
+    else if (K) {
+      const sq = resp[K.n - 1].slice(2, 4), direto = K.n === 1, [x, y] = rc(sq), minha = naCasa(b1, sq) && ehBranca(naCasa(b1, sq)) === eu, p = minha ? nomeDe(b1, sq) : '';
+      const st2 = direto && aplicar(st1, r0), volta = st2 && ganhoEm(st2, sq) && capturaEm(st2, sq), mate = volta && mateEmUm(volta.nv);
+      const cs = K.ate > 1 ? linhaTxt(fen1, resp, K.ate) : sanEm(st1, r0) + (mate ? `, e se ${sanEm(st2, volta.u)}, ${sanEm(volta.nv, mate)}` : ''), f = Object.assign({}, K, { resp: 1 }), quem = nomeDe(b1, r0.slice(0, 2)), parada = minha && naCasa(b0, sq) === naCasa(b1, sq);
+      const cobria = (b, c) => ataques(b, ...rc(c)).some(([r, s]) => nomeCasa(r, s) === sq), jaCaia = parada && ganhoEm(passar(st0), sq) >= 100, semDefesa = !atacantes(b1, x, y, eu).length, ultimo = resp.slice(0, K.n - 1).reduce(aplicar, st1), de2 = resp[K.n - 1].slice(0, 2), capt = ultimo ? naCasa(ultimo.board, de2) : '';
+      if (direto && sq === para) diz(G && naCasa(b0, para) ? `a troca em ${para} perde ${G.nome}: ${linhaTxt(fen1, resp, Math.max(K.ate, resp.findIndex(z => z.slice(2, 4) !== para)))}` : `${j[4] ? 'promove em ' + para : `leva ${NOME_PECA[naCasa(b1, para).toLowerCase()]} para ${para}`}, onde ${quem} captura${semDefesa ? ' de graça' : ''} (${cs})`, Object.assign(f, { k: naCasa(b0, para) ? 'trocaRuim' : 'moveu' }));
+      else if (parada && !jaCaia && cobria(b0, de) && !cobria(b1, para) && val(capt) >= val(naCasa(b1, sq))) diz(`tira a defesa ${contra(p)}: ${cs}`, Object.assign(f, { k: 'tiraDefesa' }));
+      else if (direto && jaCaia) diz(`não cuida ${contra(p)}, que já estava sob ataque: ${cs}`, Object.assign(f, { k: 'naoCuida' }));
+      else if (parada && naCasa(b0, de2) === capt && LONGE[capt.toLowerCase()] && entre(...rc(de2), x, y, ...rc(de)) && !entre(...rc(de2), x, y, ...rc(para))) diz(`abre a linha ${contra(nomeDe(b1, de2))} até ${p}: ${cs}`, Object.assign(f, { k: 'abreLinha' }));
+      else if (direto && parada) diz(`deixa ${p} ${semDefesa ? 'sem defesa' : 'sem defesa suficiente'}: ${cs}`, Object.assign(f, { k: 'deixaSolta' }));
+      else if (!K.incerto) { const D = doisFatos(G ? R : F); diz(`permite ${sanEm(st1, r0)}, que ${unir(D, 'pres')}`, ...D.map(z => Object.assign({ resp: 1 }, z))); }
+    }
+    if (!frases.length) {
+      const a = F.find(x => x.k === 'ameaca');
+      const velha = a && a.sobre.split(',').find(sq => ganhoEm(passar(st0), sq) >= 100 && ganhoEm(st1, sq) >= 100 && naCasa(b0, sq) === naCasa(b1, sq));
+      if (velha) F.splice(F.indexOf(a), 1);
+      const usa = doisFatos(F);
+      if (velha && stB && !ganhoEm(stB, velha)) diz(`não cuida ${contra(nomeDe(b0, velha))}, que já estava sob ataque`, { k: 'naoCuida', sobre: velha });
+      else if (usa.length) diz(`permite ${sanEm(st1, r0)}, que ${unir(usa, 'pres')}`, ...usa.map(x => Object.assign({ resp: 1 }, x)));
+    }
+    let ln = '';
+    if (!frases.length && !fatosM().some(x => x.ganho >= Math.min(300, queda / 2))) {
+      // nada explica o tamanho da queda: mostra a linha
+      const emCasa = ['b', 'c', 'f', 'g'].filter(c => /[nb]/i.test(naCasa(b0, c + (eu ? '1' : '8')))).length;
+      if (naCasa(b0, de).toLowerCase() === 'q' && emCasa > 2 && de[1] === (eu ? '1' : '8') && !naCasa(b0, para)) diz(`sai com a dama no lance ${st0.full}, antes de desenvolver as outras peças`, { k: 'damaCedo' });
+      else if (md.classification !== 'inaccuracy' && pm.length > 2 && perdeu < 100 && deixou >= 100 && md.evalAfter > -60 && !fatosM().some((x, i) => !i && DEFESA[x.k])) {
+        // o jogado não perde nada: o erro é o que deixou de ganhar. Mostra a linha até o ganho aparecer
+        let k = 3; while (k + 2 <= Math.min(5, pm.length) && balanco(st0, pm.slice(0, k), eu).saldo < deixou * 0.6) k += 2;
+        ln = ` (${linhaTxt(PGNParser.boardToFen(stB), pm.slice(1, k), 4)})`;
+      }
+      else if ((md.classification === 'blunder' || md.classification === 'mistake') && resp.length > 2) diz(`a ${queda >= 150 && r0.slice(2, 4) !== para ? 'resposta que castiga' : 'melhor resposta'}: ${linhaTxt(fen1, resp, 3)}`, { k: 'castiga', u: r0 });
+    }
+    doMelhor(!frases.length, ln);
+    return fim();
+  }
+
   /* ── O perfil: os vazamentos de cada pessoa ─────────────────── */
   const GUIA_SUB = { garfo: 'garfo', cravada: 'cravada-e-espeto', espeto: 'cravada-e-espeto', descoberto: 'ataque-descoberto', mate: 'padroes-de-mate', promocao: 'finais-de-rei-e-peao', solta: 'pecas-indefesas' };
   const TEMA_SUB = { garfo: 'garfo', cravada: 'cravada', espeto: 'espeto', descoberto: 'descoberto', mate: 'mate', promocao: 'promocao', solta: 'pecasolta', combinacao: 'sacrificio' };
@@ -883,5 +1180,5 @@ const DNATreino = (() => {
     return { seq, voltam, novas, rev, revOk };
   }
 
-  return { resumir, perfil, chaveVaz, exemplos, explicar, posicoes, exercicio, fila, responder, feitosHoje, foco, definirFoco, progresso, inicioEstudo, descartar, estado, comparaTaxa, lerT, momentosDe, linhaTxt, sanDe, sanPt, fmtEv, CAT, custoDe, causaDe, golpeDaResposta, golpeMeu, faseDoLance, pendurada, ataques, atacantes, saldoNaLinha, ler, aplicar, ehBranca, val, rc, nomeCasa, baseRelogio };
+  return { resumir, perfil, chaveVaz, exemplos, explicar, comentar, posicoes, exercicio, fila, responder, feitosHoje, foco, definirFoco, progresso, inicioEstudo, descartar, estado, comparaTaxa, lerT, momentosDe, linhaTxt, sanDe, sanPt, fmtEv, CAT, custoDe, causaDe, golpeDaResposta, golpeMeu, faseDoLance, pendurada, ataques, atacantes, saldoNaLinha, ler, aplicar, ehBranca, val, rc, nomeCasa, baseRelogio };
 })();
