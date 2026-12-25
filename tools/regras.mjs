@@ -15,17 +15,17 @@ const branca = p => p !== '' && p === p.toUpperCase();
 
 export const completarFen = fen => (fen.trim().split(/\s+/).length === 4 ? fen.trim() + ' 0 1' : fen.trim());
 
-/** Todos os lances legais de uma posição: [{ uci, san, fen }]. */
-export function legais(fen) {
+/** Todos os lances legais de uma posição: [{ uci, san, fen }]. Com so (um UCI), só confere esse. */
+export function legais(fen, so = '') {
   const st = PGNParser.fenToBoard(fen);
   const brancas = st.turn === 'w';
   const out = [];
   for (let i = 0; i < 64; i++) {
     const de = CASAS[i], p = st.board[i >> 3][i & 7];
-    if (!p || branca(p) !== brancas) continue;
+    if (!p || branca(p) !== brancas || (so && !so.startsWith(de))) continue;
     const t = p.toUpperCase();
     for (let j = 0; j < 64; j++) {
-      if (i === j) continue;
+      if (i === j || (so && so.slice(2, 4) !== CASAS[j])) continue;
       // filtro rápido pela geometria da peça (o motor confere o resto)
       const dx = Math.abs((i & 7) - (j & 7)), dy = Math.abs((i >> 3) - (j >> 3));
       if (t === 'N' && !(dx * dy === 2)) continue;

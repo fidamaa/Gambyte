@@ -7,7 +7,8 @@
      página aparece (não atrasa o puzzle).
    - Ao abrir: junta o que está na conta com o deste aparelho. Fica o lado
      com mais puzzles feitos (empate: o do puzzle mais recente); os puzzles
-     já vistos somam os dois. Depois, cada puzzle contado vai para a conta.
+     já vistos somam os dois (vale a data mais nova, até MAX_VISTOS).
+     Depois, cada puzzle contado vai para a conta.
    - O puzzle da vez (gambyte_pz_atual {p, v, contado, fim}) vai junto, em
      estado.atual: os outros aparelhos abertos passam para ele. v é um número
      que sobe a cada mudança (não depende do relógio do aparelho).
@@ -28,11 +29,20 @@
   const uid = G && G.chave('').slice(1);
   if (!uid) return;
   const TABELA = 'puzzles_conta';
+  const MAX_VISTOS = 4000;   // a linha da conta tem limite de 200 KB; são 200 dias a 20 por dia
 
   const feitos = s => (s && s.n) || 0;
   const quando = s => { const h = s && s.hist; return h && h.length ? h[h.length - 1][0] : 0; };
+  // vistos: { id: dia } (ver puzzles-acervo.js); ficam os mais recentes
+  function juntarVistos(a, b) {
+    const v = Object.assign({}, a);
+    for (const id in b) v[id] = Math.max(v[id] || 0, b[id]);
+    const ids = Object.keys(v);
+    if (ids.length > MAX_VISTOS) ids.sort((x, y) => v[x] - v[y]).slice(0, -MAX_VISTOS).forEach(id => delete v[id]);
+    return v;
+  }
   function juntar(local, conta) {
-    if (!conta || typeof conta !== 'object') return local;
+    if (!conta || typeof conta !== 'object') return Object.assign({}, local, { vistos: juntarVistos(local.vistos) });
     const ult = (local.hist || []).slice(-1)[0];
     // o meu último já está na conta (outro aparelho contou primeiro): vale o da conta
     const jaNaConta = !!ult && (conta.hist || []).slice(-30).some(h => h[2] === ult[2]);
@@ -44,7 +54,7 @@
     const c = local.pref || {}, d = conta.pref || {}, t = (d.v || 0) >= (c.v || 0) ? d : c;
     const ajuda = [...new Set([...(d.ajuda || []), ...(c.ajuda || [])])].slice(-20);
     const pref = local.pref || conta.pref ? { v: t.v || 0, tema: t.tema || '', ajuda } : null;
-    return Object.assign({}, base, { vistos: Object.assign({}, conta.vistos, local.vistos) }, atual ? { atual } : {}, pref ? { pref } : {});
+    return Object.assign({}, base, { vistos: juntarVistos(conta.vistos, local.vistos) }, atual ? { atual } : {}, pref ? { pref } : {});
   }
   // o que importa para saber se mudou (o banco devolve as chaves em outra ordem)
   const marca = s => (s ? JSON.stringify([feitos(s), quando(s), s.r, Object.keys(s.vistos || {}).length]) : '');

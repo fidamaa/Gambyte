@@ -389,7 +389,14 @@ const faixasPz = {};
   for (const [fx, l] of Object.entries(faixasPz)) fs.writeFileSync(path.join(DIR_PZ, `f${fx}.json`), JSON.stringify(l));
 }
 gerarPzDia(ROOT);   // puzzle do dia dos próximos 400 dias (js/data/pz-dia.js)
-const totalTreino = Object.values(faixasPz).reduce((n, l) => n + l.length, 0);
+// O acervo grande já vem pronto (tools/selecionar-puzzles.py --mais, conferido por tools/conferir-puzzles.mjs): aqui só conta
+const partesPz = {};
+let totalTreino = Object.values(faixasPz).reduce((n, l) => n + l.length, 0);
+for (const a of fs.readdirSync(path.join(ROOT, 'js', 'data', 'puzzles-mais'))) {
+  const fx = a.split('-')[0];
+  partesPz[fx] = (partesPz[fx] || 0) + 1;
+  totalTreino += JSON.parse(fs.readFileSync(path.join(ROOT, 'js', 'data', 'puzzles-mais', a), 'utf8')).length;
+}
 
 // Exercícios dos guias: posições reais do tema + as partidas clássicas
 const TITULO_GUIA = {
@@ -893,14 +900,15 @@ ${dadosJS({ guias: guiasJSON })}
 {
   const url = `${SITE}/puzzles`;
   const titulo = 'Puzzles de xadrez com rating: posições de partidas reais';
-  const descricao = `${totalTreino} puzzles de xadrez de partidas reais, em português. Ache a sequência que ganha; seu rating sobe ou desce e a dificuldade acompanha o seu nível.`;
+  const total = totalTreino.toLocaleString('pt-BR');
+  const descricao = `${total} puzzles de xadrez de partidas reais, em português. Ache a sequência que ganha; seu rating sobe ou desce e a dificuldade acompanha o seu nível.`;
   const ld = [{ '@context': 'https://schema.org', '@type': 'WebPage', name: titulo, description: descricao, inLanguage: 'pt-BR', url },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Gambyte', item: SITE + '/' },
       { '@type': 'ListItem', position: 2, name: 'Puzzles', item: url }] }];
   const faixas = Object.keys(faixasPz).map(Number).sort((a, b) => a - b);
   const temas = Object.keys(TEMAS_TREINO).filter(t => Object.values(faixasPz).some(l => l.some(p => p[4].split(' ').includes(t))));
-  fs.writeFileSync(path.join(ROOT, 'puzzles.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/css/puzzles.css?v=9', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=22', '/js/modules/puzzles-radar.js?v=2', '/js/tela-app.js?v=18', '/js/pages/puzzles.js?v=32', '/js/modules/puzzles-nuvem.js?v=5', '/js/modules/player-dna.js?v=12', '/js/modules/dna-treino.js?v=6', '/js/data/pz-dia.js?v=1', '/js/pages/puzzles-posicoes.js?v=16'], cedo: '/js/pz-cedo.js' })}
+  fs.writeFileSync(path.join(ROOT, 'puzzles.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/css/puzzles.css?v=9', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=22', '/js/modules/puzzles-radar.js?v=2', '/js/tela-app.js?v=18', '/js/modules/puzzles-acervo.js?v=1', '/js/pages/puzzles.js?v=33', '/js/modules/puzzles-nuvem.js?v=6', '/js/modules/player-dna.js?v=12', '/js/modules/dna-treino.js?v=6', '/js/data/pz-dia.js?v=1', '/js/pages/puzzles-posicoes.js?v=16'], cedo: '/js/pz-cedo.js' })}
 <body class="info-page ap-page pzp-page" data-site="gambyte">
 ${NAV('')}
 <main class="info-content ap-content pzp">
@@ -931,7 +939,7 @@ ${NAV('')}
 <section class="ap-sobre"><h2>Como funciona</h2>
 <p>Cada puzzle vem de uma partida real. O adversário faz um lance que abre uma chance, e você acha a sequência que aproveita. Toque na peça e depois na casa, ou arraste a peça. Pular mostra a sequência inteira no tabuleiro, e os quadradinhos dos últimos puzzles abrem cada um de novo para você rever.</p>
 <p>Você começa com 800 de rating. Acertou, o rating sobe e os próximos ficam mais difíceis. Errou um lance ou pulou, ele desce e os próximos ficam mais fáceis. Só a primeira tentativa conta: errou uma vez e depois acertou, conta como erro. A dica marca a peça que se mexe e vale meio acerto. No começo o rating anda mais rápido, até chegar ao seu nível.</p>
-<p>São ${totalTreino} posições, de 400 a 3000 de dificuldade. Os puzzles que você já fez não voltam enquanto houver outros no seu nível. O rating e o histórico ficam guardados neste aparelho (e na sua conta, se você entrar) e aparecem em <a href="#seus-temas">Seus temas</a>, logo abaixo do tabuleiro. Em <b>Suas posições</b>, no alto da página, os lances em que você errou nas suas próprias partidas viram exercícios como estes, saídos do plano de treino do DNA: acertou de primeira, a posição volta em 1, 3, 7 e 21 dias; errou, volta amanhã.</p>
+<p>São ${total} posições, de 400 a 3000 de dificuldade. O próximo puzzle fica sempre perto do seu rating, em geral a menos de 50 pontos. Os novos vêm primeiro, e um que você já fez só pode voltar depois de uns quatro meses. O rating e o histórico ficam guardados neste aparelho (e na sua conta, se você entrar) e aparecem em <a href="#seus-temas">Seus temas</a>, logo abaixo do tabuleiro. Em <b>Suas posições</b>, no alto da página, os lances em que você errou nas suas próprias partidas viram exercícios como estes, saídos do plano de treino do DNA: acertou de primeira, a posição volta em 1, 3, 7 e 21 dias; errou, volta amanhã.</p>
 <p>As posições vêm da base aberta de puzzles do Lichess (domínio público) e cada lance foi conferido pelo motor de regras do Gambyte.</p>
 <h2>Perguntas rápidas</h2>
 <div class="home-faq">
@@ -943,7 +951,7 @@ ${NAV('')}
 <aside class="ap-cta"><div><strong>Quer entender o tema primeiro?</strong><p>Os guias de tática explicam garfo, cravada, ataque descoberto e os padrões de mate, com diagramas.</p></div><a class="btn-ap btn-ap-solid" href="/aprender/#trilha">Ver os guias</a></aside>
 </main>
 ${FOOTER}
-<script type="application/json" id="pz-faixas">${JSON.stringify({ f: faixas })}</script>
+<script type="application/json" id="pz-faixas">${JSON.stringify({ f: faixas, p: faixas.map(f => partesPz[f]) })}</script>
 </body>
 </html>
 `);

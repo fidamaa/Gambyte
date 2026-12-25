@@ -1,6 +1,7 @@
 /* Puzzles (/puzzles): um puzzle atrás do outro, perto do rating do jogador.
-   As posições ficam em js/data/puzzles/f<faixa>.json (faixas de 100 pontos,
-   geradas por tools/build.mjs). Só a primeira tentativa conta: errar um
+   O acervo e a escolha ficam em js/modules/puzzles-acervo.js: o próximo é
+   sempre um novo a até 50 pontos do rating, e um já feito só volta depois
+   de meses. Só a primeira tentativa conta: errar um
    lance ou pular desconta na hora; acertar tudo sem erro soma; resolver com
    a dica vale meio acerto. O rating (Elo) e os puzzles já vistos ficam
    no aparelho (GambytePuzzle.lerRating) e, logado, também na conta (puzzles-nuvem.js), e aparecem em "Seus temas", abaixo do tabuleiro.
@@ -14,9 +15,8 @@
   const G = window.GambytePuzzle;
   const raiz = document.querySelector('.pzp-pz');
   if (!G || !raiz) return;
-  let faixas = [];
-  try { faixas = JSON.parse(document.getElementById('pz-faixas').textContent).f || []; } catch (e) { faixas = []; }
-  if (!faixas.length) return;
+  let acervo;
+  try { acervo = PuzzlesAcervo(JSON.parse(document.getElementById('pz-faixas').textContent)); } catch (e) { return; }
 
   const TEMAS = PuzzlesRadar.TEMAS;
   const $ = sel => document.querySelector(sel);
@@ -75,9 +75,7 @@
     if (extra.fim) { if (window.GambyteSeq) GambyteSeq.marcarDia(ultimoP[0]); dispatchEvent(new Event('gambyte-pz-dia')); }   // abas e pontinho do menu (menu.js, puzzles-posicoes.js)
   }
   async function puzzleDoDia() {
-    const n = Math.floor((Date.now() - 3 * 36e5) / 864e5);
-    const fxs = [18, 19, 20, 21].filter(f => faixas.includes(f));
-    const l = fxs.length ? await carregar(fxs[n % fxs.length]) : [];
+    const n = acervo.hoje(), l = await acervo.carregar([18, 19, 20, 21][n % 4]);
     return l.length ? l[(n * 7919) % l.length] : null;
   }
   function volteAmanha() {
@@ -114,16 +112,6 @@
     });
   }
 
-  const cache = {};
-  function carregar(fx) {
-    if (!cache[fx]) {
-      cache[fx] = fetch(`/js/data/puzzles/f${fx}.json`)
-        .then(r => (r.ok ? r.json() : []))
-        .catch(() => { delete cache[fx]; return []; });
-    }
-    return cache[fx];
-  }
-
   function placar() {
     el.r.textContent = s.r;
     el.n.textContent = s.n;
@@ -156,26 +144,6 @@
   }
   addEventListener('gambyte:tela', temas);
 
-  // alvo um pouco acima do rating, para o jogador subir; faixa vizinha se a dele acabar
-  async function escolher() {
-    const tema = el.tema.value;
-    const alvo = s.r + Math.round(Math.random() * 150 - 50);
-    const fx0 = Math.min(faixas[faixas.length - 1], Math.max(faixas[0], Math.floor(alvo / 100)));
-    const serve = (p, novos) => (!novos || !s.vistos[p[0]]) && (!tema || p[4].split(' ').includes(tema));
-    for (const novos of [true, false]) {
-      for (let d = 0; d < 30; d++) {
-        for (const fx of d ? [fx0 + d, fx0 - d] : [fx0]) {
-          if (!faixas.includes(fx)) continue;
-          const c = (await carregar(fx)).filter(p => serve(p, novos));
-          if (c.length) return c[Math.floor(Math.random() * c.length)];
-        }
-      }
-      // todos do tema já vistos: libera para repetir os mais antigos
-      if (novos) for (const fx of faixas) for (const p of await carregar(fx)) if (serve(p, false)) delete s.vistos[p[0]];
-    }
-    return null;
-  }
-
   function contar(acertou) {
     if (contado || !atual) return;
     contado = true;
@@ -189,14 +157,6 @@
     el.delta.textContent = d > 0 ? `+${d}` : d < 0 ? `−${-d}` : '±0';
     el.delta.className = 'pzp-delta ' + (d > 0 ? 'sobe' : d < 0 ? 'desce' : '');
     placar();
-  }
-
-  // Um puzzle já feito, pelo id: procura nas faixas perto do rating da época.
-  async function acharPorId(id, perto) {
-    const fx0 = Math.floor(perto / 100);
-    const ordem = faixas.slice().sort((a, b) => Math.abs(a - fx0) - Math.abs(b - fx0));
-    for (const fx of ordem) { const p = (await carregar(fx)).find(x => x[0] === id); if (p) return p; }
-    return null;
   }
 
   function avisar(t) { el.seguinte.textContent = t; el.seguinte.hidden = false; }
@@ -223,7 +183,7 @@
     atual = { i: id, r: rating, t: temas ? temas.split(' ') : [] };
     contado = !!jaContado || !!rever;
     revendo = !!rever; refeito = false;
-    s.vistos[id] = 1;
+    acervo.datar(s).vistos[id] = acervo.hoje();
     G.gravarRating(s);
     if (!rever && !dia && !doOutro) gravarAtual(p, { contado });   // revendo: o F5 volta no puzzle da vez, não no revisto
 
@@ -283,7 +243,7 @@
     el.seguinte.hidden = true;
     // depois de rever um anterior, volta no puzzle que estava aberto (não dá para fugir dele)
     if (pendente) { const x = pendente; pendente = null; mostrar(x.p, x.contado); return; }
-    const p = await escolher();
+    const p = await acervo.escolher(s, el.tema.value);
     if (meu !== pedido) return;
     if (p) mostrar(p);
     else { el.msg.textContent = 'Não foi possível carregar os puzzles. Confira a conexão e recarregue a página.'; revelar(); }
@@ -353,7 +313,7 @@
     // puzzle da vez ainda aberto: fica guardado e o Próximo volta nele
     if (atual && !terminado && !revendo && !dia && ultimoP) pendente = { p: ultimoP, contado };
     const meu = ++pedido;
-    const p = await acharPorId(b.dataset.id, +b.dataset.r);
+    const p = await acervo.achar(b.dataset.id, +b.dataset.r);
     if (meu === pedido && p) mostrar(p, true, true);
   });
 
