@@ -250,17 +250,17 @@
 @media (max-width:760px) and (scripting:enabled){
   body.ap-hub-page{display:flex;flex-direction:column;box-sizing:border-box;height:100vh;height:100dvh;min-height:0;padding-bottom:calc(59px + env(safe-area-inset-bottom));overflow:hidden}
   .ap-hub-page>.info-nav{flex:none}
-  .ap-hub-page>.ap-content.ap-hub.bb{flex:1;min-height:0;box-sizing:border-box;width:100%;max-width:none;margin:0;padding:8px 12px;overflow-y:auto;display:grid;grid-template-rows:auto minmax(min-content,1.1fr) auto minmax(min-content,1.6fr);gap:8px}
+  .ap-hub-page>.ap-content.ap-hub.bb{flex:1;min-height:0;box-sizing:border-box;width:100%;max-width:none;margin:0;padding:8px 12px;overflow-y:auto;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(min-content,1.1fr) auto minmax(min-content,1.6fr);gap:8px}
   .ap-hub-page>.info-footer,.bb>:is(#aulas,#todos,.bb-artigos,.bb-sobre,.ap-cta,[aria-labelledby="dest-t"],[aria-labelledby="tb-t"]),.bb-topo :is(.bb-sub,.bb-treino,.bb-h2p,.bb-porta p){display:none}
   .bb-topo,.bb-intro,.bb-trilha{display:contents}
   .bb-topo :is(h1,h2){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .bb-topo .bb-busca{max-width:none;height:46px;box-sizing:border-box}
-  .bb-topo .bb-portas{grid-template-columns:1fr 1fr;grid-auto-rows:minmax(min-content,1fr);gap:8px}
+  .bb-topo .bb-portas{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(min-content,1fr);gap:8px}
   .bb-topo .bb-porta{box-sizing:border-box;justify-content:center;gap:2px;min-height:54px;padding:6px 12px;border-radius:14px}
   .bb-topo .bb-porta strong{font-size:19px}
   .bb-topo .bb-porta-pe{margin:0;padding:0;font-size:13.5px}.bb-topo .bb-porta-pe small{font-size:13px}
   .bb-topo .bb-busca input{text-overflow:ellipsis}
-  .bb-topo .bb-porta .bb-nv{position:absolute;top:10px;right:12px}
+  .bb-topo .bb-porta .bb-nv{display:none}   /* o nome já diz o nível; com a letra maior o ícone batia nele */
   .bb-porta.completo .bb-nv{display:none}
 
   .bb-caixas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}

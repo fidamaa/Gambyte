@@ -455,7 +455,7 @@ html.an-entrada #board-wrapper>:not(canvas,.an-abrir,.board-coords-ranks,.board-
 .ta-f-estilo .jg-ab input{min-height:48px;font-size:16px}
 .ta-f-estilo .jg-ab-lista{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:0;border:0;background:none}.ta-f-estilo .jg-ab-grupo,.ta-f-estilo .jg-ab-vazio{grid-column:1/-1;font-size:13.5px}
 .ta-f-estilo .jg-ab-lista button{min-height:46px;padding:4px 10px;border:1px solid #3a2b30;font-size:15px;line-height:1.2}
-.ta-so .jg-comecar{min-height:54px}
+.ta-so .jg-comecar{min-height:54px;position:sticky;bottom:0;z-index:2}   /* letra maior: o botão continua inteiro */
 .ta-so .jg-motor{margin:0}
 .jg-barra{display:none}
 .ta-so .jg-barra{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:10px}
@@ -576,7 +576,7 @@ html.ta-on.pg-saindo body>.container{animation:ta-sai .15s ease-in forwards}
   .ta .ta-fala .av-k{display:none} /* as barrinhas embaixo já mostram o passo */
   /* busca sem partida: Chess.com/Lichess no lugar do título (a barra de cima não muda); campo, foto e Analisar numa fileira */
   body.an-tabuleiro:not(.em-analise) .ta .ta-topo strong{visibility:hidden}
-  body:not(.em-analise) .ta-barra .hero-sites{position:fixed;z-index:41;top:env(safe-area-inset-top);left:52px}
+  body:not(.em-analise) .ta-barra .hero-sites{position:fixed;z-index:41;top:env(safe-area-inset-top);left:52px;width:calc(100vw - 216px);max-width:200px;gap:0}body:not(.em-analise) .ta-barra .hero-sites button{flex:1 1 auto;padding:0 2px}
   body:not(.em-analise) .ta-barra .hero-form{flex-wrap:nowrap}
   body:not(.em-analise) .ta-barra .hero-campo.hero-campo{flex:1 1 0;min-width:0;padding-right:8px}
   body:not(.em-analise) .ta-barra .hero-btn{flex:none;width:88px}

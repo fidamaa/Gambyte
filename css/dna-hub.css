@@ -383,7 +383,7 @@ body .dc-fundo.dc-fundo.dc-fundo{position:fixed;z-index:20000}
   /* o pior problema ocupa o que sobra */
   .dna-page .vg{display:grid}
   .dna-page .vg .dg{grid-template-rows:minmax(min-content,1fr)}
-  .dna-page .vg .dg-1{grid-template-columns:minmax(0,1fr) clamp(96px,calc(100dvh - 482px),47vw); grid-template-areas:"txt des" "num des" "ac ac"; grid-template-rows:auto 1fr auto; align-content:stretch; gap:6px 12px; padding:12px; border-radius:16px}
+  .dna-page .vg .dg-1{grid-template-columns:minmax(0,1fr) clamp(96px,calc(100dvh - 514px),47vw); grid-template-areas:"txt des" "num num" "ac ac"; grid-template-rows:auto 1fr auto; align-content:stretch; gap:6px 12px; padding:12px; border-radius:16px}
   .dna-page .vg .dg-1 h2{font-size:21px; line-height:1.14}
   .dna-page .vg .dg-1 .dg-num{align-self:center; flex-wrap:wrap; gap:0 8px}
   .dna-page .vg .dg-1 .dg-num b{font-size:24px}
