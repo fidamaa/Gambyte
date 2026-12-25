@@ -1,5 +1,5 @@
 /* Estatísticas próprias do site (só totais por dia). Carregado pelo menu.js quando
-   ligado. Não grava nada no aparelho e não manda nome, e-mail, parâmetros do
+   ligado. No aparelho grava só a data da última visita; não manda nome, e-mail, parâmetros do
    endereço nem o que foi digitado; o servidor (função medir) confere tudo de novo.
    Só conta quem ficou 3 s com a página visível e mexeu nela. */
 (() => {
@@ -10,14 +10,14 @@
 
   const URL_API = 'https://agxispsevxwkprcfptbx.supabase.co/rest/v1/rpc/medir';
   const CHAVE = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFneGlzcHNldnh3a3ByY2ZwdGJ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkyNTg0NTEsImV4cCI6MjEwNDgzNDQ1MX0.Vv6X8KDEln9HbB93XaUsZVwOBz1OMUDSFiqHAp4lkpI';
-  function mandar(dados) {
+  function mandar(dados, falhou = () => {}) {
     if (souDoDono()) return;
     try {
       fetch(URL_API, {
         method: 'POST', keepalive: true, credentials: 'omit',
         headers: { apikey: CHAVE, Authorization: 'Bearer ' + CHAVE, 'Content-Type': 'application/json' },
         body: JSON.stringify({ dados })
-      }).catch(() => {});
+      }).then(r => { if (!r.ok) falhou(); }, falhou);
     } catch (e) { /* medir nunca atrapalha o site */ }
   }
 
@@ -38,6 +38,23 @@
     : /Firefox|FxiOS/.test(UA) ? 'Firefox' : /Chrome|CriOS/.test(UA) ? 'Chrome' : /Safari/.test(UA) ? 'Safari' : '';
   const aparelho = () => /Mobi|Android|iPhone|iPad/.test(UA) || (/Macintosh/.test(UA) && n.maxTouchPoints > 1) ? 'Celular ou tablet' : 'Computador';
 
+  // Visitante do período sem código de ninguém: fica aqui só a data da última visita
+  // e, na primeira página do dia, vai há quantos dias ela foi (0 = nenhuma).
+  const VISITA = 'gambyte_visita';
+  let desfazerVisita = () => {};
+  function visita() {
+    desfazerVisita = () => {};
+    try {
+      const hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });   // AAAA-MM-DD
+      const antes = localStorage.getItem(VISITA);
+      if (antes === hoje) return {};
+      localStorage.setItem(VISITA, hoje);
+      desfazerVisita = () => { try { antes ? localStorage.setItem(VISITA, antes) : localStorage.removeItem(VISITA); } catch (e) { /* sem armazenamento */ } };
+      const dias = Math.round((Date.parse(hoje) - Date.parse(antes)) / 864e5);
+      return { h: hoje, v: dias > 0 ? Math.min(dias, 400) : 0 };
+    } catch (e) { return { v: 's' }; }   // navegador que não guarda nada
+  }
+
   function somar() {
     if (desde) visivel += agora() - desde;
     desde = document.hidden ? 0 : agora();
@@ -45,12 +62,13 @@
   function enviar() {
     somar();
     if (!confirmada && (!gesto || visivel < 3000)) return;
-    const d = { ...dados, s: Math.round(visivel / 1000) };
-    if (!confirmada) Object.assign(d, { n: true, o: origem(), a: aparelho(), b: navegador() });
+    if (souDoDono()) return;
+    const d = { ...dados, s: Math.round(visivel / 1000) }, nova = !confirmada;
+    if (nova) Object.assign(d, { n: true, o: origem(), a: aparelho(), b: navegador() }, visita());
     if (Object.keys(usos).length) d.u = usos;
     if (erros) d.e = Math.min(erros, 3);
     confirmada = true; visivel = 0; erros = 0; usos = {};
-    mandar(d);
+    mandar(d, nova ? desfazerVisita : undefined);   // não chegou: a próxima página tenta de novo
   }
   function marcarHora() {
     clearTimeout(timer);

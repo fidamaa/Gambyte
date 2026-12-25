@@ -860,7 +860,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
   const MEDIR_LIGADO = true;
   function carregarMedir() {
     if (!MEDIR_LIGADO) return;
-    const sc = document.createElement('script'); sc.src = '/js/modules/medir.js?v=1'; sc.defer = true; document.head.appendChild(sc);
+    const sc = document.createElement('script'); sc.src = '/js/modules/medir.js?v=2'; sc.defer = true; document.head.appendChild(sc);
   }
 
   // Fundo vivo: luz atrás das caixas e lanterna do mouse na grade (fundo-vivo.js)

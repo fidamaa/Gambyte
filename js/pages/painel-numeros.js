@@ -6,14 +6,19 @@ const PainelNumeros = (function () {
   const cria = (tag, cls, texto) => { const e = document.createElement(tag); if (cls) e.className = cls; if (texto != null) e.textContent = texto; return e; };
   const dia = (iso, op) => new Date(iso + 'T12:00:00').toLocaleDateString('pt-BR', op || { day: 'numeric', month: 'short' });
   const tempo = s => s < 60 ? `${Math.round(s)} s` : `${Math.floor(s / 60)} min ${Math.round(s % 60)} s`;
-  const MEDIDAS = [['visitantes', 'Visitantes únicos'], ['visitas', 'Visitas'], ['paginas', 'Páginas vistas']];
+  const MEDIDAS = [['visitantes', 'Únicos por dia'], ['visitas', 'Visitas'], ['paginas', 'Páginas vistas']];
   const USOS = [['analise', 'Análises feitas'], ['puzzle', 'Puzzles feitos'], ['bot', 'Partidas contra o bot'], ['aula', 'Aulas terminadas'], ['sala', 'Salas de aula abertas']];
   let dias = 7, medida = 'visitantes', dados = null, pedido = 0, iniciado = false;
+
+  // Únicos de um dia: a contagem por navegador; antes dela, a que havia.
+  const unicosDia = ([, t, u]) => t ? Number(u != null ? u : t.visitantes || 0) : null;
 
   // Comparação com o período anterior; sem ele inteiro, não inventa.
   function compara(k) {
     if (!dados.anterior) return 'Sem período anterior para comparar';
-    const a = Number(dados.atual[k] || 0), b = Number(dados.anterior[k] || 0);
+    return contra(Number(dados.atual[k] || 0), Number(dados.anterior[k] || 0));
+  }
+  function contra(a, b) {
     if (dias === 1) return `Ontem, no dia inteiro: ${num(b)}`;
     if (!b) return 'Antes: 0';
     const p = Math.round((a - b) / b * 100);
@@ -31,12 +36,24 @@ const PainelNumeros = (function () {
 
   function cartoes() {
     const cx = $('num-cartoes'); cx.textContent = '';
+    // Pessoas diferentes no período: nunca é a soma dos dias.
+    const u = dados.unicos || {}, p = cria('div', 'num-cartao num-unicos');
+    p.append(cria('span', 'num-rotulo', dias === 1 ? 'Visitantes únicos hoje' : `Visitantes únicos em ${dias} dias`), cria('strong', '', u.n == null ? '—' : num(u.n)));
+    if (u.n == null) p.append(cria('em', '', dados.unicos ? 'Começa a contar na próxima visita ao site.' : 'A contagem por período ainda não está ligada no banco.'));
+    else {
+      if (u.parcial) p.append(cria('em', 'num-parcial', `Contando desde ${dia(u.desde)}: visitas de antes não entram.`));
+      p.append(cria('em', '', 'Cada navegador conta uma vez, mesmo voltando em outro dia.'));
+      if (!u.parcial) p.append(cria('small', '', u.anterior == null ? 'Sem período anterior para comparar' : contra(Number(u.n), Number(u.anterior))));
+    }
+    p.append(cria('small', '', 'Celular e computador da mesma pessoa contam como dois. Quem limpa os dados do navegador conta de novo.'));
+    cx.append(p);
     for (const [k, nome] of MEDIDAS) {
       const b = cria('button', 'num-cartao'); b.type = 'button'; b.setAttribute('aria-pressed', k === medida);
-      b.append(cria('span', 'num-rotulo', nome), cria('strong', '', num(dados.atual[k])));
-      // O código do visitante muda todo dia: fora de "Hoje", o total é a soma dos dias.
-      if (k === 'visitantes') { b.classList.add('num-unicos'); b.append(cria('em', '', dias === 1 ? 'Cada pessoa conta uma vez hoje' : 'Soma dos únicos de cada dia: quem volta em outro dia conta de novo')); }
-      b.append(cria('small', '', compara(k)));
+      if (k === 'visitantes') {
+        const ds = dados.serie.map(unicosDia), do_ = ds.slice(-dias).filter(v => v != null), ontem = ds[ds.length - 2];
+        b.append(cria('span', 'num-rotulo', nome), cria('strong', '', num(Math.round(do_.reduce((s, v) => s + v, 0) / (do_.length || 1)))),
+          cria('small', '', dias === 1 ? (ontem == null ? 'Só hoje' : `Hoje. Ontem, no dia inteiro: ${num(ontem)}`) : 'Média por dia no período'));
+      } else b.append(cria('span', 'num-rotulo', nome), cria('strong', '', num(dados.atual[k])), cria('small', '', compara(k)));
       b.addEventListener('click', () => { medida = k; cartoes(); grafico(); cx.querySelector('[aria-pressed="true"]').focus(); });
       cx.append(b);
     }
@@ -47,10 +64,10 @@ const PainelNumeros = (function () {
 
   function grafico() {
     const nome = MEDIDAS.find(m => m[0] === medida)[1];
-    const pts = dados.serie.map(([d, t]) => ({ d, t, v: t ? Number(t[medida] || 0) : null }));
+    const pts = dados.serie.map(l => { const t = l[1] && { ...l[1], visitantes: unicosDia(l) }; return { d: l[0], t, v: t ? Number(t[medida] || 0) : null }; });
     const max = Math.max(1, ...pts.map(p => p.v || 0));
     const teto = [1, 2, 5, 10].map(x => x * 10 ** Math.floor(Math.log10(max))).find(x => x >= max);
-    $('num-graf-t').textContent = `${nome} por dia`;
+    $('num-graf-t').textContent = medida === 'visitantes' ? nome : `${nome} por dia`;
     $('num-teto').textContent = num(teto);
     const g = $('num-barras'); g.textContent = '';
     const dica = $('num-dica'); dica.hidden = true;
@@ -100,8 +117,8 @@ const PainelNumeros = (function () {
 
   function pintar() {
     online(); cartoes(); grafico();
-    const a = dados.atual, f = dados.funil, parte = n => f.contas ? `${Math.round(n / f.contas * 100)}% das contas novas` : '';
-    lista('num-funil', [['Visitaram', a.visitantes || 0], ['Criaram conta', f.contas, a.visitantes ? `${(f.contas / a.visitantes * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% dos visitantes` : ''],
+    const a = dados.atual, f = dados.funil, u = dados.unicos || {}, parte = n => f.contas ? `${Math.round(n / f.contas * 100)}% das contas novas` : '';
+    lista('num-funil', [['Visitaram', u.n, u.parcial ? `Tudo aqui conta desde ${dia(u.desde)}` : ''], ['Criaram conta', f.contas, u.n ? `${(f.contas / u.n * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% dos visitantes` : ''],
       ['Confirmaram o e-mail', f.confirmadas, parte(f.confirmadas)], ['Voltaram outro dia', f.voltaram, f.voltaram == null ? 'Não deu para ler' : parte(f.voltaram)], ['Viraram Pro', f.pro, parte(f.pro)]]);
     lista('num-usos', USOS.map(([k, nome]) => [nome, a[k] || 0, dados.anterior ? compara(k) : '']));
     lista('num-paginas', dados.paginas.map(([c, n]) => [pagina(c), n]));
