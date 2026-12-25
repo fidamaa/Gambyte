@@ -48,7 +48,7 @@ const GameHistory = (() => {
 
   function esc(s) { return AuthSystem.escapeHTML(s); }
 
-  // O DNA e o histórico são da conta (Chess.com/Lichess vinculados): o
+  // A lista de partidas analisadas fica no DNA (contas do Chess.com/Lichess vinculadas): o
   // atalho só aparece para quem tem conta vinculada.
   function render() {
     const box = document.getElementById('history-panel');
@@ -59,7 +59,7 @@ const GameHistory = (() => {
     const contas = [l.chesscom && 'Chess.com', l.lichess && 'Lichess'].filter(Boolean);
     if (!contas.length) { box.hidden = true; box.innerHTML = ''; return; }
     box.hidden = false;
-    box.innerHTML = `<a class="hist-atalho" href="/dna"><span><strong>Seu DNA no xadrez.</strong> O retrato das suas partidas do ${contas.join(' e do ')}: rating estimado, evolução, histórico e aberturas.</span><span class="hist-atalho-ir">Ver</span></a>`;
+    box.innerHTML = `<a class="hist-atalho" href="/dna#historico"><span><strong>Suas partidas analisadas.</strong> A lista das partidas do ${contas.join(' e do ')} que você já analisou${s.premium ? ', para abrir a análise de novo' : '. Abrir a análise de novo é do Gambyte Pro'}.</span><span class="hist-atalho-ir">Ver</span></a>`;
   }
 
   // Reabre uma partida do histórico: ela sobe para o topo da lista (sem

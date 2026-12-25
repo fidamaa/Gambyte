@@ -110,7 +110,7 @@
     contexto();
     pf = DNATreino.perfil(partidas(), exemplo ? { descartados: foraEx } : undefined);
     if (pf.n < MIN) {
-      vazio(`<p>Aqui, os lances em que você errou nas suas partidas viram exercício. Eles saem do plano de treino do <a href="/dna">seu DNA</a>, que aparece com ${MIN} partidas analisadas${pf.n ? ` (agora são ${pf.n})` : ''}.</p><p><a class="btn-ap btn-ap-solid" href="/">Analisar uma partida</a> <a class="btn-ap" href="/dna">Abrir o seu DNA</a></p>`);
+      vazio(`<p>Aqui, os lances em que você errou nas suas partidas viram exercício. Eles saem do plano de treino do <a href="/dna">seu DNA</a>, que aparece com ${MIN} partidas analisadas${pf.n ? ` (agora são ${pf.n})` : ''}.</p><p><a class="btn-ap btn-ap-solid" href="/">Analisar uma partida</a> <button type="button" class="btn-ap" data-modo="puzzles">Ir para os puzzles</button></p>`);
       return;
     }
     proxima();
@@ -218,6 +218,7 @@
   function modo(m, gravar) {
     const pos = m === 'posicoes';
     palco.hidden = pos; box.hidden = !pos;
+    palco.classList.toggle('no-dia', m === 'dia');
     if (window.TelaApp) TelaApp.atualizar();
     document.querySelectorAll('[data-modo]').forEach(b => { if (b.closest('.pzp-modos')) b.setAttribute('aria-pressed', String(b.dataset.modo === m)); });
     if (gravar) {

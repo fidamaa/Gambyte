@@ -565,12 +565,30 @@ body.em-analise .lances-vazio{display:none}
 .tab-ferr{display:flex; flex-direction:column; align-items:center; gap:6px; flex:none}
 .tab-ferr .tab-cores-btn{margin-top:0}
 .tab-ferr-grupo{position:relative}
+.tab-cores-btn.so-cel{display:none}   /* só na grade de Opções do celular (css/tela-app.css) */
+/* Computador: nome embaixo de cada ícone onde ele não tira tamanho do tabuleiro (janela larga e baixa,
+   como a dos notebooks); nas outras o nome sai ao lado, na hora, com o mouse ou o teclado */
+@media (min-width:761px){
+  html:not(.em-aula) .tab-ferr .tab-cores-btn{position:relative}
+  html:not(.em-aula) .tab-ferr .tab-cores-btn::after{content:attr(aria-label); position:absolute; left:calc(100% + 8px); top:50%; z-index:1100; display:none; padding:6px 10px; border:1px solid #4a363c; border-radius:8px; background:#1a1114; color:#f1ecee; font:500 13px/1.2 'Outfit',sans-serif; white-space:nowrap; transform:translateY(-50%); pointer-events:none}
+  html:not(.em-aula) .tab-ferr .tab-cores-btn:is(:hover,:focus-visible):not([aria-expanded="true"])::after{display:block}
+  html:not(.em-aula) .tab-ferr .tab-cores-btn[aria-label^="Aparência"]::after{content:"Aparência"}
+  html:not(.em-aula) .tab-ferr #btn-flip::after{content:"Virar"}
+  html:not(.em-aula) .tab-ferr .som-toggle::after{content:"Som"}
+  html:not(.em-aula) .tab-ferr #btn-config-tab::after{content:"Setas"}
+  html:not(.em-aula) .tab-ferr #btn-fantasmas::after{content:"Fantasmas"}
+  html:not(.em-aula) .tab-ferr #btn-export-pgn::after{content:"Compartilhar"}
+}
+@media (min-width:1001px) and (min-aspect-ratio:37/20) and (max-height:1070px){
+  html:not(.em-aula) .tab-ferr .tab-cores-btn:not(.so-aula,.so-cel){display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; width:74px; height:50px}
+  html:not(.em-aula) .tab-ferr .tab-cores-btn.tab-cores-btn::after{display:block; position:static; padding:0; border:0; background:none; color:inherit; font-size:11.5px; line-height:1.1; transform:none}
+}
 #btn-flip.active{color:#fff6f9; border-color:rgba(246,195,189,.5); background:rgba(246,195,189,.12)}
 .tab-ferr-pop{position:absolute; right:calc(100% + 10px); left:auto; top:0; bottom:auto; transform:none; z-index:1200; min-width:220px; padding:10px; border-radius:14px; border:1px solid var(--border2); background:rgba(21,12,16,.97); box-shadow:0 18px 40px rgba(0,0,0,.5); display:flex; flex-direction:column; gap:6px}
 .tab-ferr-pop[hidden]{display:none}
 .tab-ferr-pop .engine-toggle{justify-content:space-between; padding:6px 4px}
 .tab-ferr-pop .tc-tit{margin:0 0 2px}
-.tab-ferr .pgn-menu{min-width:236px; padding:6px}
+.tab-ferr .pgn-menu{min-width:236px; padding:6px; top:auto; bottom:0}   /* é o último ícone: abre para cima, senão as exportações do Pro saem da tela */
 .peao{width:13px; height:13px; flex:none; vertical-align:-2px; margin-right:4px; color:var(--accent, #f6c3bd)}
 .ha-meu .peao{margin-right:0}
 @media (min-width:521px){.nav-controls{gap:6px; margin-top:2px}.nav-btn{height:40px; font-size:14px}.nav-btn svg{width:19px; height:19px}}

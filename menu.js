@@ -98,7 +98,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
 })();
 
 /* Barra de cima, em todas as páginas.
-   - Computador: "Como usar", "Sobre" e "Contato" ficam no menu "Mais".
+   - Computador: as páginas marcadas com `mais` (PAGINAS) ficam no menu "Mais".
    - Celular: o ☰ abre uma gaveta lateral com todas as páginas, o Pro e a
      conta; as páginas principais ficam em abas fixas embaixo.
    - A barra (e as abas) somem ao rolar para baixo e voltam ao rolar para cima. */
@@ -122,6 +122,8 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
     somar: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8"/><path d="M8 12h8"/>',
     pontos: '<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',
     mais: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+    partidas: '<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4v2a3 3 0 0 0 3 3"/><path d="M17 5h3v2a3 3 0 0 1-3 3"/><path d="M12 14v5"/><path d="M8 20h8"/>',
+    aula: '<path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11.2V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.8"/><path d="M22 9v6"/>',
     novidades: '<path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
     voltar: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
     chama: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
@@ -135,7 +137,10 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
     { id: 'dna', href: '/dna', nome: 'Seu DNA no xadrez', aba: 'DNA' },
     { id: 'aprender', href: '/aprender/', nome: 'Biblioteca', aba: 'Biblioteca' },
     { id: 'aberturas', href: '/aberturas', nome: 'Treino de aberturas', mais: true },
+    { id: 'partidas', href: '/partidas', nome: 'Partidas de mestres', mais: true },
+    { id: 'aula', href: '/aula', nome: 'Sala de aula ao vivo', mais: true },
     { id: 'como-usar', href: '/como-usar', nome: 'Guia de análise', mais: true },
+    { id: 'novidades', href: '/novidades', nome: 'Novidades', mais: true },
     { id: 'sobre', href: '/sobre', nome: 'Sobre', mais: true },
     { id: 'contato', href: '/contato', nome: 'Contato', mais: true },
     { id: 'pro', href: '/gambyte-premium', nome: 'Gambyte Pro', mais: true },
@@ -202,6 +207,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
     const vaoProMais = PAGINAS.filter(p => p.mais).map(p => {
       let a = existentes.find(x => idDe(new URL(x.href, location.href).pathname) === p.id);
       if (!a) { a = document.createElement('a'); a.href = p.href; a.textContent = p.nome; if (p.id === atual) a.setAttribute('aria-current', 'page'); links.append(a); }
+      a.insertAdjacentHTML('afterbegin', svg(p.id));
       return a;
     });
     if (!vaoProMais.length) return;
@@ -213,8 +219,6 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
     btn.setAttribute('aria-controls', lista.id);
     vaoProMais[0].before(caixa);
     for (const a of vaoProMais) {
-      const id = idDe(new URL(a.href, location.href).pathname);
-      a.insertAdjacentHTML('afterbegin', svg(id));
       lista.appendChild(a);
       if (a.getAttribute('aria-current') === 'page') caixa.classList.add('tem-atual');
     }
@@ -298,7 +302,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
     }
     const pintar = () => { n.textContent = `${pag + 1} de ${total}`; antes.disabled = !pag; depois.disabled = pag >= total - 1; };
     function ir(p, behavior = 'instant') {
-      pag = Math.max(0, Math.min(p, total - 1));
+      pag = Math.max(0, Math.min(p || 0, total - 1));   // || 0: sem largura ainda (seção fechada), a conta da página dá NaN
       corpo.scrollTo({ left: pag * corpo.clientWidth, top: 0, behavior });
       pintar();
     }
@@ -410,7 +414,6 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
     // O Pro tem o cartão próprio no fim da gaveta.
     const folha = matchMedia('(max-width: 760px)').matches;
     const lista = folha ? PAGINAS.filter(p => p.mais && p.id !== 'pro') : PAGINAS.filter(p => p.id !== 'pro');
-    if (folha) lista.splice(lista.findIndex(p => p.id === 'como-usar') + 1, 0, { id: 'novidades', href: '/novidades', nome: 'Novidades' });
     const links = lista.map(p => `<a href="${p.href}"${p.id === atual ? ' aria-current="page"' : ''}>${svg(p.id)}${p.nome}</a>`).join('');
     const pro = c.pro ? '' :
       `<div class="nav-gaveta-pro"><strong>Gambyte Pro</strong><p>Análise profunda, foto do tabuleiro e nenhum anúncio.</p><a class="nav-pro" href="/gambyte-premium">Conhecer o Pro</a></div>`;

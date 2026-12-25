@@ -10,6 +10,7 @@ window.TelaApp = (function () {
   const $ = s => document.querySelector(s);
   const mq = matchMedia('(max-width: 760px)'), deitado = matchMedia('(min-width: 561px) and (max-width: 760px) and (max-height: 500px)');
   const SOBRE = ['Sobre o Gambyte', ['.info-footer']];
+  const PUZZLES = ['Puzzles', '<path d="M4 7h9a4 4 0 0 1 0 8H5"/><path d="m8 11-4 4 4 4"/>', '', 'puzzles'];
   const PUZZLE = { fala: ['.pz-obj', '.pz-msg', '.pz-dica', '.ab-porque', '.pz-expl', '.pzp-seguinte'], tab: '.pz-tab', acoes: ['.pz-bts'] };
   const ANALISE = { raiz: '.container', titulo: 'Tabuleiro', inicio: true, voltar: () => dispatchEvent(new Event('gambyte:tela-voltar')),
     barra: ['#hero'], fala: ['#progress-container', '#placar', '#lance-info', '#opening-banner'], tab: '.board-panel-inner', resumo: ['.players-row', '.veredito', '.rating-nota'], fecha: '.move-item,[data-ir-lance]' };
@@ -26,14 +27,16 @@ window.TelaApp = (function () {
       info: ['.pz-kicker'], justa: { fala: ['.pz-kicker'] }, fecha: '.ab-lista button',
       folha: [['Escolher a abertura', ['.ab-escolha']], ['Variantes desta abertura', ['.ab-linhas']], ['Digitar o lance', ['.pz-digitar']],
         ['Como funciona', ['.ap-sobre', '.ap-cta']], SOBRE] },
-    // atalhos: botões que abrem a folha ([nome, ícone, 'abrir'], 'relatorio' ou a caixa da folha)
+    // atalhos: botões que abrem a folha ([nome, ícone, 'abrir'], 'relatorio' ou a caixa da folha); com um 4º item, trocam o modo dos Puzzles
     { ...PUZZLE, quando: () => $('.pzp-palco:not([hidden]) #seus-temas'), raiz: '.pzp-palco .pz', titulo: 'Puzzles', voltar: '/',
       info: ['.pz-kicker', '.pzp-rating'], justa: { lado: ['.pz-kicker', '.pzp-rating'] }, fecha: '.pzp-hist button,.pzp-rd-treinar,.ta-f-temas .pzt-lista button',
-      atalhos: [['Temas', '<path d="M12 2.5 20.5 7.5v9L12 21.5l-8.5-5v-9z"/><path d="M12 7.5l4.3 2.5v4.9L12 17.4 7.7 14.9V10z"/><path d="M12 2.5v19M3.5 7.5l17 9M20.5 7.5l-17 9"/>', 'temas']],
+      atalhos: [PUZZLES, ['Do dia', '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', '', 'dia'],
+        ['Posições', '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>', '', 'posicoes'],
+        ['Temas', '<path d="M12 2.5 20.5 7.5v9L12 21.5l-8.5-5v-9z"/><path d="M12 7.5l4.3 2.5v4.9L12 17.4 7.7 14.9V10z"/><path d="M12 2.5v19M3.5 7.5l17 9M20.5 7.5l-17 9"/>', 'temas']],
       folhas: [['temas', 'Temas', ['.pzt-sel'], [['Seu rating em cada tema', ['.pzp-radar']]]]],
       folha: [['O que treinar', ['.pzp-modos', '.som-btn', '.pre-btn', '.pzp-pe']], ['Últimos puzzles', ['.pzp-hist-tit', '.pzp-hist']],
         ['Digitar o lance', ['.pz-digitar']], ['Como funciona', ['.ap-sobre', '.ap-cta']], SOBRE] },
-    { ...PUZZLE, quando: () => $('#pzp-pos:not([hidden]) .pz'), raiz: '#pzp-pos .pz', titulo: 'Suas posições', voltar: '/puzzles',
+    { ...PUZZLE, quando: () => $('#pzp-pos:not([hidden]) .pz'), raiz: '#pzp-pos .pz', titulo: 'Suas posições', voltar: '/puzzles', atalhos: [PUZZLES],
       info: ['.pz-kicker', '.pzp-rating'], justa: { fala: ['.pz-kicker'], lado: ['.pzp-rating'] },
       folha: [['O que treinar', ['.pzp-modos', '.som-btn', '.pre-btn', '.pzp-pe', '.pp-nota']], ['Como funciona', ['.ap-sobre', '.ap-cta']], SOBRE] },
     { quando: () => $('#pzp-pos:not([hidden]) .pp-vazio'), raiz: '#pzp-pos', titulo: 'Suas posições', voltar: '/puzzles', so: true,
@@ -52,14 +55,14 @@ window.TelaApp = (function () {
     // barra: a busca (usuário ou PGN) logo acima do tabuleiro, só sem partida aberta (css/tela-app.css)
     // Dando aula (css/aula-vivo.css): o painel fica embaixo do tabuleiro (painel).
     { ...ANALISE, quando: () => $('html.em-aula body.an-tabuleiro'), info: ['#fant', '#free-play-bar', '.chart-section'], acoes: ['.nav-controls'], painel: '.side-panel',
-      folha: [['Digitar um lance', ['#lance-digitado']], ['Motor da análise', ['.hero-rodape']], ['Sala de aula ao vivo', ['#sala-aula']], ['Análises guardadas', ['#history-panel']], SOBRE] },
+      folha: [['Digitar um lance', ['#lance-digitado']], ['Motor da análise', ['.hero-rodape']], ['Análises guardadas', ['#history-panel']], SOBRE] },
     // Fora da aula: uma tela só. As abas da análise abrem em "Lances" (relatorio) e as ferramentas, em Opções.
     { ...ANALISE, quando: () => $('body.an-tabuleiro'), fala: [...ANALISE.fala, '#fant'], info: ['#free-play-bar'], acoes: ['#btn-fantasmas', '.nav-controls'],
       relatorio: '.side-panel', ferramentas: '#tab-ferr', resumo: ['.players-row', '.veredito', '.chart-section', '.rating-nota'],
       fecha: '[data-ir-lance]:not(#side-lances *),[data-goto],[data-vd-tente],#chart,#btn-flip,.tab-cores-btn[aria-label^="Aparência"]',
       atalhos: [['Lances', '<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>', 'relatorio'],
         ['Opções', '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', 'abrir']],
-      folha: [['Digitar um lance', ['#lance-digitado']], ['Análises guardadas', ['#history-panel']], ['Sala de aula ao vivo', ['#sala-aula']], ['Motor da análise', ['.hero-rodape']],
+      folha: [['Digitar um lance', ['#lance-digitado']], ['Análises guardadas', ['#history-panel']], ['Motor da análise', ['.hero-rodape']],
         ['Sobre as peças fantasmas', ['.fant-nota']], SOBRE] },
   ];
   const X = '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>';
@@ -125,7 +128,7 @@ window.TelaApp = (function () {
       itens.forEach((i, k) => { mover(mais[k][1], i.lastChild, raiz); f.append(i); });
     });
     // fora do .pz-bts, que o puzzles.js troca a cada puzzle (a ordem é do css/tela-app.css)
-    if (t.atalhos) z('.ta-acoes').insertAdjacentHTML('beforeend', t.atalhos.map(([nome, icone, abre]) => `<button type="button" class="pz-bt ta-atalho" data-ta="atalho" data-abre="${abre}" aria-haspopup="dialog">${svg(icone)}${nome}</button>`).join(''));
+    if (t.atalhos) z('.ta-acoes').insertAdjacentHTML('beforeend', t.atalhos.map(([nome, icone, abre, modo]) => `<button type="button" class="pz-bt ta-atalho" ${modo ? `data-modo="${modo}"` : `data-ta="atalho" data-abre="${abre}" aria-haspopup="dialog"`}>${svg(icone)}${nome}</button>`).join(''));
     if (t.ferramentas) mover([t.ferramentas], z('.ta-grade'), raiz);
     t.folha.forEach(([, sels], i) => mover(sels, caixa.querySelectorAll(t.painel ? '.ta-cx' : '.ta-opcoes .ta-cx')[i], raiz));
     if (t.painel) { mover([t.painel], z('.ta-painel'), raiz); mover(t.resumo, z('[data-side-pane="resumo"]'), raiz); }
@@ -166,7 +169,7 @@ window.TelaApp = (function () {
       if (acao === 'atalho') {
         const cx = [...folha.querySelectorAll('details')].find(d => d.firstChild.textContent === b.dataset.abre);
         const outra = z('.ta-f-' + b.dataset.abre);
-        if (b.dataset.abre === 'relatorio') abrirRelatorio(); else (outra || folha).showModal();
+        if (b.dataset.abre === 'relatorio') { if ($('#side-tab-aula').getAttribute('aria-selected') === 'true') $('#side-tab-lances').click(); abrirRelatorio(); } else (outra || folha).showModal();
         if (cx) { cx.open = true; cx.scrollIntoView({ block: 'start' }); }
       }
       const voltarAoTabuleiro = t.fecha && e.target.closest(t.fecha);
@@ -181,6 +184,7 @@ window.TelaApp = (function () {
       if (rolo && e.target.closest('[data-side]')) rolo.scrollTo({ top: z('.ta-painel').offsetTop, behavior: 'smooth' });
       const explicacao = !e.target.closest('button') && e.target.closest('.lance-info:has(.li-porque),.ta-fala.mais>div:first-child');
       z('.ta-fala').classList.toggle('toda', !!explicacao && !z('.ta-fala.toda'));
+      if (e.target.closest('#btn-sala')) { $('#side-tab-aula').click(); abrirRelatorio(); }
       if (acao === 'menu') $('.info-menu-btn').click();
       if (typeof t.voltar === 'function' && e.target.closest('.ta-topo>a')) { e.preventDefault(); t.voltar(); }
     }, true);
