@@ -49,15 +49,17 @@ const BotEngine = (() => {
     [100,  [0,    14,   42,   34,   10]],   // o 100 nunca escolhe o melhor (pedido do dono, 2026-12-17)
     [400,  [5,    25,   40,   25,   5]],
     [800,  [16,   32,   36,   14.5, 1.5]],
-    [1200, [32,   38,   26,   3.7,  .3]],
-    [1500, [45,   33,   18.2, 3.5,  .3]],
+    [1200, [34,   40,   17,   4.5,  4.5]],
+    [1500, [47,   35,   11,   3.5,  3.5]],
     // 1500 em diante mais humanos: o 1800 jogava com 98% de precisão e nunca errava (dono, 2026-12-17).
     // 2026-12-18, pedido do dono: o 1800 com 86–88% de precisão em média, a escada toda mais
     // fraca, sem mais gafes (só menos "melhor" e mais bom/imprecisão; erro e gafe nunca acima do
     // nível de baixo). Medido na bancada (_prints/calibrar-bot.html, bot contra bot, 10–14 lados
     // por nível): 1200 84,7 · 1500 86,8 · 1800 87,3 · 2000 88,7 · 2200 92,1. Bot contra bot
     // infla o nível estimado (~+300 a +500); a palavra final é do dono, jogando.
-    [1800, [44,   33,   20,   3,    0]],
+    // 2026-12-26, dono aprovou mais gafes do 1200 ao 1800 (o 1600 quase não entregava o jogo).
+    // Na análise real do site, gafes por 40 lances: 1200 1,1 · 1500 a 1800 ~0,9 (gente 1,1–1,7).
+    [1800, [46,   34,   14,   3,    3]],
     [2000, [50,   31,   16,   3,    0]],
     [2200, [69,   22,   8,    1,    0]],
     [2400, [72,   20,   7,    1,    0]]
@@ -87,7 +89,9 @@ const BotEngine = (() => {
       // perca (deixar a peça solta passar) em vez de cair no melhor. Sempre no
       // 100, some no 1000: era assim que o 100 acabava jogando o melhor.
       desvia: Math.max(0, Math.min(1, (1000 - nivel) / 900)),
-      linhas: Math.round(40 - 28 * x)        // quantos lances entram na avaliação
+      // quantos lances entram na avaliação; do 1000 ao 1999 todos, senão a gafe
+      // (o lance que não vê a ameaça) fica fora da lista e nunca sai
+      linhas: nivel >= 1000 && nivel < 2000 ? 99 : Math.round(40 - 28 * x)
     };
   }
 
@@ -299,7 +303,9 @@ const BotEngine = (() => {
     // Ficou no grupo "melhor" (abertura, ou nada pior que não perca): os
     // níveis bem baixos ainda trocam o lance do motor por outro do grupo.
     if (k === 0 && grupos[0].length > 1 && Math.random() < p.desvia) grupos[0] = grupos[0].filter(c => c !== cands[0]);
-    const lista = grupos[k], base = Math.min(...lista.map(c => c.perda));
+    // Gafe é gafe também na análise (20+): se der, não fica na beirada dos 16.
+    const claras = k === 4 ? grupos[k].filter(c => c.perda >= 22) : [];
+    const lista = claras.length ? claras : grupos[k], base = Math.min(...lista.map(c => c.perda));
     const pesos = lista.map(c => Math.exp(-(c.perda - base) / (1 + 2 * k)) * pesoEstilo(estilo, feitio(fen, st, c.uci)));
     let q = Math.random() * pesos.reduce((a, b) => a + b, 0), i = 0;
     while (i < lista.length - 1 && (q -= pesos[i]) > 0) i++;
