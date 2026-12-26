@@ -4,9 +4,12 @@ body.dna-carregando .dq-pe,body.dna-carregando.dq .vg-topo{visibility:hidden}   
 @media (min-width:1000px){
   body.dq{display:flex; flex-direction:column; box-sizing:border-box; height:100vh; height:100dvh}
   body.dq>.info-nav{flex:none}
+  body.dq main.dna{zoom:.94}   /* um pouco menor e no meio; 14px aqui dentro = 13px na tela, o mínimo */
+  body.dq :is(.vg-dose small,.dq-lista :is(small,em,b),.vg-numeros :is(span,small),.cx-bt span,.cx-dentro span,.dg-num span,.dna-btn-sec,.pzp-rd-frase,.pzp-rd-frase b,.dq-n b,.dq-res,.dq-resumo,.dq-pe a){font-size:14px!important}
+  body.dq .rd-esc{display:none}
   body.dq>.info-footer{display:none}   /* os mesmos links estão na linha de baixo dos quadros */
   /* janela baixa demais: a página rola em vez de cortar */
-  body.dq main.dna{flex:1 0 520px; box-sizing:border-box; width:100%; max-width:none; min-height:520px; max-height:max(520px,calc(100dvh - 90px)); margin:0 auto; padding:8px 16px 10px; display:grid; gap:10px 12px;
+  body.dq main.dna{flex:1 0 520px; box-sizing:border-box; width:94%; max-width:none; min-height:520px; max-height:max(520px,calc(100dvh - 90px)); margin:0 auto; padding:8px 16px 10px; display:grid; gap:10px 12px;
     grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); grid-template-rows:auto auto minmax(0,1.7fr) minmax(0,1fr) auto; grid-template-areas:"topo topo" "eu eu" "um erros" "ab evo" "pe pe"}
   body.dq .dna-corpo:not([hidden]),body.dq .dna-metodo,body.dq .dna-sec{display:contents}
   body.dq .dna-sec>summary{display:none}
@@ -55,12 +58,12 @@ body.dna-carregando .dq-pe,body.dna-carregando.dq .vg-topo{visibility:hidden}   
   body.dq .dna-teia{position:relative; display:flex; flex-direction:column; align-items:stretch; min-width:0; min-height:0; margin:0; padding:12px 14px 8px 4px; border:0; border-radius:0; background:none}
   body.dq .dna-teia .pzp-rd-txt{flex:none}
   body.dq .dna-teia h2,body.dq .dna-teia .pzp-rd-nota{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
-  body.dq .dna-teia .pzp-rd-frase{margin:0 0 6px!important; font-size:clamp(13.5px,1.05vw,16px)!important; line-height:1.35}
+  body.dq .dna-teia .pzp-rd-frase{margin:0 0 6px!important; font-size:clamp(14px,1.05vw,16px)!important; line-height:1.35}
   body.dq .dna-teia .pzp-rd-falta{margin:0 0 4px!important; font-size:12.5px!important}
   body.dq .dna-teia .dna-seg{margin:0}
   body.dq .dna-teia .dna-seg button{min-height:28px; padding-block:2px; font-size:13px}
   body.dq .dna-teia>svg{flex:1 1 0; min-height:0; width:100%; height:auto; overflow:visible}
-  body.dq .dna-teia .rd-rot{font-size:21px} body.dq .dna-teia .rd-num{font-size:18px}
+  body.dq .dna-teia .rd-rot{font-size:21px} body.dq .dna-teia .rd-num{font-size:21px}
   /* a explicação de uma nota cobre a teia, sem o quadro crescer */
   body.dq .dna-teia>.dna-radar-info{position:absolute; inset:8px; z-index:2; margin:0; padding:14px 16px; overflow:auto; align-content:start; border-radius:14px; background:#1c1015}
   body.dq .dna-teia>.dna-radar-info[hidden]{display:none}
@@ -123,9 +126,9 @@ body.dna-carregando .dq-pe,body.dna-carregando.dq .vg-topo{visibility:hidden}   
   body.dq #sec-visao .vg-dose{padding:6px}
   body.dq #sec-visao .vg-dose h3{display:none}
   body.dq .dna-teia{padding-top:8px}
-  body.dq .dna-teia .pzp-rd-frase{margin-bottom:2px!important; font-size:13.5px!important}
+  body.dq .dna-teia .pzp-rd-frase{margin-bottom:2px!important; font-size:14px!important}
   body.dq .dna-teia .dna-seg button{min-height:24px; padding-block:0; font-size:12.5px}
-  body.dq .dna-teia .rd-rot{font-size:24px} body.dq .dna-teia .rd-num{font-size:21px}
+  body.dq .dna-teia .rd-rot{font-size:24px} body.dq .dna-teia .rd-num{font-size:24px}
   body.dq .dna-teia .rd-escala{display:none}
   body.dq .dq-q{padding-block:6px}
   body.dq .dq-linha{display:none}

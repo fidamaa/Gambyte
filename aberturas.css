@@ -187,6 +187,9 @@ button.ab-folha:hover{background:#ffffff0a}
   .abp .pz-lado .ab-vert{flex:1 0 145px;min-height:0;display:flex;flex-direction:column}
   .abp .ab-vert .ab-mapa{flex:1;min-height:0;max-height:none}
   .abp .pz-lado .pzp-links{order:10}
-  .abp .pz-lado .ab-op-volta+.ab-op-volta{justify-self:end}
+  .abp .pz-lado .ab-op-volta{position:absolute;top:calc(var(--tab-pc) + 6px);left:0;box-sizing:border-box;height:32px;min-height:32px;zoom:calc(1/var(--zoom-pc,1))}   /* voltar e início, na linha de baixo do tabuleiro */
+  .abp .pz-lado .ab-op-volta+.ab-op-volta{left:auto;right:calc(100% - var(--tab-pc))}
+  .abp .pz-lado .pz-bts:not(.ab-ops) .pz-bt{flex:1}
   .abp .pz-lado .pz-bts.ab-ops{grid-template-columns:repeat(2,minmax(0,1fr))}
+  @media (max-height:700px){.abp .pz-lado .ab-vert{flex-basis:88px}}
 }

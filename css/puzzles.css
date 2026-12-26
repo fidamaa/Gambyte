@@ -41,16 +41,16 @@
   .pzp .pz-lado>.pzp-radar{order:13;grid-template-columns:1fr;margin:6px 0 0;padding:18px 0 0;border:0;border-top:1px solid var(--info-line);border-radius:0;background:none}
 }
 
-/* Computador: tudo numa tela, sem rolar. O tabuleiro na medida única (--tab-pc, css/tela-app.css), sem nada
-   embaixo dele; à direita, o painel com o puzzle em cima e a teia dos temas (js/modules/puzzles-teia.js).
+/* Computador: tudo numa tela, sem rolar. O tabuleiro na medida única (--tab-pc, css/tela-app.css), só com o
+   respiro da linha fina embaixo; à direita, o painel com o puzzle em cima e a teia dos temas (js/modules/puzzles-teia.js).
    As linhas do puzzle têm altura fixa: a teia não pula quando o texto muda. Se faltar altura, só o painel
    rola; em janela mais baixa que isto, vale a página de antes, que rola. */
 @media (min-width:900px) and (min-height:560px){
   .pzp-page .info-footer,.pzp-page .fb-botao,.pzp>:is(.ap-sobre,.ap-cta){display:none!important}
-  .pzp{--pnl:calc(var(--tab-pc) + 24px);--l1:30px;--l2:56px;--l3:44px;--l4:74px;position:absolute!important;top:var(--tab-pc-topo);left:var(--tab-pc-esq);right:16px;width:auto;height:calc(100dvh - var(--tab-pc-topo) - 12px);margin:0;padding:0}
+  .pzp{--pnl:calc(var(--tab-pc) + 24px);--l1:30px;--l2:56px;--l3:44px;--l4:74px;position:absolute!important;top:var(--tab-pc-topo);left:var(--tab-pc-esq);width:calc(var(--pnl) + var(--pnl-pc));max-width:none;height:calc(100dvh - var(--tab-pc-topo) - 6px);margin:0;padding:0}
   .pzp>:is(.pzp-modos,.som-btn,.pre-btn){position:absolute;top:0;z-index:1;margin:0!important}
   .pzp>.pzp-modos{left:var(--pnl)}.pzp>.som-btn{right:52px}.pzp>.pre-btn{right:0}
-  .pzp{--larg:calc(100vw - var(--tab-pc) - var(--tab-pc-esq) - 40px)}   /* largura do painel */
+  .pzp{--larg:var(--pnl-pc)}   /* largura do painel */
   .pzp-modos .pzm-n{display:inline-block;max-width:clamp(0px,calc((var(--larg) - 470px)*99),80px);overflow:hidden;vertical-align:bottom;white-space:pre}   /* painel estreito: as abas ficam sem o número */
   .pzp>.pzp-modos button{padding-inline:clamp(9px,calc((var(--larg) - 356px)/8 + 9px),16px)}
   .pzp>:is(.pzp-palco,.pzp-pos){height:100%;margin:0}
@@ -139,7 +139,11 @@
   .pzp-links button:focus-visible{outline:2px solid #fecac4;outline-offset:2px;border-radius:4px}
 
   /* painel largo: rating, contagem e últimos puzzles numa coluna à direita do puzzle; os links no canto da teia */
-  @container (min-width:540px){
+  @container (min-width:500px){
+    /* nomes da teia numa linha só; o ganho aparece em cima do nome */
+    .teia{--r:min(calc(50cqw - 144px),calc(50cqh - 34px - var(--cab)/2),300px)}
+    .teia-t.teia-t{max-width:none;padding-inline:4px;white-space:nowrap}
+    .teia-t.teia-t em{left:auto;right:0;top:0;margin-top:-18px}
     .pzp .pz .pz-lado{grid-template-columns:auto auto minmax(0,1fr) 222px;grid-template-rows:var(--l1) minmax(var(--l2),auto) minmax(26px,auto) var(--l3) var(--l4) minmax(190px,1fr);
       grid-template-areas:"vez dif dif eu" "txt txt txt eu" "obs obs obs eu" "bts bts bts eu" "sol sol sol eu" "tei tei tei tei"}
     .pzp .pz-lado .pzp-rating,.pzp .pz-lado .pzp-rating:hover{margin-left:20px;padding:0 0 0 22px;border-left:1px solid var(--info-line)}
@@ -162,14 +166,17 @@
   }
   @container (max-width:699px){.pzp-modo+.pzp-dif,.pzp-modo i{display:none}}   /* "Revendo 1807", sem quebrar a linha */
 
-  @container (min-width:540px) and (max-width:599px){
-    .pzp .pz .pz-lado{--l4:82px;padding-inline:16px;grid-template-columns:auto auto minmax(0,1fr) 200px}
-    .pzp .pz-lado>.pzp-radar{margin:0 -16px}
-    .pzp .pz-lado .pzp-topo .pzp-rating{margin-left:14px;padding-left:16px}
-    .pzp .pz-lado .pzp-placar{margin-left:30px!important}
-    .pzp .pz-lado :is(.pzp-hist-tit,.pzp-hist){margin-left:30px!important}
+  @container (min-width:500px) and (max-width:599px){
+    .pzp .pz .pz-lado{--l4:82px;padding-inline:14px;grid-template-columns:auto auto minmax(0,1fr) 182px}
+    .pzp .pz-lado .pz-msg{font-size:16px!important}
+    .teia{--r:min(calc(50cqw - 134px),calc(50cqh - 34px - var(--cab)/2),300px)}
+    .teia-t.teia-t{font-size:14.5px}
+    .pzp .pz-lado>.pzp-radar{margin:0 -14px}
+    .pzp .pz-lado .pzp-topo .pzp-rating{margin-left:10px;padding-left:14px}
+    .pzp .pz-lado .pzp-placar{margin-left:24px!important}
+    .pzp .pz-lado :is(.pzp-hist-tit,.pzp-hist){margin-left:24px!important}
     .pzp .pz-lado .pzp-hist{gap:5px}
-    .pzp .pz-lado>.ppa.ppa{margin-left:30px}
+    .pzp .pz-lado>.ppa.ppa{margin-left:24px}
     .pzp .pz-lado .pz-obj{margin-right:10px!important}
     .pzp .pz-obj .pzp-vez img{display:none}
     .pzp .pz-lado .pz-bt{padding:0 12px}
@@ -188,7 +195,7 @@
   .pzp .pzp-pos .pz .pz-lado .pzp-links{order:13;flex-direction:row;gap:16px}
   .pzp .pp-vazio{box-sizing:border-box;max-width:none;max-height:calc(100% - 54px);margin:0 0 0 var(--pnl);transform:translateY(54px);overflow-y:auto}
   .pzp .pp-parado{display:block;position:absolute;left:0;top:0;width:var(--tab-pc);opacity:.35;pointer-events:none}
-  @container (min-width:540px){
+  @container (min-width:500px){
     .pzp .pzp-pos .pz .pz-lado{grid-template-columns:minmax(0,1fr) 222px;grid-template-rows:none;grid-template-areas:"vez eu" "dif eu" "txt eu" "obs eu" "bts eu" "sol sol" "foc foc"}
     .pzp .pzp-pos .pz .pz-lado .pzp-placar{grid-area:eu;grid-template-columns:1fr;gap:6px;margin:74px 0 0 42px!important;padding:0}
     .pzp .pzp-pos .pzp-placar span{flex-direction:row;align-items:baseline;gap:8px}

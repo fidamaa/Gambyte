@@ -1,33 +1,36 @@
 /* Computador e tablet deitado: a análise inteira numa tela (o link em index.html traz a condição de tamanho).
    Tabuleiro à esquerda com a medida única --tab-pc (css/tela-app.css); todo o resto na coluna da direita, e só o painel rola.
-   #results-section vira uma grade; com partida aberta ou lances à mão, o texto da página sai de baixo (continua no HTML).
+   #results-section vira uma grade; o texto da página abre em "Sobre esta página" (continua no HTML).
    Janela menor que o limite do link: vale o arranjo antigo, que rola. */
 html:not(.em-aula) .container{max-width:none; padding:calc(var(--tab-pc-topo) - 72px) 0 0}   /* 72 = topo da página */
-html:not(.em-aula) .container>:not(#results-section,.abertura){box-sizing:border-box; max-width:1340px; margin-inline:auto}
-html:not(.em-aula) .container>.info-home{width:calc(100% - 40px)}
-html:not(.em-aula) #results-section{display:grid; box-sizing:border-box; height:var(--tab-pc); margin:0; overflow:visible;
-  padding-right:max(16px,calc(100vw - var(--tab-pc) - 1140px));   /* em tela muito larga o painel para em ~1000px */
-  grid-template-columns:auto minmax(0,1.25fr) minmax(0,1fr); grid-template-rows:auto auto auto minmax(0,1fr) auto auto}
+html:not(.em-aula) :is(.container>:is(.ad-slot,.info-home),.info-footer){display:none}
+html:not(.em-aula) body{min-height:0}
+html:not(.em-aula) #results-section{display:grid; box-sizing:border-box; width:calc(var(--tab-pc-esq) + var(--tab-pc) + 62px + var(--pnl-pc)); height:calc(100dvh - var(--tab-pc-topo) - 6px); margin:0; overflow:visible;
+  grid-template-columns:auto minmax(0,1fr); grid-template-rows:auto auto auto minmax(0,1fr) auto auto}
 html:not(.em-aula) :is(.analysis-layout,.board-panel){display:contents}
-html:not(.em-aula) .board-panel-inner{grid-area:1/1/-1/2; display:flex; justify-content:flex-start; align-items:stretch; gap:0; margin:0; min-height:0}
-html:not(.em-aula) #eval-bar-wrapper{box-sizing:border-box; flex:none; width:var(--tab-pc-esq); margin:0; padding:0 8px 0 16px}
+html:not(.em-aula) .board-panel-inner{grid-area:1/1/-1/2; align-self:start; height:var(--tab-pc); display:flex; justify-content:flex-start; align-items:stretch; gap:0; margin:0; min-height:0}
+html:not(.em-aula) #eval-bar-wrapper{box-sizing:border-box; flex:none; width:var(--tab-pc-esq); margin:0; padding:0 8px 0 calc(var(--tab-pc-esq) - 40px)}
 html:not(.em-aula) #board-wrapper{width:var(--tab-pc); height:var(--tab-pc)}
 html:not(.em-aula) .tab-ferr{align-self:stretch; margin:0 0 0 8px}
-html:not(.em-aula) #results-section>.hero{grid-area:1/2/2/4; margin:0 0 10px 16px; max-width:none; min-width:0}
-html:not(.em-aula) #results-section>.game-strip{grid-area:1/2/2/4; height:48px; margin:0 0 8px 16px; gap:8px; min-width:0}
-html:not(.em-aula) #lance-info{grid-area:2/2/3/4; margin:0 0 8px 16px; min-width:0}
-html:not(.em-aula) #fant{grid-area:3/2/4/4; margin:0 0 8px 16px; min-width:0}
-html:not(.em-aula) .side-panel{grid-area:4/2/5/4; margin-left:16px; height:auto!important; min-height:0}
-html:not(.em-aula) #free-play-bar{grid-area:5/2/6/4; margin:8px 0 0 16px; height:36px; min-width:0}
-html:not(.em-aula) .nav-controls{grid-area:6/2/7/3; display:grid; grid-template-columns:44px 1fr 1fr 44px; margin:8px 0 0 16px; width:auto; min-width:0}
-html:not(.em-aula) .lance-digitado{grid-area:6/3/7/4; margin:8px 0 0 8px; min-width:0}
-html:not(.em-aula) :is(.nav-controls .nav-btn,.lance-digitado .nav-btn,.lance-digitado input){height:44px; min-height:44px; min-width:0}
+html:not(.em-aula) #results-section>.hero{grid-area:1/2/2/3; margin:0 0 10px 16px; max-width:none; min-width:0}
+html:not(.em-aula) #results-section>.game-strip{grid-area:1/2/2/3; height:48px; margin:0 0 8px 16px; gap:8px; min-width:0}
+html:not(.em-aula) #lance-info{grid-area:2/2/3/3; margin:0 0 8px 16px; min-width:0}
+html:not(.em-aula) #fant{grid-area:3/2/4/3; margin:0 0 8px 16px; min-width:0}
+html:not(.em-aula) .side-panel{grid-area:4/2/5/3; margin-left:16px; height:auto!important; min-height:0}
+html:not(.em-aula) #free-play-bar{grid-area:5/2/6/3; margin:8px 0 0 16px; height:36px; min-width:0}
+html:not(.em-aula) .nav-controls{grid-area:1/1/-1/2; align-self:start; display:grid; grid-template-columns:44px 1fr 1fr 44px; margin:calc(var(--tab-pc) + 6px) 0 0 var(--tab-pc-esq); width:calc(var(--tab-pc)*.6 - 8px); min-width:0}   /* a linha de botões, embaixo do tabuleiro */
+html:not(.em-aula) .lance-digitado{grid-area:1/1/-1/2; align-self:start; margin:calc(var(--tab-pc) + 6px) 0 0 calc(var(--tab-pc-esq) + var(--tab-pc)*.6); width:calc(var(--tab-pc)*.4); min-width:0}
+html:not(.em-aula) :is(.nav-controls .nav-btn,.lance-digitado .nav-btn,.lance-digitado input){height:32px; min-height:32px; min-width:0; font-size:13.5px}
+.an-links{grid-area:6/2/7/3; display:flex; gap:16px; margin:0 0 0 16px; padding:8px 0 0}
+.an-links button{padding:2px 0; border:0; background:none; color:#a6989d; font:400 13px/1.3 'Outfit',system-ui,sans-serif; text-decoration:underline; text-decoration-color:#ffffff2e; text-underline-offset:3px; cursor:pointer}
+.an-links button:hover{color:#f1ecee}
+:is(body.em-analise,body.a-mao,html.em-aula) .an-links{display:none}
 html:not(.em-aula) .lance-digitado .nav-btn{padding:0 14px}
 html:not(.em-aula) .nav-controls .nav-btn{padding:0 6px}
 html:not(.em-aula) :is(#nav-start,#nav-end)>span{display:none}
 html:not(.em-aula) #lance-texto{text-overflow:ellipsis; border-radius:12px}
 html:not(.em-aula) .hero-form :is(#hero-foto,#hero-btn){border-radius:12px}
-html:not(.em-aula) :is(#results-section>.hero,#results-section>.game-strip,#lance-info,#fant,.side-panel,#free-play-bar,.nav-controls,.lance-digitado){zoom:var(--zoom-pc,1)}
+html:not(.em-aula) :is(#results-section>.hero,#results-section>.game-strip,#lance-info,#fant,.side-panel,#free-play-bar){zoom:var(--zoom-pc,1)}
 html:not(.em-aula) #results-section>:is(.ad-slot,.history-panel),html:not(.em-aula) .board-panel>.ad-slot{display:none}
 
 /* letras e números das casas por dentro, como no celular e na sala de aula */
@@ -41,17 +44,15 @@ html:not(.em-aula) :is(.board-coords-files>:nth-child(even),.board-coords-ranks>
 /* a busca, no alto do painel; com a lista de partidas ou a foto aberta ela toma a coluna inteira */
 html:not(.em-aula) .hero-topo{display:block}
 html:not(.em-aula) .hero-atalhos:not(:empty){position:static; display:flex; flex-direction:row; flex-wrap:nowrap; gap:6px; width:auto; max-width:none; margin:0 0 6px; overflow-x:auto; scrollbar-width:none; transform:none}
-@media (max-width:1700px){
-  html:not(.em-aula) .hero-form{display:grid; grid-template-columns:auto minmax(0,1fr) auto}
-  html:not(.em-aula) .hero-form>.hero-sites{grid-area:1/1; min-height:44px}
-  html:not(.em-aula) .hero-form>#hero-foto{grid-area:1/3; justify-self:end}
-  html:not(.em-aula) .hero-form>.hero-campo{grid-area:2/1/3/3}
-  html:not(.em-aula) .hero-form>#hero-btn{grid-area:2/3}
-}
+html:not(.em-aula) .hero-form{display:grid; grid-template-columns:auto minmax(0,1fr) auto}
+html:not(.em-aula) .hero-form>.hero-sites{grid-area:1/1; min-height:44px}
+html:not(.em-aula) .hero-form>#hero-foto{grid-area:1/3; justify-self:end}
+html:not(.em-aula) .hero-form>.hero-campo{grid-area:2/1/3/3}
+html:not(.em-aula) .hero-form>#hero-btn{grid-area:2/3}
 html:not(.em-aula) #results-section>.hero.com-lista{grid-row:1/-1; z-index:6; display:flex; flex-direction:column; height:auto; margin-bottom:0; border-radius:18px; background:#0f080b}
 html:not(.em-aula) .hero.com-lista>.trazer.aberto{flex:0 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#392a30 transparent}   /* uma rolagem só, a da lista */
 html:not(.em-aula) .hero.com-lista .imp-list{max-height:none; overflow:visible}
-@media (max-width:1700px){html:not(.em-aula) .hero-rodape{align-content:flex-start; min-height:36px}}   /* duas linhas guardadas: o aviso do motor cresce ao carregar */
+html:not(.em-aula) .hero-rodape{align-content:flex-start; min-height:36px}   /* duas linhas guardadas: o aviso do motor cresce ao carregar */
 .foto-pop{flex-wrap:wrap; gap:8px 14px; max-width:400px}
 .foto-pop>.fecha-topo{flex:1 0 100%}
 .foto-pop>.fp-aviso{max-width:none}
@@ -83,8 +84,6 @@ html:not(.em-aula) body.em-analise:not(.busca) .hero>.error-msg.visible{display:
 html:not(.em-aula) body.em-analise.busca #results-section>.hero{position:relative; z-index:1300; grid-row:1/-1; align-self:start; height:auto; max-height:100%; margin:0 0 0 16px; overflow-y:auto; box-sizing:border-box; padding:14px; border:1px solid var(--border2); border-radius:18px; background:#150c0f; box-shadow:0 0 0 100vmax rgba(8,3,5,.6),0 24px 60px rgba(0,0,0,.6)}
 html:not(.em-aula) body.em-analise.busca .hero>:is(.hero-topo,.error-msg.visible,.trazer.aberto){display:block}
 html:not(.em-aula) body.em-analise.busca .hero>.hero-rodape{display:flex}
-html:not(.em-aula) body:is(.em-analise,.a-mao) :is(.container>:is(.ad-slot,.info-home),.info-footer){display:none}
-html:not(.em-aula) body:is(.em-analise,.a-mao){min-height:0}
 html:not(.em-aula) body.em-analise .nova-partida{display:block}
 .nova-partida{flex:none; padding:0 16px; border:1px solid rgba(246,195,189,.4); border-radius:12px; background:none; color:#fecac4; font:600 14px 'Outfit',sans-serif; cursor:pointer}
 .nova-partida:hover{background:rgba(246,195,189,.08)}
@@ -118,6 +117,7 @@ html:not(.em-aula) .tab-ferr .pgn-menu{bottom:-120px}   /* sem rolagem, o menu t
   html:not(.em-aula) .side-panel .vd-bts small{display:none}
   html:not(.em-aula) .nav-controls .nav-btn>span{display:none}
 }
+html:not(.em-aula) .vd-frase{text-wrap:pretty}
 html:not(.em-aula) .pane-resumo{gap:10px}
 html:not(.em-aula) .pane-resumo>.fases{order:1}
 html:not(.em-aula) .pane-resumo>.veredito>:is(.vd-bom,.vd-pos){order:2}

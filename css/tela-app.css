@@ -683,16 +683,22 @@ html.ta-on.pg-saindo body>.container{animation:ta-sai .15s ease-in forwards}
 }
 
 /* Computador: o tabuleiro tem o mesmo tamanho e o mesmo lugar em Analisar, Puzzles e Jogar.
-   92 = topo + 12 embaixo; 560 = esquerda + botões + painel de pelo menos 400. Múltiplo de 8: casas com pixel inteiro. */
+   124 = topo (80), a linha fina de setas (6 + 32) e 6 embaixo; 560 = esquerda + ferramentas + painel de pelo menos 400.
+   Múltiplo de 8: casas com pixel inteiro. --pnl-pc, a largura do painel, é 90% do que sobrava ao lado do tabuleiro; --tab-pc-esq centraliza o conjunto na janela. */
 @media (min-width:900px) and (min-height:560px){
-  :root{--tab-pc:min(calc(100dvh - 92px),calc(100vw - 560px));--tab-pc-topo:80px;--tab-pc-esq:56px}
-  @supports (width:round(down,9px,8px)){:root{--tab-pc:round(down,min(100dvh - 92px,100vw - 560px),8px)}}
+  :root{--tab-pc:min(calc(100dvh - 124px),calc(100vw - 560px));--tab-pc-topo:80px;--pnl-pc:min(max(calc((100vw - var(--tab-pc) - 133px)*.9),530px),calc(100vw - var(--tab-pc) - 134px));--tab-pc-esq:calc(56px + (100vw - var(--tab-pc) - var(--pnl-pc) - 134px)/2)}
+  @supports (width:round(down,9px,8px)){:root{--tab-pc:round(down,min(100dvh - 124px,100vw - 560px),8px);--tab-pc-esq:round(down,56px + (100vw - var(--tab-pc) - var(--pnl-pc) - 134px)/2,1px)}}
 }
 /* monitor grande: o painel da direita cresce junto com o tabuleiro (o tabuleiro já ocupa a altura) */
-@media (min-width:1700px) and (min-height:860px){:root{--zoom-pc:1.15}}
-@media (min-width:2300px) and (min-height:1150px){:root{--zoom-pc:1.4}}
+@media (min-width:1700px) and (min-height:860px){:root{--zoom-pc:1.05}}
+@media (min-width:2300px) and (min-height:1150px){:root{--zoom-pc:1.25}}
 
-/* "Sobre esta página" (js/modules/sobre-pagina.js): Puzzles, Aberturas e Partidas no computador */
+/* painéis do computador: nenhuma letra abaixo de 13px */
+@media (min-width:900px) and (min-height:560px){
+  :is(#motor-txt,.motor-txt,#live-depth,.live-depth,.mao-num,.mao-num *,.pzp-placar span,.jg-painel .jg-motor,.jg-jogador .jg-chip,.jg-escolhido .jg-chip,.jg-pe button,.ab-abrir small,.ab-st,.ab-vert em,.ab-vert small,.bp-elo){font-size:13px!important}
+}
+
+/* "Sobre esta página" (js/modules/sobre-pagina.js): Analisar, Puzzles, Aberturas e Partidas no computador */
 .pzp-sobre{box-sizing:border-box;width:min(760px,calc(100% - 48px));max-height:calc(100dvh - 80px);margin:auto;padding:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#392a30 transparent;border:1px solid var(--info-line);border-radius:18px;background:#180f13;color:#f1ecee}
 .pzp-sobre::backdrop{background:rgba(9,4,5,.72)}
 .pzp-sobre-topo{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:12px 12px 12px 28px;border-bottom:1px solid var(--info-line);background:#180f13;font-size:17px}
@@ -700,12 +706,13 @@ html.ta-on.pg-saindo body>.container{animation:ta-sai .15s ease-in forwards}
 .pzp-sobre>.ap-sobre>h2:first-child{margin-top:0}
 .pzp-sobre>.ap-cta{margin:24px 28px 28px}
 .pzp-sobre>:is(.info-summary,.bp-nota){margin:0!important;padding:20px 28px 0}
-.pzp-sobre>:last-child{padding-bottom:24px}
-:is(.abp,.bp) .pzp-links{display:none}
+.pzp-sobre>.info-home{width:auto!important;max-width:none!important;margin:0!important;padding:24px 28px 0!important}
+.pzp-sobre>:last-child{padding-bottom:24px!important}
+:is(.abp,.bp) .pzp-links,.an-links{display:none}
 /* Aberturas e Partidas numa tela só: tabuleiro na medida única à esquerda; abas, conteúdo e links à direita */
 @media (min-width:900px) and (min-height:560px){
   body:is(.abp-page,.bp-page)>:is(.info-footer,.fb-botao),:is(.abp,.bp)>:is(.info-kicker,.info-summary,.bp-nota,.ap-sobre,.ap-cta){display:none!important}
-  main:is(.abp,.bp){box-sizing:border-box;position:absolute!important;top:var(--tab-pc-topo);left:var(--tab-pc-esq);right:16px;width:auto;max-width:none;height:calc(100dvh - var(--tab-pc-topo) - 12px);margin:0;padding:0 0 0 calc(var(--tab-pc) + 24px)}
+  main:is(.abp,.bp){box-sizing:border-box;position:absolute!important;top:var(--tab-pc-topo);left:var(--tab-pc-esq);width:calc(var(--tab-pc) + 24px + var(--pnl-pc));max-width:none;height:calc(100dvh - var(--tab-pc-topo) - 6px);margin:0;padding:0 0 0 calc(var(--tab-pc) + 24px)}
   :is(.abp,.bp)>.est-abas{width:auto;max-width:none;margin:0;padding:4px;zoom:var(--zoom-pc,1)}
   :is(.abp,.bp)>.est-abas a{min-height:40px;padding:2px 12px;gap:10px}
   :is(.abp,.bp)>.est-abas svg{width:22px;height:22px}

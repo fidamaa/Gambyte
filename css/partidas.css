@@ -229,11 +229,11 @@
   .bp>.bp-busca{grid-area:2/1;max-width:none;margin:8px 0}
   .bp .bp-campo{min-height:44px;box-sizing:border-box}
   .bp>.bp-bts{grid-area:2/2;display:flex;gap:8px;margin:8px 0}
-  .bp-bts button{min-height:44px;padding:0 14px;border:1px solid #3a2b30;border-radius:12px;background:#191013;color:#f1ecee;font-size:15px;cursor:pointer}
+  .bp-bts button{min-height:44px;padding:0 12px;border:1px solid #3a2b30;border-radius:12px;background:#191013;color:#f1ecee;font-size:14px;cursor:pointer}
   .bp-bts button:hover{border-color:#f6c3bd}
   .bp>.bp-chips{grid-row:3;margin:0 0 6px}
   .bp>.bp-barra{grid-row:4;flex-wrap:nowrap}
-  .bp .bp-estado{margin:0 0 6px!important;line-height:1.5!important;min-height:1.5em}
+  .bp .bp-estado{margin:0 0 6px!important;line-height:1.5!important;min-height:1.5em;font-size:13.5px!important}
   .bp>.bp-corpo{grid-row:5;display:flex;flex-direction:column;align-items:stretch;gap:10px;min-height:0}
   .bp-corpo>.bp-col{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#392a30 transparent}
   .bp-col .bp-ficha{margin:0 8px 10px 0!important}
@@ -246,11 +246,13 @@
   .bp .bp-v-cab{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 24px;min-height:70px;margin:0}
   .bp-v-cab>.bp-v-info{grid-column:1/-1;flex-wrap:nowrap;margin:0}
   .bp-v-info>.bp-tag{flex:0 1 auto;min-width:0}
+  .bp-v-info>.bp-tag:first-child{flex:none;max-width:60%}
   .bp-visor .bp-tab{grid-area:auto;position:absolute;left:0;top:0;width:var(--tab-pc);height:var(--tab-pc);margin:0;border-radius:6px}
   .bp-visor .bp-lances{order:1;box-sizing:border-box;height:clamp(76px,13vh,150px);max-height:none;grid-template-columns:repeat(3,32px minmax(0,1fr) minmax(0,1fr));align-content:start;position:relative;scrollbar-width:thin;scrollbar-color:#392a30 transparent}
-  .bp-visor .bp-ctrl{order:2;grid-column:1;margin:0}
-  .bp-visor .bp-acoes{order:2;grid-column:2;margin:0}
-  .bp-visor .bp-acoes button{min-height:44px;padding:6px 14px;white-space:nowrap}
+  .bp-visor .bp-ctrl{grid-area:auto;position:absolute;top:calc(var(--tab-pc) + 6px);left:0;width:calc(var(--tab-pc)*.6);margin:0;zoom:1}   /* a linha fina embaixo do tabuleiro: só as setas */
+  .bp-visor .bp-ctrl button{min-width:0;min-height:32px;padding:0}
+  .bp-visor .bp-acoes{order:2;margin:0}
+  .bp-visor .bp-acoes button{min-height:40px;padding:4px 9px;font-size:14px;white-space:nowrap}
   .bp-visor .bp-v-aviso{order:3;margin:0!important}
   .bp>.pzp-links{grid-row:6;display:flex}
   .bp>.ta-folha[open]{inset:0;width:min(760px,calc(100% - 48px));height:fit-content;max-height:min(760px,92dvh);margin:auto;border:1px solid #3a2b30;border-radius:20px}
