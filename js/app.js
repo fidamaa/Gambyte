@@ -41,7 +41,22 @@ const App = (() => {
     full.style.setProperty('--motor-p', baixando ? info.progresso + '%' : '');
     full.classList.toggle('com-barra', !!baixando);
   }
-  window.addEventListener('stockfish-motor', e => mostrarMotores(e.detail));
+  window.addEventListener('stockfish-motor', e => { mostrarMotores(e.detail); avisarMotor(); });
+
+  // Qual motor faz a conta, à vista durante a análise; depois, só avisa se o resultado saiu do rápido.
+  // Para mudar de lugar: todo elemento com a classe motor-uso recebe o texto (no celular é o título do topo).
+  const textoMotor = (analisando, kind, moves) => analisando
+    ? (kind === 'full' ? 'Motor completo em uso' : 'Motor rápido (Lite) em uso')
+    : moves.some(m => m && m._motor === 'lite') ? 'Análise feita com o motor rápido' : '';
+  function avisarMotor() {
+    const t = textoMotor(analyzing, StockfishManager.getEngineInfo().kind, currentMovesData);
+    for (const e of document.querySelectorAll('.motor-uso,.ta-analise .ta-topo strong')) {
+      e.dataset.vazio ??= e.textContent;
+      const novo = t || e.dataset.vazio;
+      if (e.textContent !== novo) e.textContent = novo;
+      e.classList.toggle('com-motor', !!t);
+    }
+  }
 
   // ── Diagnóstico ─────────────────────────────────────────────
   // No Console do navegador: copy(gambyteDiagnostico()) copia um relatório
@@ -237,6 +252,7 @@ const App = (() => {
     UIController.showResults(parsedGame);
     UIController.initMovesList(parsedGame);
     currentMovesData = [];
+    avisarMotor();
     pintou = false;
     // Recursos de exportação do Pro e histórico local usam o resultado pronto.
     if (parsedGame.parou) UIController.showError(parsedGame.parou.texto);
@@ -289,6 +305,7 @@ const App = (() => {
       UIController.showError('Erro durante análise: ' + err.message);
       UIController.setAnalyzing(false);
       analyzing = false;
+      avisarMotor();
     }
   }
 
@@ -320,6 +337,7 @@ const App = (() => {
     UIController.updateChart(allMoves);
     UIController.setAnalyzing(false);
     analyzing = false;
+    avisarMotor();
     for (const m of allMoves) UIController.updateMoveElement(m);
     document.getElementById('progress-fill').style.transform = 'none';
     document.getElementById('progress-title').textContent = 'Análise concluída';
@@ -396,6 +414,7 @@ const App = (() => {
       // Reinicia do zero: para a análise que estivesse rodando de verdade
       // (não só a UI) e volta pro tabuleiro vazio em branco.
       if (analyzing) { AnalysisEngine.abort(); analyzing = false; UIController.setAnalyzing(false); }
+      avisarMotor();
       UIController.showEmptyBoard();
     });
 
@@ -435,6 +454,7 @@ const App = (() => {
     document.getElementById('progress-container').classList.remove('visible');
     UIController.hideError();
     currentMovesData = [];
+    avisarMotor();
     UIController.showPosition(fen, brancasEmbaixo);
   }
 

@@ -845,3 +845,8 @@ body:not(.em-analise) .rating-nota{display:none}
 @media (pointer:coarse) and (min-width:900px) and (max-width:1200px) and (orientation:landscape){
   html:not(.em-aula) body .analysis-layout.analysis-layout{grid-template-columns:minmax(0,1fr) 330px!important}
 }
+
+/* Motor em uso (js/app.js, avisarMotor): no andamento da análise e, no celular, no título do topo */
+.progress-stats .motor-uso{flex:none; font:600 12px/1.2 'Outfit',sans-serif; color:var(--text)}
+.motor-uso:empty{display:none}
+.ta-topo strong.com-motor{font-size:14px; text-wrap:balance}

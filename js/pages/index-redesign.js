@@ -328,6 +328,7 @@
     const bom = moves.find(m => m && m.classification === 'brilliant') || moves.find(m => m && m.classification === 'great');
     box.innerHTML = `<div class="vd-texto"><strong class="vd-tit">${esc(titulo)}</strong><p class="vd-frase">${fraseVirada(v, moves, lanceBtn)}</p>
       <p><span class="vd-prec">${quem} </span>${bom ? `Melhor momento: ${lanceBtn(bom)}, ${nota(bom)} de ${esc(nomeDe(bom.color))}.` : ''}</p></div><div class="vd-bts">${bts}</div>`
+      + (moves.some(m => m && m._motor === 'lite') ? '<p class="vd-pos">Análise feita com o motor rápido.</p>' : '')
       + (viraramPosicoes() ? '<p class="vd-pos">Os erros desta partida já viraram puzzles em <a href="/puzzles?posicoes=1">Suas posições</a>.</p>' : '')
       + (p.parou ? `<p class="vd-pos">${esc(p.parou.texto)}</p>` : '');
     box.hidden = false;
