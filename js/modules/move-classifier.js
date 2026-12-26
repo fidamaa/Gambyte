@@ -388,12 +388,18 @@ const MoveClassifier = (() => {
 
     // Por quantos meios-lances a partida ficou sem ninguém com +3 (usado no
     // nível estimado — ver RatingModel.estimarPartida).
-    let equilibrio = 0;
+    // equilibrioPecas: a parte antes do final (até 13 pontos em peças, somados
+    // os dois lados e sem contar peões).
+    const VALOR = { n: 3, b: 3, r: 5, q: 9 };
+    let equilibrio = 0, equilibrioPecas = null;
     for (let i = 0; i < movesData.length; i++) {
-      const v = movesData[i] && movesData[i].evalAfter;
+      const m = movesData[i], v = m && m.evalAfter;
       if (v != null && Math.abs(v) >= 300) break;
+      if (equilibrioPecas == null && m && m.fenAfter
+        && [...m.fenAfter.split(' ')[0].toLowerCase()].reduce((s, c) => s + (VALOR[c] || 0), 0) <= 13) equilibrioPecas = i;
       equilibrio = i + 1;
     }
+    if (equilibrioPecas == null) equilibrioPecas = equilibrio;
 
     console.log(
       `[computeStats ${color}] n=${eligibleMoves.length}` +
@@ -408,7 +414,8 @@ const MoveClassifier = (() => {
       blunders:  blunders,
       mistakes:  mistakes,
       lances:    foraDoLivro,
-      equilibrio
+      equilibrio,
+      equilibrioPecas
     };
   }
 

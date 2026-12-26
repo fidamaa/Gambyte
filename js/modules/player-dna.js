@@ -140,7 +140,7 @@ const PlayerDNA = (() => {
     const est = Object.assign({}, tracosSan(movesData.map(m => m && m.san), cor) || {}, { accPior });
     return {
       nome: nome || '', elo: elo || 0,
-      acc: stats.accuracy, acpl: stats.acpl, lances: stats.lances || 0, eq: stats.equilibrio || 0,
+      acc: stats.accuracy, acpl: stats.acpl, lances: stats.lances || 0, eq: stats.equilibrio || 0, eqp: stats.equilibrioPecas || 0,
       nivel, fases, cont, tat: [chances, achou], pad, est,
     };
   }
@@ -280,7 +280,16 @@ const PlayerDNA = (() => {
       // Partidas guardadas antes de 03/12/2026 (sem nv: 2) recebem os mesmos
       // +125 do nível que o RatingModel passou a dar.
       const subir = l => l && !x.nv && l.nivel > 0 ? Object.assign({}, l, { nivel: l.nivel + 125 }) : l;
-      const eu = subir(x[cor]), adv = subir(x[cor === 'w' ? 'b' : 'w']);
+      // O nível é refeito na leitura, com a conta de hoje: senão as partidas
+      // guardadas antes de 26/12/2026 ficariam em outra escala e a evolução
+      // mostraria um degrau. O que está guardado não muda.
+      const rever = (l, o) => {
+        if (!l || !o || !(l.nivel > 0) || !(l.eq >= 0) || !(l.lances > 0) || !(o.lances > 0) || typeof RatingModel === 'undefined') return subir(l);
+        const st = y => ({ accuracy: y.acc, lances: y.lances, equilibrio: y.eq, equilibrioPecas: y.eqp });
+        return Object.assign({}, l, { nivel: RatingModel.estimarPartida(st(l), st(o), { BlackElo: o.elo }).white });
+      };
+      const outro = x[cor === 'w' ? 'b' : 'w'];
+      const eu = rever(x[cor], outro), adv = rever(outro, x[cor]);
       const r = x.res;
       const pontos = r === '1/2-1/2' ? 0.5 : r === '1-0' ? (cor === 'w' ? 1 : 0) : r === '0-1' ? (cor === 'b' ? 1 : 0) : null;
       const quando = Date.parse((x.data || '').replace(/\./g, '-')) || Date.parse(x.quando) || x.id;

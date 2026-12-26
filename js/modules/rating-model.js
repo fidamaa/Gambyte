@@ -106,17 +106,51 @@ const RatingModel = (() => {
   const NIV_ELO_ALTA = 0.2;
   const _pesoElo = acc => NIV_ELO - (NIV_ELO - NIV_ELO_ALTA) * Math.max(0, Math.min(1, (acc - 90) / 8));
 
-  function _base(lado) {
+  // 2026-12-26: com rating no PGN, a partida é comparada com o que este
+  // cálculo costuma dar a quem tem aquele rating, numa partida daquele
+  // tamanho (ajustado em 1.440 partidas de 400 a GM, conferido em outras
+  // 1.440). Antes era comparada com o próprio rating; como o cálculo muda
+  // pouco de um nível para o outro, um 400 saía 479 acima e um GM 468 abaixo.
+  // Partida normal = o próprio rating; melhor ou pior, acima ou abaixo.
+  const NIV_NORMAL = 1576, NIV_NORMAL_ELO = 0.138, NIV_NORMAL_TAM = 136;
+  const _entre0e1 = v => Math.max(0, Math.min(1, v));
+  function _comparado(r, p, elo, lances, acc, distancia) {
+    const normal = NIV_NORMAL + NIV_NORMAL_ELO * elo + NIV_NORMAL_TAM * Math.log(lances / 60);
+    // Partida ótima de quem tem rating baixo continua aparecendo inteira
+    // (pedido de 2026-12-11), e ratings muito distantes, que a referência não
+    // tem, ficam na conta antiga.
+    const k = (normal > elo ? _entre0e1((98 - acc) / 8) : 1) * _entre0e1(2 - distancia / 300);
+    return elo + (1 - p) * (r - elo - k * (normal - elo));
+  }
+
+  // 2026-12-24: um final parelho e arrastado (rei e peão contra rei, 169
+  // meios-lances) dava 3050 a quem fez 88%. Partida longa só mostra força
+  // com precisão alta: o que passa de 70 meios-lances já no final, com poucas
+  // peças, conta inteiro com 93% de média dos dois lados e nada com 90% ou
+  // menos. Só o final: cortar toda partida longa piorava os GMs (288 partidas).
+  const NIV_EQ_LIVRE = 70;
+  function _equilibrio(eu, adv) {
+    const e = eu.equilibrio || 0;
+    const k = Math.max(0, Math.min(1, ((eu.accuracy + adv.accuracy) / 2 - 90) / 3));
+    const livre = Math.max(NIV_EQ_LIVRE, eu.equilibrioPecas || 0);
+    return Math.min(e, livre) + Math.max(0, e - livre) * k;
+  }
+
+  function _base(lado, eq) {
     const c = _curva(Math.max(0, Math.min(100, lado.accuracy)));
-    const r = NIV_A + NIV_PREC * c + NIV_EQ * Math.log(1 + (lado.equilibrio || 0));
+    const r = NIV_A + NIV_PREC * c + NIV_EQ * Math.log(1 + eq);
     return Math.max(r, c - NIV_PISO);
   }
 
-  function _um(eu, adv, eloConhecido) {
-    const anc = _base(adv) + Math.max(-400, Math.min(400, NIV_DIF * (eu.accuracy - adv.accuracy)));
-    let r = _base(eu) * (1 - NIV_ADV) + anc * NIV_ADV;
+  function _um(eu, adv, eloEu, eloAdv) {
+    const eq = _equilibrio(eu, adv);
+    const dif = Math.max(-400, Math.min(400, NIV_DIF * (eu.accuracy - adv.accuracy)));
+    let r = _base(eu, eq) * (1 - NIV_ADV) + (_base(adv, eq) + dif) * NIV_ADV;
+    // Só o rating do adversário é conhecido (ex.: partida contra o bot):
+    // vale o dele somado à diferença de precisão.
+    const elo = eloEu > 0 ? eloEu : eloAdv > 0 ? eloAdv + dif : 0;
     const p = _pesoElo(eu.accuracy);
-    if (eloConhecido > 0) r = r * (1 - p) + eloConhecido * p;
+    if (elo > 0) r = _comparado(r, p, elo, eu.lances + adv.lances, eu.accuracy, eloEu > 0 && eloAdv > 0 ? Math.abs(eloEu - eloAdv) : 0);
     return r + _bonus(eu.accuracy);
   }
 
@@ -125,8 +159,8 @@ const RatingModel = (() => {
       return { white: w ? w.rating : null, black: b ? b.rating : null };
     }
     const elo = k => parseInt((ctx && ctx[k]) || '', 10) || 0;
-    let rw = _um(w, b, elo('WhiteElo'));
-    let rb = _um(b, w, elo('BlackElo'));
+    let rw = _um(w, b, elo('WhiteElo'), elo('BlackElo'));
+    let rb = _um(b, w, elo('BlackElo'), elo('WhiteElo'));
     if (w.accuracy > b.accuracy + 0.5 && rb > rw - 25) rb = rw - 25;
     if (b.accuracy > w.accuracy + 0.5 && rw > rb - 25) rw = rb - 25;
     return { white: _arred(rw), black: _arred(rb) };

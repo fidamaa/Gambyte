@@ -1,0 +1,40 @@
+// Teste do rating estimado (rating-model.js) e da leitura no DNA. Rodar: node tools/teste-nivel.js
+const fs = require('fs'), path = require('path'), assert = require('assert');
+global.document = { getElementById: () => null };
+global.localStorage = { getItem: () => null, setItem() {} };
+global.location = { search: '', hostname: 'x' };
+const le = (f, n) => eval(fs.readFileSync(path.join(__dirname, '..', 'js/modules', f), 'utf8') + ';' + n);
+global.RatingModel = le('rating-model.js', 'RatingModel');
+const PlayerDNA = le('player-dna.js', 'PlayerDNA');
+const L = (accuracy, equilibrio) => ({ accuracy, equilibrio, lances: 60 });
+const est = (a, b, eq, ctx) => RatingModel.estimarPartida(L(a, eq), L(b, eq), ctx || {});
+
+// Final empatado e arrastado: o tamanho não aumenta o nível
+assert.deepStrictEqual(est(87, 89, 169), est(87, 89, 70));
+// Longa ainda com peças no tabuleiro: conta inteira
+const P = (accuracy, equilibrio) => Object.assign(L(accuracy, equilibrio), { equilibrioPecas: equilibrio });
+assert(RatingModel.estimarPartida(P(87, 98), P(89, 98), {}).white > est(87, 89, 98).white);
+// Precisão alta (GMs): partida longa continua valendo inteira
+assert(est(92.2, 99.4, 98).white > est(92.2, 99.4, 70).white);
+// Só o rating do bot é conhecido: os dois lados ficam perto um do outro
+const bot = est(87.2, 89, 169, { BlackElo: '1600' });
+assert(Math.abs(bot.white - bot.black) <= 100 && bot.white < 2100, JSON.stringify(bot));
+// Com o próprio rating no PGN, o do adversário não muda nada
+assert.strictEqual(est(85, 80, 40, { WhiteElo: '1500', BlackElo: '1300' }).white, est(85, 80, 40, { WhiteElo: '1500' }).white);
+// Com rating: partida comum fica perto do rating de cada um, do iniciante ao GM
+const C = (accuracy, equilibrio) => ({ accuracy, equilibrio, equilibrioPecas: equilibrio, lances: 30 });
+const dois = (a, b, eq, r) => RatingModel.estimarPartida(C(a, eq), C(b, eq), { WhiteElo: String(r), BlackElo: String(r) }).white;
+assert(Math.abs(dois(69, 69, 36, 600) - 600) <= 150 && Math.abs(dois(86, 86, 50, 2700) - 2700) <= 200, dois(69, 69, 36, 600) + ' ' + dois(86, 86, 50, 2700));
+// Jogar melhor nunca diminui, e a partida ótima de um 1000 continua acima de 2000
+for (const r of [400, 1000, 1800, 2700]) for (let a = 41; a <= 100; a++) assert(dois(a, 60, 40, r) >= dois(a - 1, 60, 40, r), r + ' ' + a);
+assert(dois(98.4, 75, 45, 1000) > 2000);
+// Ratings muito distantes: a referência não tem essas partidas, vale a conta de antes (2850 x 1000 com 92%)
+assert(est(92, 70, 25, { WhiteElo: '2850', BlackElo: '1000' }).white < 2500);
+// DNA: partida longa já guardada é refeita na leitura, sem mexer no que está guardado
+const lado = (nome, acc, eq, nivel, elo) => ({ nome, elo, acc, eq, nivel, lances: 60, est: { forc: 0.3 } });
+const item = eq => ({ id: 1, nv: 3, res: '1/2-1/2', inicio: ['e4'], w: lado('Ana', 87.2, eq, 3050, 0), b: lado('Bot', 89, eq, 2450, 1600) });
+const longa = item(169), copia = JSON.stringify(longa);
+assert(PlayerDNA.partidasDe(['Ana'], [longa])[0].eu.nivel < 2100);
+assert.strictEqual(JSON.stringify(longa), copia);
+assert(PlayerDNA.partidasDe(['Ana'], [item(50)])[0].eu.nivel < 2100);   // as curtas também: todas na mesma escala
+console.log('ok');
