@@ -553,10 +553,10 @@
   // A linha da seção fechada: o nível de agora contra o do começo (a mesma conta do gráfico)
   function resumo(ps) {
     const n = ps.length, em = i => PlayerDNA.rating(ps.slice(Math.max(0, i - JANELA + 1), i + 1)).valor;
-    const agora = em(n - 1), lista = `${n} ${n === 1 ? 'partida' : 'partidas'}.`;
-    if (n < 6) return `Nível ${agora} até agora. ${lista}`;   // com tão poucas, não há começo para comparar
+    const agora = em(n - 1);
+    if (n < 6) return `Nível ${agora} até agora.`;   // com tão poucas, não há começo para comparar
     const dif = agora - em(2);
-    return `Nível ${agora} ${n > JANELA ? `nas últimas ${JANELA}` : 'até agora'}, ${Math.abs(dif) < 25 ? 'o mesmo do começo' : `${Math.abs(dif)} ${dif > 0 ? 'acima' : 'abaixo'} do começo`}. ${lista}`;
+    return `Nível ${agora} ${n > JANELA ? `nas últimas ${JANELA}` : 'até agora'}, ${Math.abs(dif) < 25 ? 'o mesmo do começo' : `${Math.abs(dif)} ${dif > 0 ? 'acima' : 'abaixo'} do começo`}.`;
   }
   window.DNAHub = { mostrar, ir, verAbertura, noLugar, estado, resumo };
 

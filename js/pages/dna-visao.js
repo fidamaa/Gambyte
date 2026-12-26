@@ -187,11 +187,11 @@ const DNAVisao = (() => {
   /* ── O que cada seção diz fechada: o principal, sem precisar abrir ── */
   function resumos({ pf, ctx, A, ps }) {
     const v = ctx ? pf.vazamentos.slice(0, 6) : [], falta = DNAPlano.MIN - pf.n;
-    const erros = v.length ? `${esc(v[0].nome)}: ${pct(v[0].parte)} do que você deixa escapar. ${v.length > 1 ? `E mais ${pl(v.length - 1, 'erro', 'erros')}.` : ''}`
+    const erros = v.length ? `${pl(v.length, 'tipo de erro se repete', 'tipos de erro se repetem')}. O pior é ${pct(v[0].parte)} do que você deixa escapar.`
       : falta > 0 ? `Aparecem com ${DNAPlano.MIN} partidas analisadas. ${falta === 1 ? 'Falta 1' : 'Faltam ' + falta}.` : 'Nenhum tipo de erro seu se repete.';
     const um = (rot, a) => `${rot}: ${esc(a.nome)}, ${pct(a.pts)} dos pontos.`, mais = A.lista[0];
-    const ab = [A.melhor && um('Melhor', A.melhor), A.pior && um('Pior', A.pior)].filter(Boolean).join(' ')
-      || (mais ? `A que você mais joga: ${esc(mais.nome)}, em ${pl(mais.n, 'partida', 'partidas')}.` : 'Nenhuma abertura reconhecida ainda.');
+    // a pior abertura já é um cartão no alto
+    const ab = A.melhor ? um('Melhor', A.melhor) : A.pior ? `${pl(A.lista.length, 'abertura reconhecida', 'aberturas reconhecidas')}.` : (mais ? `A que você mais joga: ${esc(mais.nome)}, em ${pl(mais.n, 'partida', 'partidas')}.` : 'Nenhuma abertura reconhecida ainda.');
     [['erros', erros], ['aberturas', ab], ['evolucao', DNAHub.resumo(ps)]].forEach(([k, t]) => { $('res-' + k).innerHTML = t; });
   }
   function render() {

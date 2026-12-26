@@ -680,12 +680,29 @@
 }
 
 /* Teia do jogo inteiro: o desenho é o dos Puzzles (.pzp-radar em aprender.css) */
-.dna-teia{margin-top:12px; scroll-margin-top:86px}
+.dna-teia{grid-template-columns:minmax(220px,1fr) minmax(0,400px); margin-top:12px; scroll-margin-top:86px}
+.dna-teia .rd-rot{font-size:19px} .dna-teia .rd-num{font-size:17px}
 .dna-teia.sem-forma{grid-template-columns:minmax(0,1fr)} .dna-teia.sem-forma>svg{display:none}
 .dna-teia .dna-seg{margin:0 0 10px; width:max-content; max-width:100%}
 .dna-teia .dna-seg[hidden]{display:none}
 .pzp-rd-falta:empty{display:none}
 .dna-teia>.dna-radar-info{grid-column:1/-1}
+/* computador: a teia divide a linha com o pior problema, e o essencial cabe na primeira tela.
+   "Ponto forte" não se repete no alto: a frase da teia, ao lado, já diz. */
+@media (max-width:700px){.dna-teia{grid-template-columns:minmax(0,1fr)}}
+@media (min-width:1200px){
+  #sec-visao{display:grid; grid-template-columns:minmax(0,1fr) clamp(320px,24vw,400px); column-gap:16px}
+  #sec-visao>.vg-topo{grid-column:1/-1}
+  #sec-visao>.vg{grid-column:1; grid-row:2; min-width:0}
+  #sec-visao>.dna-teia{grid-column:2; grid-row:2; grid-template-columns:minmax(0,1fr); align-content:center; gap:4px; margin:0; padding:16px 18px}
+  .dna-teia h2{font-size:21px!important} .dna-teia .pzp-rd-frase{font-size:15.5px!important; line-height:1.4}
+  .dna-teia .pzp-rd-nota{font-size:13px!important}
+  .dna-teia .rd-rot{font-size:22px} .dna-teia .rd-num{font-size:19px}
+  #sec-visao>.vg{align-self:start}
+  .vg-eu .vg-forte{display:none}
+  #sec-visao .dg-1:not(.dg-falta){grid-template-columns:clamp(190px,14vw,230px) minmax(0,1fr) clamp(250px,19vw,300px); column-gap:22px; padding:20px}
+  #sec-visao .dg-1 h2{font-size:clamp(25px,1.9vw,30px)}
+}
 .dna-radar-info b{color:#f8f5f6}
 .pzp-rd-svg .rd-comp{fill:none; stroke:rgba(120,170,235,.7); stroke-width:1.5; stroke-dasharray:4 4}
 .pzp-rd-svg .rd-eixo-g{cursor:pointer; outline:none}

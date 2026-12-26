@@ -192,9 +192,20 @@
   /* ── Teia ────────────────────────────────────────────────── */
   // O mesmo desenho da teia dos Puzzles (.pzp-rd-* em aprender.css), com as notas de 0 a 100.
   // Tocar num nome explica a nota; tocar de novo fecha.
+  // A teia leva também a Precisão da partida inteira. Ela resume as outras, então fica só no desenho:
+  // não está em d.radar e nunca vira ponto forte, "o que treinar" ou tipo de jogador.
+  function eixosDe(d) {
+    const p = d.precisao, v = p == null ? null : Math.max(0, Math.min(100, Math.round((p - 40) / 0.6)));
+    const prec = { k: 'precisao', nome: 'Precisão', v, base: d.n, baseUn: 'partida', firme: d.n >= MIN_ESTILO,
+      o: 'O quanto os seus lances chegam perto dos melhores, na partida inteira.',
+      como: 'A precisão média das partidas, na escala das fases: 40% vira 0 e 100% vira 100.',
+      info: p == null ? 'Ainda não há precisão medida.' : `Precisão média de ${pct(p)} em ${d.n} ${d.n === 1 ? 'partida' : 'partidas'}, que nesta escala vale ${v}.` };
+    // Tática e Regularidade trocam de lugar: o nome comprido fica embaixo, onde há largura
+    return [prec, ...['abertura', 'meio', 'final', 'consistencia', 'tatica', 'seguranca'].map(k => d.radar.find(e => e.k === k))];
+  }
   function renderRadar(d, comp) {
     const svg = $('dna-radar'), info = $('dna-radar-info');
-    const eixos = d.radar.filter(e => e.v != null), semNota = d.radar.filter(e => e.v == null);
+    const todos = eixosDe(d), eixos = todos.filter(e => e.v != null), semNota = todos.filter(e => e.v == null);
     const { forte, fraco, faixa } = destaques(d);
     const temForma = eixos.length >= 3, f = MIN_ESTILO - d.n;
     const nomeDe = e => esc(NOME_LONGO[e.k] || e.nome);
@@ -207,9 +218,9 @@
       : `O que mais falta é <b class="fraco">${nomeDe(fraco)}</b>.`;
     const poucos = eixos.filter(e => e.firme === false), lista = l => l.map(e => esc(e.nome)).join(', ').replace(/, ([^,]*)$/, ' e $1');
     $('dna-teia-falta').innerHTML = [poucos.length && f <= 0 ? `Com poucos dados ainda: ${lista(poucos)}.` : '', semNota.length ? `Sem nota por enquanto: ${lista(semNota)}.` : ''].filter(Boolean).join(' ');
-    $('dna-teia-nota').textContent = `Notas de 0 a 100. Toque num nome para ver o que ele quer dizer.${comp ? ' A linha tracejada são todas as partidas.' : ''}`;
+    $('dna-teia-nota').textContent = comp ? 'Linha tracejada: todas as partidas.' : 'De 0 a 100. Toque num nome para ver o que é.';
 
-    const W = 460, H = 380, cx = W / 2, cy = H / 2 + 4, R = 128, n = eixos.length;
+    const W = 460, H = 350, cx = W / 2, cy = H / 2, R = 118, n = eixos.length;
     const ponto = (i, p) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + Math.cos(a) * R * p, cy + Math.sin(a) * R * p]; };
     const xy = p => p.map(c => c.toFixed(1)).join(',');
     const fr = v => Math.max(4, v) / 100;
@@ -219,7 +230,7 @@
       [0.25, 0.5, 0.75, 1].forEach(a => poli('rd-anel', () => a));
       eixos.forEach((_, i) => { const [x, y] = ponto(i, 1); el('line', { class: 'rd-raio', x1: cx, y1: cy, x2: x, y2: y }, svg); });
       [50, 100].forEach(v => { el('text', { class: 'rd-esc', x: cx + 4, y: cy - R * v / 100 + 12 }, svg).textContent = v; });
-      if (comp) { const c = new Map(comp.radar.map(e => [e.k, e.v])); poli('rd-comp', e => fr(c.get(e.k) == null ? e.v : c.get(e.k))); }
+      if (comp) { const c = new Map(eixosDe(comp).map(e => [e.k, e.v])); poli('rd-comp', e => fr(c.get(e.k) == null ? e.v : c.get(e.k))); }
       poli('rd-forma', e => fr(e.v));
       eixos.forEach((e, i) => { const [x, y] = ponto(i, fr(e.v)); el('circle', { class: 'rd-pt' + (forte && e.k === forte.k && faixa >= 5 ? ' bom' : fraco && e.k === fraco.k && faixa >= 5 ? ' fraco' : ''), cx: x, cy: y, r: 4 }, svg); });
     }
@@ -231,11 +242,11 @@
       if (!e) { info.innerHTML = ''; return; }
       // Comparação com as partidas anteriores: as 5 mais recentes contra as outras
       let comparar = '';
-      const geral = comp && comp.radar.find(x => x.k === e.k);
+      const geral = comp && eixosDe(comp).find(x => x.k === e.k);
       if (geral && geral.v != null) comparar = `Nas suas partidas todas: ${geral.v}.`;
       else if (_atual && _atual.n >= 8) {
         const ids = new Set(_atual.partidas.slice(0, -5).map(p => p.id));
-        const antes = PlayerDNA.calcular(PlayerDNA.meusNomes(), PlayerDNA.ler().filter(x => ids.has(x.id))).radar.find(x => x.k === e.k);
+        const antes = eixosDe(PlayerDNA.calcular(PlayerDNA.meusNomes(), PlayerDNA.ler().filter(x => ids.has(x.id)))).find(x => x.k === e.k);
         const va = antes && antes.v;
         if (va != null) comparar = e.v - va >= 3 ? `Subiu ${e.v - va} pontos com as 5 partidas mais recentes.` : va - e.v >= 3 ? `Caiu ${va - e.v} pontos com as 5 partidas mais recentes.` : 'Estável nas partidas mais recentes.';
       }
@@ -255,7 +266,8 @@
       const t = el('text', { class: 'rd-rot', x, y: y + dy, 'text-anchor': anc }, g);
       el('tspan', {}, t).textContent = e.nome;
       el('tspan', { class: 'rd-num', x, dy: '1.2em' }, t).textContent = e.v;
-      const tocar = () => { eixoAtivo = eixoAtivo === e.k ? null : e.k; explicar(); };
+      // no computador a explicação abre embaixo da teia, que pode estar no pé da tela: traz à vista (no celular, a folha cuida disso)
+      const tocar = () => { eixoAtivo = eixoAtivo === e.k ? null : e.k; explicar(); if (eixoAtivo && innerWidth > 760) info.scrollIntoView({ block: 'nearest' }); };
       g.addEventListener('click', tocar);
       g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tocar(); } });
     });
