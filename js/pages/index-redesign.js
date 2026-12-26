@@ -279,10 +279,11 @@
   /* ── Relatório do fim da análise ───────────────────────────────
      Quem jogou melhor, onde a partida virou e o que fazer agora. Dois estados, em classes do body:
        fim-relatorio: a análise acabou (ou a pessoa voltou ao começo); o tabuleiro mostra a virada
-       fim-revendo:   "Rever a partida", um momento-chave por toque
+       fim-revendo:   os erros grandes de um lado, um por toque: o lance jogado e, logo depois, o melhor no tabuleiro
      Fora deles, a análise de sempre. No computador o quadro fica no alto da aba Resumo, ao lado do
      tabuleiro; no celular, na faixa do alto e na fileira de botões (css/tela-app.css). */
   let estado = '', indo = false, mexeu = false;
+  let corErros = '', tempoMelhor = 0;   // revisão: de quem são os erros, e a espera até mostrar o melhor lance
   const pronta = () => { const p = temPartida && UIController.partida(); return p && p.movesData ? p : null; };
   const nomeDe = c => (((pronta() || {}).headers || {})[c === 'white' ? 'White' : 'Black']) || (c === 'white' ? 'Brancas' : 'Pretas');
   const nota = m => (InsightsEngine.NOMES[m.classification] || '').toLowerCase();
@@ -306,7 +307,7 @@
     return `${inicio}, mas ${v.depois >= 120 ? 'a vantagem continuou' : v.depois <= -120 ? `a posição já era ${ficou(v.antes)}` : 'a partida seguiu igual'}.`;
   }
 
-  // Rever a partida: por que este momento importa, com o que a análise já mediu. Só entra no lance sem a frase dele (.li-porque).
+  // Por que este momento importa, com o que a análise já mediu. Só entra no lance sem a frase dele (.li-porque).
   function importa(m) {
     const a = m.bestEval ?? m.evalBefore, d = m.evalAfter;
     if (a == null || d == null) return '';
@@ -322,26 +323,44 @@
     return d > -120 ? `A posição seguiu ${ficou(d)}, com menos folga.` : `A posição já era ${ficou(d)} e piorou.`;
   }
 
+  const errosDe = c => typeof TenteDeNovo !== 'undefined' ? TenteDeNovo.momentos(c) : [];
+  // O erro da revisão em que o tabuleiro está (o primeiro, antes dele)
+  const ondeRevejo = lista => Math.max(1, lista.filter(m => m.index <= ultimoIdx).length);
+
   // Os botões são os mesmos no quadro (computador) e na fileira do celular.
-  function botoesFim(moves) {
-    const lista = momentosDe(moves), n = typeof TenteDeNovo !== 'undefined' ? TenteDeNovo.momentos().length : 0;
+  function botoesFim() {
     if (estado === 'revendo') {
-      const k = Math.max(1, lista.filter(m => m.index <= ultimoIdx).length);
-      return `<button type="button" class="fim-pri" data-vd-rever>${k < lista.length ? 'Próximo<span class="fim-nome"> momento</span>' : 'Ver relatório'}<small>${k} de ${lista.length}</small></button>`
-        + '<button type="button" class="fim-sair" data-vd-sair>Relatório</button>';
+      const lista = errosDe(corErros), k = ondeRevejo(lista), falta = k < lista.length;
+      return `<button type="button" class="fim-pri" data-vd-rever>${falta ? 'Próximo<span class="fim-nome"> erro</span>' : 'Concluir'}<small>${k} de ${lista.length}</small></button>`
+        + '<button type="button" class="fim-seg" data-vd-tente>Tentar achar</button>'
+        + (falta ? '<button type="button" class="fim-sair" data-vd-sair>Sair</button>' : '');
     }
-    return `<button type="button" class="fim-pri" data-vd-rever>Rever a partida${lista.length ? `<small>${lista.length} ${lista.length === 1 ? 'momento' : 'momentos'}</small>` : ''}</button>`
-      + (n ? `<button type="button" class="fim-seg" data-vd-tente>Refazer meus erros<small>${n} ${n === 1 ? 'lance' : 'lances'}</small></button>` : '');
+    const eu = TenteDeNovo.certo(), c = TenteDeNovo.lado(), outra = c === 'white' ? 'black' : 'white';
+    const bt = (cor, nome, cls) => { const n = errosDe(cor).length; return n ? `<button type="button" class="${cls}" data-vd-rever="${cor}">${nome}<small>${n}</small></button>` : ''; };
+    const nomes = { white: 'Erros das brancas', black: 'Erros das pretas' };
+    const meu = bt(c, eu ? 'Ver meus erros' : nomes[c], 'fim-pri');
+    // sabendo de quem é a partida, um botão só; sem saber, a pessoa escolhe o lado
+    return eu && meu ? meu : meu + bt(outra, eu ? 'Erros do adversário' : nomes[outra], meu ? 'fim-seg' : 'fim-pri')
+      || '<button type="button" class="fim-pri" data-vd-rever>Rever os lances</button>';
+  }
+
+  // Dicas de tempo do lado de quem a partida é: no máximo três, cada uma com o lance e um treino
+  function dicasTempo(p) {
+    const c = TenteDeNovo.lado(p), lista = TempoPartida.dicas(p, p.movesData, c, MoveClassifier.epFromCp), t = TempoPartida.texto;
+    if (!lista.length) return '';
+    const fala = { correu: d => `em ${t(d.s)}, com ${t(d.sobra)} no relógio.`, livro: d => `levou ${t(d.s)}, e era lance de livro.`, retomada: d => `levou ${t(d.s)}, e era só retomar.` };
+    const treino = { correu: ['/puzzles', 'Treinar puzzles'], livro: ['/aberturas', 'Treinar aberturas'], retomada: ['/aprender/gestao-do-tempo.html', 'Usar o relógio'] };
+    return `<div class="vd-tempo"><b>${TenteDeNovo.certo(p) ? 'Seu tempo' : c === 'white' ? 'Tempo das brancas' : 'Tempo das pretas'}</b><ul>${lista.map(d => `<li><span>${lanceBtn(p.movesData[d.index])} ${fala[d.tipo](d)}</span><a href="${treino[d.tipo][0]}">${treino[d.tipo][1]}</a></li>`).join('')}</ul></div>`;
   }
 
   function renderVeredito() {
     const box = $('veredito'), p = pronta();
     if (!p) { box.hidden = true; box.innerHTML = $('fim-bts').innerHTML = ''; return; }
-    const moves = p.movesData, bts = botoesFim(moves);
+    const moves = p.movesData, bts = botoesFim();
     $('fim-bts').innerHTML = bts;
     if (estado === 'revendo') {
-      const lista = momentosDe(moves), k = Math.max(1, lista.filter(m => m.index <= ultimoIdx).length);
-      box.innerHTML = `<div class="vd-texto"><strong class="vd-tit">Momento ${k} de ${lista.length}</strong><div class="lance-info">${$('lance-info')._html || ''}</div></div><div class="vd-bts">${bts}</div>`;
+      const lista = errosDe(corErros), k = ondeRevejo(lista);
+      box.innerHTML = `<div class="vd-texto"><strong class="vd-tit">Erro ${k} de ${lista.length}</strong><div class="lance-info">${$('lance-info')._html || ''}</div></div><div class="vd-bts">${bts}</div>`;
       box.hidden = false;
       return;
     }
@@ -351,6 +370,7 @@
     const titulo = r === '1-0' ? `Vitória de ${nomeDe('white')}` : r === '0-1' ? `Vitória de ${nomeDe('black')}` : r === '1/2-1/2' ? 'Empate' : 'Partida analisada';
     const bom = moves.find(m => m && m.classification === 'brilliant') || moves.find(m => m && m.classification === 'great');
     box.innerHTML = `<div class="vd-texto"><strong class="vd-tit">${esc(titulo)}</strong><p class="vd-frase">${fraseVirada(v, moves, lanceBtn)}</p></div><div class="vd-bts">${bts}</div>`
+      + dicasTempo(p)
       + (bom ? `<p class="vd-bom">Melhor momento: ${lanceBtn(bom)}, ${nota(bom)} de ${esc(nomeDe(bom.color))}.</p>` : '')
       + (moves.some(m => m && m._motor === 'lite') ? '<p class="vd-pos">Análise feita com o motor rápido.</p>' : '')
       + (viraramPosicoes() ? '<p class="vd-pos">Os erros desta partida já viraram puzzles em <a href="/puzzles?posicoes=1">Suas posições</a>.</p>' : '')
@@ -372,6 +392,7 @@
   }
 
   function mudarEstado(novo) {
+    if (tempoMelhor && novo !== 'revendo') { clearTimeout(tempoMelhor); tempoMelhor = 0; }
     estado = novo;
     const fora = document.documentElement.classList.contains('em-aula');   // a sala de aula tem a tela dela
     document.body.classList.toggle('fim-relatorio', estado === 'relatorio' && !fora);
@@ -401,20 +422,30 @@
     if (v) irLance(v.lance.index, mudo);
     mudarEstado('relatorio');
   }
-  function rever() {
-    const p = pronta();
-    if (!p) return;
-    const lista = momentosDe(p.movesData), prox = estado === 'revendo' ? lista.find(m => m.index > ultimoIdx) : lista[0];
-    if (prox) { irLance(prox.index); mudarEstado('revendo'); }
-    else if (estado === 'revendo') abrirRelatorio();
-    else { irLance(0); mudarEstado(''); }   // partida limpa: do primeiro lance
+  function rever(cor) {
+    if (!pronta()) return;
+    const revendo = estado === 'revendo';
+    if (!revendo) corErros = cor || TenteDeNovo.lado();
+    const lista = errosDe(corErros), prox = revendo ? lista.find(m => m.index > ultimoIdx) : lista[0];
+    if (!prox) { if (revendo) abrirRelatorio(); else { irLance(0); mudarEstado(''); } return; }   // partida limpa: do primeiro lance
+    if (!revendo && BoardUI.isFlipped() !== (corErros === 'black')) UIController.orientar(corErros === 'white');
+    irLance(prox.index);
+    UIController.esconderSetas();
+    document.body.classList.remove('fim-mostrou');
+    mudarEstado('revendo');
+    tempoMelhor = setTimeout(mostrarMelhor, 1500);
+  }
+  function mostrarMelhor() {
+    clearTimeout(tempoMelhor); tempoMelhor = 0;
+    document.body.classList.add('fim-mostrou');
+    UIController.mostrarMelhor();
   }
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-vd-rever],[data-vd-tente],[data-vd-sair]');
     if (!b) return;
-    if (b.matches('[data-vd-tente]')) TenteDeNovo.abrir();
+    if (b.matches('[data-vd-tente]')) { mostrarMelhor(); const l = errosDe(corErros); TenteDeNovo.abrir(l[ondeRevejo(l) - 1].index); }
     else if (b.matches('[data-vd-sair]')) abrirRelatorio();
-    else rever();
+    else rever(b.dataset.vdRever);
   });
   $('veredito').addEventListener('click', e => {
     const l = e.target.closest('[data-ir-lance]');
@@ -442,7 +473,10 @@
   window.addEventListener('gambyte:lance-atual', e => {
     const idx = e.detail.idx, antes = ultimoIdx;
     if (idx >= 0) mexeu = true;
+    clearTimeout(tempoMelhor); tempoMelhor = 0;
     if (indo) return;
+    if (estado === 'revendo' && idx === antes) { queueMicrotask(mostrarMelhor); return; }   // virou o tabuleiro: mesmo erro
+    document.body.classList.add('fim-mostrou');
     const novo = !pronta() ? '' : idx < 0 ? 'relatorio' : estado === 'revendo' && Math.abs(idx - antes) === 1 ? 'revendo' : '';
     if (novo !== estado || novo === 'revendo') queueMicrotask(() => mudarEstado(novo));   // depois de o quadro do lance trocar
   });
@@ -509,10 +543,9 @@
     if (!temPartida || !ultimos.some(m => m && m.classification)) { box.hidden = true; box.innerHTML = box._html = ''; return; }
     const lista = momentosDe(ultimos), nErros = ultimos.filter(m => m && ['blunder', 'mistake', 'miss'].includes(m.classification)).length;
     box.hidden = false;
-    // celular: o "Refazer meus erros" aparece aqui também (só com a análise pronta)
-    const pa = typeof TenteDeNovo !== 'undefined' && UIController.partida();
-    const nTente = pa && pa.movesData ? TenteDeNovo.momentos().length : 0;
-    const html = `<div class="momentos-tit"><b>Momentos-chave</b><span>${nErros ? `${nErros} ${nErros === 1 ? 'lance decidiu' : 'lances pesaram'}` : 'sem erros graves'}</span>${nTente ? '<button type="button" class="momentos-tente" data-vd-tente>Refazer erros</button>' : ''}</div>` +
+    // a mesma revisão do Resumo, também daqui (só com a análise pronta)
+    const temErros = pronta() && errosDe().length;
+    const html = `<div class="momentos-tit"><b>Momentos-chave</b><span>${nErros ? `${nErros} ${nErros === 1 ? 'lance decidiu' : 'lances pesaram'}` : 'sem erros graves'}</span>${temErros ? '<button type="button" class="momentos-tente" data-vd-rever>Ver os erros</button>' : ''}</div>` +
       (lista.length
         ? `<div class="momentos-lista" role="list">${lista.map(m => `<button type="button" role="listitem" class="momento${m.index === idx ? ' ativo' : ''}" data-ir-lance="${m.index}" style="--c:${COR[m.classification]}" title="${NOME[m.classification]}: ${rotulo(m)}"><i></i>${rotulo(m)}<small>${NOME[m.classification]}</small></button>`).join('')}</div>`
         : '<p class="momentos-vazio">Nenhum lance grave até aqui.</p>');

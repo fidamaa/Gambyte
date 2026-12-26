@@ -179,6 +179,10 @@ const GameDNA = (() => {
       L[c] = { acc: InsightsEngine.calcAccuracy(_moves, c), fase: InsightsEngine.calcPhaseAccuracy(_moves, c),
         tempo: TempoPartida.porFase(tempos, InsightsEngine.fasesDe(_moves, c)), graves: er ? er.gafes + er.erros + er.chances : null };
     }
+    // quem saiu melhor da abertura: a avaliação depois do último lance dela
+    const ab = Math.max(...['white', 'black'].map(c => InsightsEngine.fasesDe(_moves, c).filter(x => x.fase === 'opening').pop()?.index ?? -1));
+    const fim = _moves.find(m => m && m.index === ab), v = !fim || fim.evalAfter == null || !_moves.some(m => m && m.index > ab) ? null : fim.color === 'white' ? fim.evalAfter : -fim.evalAfter;
+    const saiu = x => x >= 60 ? 'melhor' : x <= -60 ? 'pior' : 'igual';
     const cor = v => v == null ? 'sem' : porPrecisao(v)[1], pct = v => v == null ? '—' : InsightsEngine.pct(v);
     const linha = (nome, w, b, cls) => `<tr class="${cls || ''}"><td>${w}</td><th scope="row">${nome}</th><td>${b}</td></tr>`;
     const celFase = (c, k) => { const v = L[c].fase[k], t = TempoPartida.texto(L[c].tempo[k]);
@@ -187,6 +191,7 @@ const GameDNA = (() => {
       + linha('Precisão', pct(L.white.acc), pct(L.black.acc), 'fs-prec')
       + linha('Rating estimado', esc($('white-rating').textContent), esc($('black-rating').textContent), 'fs-rating')
       + FASES.filter(([k]) => L.white.fase[k] != null || L.black.fase[k] != null).map(([k, n]) => linha(n, celFase('white', k), celFase('black', k), 'fs-fase')).join('')
+      + (v == null ? '' : linha('Saiu da abertura', saiu(v), saiu(-v), 'fs-saiu'))
       + linha('Erros graves', L.white.graves ?? '—', L.black.graves ?? '—', 'fs-graves') + '</tbody></table>');
   }
 

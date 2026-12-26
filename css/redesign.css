@@ -383,6 +383,12 @@ body:not(.em-analise) .game-strip>.opening-banner{border-color:transparent; padd
 .vd-bom{margin:0; font-size:14.5px; line-height:1.6; color:var(--text2)}
 .vd-pos{margin:0; font-size:13px; color:#a09297}
 .vd-pos a{color:var(--accent)}
+body.fim-revendo:not(.fim-mostrou) :is(.li-melhor,.li-alt){display:none!important}   /* o melhor lance aparece no tabuleiro logo depois */
+.vd-tempo{font-size:14.5px; line-height:1.5; color:var(--text2)}
+.vd-tempo>b{color:var(--text); font-weight:600}
+.vd-tempo ul{list-style:none; margin:4px 0 0; padding:0}
+.vd-tempo li{display:flex; align-items:center; justify-content:space-between; gap:4px 12px; padding:5px 0}
+.vd-tempo a{flex:none; padding:5px 0; color:var(--accent)}
 .vd-tit{display:block; font:400 21px/1.2 'DM Serif Display',Georgia,serif; color:#f8f5f6; margin-bottom:4px}
 .vd-texto p{margin:0; font-size:14.5px; line-height:1.6; color:var(--text2)}
 .vd-lance{border:0; background:rgba(246,195,189,.12); color:#fedbd7; font:600 13px/1 'JetBrains Mono',monospace; padding:4px 7px; border-radius:6px; cursor:pointer; vertical-align:1px}
@@ -811,10 +817,6 @@ body.em-analise>.app-faixa{display:none}   /* o convite do app espera a análise
 .tdn-x{width:40px; height:40px; flex:none; border:1px solid #362a2e; border-radius:10px; background:none; color:#d7ced1; font-size:22px; line-height:1; cursor:pointer}
 .tdn-x:hover{border-color:var(--accent); color:#fff}
 .tdn .pz-bt-prox{background:var(--marca,#a52a4c); border-color:var(--accent); color:#fff1ea; font-weight:600}
-.tdn-fim{padding:24px; border-radius:20px; background:#150c0f; border:1px solid #2c2226}
-.tdn-fim p{margin:0 0 12px; font-size:15px; line-height:1.55}
-.tdn-fim .tdn-placar{font:400 24px/1.25 'DM Serif Display',Georgia,serif; color:#f8f5f6}
-.tdn-fim a{color:var(--accent)}
 @media (max-width:900px){.tdn .pz-tab{max-width:min(520px,calc(100dvh - 330px))}}
 .momentos-tente{display:none}
 .ta .momentos-tente{display:inline-flex; align-items:center; margin-left:10px; min-height:34px; padding:0 12px; border:0; border-radius:9px; background:var(--marca,#a52a4c); color:#fff1ea; font:600 13px 'Outfit',sans-serif; cursor:pointer}
@@ -894,8 +896,9 @@ body:not(.em-analise) #side-lances>.players-row{display:none}
 .fases .gd-dot{display:inline-block; margin:0 7px 0 0}.fases .gd-dot.gd-white{background:#f5f0f2}.fases .gd-dot.gd-black{margin:0 0 0 7px; background:#111}
 .fases .fs-prec td{padding-block:0; font-size:34px; line-height:42px}.fases .fs-prec th{padding-block:0; vertical-align:middle}
 .fases .fs-rating :is(td,th){padding:0 10px 10px}.fases .fs-rating td{padding-inline:0; color:var(--text2)}
-.fases :is(.fs-fase,.fs-graves) :is(td,th){border-top:1px solid var(--linha)}
+.fases :is(.fs-fase,.fs-graves,.fs-saiu) :is(td,th){border-top:1px solid var(--linha)}
 .fs-fase td{display:table-cell}
+.fases .fs-saiu td{font:600 15.5px/1.35 'Outfit',sans-serif}
 .fs-barra{display:inline-block; width:calc(100% - 78px); height:8px; margin-left:10px; border-radius:4px; background:rgba(255,255,255,.07); overflow:hidden; vertical-align:2px}
 .fs-barra>i{display:block; height:100%; border-radius:4px}
 .fs-fase td:last-child{direction:rtl}.fs-fase td:last-child>*{direction:ltr}

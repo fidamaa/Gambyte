@@ -128,13 +128,12 @@ html:not(.em-aula) .pane-resumo>.rs-mais{order:3}
   html:not(.em-aula) .vd-frase{font-size:15px; line-height:1.4; margin:0}
   html:not(.em-aula) .fases .fs-prec td{font-size:28px; line-height:32px}
   html:not(.em-aula) .fases .fs-rating :is(td,th){padding-bottom:5px}
-  html:not(.em-aula) .fases :is(.fs-fase,.fs-graves) :is(td,th){padding-block:6px}
+  html:not(.em-aula) .fases :is(.fs-fase,.fs-graves,.fs-saiu) :is(td,th){padding-block:6px}
   html:not(.em-aula) #fant:not([hidden])~#lance-info{display:none}   /* fantasmas ligadas ocupam o lugar do lance */
 }
 @media (max-height:719px){
   html:not(.em-aula) .side-tabs{padding:4px 6px}
   html:not(.em-aula) .side-panel canvas#chart{height:48px!important}
   html:not(.em-aula) .pane-resumo{gap:6px}
-  html:not(.em-aula) .fases .fs-rating{display:none}   /* o rating está no placar, na aba Lances */
   html:not(.em-aula) .fases .fs-fase :is(td,th){padding-block:4px}
 }

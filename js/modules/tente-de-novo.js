@@ -1,37 +1,47 @@
-/* "Tente de novo": logo depois da análise, a pessoa refaz os momentos em
-   que errou (gafe, erro, chance perdida) no tabuleiro dos puzzles
-   (js/puzzles-motor.js, carregado só no clique). Uma tentativa por
-   momento: acertou ou errou, aparece o lance do motor com o comentário do
-   lance (InsightsEngine.moveInsight) e segue para o próximo.
-   Errou: a posição entra na repetição espaçada do Suas posições
-   (DNATreino), quando é um dos momentos guardados no DNA.
-   Quem é "você": o lado escolhido no Resumo; depois, o nome do DNA
-   (PlayerDNA.meusNomes); sem nenhum, o lado de baixo do tabuleiro. */
+/* Os erros grandes da partida (gafe, erro, chance perdida) e o "Tentar achar" da revisão deles:
+   a posição de um erro no tabuleiro dos puzzles (js/puzzles-motor.js, carregado só no clique).
+   Uma tentativa: acertou ou errou, aparece o lance do motor com o comentário (InsightsEngine.moveInsight).
+   Errou: a posição entra na repetição espaçada do Suas posições (DNATreino), quando o DNA guardou o momento.
+   Quem é "você": o lado que a pessoa tocou nesta partida; depois, o nome do DNA (PlayerDNA.meusNomes).
+   Sem nenhum é palpite: o último lado escolhido em "Mostrar análise de" ou o de baixo do tabuleiro. */
 const TenteDeNovo = (() => {
   const GRAVES = ['blunder', 'mistake', 'miss'];
   const norm = s => String(s || '').trim().toLowerCase();
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  let dlg = null, puzzle = null, fila = [], pos = 0, acertos = 0, partida = null;
+  let dlg = null, puzzle = null, partida = null, escolha = '';
 
+  document.addEventListener('click', e => { const b = e.target.closest('[data-pov]'); if (b) escolha = b.dataset.pov === 'both' ? '' : b.dataset.pov; }, true);
+  window.addEventListener('gambyte:partida', () => { escolha = ''; });
+
+  // O lado com o seu nome. seguro: false quando o nome é só o mais visto em uma ou duas partidas guardadas
+  function peloNome(p) {
+    const h = (p || UIController.partida() || {}).headers || {};
+    try {
+      const nomes = PlayerDNA.meusNomes().map(norm), cor = nomes.includes(norm(h.White)) ? 'white' : nomes.includes(norm(h.Black)) ? 'black' : '';
+      if (!cor) return { cor };
+      const nome = norm(cor === 'white' ? h.White : h.Black), visto = PlayerDNA.nomesDisponiveis().find(d => norm(d.nome) === nome);
+      const buscado = norm(JSON.parse(localStorage.getItem('gambyte_import_v1') || '{}').usuario);
+      return { cor, seguro: !!PlayerDNA.sitesAtivos() || nomes.length > 1 || nome === 'você' || nome === buscado || !visto || visto.partidas > 2 };
+    } catch (e) { return { cor: '' }; }   // sem DNA
+  }
+  // O lado de quem a partida é, ou '' quando não se sabe
+  function certo(p) {
+    if (escolha) return escolha;
+    const n = peloNome(p);
+    return n.seguro ? n.cor : '';
+  }
   function lado(p) {
-    p = p || UIController.partida() || {};
-    // o lado escolhido em "Mostrar análise de" (insights-ui.js) vale primeiro
+    const c = escolha || peloNome(p).cor;
+    if (c) return c;
     let pov = '';
     try { pov = localStorage.getItem('gambyte_pov') || ''; } catch (e) { /* sem armazenamento */ }
-    if (pov === 'white' || pov === 'black') return pov;
-    const h = p.headers || {};
-    let nomes = [];
-    try { nomes = PlayerDNA.meusNomes().map(norm); } catch (e) { /* sem DNA */ }
-    if (nomes.includes(norm(h.White))) return 'white';
-    if (nomes.includes(norm(h.Black))) return 'black';
-    return BoardUI.isFlipped() ? 'black' : 'white';
+    return pov === 'white' || pov === 'black' ? pov : BoardUI.isFlipped() ? 'black' : 'white';
   }
-  function momentos() {
+  function momentos(cor) {
     const p = typeof UIController !== 'undefined' && UIController.partida();
     if (!p || !p.movesData || !p.fensBefore) return [];
-    const cor = lado(p);
-    return p.movesData.map((m, i) => ({ m, i, f: p.fensBefore[i] }))
-      .filter(x => x.m && x.m.color === cor && GRAVES.includes(x.m.classification) && x.m.bestMoveUCI && x.f && !x.m.isCheckmate);
+    cor = cor || lado(p);
+    return p.movesData.filter((m, i) => m && m.color === cor && GRAVES.includes(m.classification) && m.bestMoveUCI && p.fensBefore[i] && !m.isCheckmate);
   }
 
   // id do momento no treino do DNA (gid:ply), só se o DNA guardou esse momento
@@ -54,45 +64,30 @@ const TenteDeNovo = (() => {
     document.head.appendChild(s);
   }
 
-  function abrir() {
+  function abrir(i) {
     partida = UIController.partida();
-    fila = momentos();
-    if (!fila.length) return;
-    pos = 0; acertos = 0;
+    if (!partida || !partida.movesData || !partida.movesData[i]) return;
     carregarMotor(() => {
       if (!dlg) {
         dlg = document.createElement('dialog');
         dlg.className = 'tdn';
-        dlg.setAttribute('aria-label', 'Refazer meus erros');
+        dlg.setAttribute('aria-label', 'Tentar achar o melhor lance');
         dlg.addEventListener('close', () => { if (puzzle && puzzle.parar) puzzle.parar(); puzzle = null; dlg.innerHTML = ''; });
-        dlg.addEventListener('click', e => {
-          if (e.target === dlg || e.target.closest('[data-tdn="fechar"]')) dlg.close();
-          else if (e.target.closest('[data-tdn="prox"]')) { pos++; mostrar(); }
-        });
+        dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('[data-tdn="fechar"]')) dlg.close(); });
         document.body.appendChild(dlg);
       }
-      mostrar();
+      mostrar(partida.movesData[i], i, partida.fensBefore[i]);
       if (!dlg.open) dlg.showModal();
     });
   }
 
-  function mostrar() {
+  function mostrar(m, i, f) {
     const G = window.GambytePuzzle;
-    if (puzzle && puzzle.parar) puzzle.parar();
-    if (pos >= fila.length) {
-      dlg.innerHTML = `<div class="tdn-fim"><p class="pz-kicker">Refazer meus erros</p>
-        <p class="tdn-placar">Você acertou <b>${acertos} de ${fila.length}</b>.</p>
-        <p>${acertos < fila.length ? 'Os que você errou voltam no <a href="/puzzles?posicoes=1">Suas posições</a> para fixar.' : 'Todos certos. Esses momentos não vão te pegar de novo.'}</p>
-        <div class="pz-bts"><button type="button" class="pz-bt pz-bt-prox" data-tdn="fechar">Voltar à análise</button></div></div>`;
-      return;
-    }
-    const { m, i, f } = fila[pos];
     const virado = f.split(' ')[1] === 'b';
     const nLance = Math.floor(i / 2) + 1 + (m.color === 'white' ? '.' : '...');
-    const nome = (InsightsEngine.NOMES[m.classification] || '').toLowerCase();
     dlg.innerHTML = `<div class="pz tdn-pz"><div class="pz-tab">${G.tabuleiroHTML(f, virado)}</div><div class="pz-lado">
-      <div class="tdn-topo"><p class="pz-kicker">Refazer meus erros · ${pos + 1} de ${fila.length}</p><button type="button" class="tdn-x" data-tdn="fechar" aria-label="Fechar">×</button></div>
-      <p class="pz-obj">No lance ${nLance} você jogou <b>${esc(m.san || partida.moves[i])}</b> (${esc(nome)}).</p>
+      <div class="tdn-topo"><p class="pz-kicker">Tentar achar</p><button type="button" class="tdn-x" data-tdn="fechar" aria-label="Fechar">×</button></div>
+      <p class="pz-obj">No lugar de <b>${nLance} ${esc(m.san || partida.moves[i])}</b>, o que jogar?</p>
       <p class="pz-msg" role="status" aria-live="polite"></p>
       <div class="pz-expl" hidden><strong>Lance do motor:</strong> <span class="lances pz-linha"></span><p class="tdn-expl"></p></div>
       <div class="pz-bts"></div></div></div>`;
@@ -108,7 +103,7 @@ const TenteDeNovo = (() => {
       aoLance(k, certo) {
         if (!primeira) return;
         primeira = false;
-        if (certo) { acertos++; return; }
+        if (certo) return;
         const id = idTreino(i);
         if (id && typeof DNATreino !== 'undefined') DNATreino.responder(id, false, true);
         // uma tentativa só: mostra o lance do motor
@@ -122,12 +117,11 @@ const TenteDeNovo = (() => {
         raiz.querySelector('.tdn-expl').textContent = ins ? ins.comment : '';
         const bts = raiz.querySelector('.pz-bts');
         bts.querySelector('[data-acao="recomecar"]')?.remove();
-        const ult = pos === fila.length - 1;
-        bts.insertAdjacentHTML('afterbegin', `<button type="button" class="pz-bt pz-bt-prox" data-tdn="prox"><span>${ult ? 'Ver o resultado' : 'Próximo momento'}</span></button>`);
-        bts.querySelector('[data-tdn="prox"]').focus();
+        bts.insertAdjacentHTML('afterbegin', '<button type="button" class="pz-bt pz-bt-prox" data-tdn="fechar"><span>Voltar aos erros</span></button>');
+        bts.querySelector('[data-tdn="fechar"]').focus();
       },
     });
   }
 
-  return { momentos, abrir, lado };
+  return { momentos, abrir, lado, certo };
 })();

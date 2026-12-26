@@ -290,6 +290,8 @@ const UIController = (() => {
   }
 
   function _enterFreePlay() {
+    const uci = _melhor && _melhor.uci;
+    if (uci) { _melhor = null; currentMoveIdx--; }   // na tela está o melhor lance, não o jogado: a linha começa com ele
     const startFEN = currentMoveIdx < 0
       ? _fenInicial()
       : (parsedGameRef && parsedGameRef.fensAfter[currentMoveIdx]) || PGNParser.INITIAL_FEN;
@@ -324,7 +326,8 @@ const UIController = (() => {
     _branchBaseCtx = baseCtx;
     _showClassOverlay(null);
     FreePlay.start(startFEN, parsedGameRef ? parsedGameRef.headers : {}, baseCtx, () => renderBranch());
-    FreePlay._redrawPublic();
+    if (uci) FreePlay.tryMove(uci.slice(0, 2), uci.slice(2, 4), false, uci[4]);
+    else FreePlay._redrawPublic();
   }
 
   // Volta para a partida carregada, descartando a linha livre.
@@ -347,6 +350,7 @@ const UIController = (() => {
   function _fenInicial() { return (parsedGameRef && parsedGameRef.startFEN) || PGNParser.INITIAL_FEN; }
 
   function _fenRevisao() {
+    if (_melhor) return _melhor.fen;
     if (!parsedGameRef || currentMoveIdx < 0) return _fenInicial();
     return parsedGameRef.fensAfter[currentMoveIdx] || PGNParser.INITIAL_FEN;
   }
@@ -479,8 +483,25 @@ const UIController = (() => {
   // No celular a lista mora numa caixa: fechada, medir a rolagem só atrasaria o lance.
   const _listaFechada = () => !!els.movesList.closest('dialog:not([open])');
 
+  // Revisão dos erros (index-redesign.js): no lugar do lance jogado, o melhor lance, no próprio tabuleiro.
+  let _melhor = null;   // { uci, fen } enquanto ele está na tela
+  function mostrarMelhor() {
+    const g = parsedGameRef, md = g && g.movesData && g.movesData[currentMoveIdx], antes = g && g.fensBefore[currentMoveIdx];
+    if (!md || !md.bestMoveUCI || !antes || FreePlay.isActive()) return;
+    const uci = md.bestMoveUCI, st = PGNParser.applyMoveUCI(PGNParser.fenToBoard(antes), uci);
+    if (!st) return;
+    _melhor = { uci, fen: PGNParser.boardToFen(st) };
+    esconderSetas();
+    BoardUI.renderWithAnim(__fenToBoard8x8(_melhor.fen), uci.slice(0, 2), uci.slice(2, 4), null, null, { prev: __fenToBoard8x8(antes) });
+    _barraRevisao(_melhor.fen);
+    if (md.bestEval != null) EvalBar.updateFromMoveData({ color: md.color, evalAfter: md.bestEval });
+    _showClassOverlay('best-move', uci.slice(2, 4));
+  }
+  function esconderSetas() { EngineSuggestion.updateArrow(null); if (EngineSuggestion.updateAlts) EngineSuggestion.updateAlts(null); }
+
   function renderBoardAtMove(idx, mudo) {
     if (!parsedGameRef) return;
+    _melhor = null;
     const fensAft = parsedGameRef.fensAfter;
 
     const fen = idx < 0 ? _fenInicial()
@@ -1197,6 +1218,7 @@ const UIController = (() => {
       return { ini, sans: parsedGameRef ? parsedGameRef.moves.slice() : [], i: currentMoveIdx + 1 };
     },
     // "Continuar análise": a variante que a pessoa tinha jogado a partir do lance mostrado.
+    mostrarMelhor, esconderSetas,
     retomarLinha: l => { if (!FreePlay.isActive()) _enterFreePlay(); FreePlay.retomar(l); },
     jogarLance: (de, para, promo) => { if (!FreePlay.isActive()) _enterFreePlay(); return FreePlay.tryMove(de, para, true, promo); }
   };

@@ -347,6 +347,7 @@ body:not(.em-analise) .ta .chart-section{display:none}
 .ta-analise .fim-bts .fim-sair{flex:1 1 0;order:0;margin:0;border-color:transparent;font-weight:500;font-size:13px;color:#d7ced1}
 /* celular baixo: a frase não cabe; o lance ao lado dos números diz que é a virada, e o toque abre o Resumo */
 .fim-relatorio .placar.virou .pl-lance small{font-size:0}.fim-relatorio .placar.virou .pl-lance small::after{content:'Virada';font-size:12px}
+.fim-revendo .ta-analise .ta-acoes .nav-btn{display:none}   /* na revisão: sair, próximo erro e tentar achar */
 .ta-analise .fim-bts .fim-nome,.fim-relatorio .ta-analise .fim-bts small{display:none}
 .fim-revendo .ta-analise .placar button{display:none}
 .fim-revendo .ta .li-quem{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -479,7 +480,7 @@ body.em-analise .ta-rolagem>.live-bar,.ta-relatorio .moves-section>.section-titl
 .ta .pane-resumo>.players-row{order:-1;margin:0}
 /* Resumo: o que houve, os botões e as fases; a precisão e o rating já estão na faixa do alto */
 .ta .pane-resumo>.veredito:not([hidden]){display:contents}
-.ta .pane-resumo>.veredito>:is(.vd-texto,.vd-bts){order:-1}
+.ta .pane-resumo>.veredito>:is(.vd-texto,.vd-bts,.vd-tempo){order:-1}
 .ta .pane-resumo>.fases{order:-1}.ta .fases :is(.fs-prec,.fs-rating){display:none}
 .ta .pane-resumo>.veredito>*,.ta .pane-resumo>.rs-mais{margin:0}
 .ta .pane-resumo>.rs-mais{order:2}.ta .rs-mais>summary small{display:none}
