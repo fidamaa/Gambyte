@@ -96,11 +96,13 @@
       ? `<option value="${v.k}"${v.k === k0 ? ' selected' : ''}${!livre && i > 0 ? ' disabled' : ''}>${i + 1}. ${esc(v.nome)}${!livre && i > 0 ? ' (Pro)' : ''}</option>` : '').join('');
     return `<label class="pzt-sel"><span>Foco</span><select class="pp-ponto"><option value=""${k0 ? '' : ' selected'}>Todos os pontos</option>${ops}</select></label>`;
   }
+  const LINKS = (document.querySelector('.pzp-links') || {}).outerHTML || '';   // "Sobre esta página" (computador)
   const linkDNA = exemplo ? '/dna?exemplo#plano' : '/dna#plano';
 
   function vazio(html) {
     if (window.TelaApp) TelaApp.desligar();
-    box.innerHTML = `<div class="pp-vazio"><h1>Suas posições</h1>${html}</div>`;
+    // no computador o tabuleiro continua no lugar, parado (css/puzzles.css)
+    box.innerHTML = `<div class="pp-parado" aria-hidden="true">${G.tabuleiroHTML(PGNParser.INITIAL_FEN, false)}</div><div class="pp-vazio"><h1>Suas posições</h1>${html}${LINKS}</div>`;
     if (window.TelaApp) TelaApp.atualizar();
   }
 
@@ -125,7 +127,7 @@
     const est = estadoTxt(), prog = progTxt();   // est: só na tela de "treino feito"
     const rodape = `<div class="pzp-pe">${pontosHTML(h)}<p class="pzp-placar">${placarHTML(h)}</p></div>
       ${prog ? `<p class="pp-nota">${prog}</p>` : ''}
-      <p class="pp-nota">Acertou de primeira, a posição volta em 1, 3, 7 e 21 dias; errou, volta amanhã. <a href="${linkDNA}">Ver o plano no DNA</a></p>`;
+      <p class="pp-nota">Acertou de primeira, a posição volta em 1, 3, 7 e 21 dias; errou, volta amanhã. <a href="${linkDNA}">Ver o plano no DNA</a></p>${LINKS}`;
     if (!h.total) {
       vazio(`<p>Ainda não há posições para treinar: elas surgem dos erros em que havia um lance claramente melhor. Cada partida nova analisada pode trazer posições.</p><p><a class="btn-ap btn-ap-solid" href="/">Analisar uma partida</a> <button type="button" class="btn-ap" data-modo="puzzles">Ir para os puzzles</button></p>`);
       return;
@@ -312,6 +314,8 @@ body.info-page[data-site]>.pzd-faixa .ppa-n{display:none}.pzd-faixa .ppa-txt{gap
   // Faixa da primeira visita, acima do tabuleiro (no celular, na barra de cima,
   // como o convite do app: não cobre o enunciado). Uma vez só: fechou, resolveu ou já fez, não volta.
   const FAIXA = 'gambyte_pzd_faixa_v1';
+  // tela única do computador (css/puzzles.css): dentro do painel, sem empurrar nem cobrir o tabuleiro
+  const noPainel = () => matchMedia('(min-width:900px) and (min-height:560px)').matches && palco.querySelector('.pz-lado');
   function marcarFaixa() { try { localStorage.setItem(FAIXA, '1'); } catch (e) { /* ok */ } document.querySelector('.pzd-faixa')?.remove(); }
   function faixa() {
     const p = pzDia();
@@ -326,7 +330,7 @@ body.info-page[data-site]>.pzd-faixa .ppa-n{display:none}.pzd-faixa .ppa-txt{gap
       <button type="button" class="ppa-ir" data-modo="dia">Resolver</button>
       <button type="button" class="ppa-x" aria-label="Fechar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>`;
     c.addEventListener('click', e => { if (e.target.closest('.ppa-x,[data-modo]')) marcarFaixa(); });
-    if (matchMedia('(max-width: 760px)').matches) document.body.append(c); else palco.prepend(c);
+    if (matchMedia('(max-width: 760px)').matches) document.body.append(c); else (noPainel() || palco).prepend(c);
   }
   faixa();
   addEventListener('gambyte-pz-dia', () => { rotulos(); if (document.querySelector('.pzd-faixa')) marcarFaixa(); });
@@ -351,7 +355,7 @@ body.info-page[data-site]>.pzd-faixa .ppa-n{display:none}.pzd-faixa .ppa-txt{gap
     const esc1 = e => { if (e.key === 'Escape') fechar(); };
     c.addEventListener('click', e => { if (e.target.closest('.pp-aviso-fechar,[data-modo]')) fechar(); });
     addEventListener('keydown', esc1);
-    document.body.append(c);
+    (noPainel() || document.body).append(c);
   }
   if (document.readyState === 'complete') setTimeout(aviso, 1200); else addEventListener('load', () => setTimeout(aviso, 1200));
 })();

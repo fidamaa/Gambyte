@@ -4,7 +4,7 @@
    de meses. Só a primeira tentativa conta: errar um
    lance ou pular desconta na hora; acertar tudo sem erro soma; resolver com
    a dica vale meio acerto. O rating (Elo) e os puzzles já vistos ficam
-   no aparelho (GambytePuzzle.lerRating) e, logado, também na conta (puzzles-nuvem.js), e aparecem em "Seus temas", abaixo do tabuleiro.
+   no aparelho (GambytePuzzle.lerRating) e, logado, também na conta (puzzles-nuvem.js), e aparecem em "Seus temas": no computador, a teia ao lado do tabuleiro (puzzles-teia.js).
    - O puzzle da vez fica guardado (gambyte_pz_atual): o F5 volta nele, e um
      erro já contado continua contando (não dá para fugir de um puzzle).
    - Pular mostra o resto da sequência no tabuleiro, lance a lance.
@@ -127,14 +127,20 @@
     }).join('');
   }
 
-  // Radar dos temas: o desenho fica em js/modules/puzzles-radar.js (o DNA usa o mesmo)
+  // Seus temas: na tela única do computador (css/puzzles.css), a teia que se mexe a cada puzzle;
+  // no celular e na janela baixa, o radar de js/modules/puzzles-radar.js (o DNA usa o mesmo)
+  const pc = matchMedia('(min-width:900px) and (min-height:560px)');
+  let teia = null, mudou = null;   // mudou: o quanto o último puzzle contado mexeu em cada tema dele
   function radar() {
     const caixa = $('.pzp-radar');
-    if (caixa) caixa.innerHTML = PuzzlesRadar.html(s);
+    if (caixa && pc.matches) (teia = teia || PuzzlesTeia(caixa)).pintar(s, el.tema.value, mudou);
+    else if (caixa) { teia = null; caixa.innerHTML = PuzzlesRadar.html(s); }
     temas();
   }
+  pc.addEventListener('change', radar);
   // Caixa Temas do celular: o rating em cada botão, e o tema da vez no botão que abre a caixa
   function temas() {
+    if (teia) teia.marcar(el.tema.value);
     document.querySelectorAll('.pzp-tema~.pzt-lista button').forEach(b => {
       const n = PuzzlesRadar.nota(s, b.dataset.v);
       (b.querySelector('small') || b.appendChild(document.createElement('small'))).textContent = n;
@@ -152,11 +158,20 @@
     if (s.hist.slice(-30).some(h => h[2] === atual.i)) { avisar('Já contou no outro aparelho.'); placar(); return; }
     if (dia) gravarDia({ contado: true });
     else if (ultimoP && !terminado) gravarAtual(ultimoP, { contado: true });
+    const antes = atual.t.map(t => PuzzlesRadar.exata(s, t));
     const d = G.registrar(s, atual, acertou);
+    mudou = {};
+    atual.t.forEach((t, i) => { const txt = PuzzlesRadar.ganho(antes[i], PuzzlesRadar.exata(s, t)); mudou[t] = { txt, ok: /\d/.test(txt) ? txt[0] === '+' : acertou === true }; });
+    dizerTemas(mudou);
     dispatchEvent(new Event('gambyte-puzzles-contou'));   // vai para a conta (puzzles-nuvem.js)
     el.delta.textContent = d > 0 ? `+${d}` : d < 0 ? `−${-d}` : '±0';
     el.delta.className = 'pzp-delta ' + (d > 0 ? 'sobe' : d < 0 ? 'desce' : '');
     placar();
+  }
+
+  // "Tema: Cravada +2": o tema só aparece no fim, com a solução
+  function dizerTemas(ganhos) {
+    tt.textContent = atual.t.length ? 'Tema: ' + atual.t.map(t => `${TEMAS[t] || t} ${((ganhos[t] || {}).txt || '').replace('entrou', '')}`.trim()).join(', ') : '';
   }
 
   function avisar(t) { el.seguinte.textContent = t; el.seguinte.hidden = false; }
@@ -202,7 +217,7 @@
     if (dia && rever) { el.seguinte.textContent = 'Você já fez o puzzle de hoje. ' + volteAmanha(); el.seguinte.hidden = false; }
     else if (revendo) { el.seguinte.textContent = 'Este puzzle já foi contado: aqui é só para rever.' + (pendente ? ' O Próximo volta para o puzzle que estava aberto.' : ''); el.seguinte.hidden = false; }
     const obj = mate ? `Mate em ${n}.` : n > 1 ? 'Ache a sequência que ganha.' : 'Ache o melhor lance.';
-    tt.textContent = atual.t.length ? 'Tema: ' + atual.t.map(t => TEMAS[t] || t).join(', ') : '';
+    dizerTemas({});
 
     jogo = new G.Puzzle(raiz, { f: fen, m, o: true, obj }, {
       dica: true,
@@ -317,14 +332,29 @@
     if (meu === pedido && p) mostrar(p, true, true);
   });
 
-  // "Treinar <tema fraco>": escolhe o tema e sobe para o tabuleiro
+  // Nome na teia ou "Treinar <tema fraco>": escolhe o tema (na página que rola, sobe para o tabuleiro)
   $('.pzp-radar')?.addEventListener('click', e => {
     const b = e.target.closest('[data-tema]');
     if (!b) return;
     el.tema.value = b.dataset.tema;
     el.tema.dispatchEvent(new Event('change'));
-    raiz.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!teia) raiz.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
+  // Computador: o texto da página abre por cima, no link "Sobre esta página", e volta para o lugar ao fechar
+  document.addEventListener('click', e => {
+    if (!e.target.closest('[data-sobre]')) return;
+    const d = document.createElement('dialog'), sobre = $('.ap-sobre'), marca = document.createComment('');
+    d.className = 'pzp-sobre';
+    d.setAttribute('aria-label', 'Sobre esta página');
+    d.innerHTML = '<div class="pzp-sobre-topo"><strong>Sobre esta página</strong><button type="button" class="nav-gaveta-fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>';
+    sobre.before(marca);
+    d.append(sobre, $('.ap-cta'));
+    d.addEventListener('click', ev => { if (ev.target === d || ev.target.closest('.nav-gaveta-fechar,a[href^="#"]')) d.close(); });
+    d.addEventListener('close', () => { marca.replaceWith(...d.querySelectorAll('.ap-sobre,.ap-cta')); d.remove(); });
+    $('.pzp').append(d);
+    d.showModal();
+  });
+
   // Tema e Foco numa lista com rolagem, igual à abertura do Jogar. O select
   // continua lá (escondido) e é quem manda: a lista só muda o valor e avisa.
   // O <label> vira <div>: com label, tocar no espaço vazio abria o select escondido.

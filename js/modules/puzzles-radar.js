@@ -9,11 +9,12 @@ window.PuzzlesRadar = (function () {
      (acertou tudo: média + 400; errou tudo: média − 400). Só entra no radar o
      tema com MIN_TEMA puzzles ou mais. */
   const MIN_TEMA = 5;
-  function desempenho(s, v) {
+  function exataDe(s, v) {
     // shortcut: puzzles de antes de gravar a dificuldade (v[3]) contam com o rating atual, que fica perto deles
     const media = ((v[2] || 0) + (v[1] - (v[3] || 0)) * s.r) / v[1];
-    return Math.max(100, Math.round(media + 400 * (2 * v[0] - v[1]) / v[1]));
+    return Math.max(100, media + 400 * (2 * v[0] - v[1]) / v[1]);
   }
+  const desempenho = (s, v) => Math.round(exataDe(s, v));
   function html(s, opts = {}) {
     const nome = t => TEMAS[t] || t;
     const temas = Object.entries(s.temas || {}).filter(([t, v]) => TEMAS[t] && v && v[1] > 0);
@@ -61,5 +62,14 @@ window.PuzzlesRadar = (function () {
 
   // o rating de um tema, quando ele já entra no radar
   const nota = (s, t) => { const v = (s.temas || {})[t]; return v && v[1] >= MIN_TEMA ? desempenho(s, v) : ''; };
-  return { TEMAS, html, nota };
+  // A mesma nota sem arredondar (null antes de entrar no radar) e o quanto um puzzle a mudou: "+2", "−6";
+  // menos de 1 ponto sai com uma casa ("+0,3"). A teia do computador e o fim do puzzle usam.
+  const exata = (s, t) => { const v = (s.temas || {})[t]; return v && v[1] >= MIN_TEMA ? exataDe(s, v) : null; };
+  function ganho(antes, depois) {
+    if (depois == null) return '';
+    if (antes == null) return 'entrou';
+    const d = Math.round(depois) - Math.round(antes) || Math.round((depois - antes) * 10) / 10;
+    return d ? (d > 0 ? '+' : '−') + String(Math.abs(d)).replace('.', ',') : '';
+  }
+  return { TEMAS, MIN: MIN_TEMA, html, nota, exata, ganho };
 })();
