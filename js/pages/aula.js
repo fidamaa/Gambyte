@@ -59,7 +59,9 @@
   function tamanho() {
     const c = $('au-tab'), cel = matchMedia('(max-width:760px),(max-width:1100px) and (orientation:portrait)').matches;
     if (cel) return Math.floor(Math.min(c.clientWidth, c.clientHeight));
-    return Math.max(160, Math.floor(Math.min(c.clientWidth - 20, c.clientHeight - 18, 1100) / 8) * 8);
+    // No computador as coordenadas ficam por dentro (css/aula.css, mesma media query): sem folga.
+    const fora = matchMedia('(min-width:761px) and (min-height:501px) and (orientation:landscape),(min-width:1101px) and (min-height:501px)').matches ? 0 : 1;
+    return Math.max(160, Math.floor(Math.min(c.clientWidth - 20 * fora, c.clientHeight - 18 * fora, 1600) / 8) * 8);
   }
   function montarTabuleiro() {
     const cv = $('board-canvas');
@@ -113,7 +115,7 @@
     }
     AberturaNome.mostrar($('au-ab'), q && q.ini === INICIAL ? q.lances.slice(0, q.i) : []);
     $('au-aval').classList.toggle('tem', !!(q && q.aval));
-    if (q && q.aval) { $('au-aval-b').style.width = q.aval.pct + '%'; $('au-aval-txt').textContent = q.aval.txt || '0.0'; }
+    if (q && q.aval) { $('au-aval-b').style.setProperty('--aval', q.aval.pct + '%'); $('au-aval-txt').textContent = q.aval.txt || '0.0'; }
     $('au-assunto').textContent = !q ? 'Aula' : pz ? 'Puzzle' : q.montando ? 'Posição sendo montada' : q.bot ? 'Partida contra o bot' : q.titulo || (q.ini === INICIAL ? 'Tabuleiro livre' : 'Posição montada');
     $('board-canvas').style.cursor = podeMexer() ? 'pointer' : '';
     mostrarTopo(); mostrarCapa(); mostrarGente();

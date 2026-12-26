@@ -211,3 +211,75 @@ html.em-aula body.av-montando .nav-controls{visibility:hidden}
   html.em-aula .av-cols{display:block;overflow-y:auto}
 }
 .av-modo{user-select:none;-webkit-user-select:none}
+/* computador: o tabuleiro ocupa a altura toda; linha do motor e setas no pé do painel, botões numa coluna à direita.
+   O tamanho vem de getBoardSize (js/modules/ui-controller.js), com a mesma media query. */
+@media(min-width:761px) and (min-height:501px) and (orientation:landscape),(min-width:1101px) and (min-height:501px){
+  html.em-aula .container{padding:calc(var(--sl-h) + 4px) 16px 4px!important}
+  /* largura fixa na coluna da barra: o tabuleiro não anda quando ela some (montagem) */
+  html.em-aula .analysis-layout{grid-template-columns:26px auto minmax(0,1fr) auto 76px!important;grid-template-rows:minmax(0,1fr) auto;gap:6px!important}
+  html.em-aula :is(.board-panel,.board-panel-inner){display:contents}
+  html.em-aula #eval-bar-wrapper{grid-column:1;grid-row:1/3;width:26px;min-width:0;min-height:0}
+  html.em-aula #eval-bar-track{width:8px;max-height:none;min-height:0}
+  html.em-aula .eval-bar-label{font-size:10px}
+  html.em-aula .board-panel-inner>div:has(>#board-wrapper){grid-column:2;grid-row:1/3;align-self:start;margin-right:8px}
+  html.em-aula .side-panel{grid-column:3/5;grid-row:1;min-width:0;max-height:none;height:100%!important}
+  html.em-aula :is(.live-bar,.lance-info){grid-column:3;grid-row:2;min-width:0}
+  html.em-aula .nav-controls{grid-column:4;grid-row:2;justify-self:end}
+  /* os mesmos botões da análise, separados e com o nome */
+  html.em-aula .tab-ferr{grid-column:5;grid-row:1/3;align-self:start;flex-direction:column;gap:clamp(2px,calc((100dvh - 500px) / 12),10px);margin-left:4px}
+  html.em-aula .tab-ferr .tab-ferr-pop{top:auto;bottom:0}   /* abre para cima: em janela baixa passava do pé */
+  html.em-aula .tab-ferr .tab-cores-btn:not(.so-cel){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:72px;height:clamp(44px,calc((100dvh - 160px) / 9),56px);margin:0}
+  html.em-aula .tab-ferr .tab-cores-btn::after{content:attr(aria-label);font-size:11.5px;line-height:1.1}
+  html.em-aula .tab-ferr .tab-cores-btn[aria-label^="Aparência"]::after{content:"Aparência"}
+  html.em-aula .tab-ferr #av-ajuda::after{content:"Avaliação"}
+  html.em-aula .tab-ferr #av-desenhar::after{content:"Desenhar"}
+  html.em-aula .tab-ferr #av-limpar::after{content:"Apagar"}
+  html.em-aula .tab-ferr #btn-flip::after{content:"Virar"}
+  html.em-aula .tab-ferr .som-toggle::after{content:"Som"}
+  html.em-aula .tab-ferr #btn-config-tab::after{content:"Setas"}
+  html.em-aula .tab-ferr #btn-fantasmas::after{content:"Fantasmas"}
+  html.em-aula .tab-ferr #btn-export-pgn::after{content:"Compartilhar"}
+  /* coordenadas por dentro do tabuleiro, como no celular */
+  html.em-aula .board-coords-files{position:absolute;left:0;right:0;bottom:2px;margin:0;padding:0;text-align:right;pointer-events:none}
+  html.em-aula .board-coords-files>*{padding-right:3px}
+  html.em-aula .board-coords-ranks{left:3px;display:grid;grid-template-rows:repeat(8,1fr);justify-content:start;pointer-events:none}
+  html.em-aula :is(.board-coords-files,.board-coords-ranks){font-weight:700;color:#ede8ea}
+  html.em-aula .board-coords-files>:nth-child(even),html.em-aula .board-coords-ranks>:nth-child(odd){color:#937b7e}
+  html.em-aula .av-pecas{max-width:520px;width:100%;align-self:center}
+  /* o gráfico cabe inteiro na caixa dele e encolhe com a janela */
+  html.em-aula .chart-section{height:auto}
+  html.em-aula .side-panel canvas#chart{height:clamp(60px,10dvh,130px)!important}
+}
+/* uma coluna: puzzle, bot e montagem ficam inteiros e a lista de alunos leva o resto */
+@media(min-width:761px) and (max-width:1749px) and (min-height:501px) and (orientation:landscape){
+  html.em-aula .av-cols:has(#av-partida[hidden]){grid-template-rows:minmax(0,max-content) minmax(120px,1fr)}
+  html.em-aula .av-cols:has(#av-partida:not([hidden]) .move-item){grid-template-rows:minmax(0,1.7fr) minmax(130px,1fr)}
+  /* painel largo: os alunos em duas colunas, para caber a turma */
+  html.em-aula .av-gente .sl-gente{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));column-gap:10px}
+}
+/* janela alta: controles maiores */
+@media(min-width:761px) and (min-height:760px) and (orientation:landscape),(min-width:1101px) and (min-height:760px){
+  html.em-aula .av-modo button{min-height:60px;font-size:17px}
+  html.em-aula .av-modo svg{width:22px;height:22px}
+  html.em-aula #side-aula :is(#av-trazer,#av-voltar-partida,.av-puzzle .btn-primary,.av-puzzle .btn-secondary,.av-puzzle select,.av-tres button,.av-dois button,.av-usar,.av-codigo button){min-height:52px;font-size:16.5px}
+  html.em-aula #side-aula :is(.av-rot,.av-puzzle small,.av-chk small,.av-montagem small,.av-convite small){font-size:14.5px}
+  html.em-aula #side-aula :is(.av-chk,.av-dica,.av-alunos,.av-link-bt){font-size:16px}
+  html.em-aula .av-gente h2{font-size:18px}
+}
+/* janela baixa: montagem e convite cabem sem rolar */
+@media(min-width:761px) and (min-height:501px) and (max-height:759px){
+  html.em-aula #side-aula .av-montagem{gap:7px}
+  html.em-aula .av-montagem small,html.em-aula .av-convite input{display:none}
+  html.em-aula .av-pecas button{aspect-ratio:auto;height:clamp(38px,7.4dvh,52px);min-height:0;padding:1px}
+  html.em-aula .av-pecas button img{width:auto;height:clamp(34px,6.8dvh,48px)}
+  html.em-aula .av-tres button{min-height:36px}
+  html.em-aula .av-convite{gap:6px;padding:10px}
+  html.em-aula .av-puzzle,html.em-aula .av-puzzle>div:not(.av-dois){gap:6px}
+}
+@media(min-width:761px) and (min-height:501px) and (max-height:640px){
+  html.em-aula #side-aula :is(.av-puzzle small,.av-dica,.av-convite small){display:none}
+}
+/* puzzle no ar: a explicação dá lugar à lista de quem acertou */
+@media(min-width:761px) and (min-height:501px) and (max-height:899px){
+  html.em-aula .av-puzzle:has(>#av-pz-no:not([hidden]))>small{display:none}
+}

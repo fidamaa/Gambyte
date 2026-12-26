@@ -81,6 +81,11 @@ const UIController = (() => {
     // Celular com a tela de app: tabuleiro de ponta a ponta (js/tela-app.js)
     const app = document.querySelector('html.ta-on .ta-tab');
     if (app) return Math.floor(app.clientWidth);
+    // Sala de aula no computador: o tabuleiro vai de ponta a ponta na altura; linha do motor, setas e
+    // botões ficam à direita (css/aula-vivo.css, mesma media query). 68 = topo e 4px em cima e embaixo;
+    // 500 = painel, barra de avaliação, botões e margens.
+    if (document.documentElement.classList.contains('em-aula') && matchMedia('(min-width:761px) and (min-height:501px) and (orientation:landscape),(min-width:1101px) and (min-height:501px)').matches)
+      return Math.floor(Math.max(160, Math.min(1600, window.innerHeight - 68, window.innerWidth - 500)) / 8) * 8;
     const panel = document.querySelector('.board-panel');
     // Tela única do computador (css/tela-pc.css): a medida é --tab-pc, a mesma em Analisar, Puzzles e Jogar (css/tela-app.css)
     if (panel && getComputedStyle(panel).display === 'contents') return Math.floor(document.getElementById('board-wrapper').clientWidth / 8) * 8;

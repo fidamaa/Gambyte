@@ -93,3 +93,11 @@ html.em-aula :is(.info-nav,.nav-abas,.info-footer,.fb-botao,.info-home,.app-faix
 }
 html.em-aula #toast-container{inset:auto auto 10px 24px!important;width:max-content;max-width:min(620px,calc(100vw - 24px))}
 @media(max-width:760px){html.em-aula #toast-container{inset:auto auto calc(64px + env(safe-area-inset-bottom)) 12px!important}}
+/* janela alta no computador: a lista de quem está na sala fica maior (professor e aluno) */
+@media(min-width:761px) and (min-height:760px) and (orientation:landscape),(min-width:1101px) and (min-height:760px){
+  html.em-aula .sl-gente li{grid-template-columns:40px minmax(0,1fr) auto;min-height:56px}
+  html.em-aula .sl-gente i{width:40px;height:40px;font-size:16px}
+  html.em-aula .sl-gente b{font-size:17px}
+  html.em-aula .sl-gente small{font-size:14px}
+  html.em-aula .sl-gente button{min-height:42px;font-size:15px}
+}
