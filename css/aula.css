@@ -97,3 +97,18 @@ html.em-aula .jg-sobre{display:none}
   .au-aval-barra{display:flex;flex-direction:column;justify-content:flex-end;width:8px;height:auto}
   .au-aval-barra i{width:100%;height:var(--aval,50%);transition:height .4s ease}
 }
+
+/* Computador: a entrada numa tela só; o texto da página abre em "Sobre esta página" (js/modules/sobre-pagina.js) */
+.au-links{display:none}
+@media (min-width:901px) and (min-height:560px){
+  body.aula-page{display:flow-root;min-height:0}   /* a margem do topo não soma à altura da janela */
+  body.aula-page>:is(.info-footer,.fb-botao){display:none!important}
+  .au-entrada{box-sizing:border-box;max-height:calc(100dvh - 84px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#392a30 transparent}
+  .au-links{display:flex;gap:16px;margin:28px 0 0}
+  .au-links button{padding:2px 0;border:0;background:none;color:#a6989d;font:400 13px/1.3 'Outfit',sans-serif;text-decoration:underline;text-decoration-color:#ffffff2e;text-underline-offset:3px;cursor:pointer}
+  .au-links button:hover{color:#f1ecee}
+  .pzp-sobre{box-sizing:border-box;width:min(860px,calc(100% - 48px));max-height:calc(100dvh - 80px);margin:auto;padding:0;overflow-y:auto;border:1px solid #2d2226;border-radius:18px;background:#180f13;color:#f1ecee}
+  .pzp-sobre::backdrop{background:rgba(9,4,5,.72)}
+  .pzp-sobre-topo{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:12px 12px 12px 28px;border-bottom:1px solid #2d2226;background:#180f13;font-size:17px}
+  .pzp-sobre>.jg-sobre{width:auto;margin:0;padding:22px 28px 28px;border:0}
+}

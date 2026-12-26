@@ -174,3 +174,19 @@ button.ab-folha:hover{background:#ffffff0a}
   .abp .pz[data-modo="entrada"] .ab-baixa .pz-bts{padding-left:0}
   .ab-cartoes{grid-template-columns:repeat(3,1fr)}
 }
+
+/* Computador numa tela só (posição e abas em css/tela-app.css): o painel não muda de tamanho e só o mapa das vertentes rola */
+@media (min-width:900px) and (min-height:560px){
+  main.abp{display:flex;flex-direction:column;gap:8px}
+  .abp>.pzp-palco{flex:1;min-height:0;margin:0}
+  .abp .pzp-palco>.pz{display:block;height:100%;margin:0}
+  .abp .pzp-palco .pz-tab{position:absolute;left:0;top:0;width:var(--tab-pc);max-width:none}
+  .abp .pzp-palco .pz-lado{box-sizing:border-box;height:100%;padding:16px 20px 10px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#392a30 transparent}
+  .abp .pz-lado>*{flex:none;zoom:var(--zoom-pc,1)}
+  .abp .pz-lado .pzp-topo{position:absolute;width:1px;height:1px;margin:0;padding:0;border:0;overflow:hidden;clip-path:inset(50%)}   /* o título está na aba */
+  .abp .pz-lado .ab-vert{flex:1 0 145px;min-height:0;display:flex;flex-direction:column}
+  .abp .ab-vert .ab-mapa{flex:1;min-height:0;max-height:none}
+  .abp .pz-lado .pzp-links{order:10}
+  .abp .pz-lado .ab-op-volta+.ab-op-volta{justify-self:end}
+  .abp .pz-lado .pz-bts.ab-ops{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

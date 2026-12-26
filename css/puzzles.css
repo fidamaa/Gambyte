@@ -210,9 +210,3 @@
 }
 
 /* "Sobre esta página": o texto de baixo, por cima da tela */
-.pzp-sobre{box-sizing:border-box;width:min(760px,calc(100% - 48px));max-height:calc(100dvh - 80px);margin:auto;padding:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#392a30 transparent;border:1px solid var(--info-line);border-radius:18px;background:#180f13;color:#f1ecee}
-.pzp-sobre::backdrop{background:rgba(9,4,5,.72)}
-.pzp-sobre-topo{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:12px 12px 12px 28px;border-bottom:1px solid var(--info-line);background:#180f13;font-size:17px}
-.pzp-sobre>.ap-sobre{margin:0;padding:22px 28px 0}
-.pzp-sobre>.ap-sobre>h2:first-child{margin-top:0}
-.pzp-sobre>.ap-cta{margin:24px 28px 28px}

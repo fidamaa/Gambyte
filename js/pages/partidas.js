@@ -17,7 +17,8 @@
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const num = n => n.toLocaleString('pt-BR');
   const ICX = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
-  const largo = matchMedia('(min-width: 1061px)');
+  const telaPc = matchMedia('(min-width: 900px) and (min-height: 560px)');   // computador numa tela só (css/partidas.css)
+  const largo = matchMedia('(min-width: 1061px), (min-width: 900px) and (min-height: 560px)');
 
   // ── Estado da busca ───────────────────────────────────────────
   const VAZIO = { j: [], cor: '', q: '', eco: '', ab: '', ev: '', res: '', elo: '', mes: '', dur: '', ord: 'rec' };
@@ -162,6 +163,7 @@
       : mq.matches ? `${n} partidas de ${nomeMes(lista.meses[0].mes).split(' ')[0].toLowerCase()} · ${num(lista.meses.reduce((s, m) => s + m.n, 0))} ao todo`
         : `${n} partidas de ${nomeMes(lista.meses[0].mes).toLowerCase()}, as mais novas primeiro. ${num(lista.meses.reduce((s, m) => s + m.n, 0))} no banco todo.`;
     $('bp-lista').innerHTML = '';
+    document.querySelector('.bp-col').scrollTop = 0;
     porLinhas(0);
   }
   // Acrescenta à lista as partidas de `de` até `mostrando`.
@@ -217,17 +219,24 @@
   // Celular: a página é uma tela só, com a lista rolando por dentro; o resto abre em folhas (GambyteFolha, menu.js)
   const folhas = {}, mq = matchMedia('(max-width: 760px)');
   function montarFolhas() {
-    if (!mq.matches || folhas.sobre) return;
+    if (!mq.matches && !telaPc.matches) return;
     const main = document.querySelector('main.bp');
-    folhas.explorar = GambyteFolha('Explorar', $('bp-explorar'));
-    folhas.filtros = GambyteFolha('Filtros e ordem', $('bp-filtros'));
-    folhas.sobre = GambyteFolha('Banco de partidas', ...main.querySelectorAll('.info-summary, .est-abas, .bp-nota, .ap-sobre'), document.querySelector('body>.info-footer'));
-    main.append(...Object.values(folhas));
-    $('bp-lista').before($('bp-ficha'));
-    document.querySelector('.bp-bts').addEventListener('click', e => { const b = e.target.closest('[data-folha]'); if (b) folhas[b.dataset.folha].showModal(); });
+    if (!folhas.explorar) {
+      folhas.explorar = GambyteFolha('Explorar', $('bp-explorar'));
+      folhas.filtros = GambyteFolha('Filtros e ordem', $('bp-filtros'));
+      main.append(folhas.explorar, folhas.filtros);
+      main.classList.add('com-folhas');
+      $('bp-lista').before($('bp-ficha'));   // a ficha do jogador rola junto com a lista
+      document.querySelector('.bp-bts').addEventListener('click', e => { const b = e.target.closest('[data-folha]'); if (b) folhas[b.dataset.folha].showModal(); });
+    }
+    if (mq.matches && !folhas.sobre) {   // no computador o texto abre em "Sobre esta página" (sobre-pagina.js)
+      folhas.sobre = GambyteFolha('Banco de partidas', ...main.querySelectorAll('.info-summary, .est-abas, .bp-nota, .ap-sobre'), document.querySelector('body>.info-footer'));
+      main.append(folhas.sobre);
+    }
   }
   montarFolhas();
   mq.addEventListener('change', montarFolhas);
+  telaPc.addEventListener('change', montarFolhas);
 
   /* Celular: a lista em páginas de partidas inteiras, que viram nas setas ou com o dedo (css/partidas.css).
      Quantas cabem sai da altura da tela; as partidas entram na página aos poucos, antes de a pessoa chegar nelas. */
@@ -414,7 +423,7 @@
     if (abrirNoCelular && !largo.matches) abrirVisor();
     let mv;
     try { mv = await lances(g); }
-    catch (e) { $('bp-v-vazio').textContent = 'Não consegui baixar essa partida. Confira a internet e toque nela de novo.'; $('bp-v-vazio').hidden = false; $('bp-v-conteudo').hidden = true; return; }
+    catch (e) { $('bp-v-vazio').textContent = 'Não consegui baixar essa partida. Confira a internet e toque nela de novo.'; $('bp-v-vazio').hidden = false; $('bp-v-conteudo').hidden = !telaPc.matches; return; }
     if (atual !== g) return;
     const pgn = pgnDe(g, mv);
     const p = PGNParser.parsePGN(pgn);
@@ -488,6 +497,12 @@
     if (k === undefined) { if (e.key === 'Escape' && $('bp-visor').classList.contains('aberto')) fecharVisor(); return; }
     e.preventDefault(); parar(); ir(k);
   });
+  if (telaPc.matches) {   // o tabuleiro já aparece montado enquanto o banco carrega
+    jogo = { fens: [PGNParser.INITIAL_FEN], casas: [null], sans: [] };
+    desenharTab();
+    $('bp-v-vazio').hidden = true;
+    $('bp-v-conteudo').hidden = false;
+  }
   // Nome, abertura ou torneio no visor: vira filtro.
   $('bp-v-cab').addEventListener('click', e => {
     const t = e.target.closest('[data-filtra-j],[data-filtra-ab],[data-filtra-ev]');
@@ -501,14 +516,14 @@
     $('bp-chips').scrollIntoView({ block: 'center', behavior: 'smooth' });
   });
   $('bp-analisar').addEventListener('click', async () => {
-    if (!jogo) return;
+    if (!jogo?.g) return;
     const { g, mv } = jogo;
     const d = String(g.d);
     const headers = { White: g.b, Black: g.p, Result: RES_PGN[g.r], WhiteElo: g.eb, BlackElo: g.ep, Date: d.length === 8 ? `${d.slice(0, 4)}.${d.slice(4, 6)}.${d.slice(6, 8)}` : '' };
     location.href = await Compartilhar.link({ headers, moves: mv }, pos > 0 ? pos - 1 : null);
   });
   $('bp-pgn').addEventListener('click', async () => {
-    if (!jogo) return;
+    if (!jogo?.g) return;
     const b = $('bp-pgn');
     try { await navigator.clipboard.writeText(jogo.pgn); b.textContent = 'PGN copiado'; }
     catch (e) { window.prompt('Copie o PGN:', jogo.pgn); }

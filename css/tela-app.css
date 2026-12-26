@@ -691,3 +691,27 @@ html.ta-on.pg-saindo body>.container{animation:ta-sai .15s ease-in forwards}
 /* monitor grande: o painel da direita cresce junto com o tabuleiro (o tabuleiro já ocupa a altura) */
 @media (min-width:1700px) and (min-height:860px){:root{--zoom-pc:1.15}}
 @media (min-width:2300px) and (min-height:1150px){:root{--zoom-pc:1.4}}
+
+/* "Sobre esta página" (js/modules/sobre-pagina.js): Puzzles, Aberturas e Partidas no computador */
+.pzp-sobre{box-sizing:border-box;width:min(760px,calc(100% - 48px));max-height:calc(100dvh - 80px);margin:auto;padding:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#392a30 transparent;border:1px solid var(--info-line);border-radius:18px;background:#180f13;color:#f1ecee}
+.pzp-sobre::backdrop{background:rgba(9,4,5,.72)}
+.pzp-sobre-topo{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:12px 12px 12px 28px;border-bottom:1px solid var(--info-line);background:#180f13;font-size:17px}
+.pzp-sobre>.ap-sobre{margin:0;padding:22px 28px 0}
+.pzp-sobre>.ap-sobre>h2:first-child{margin-top:0}
+.pzp-sobre>.ap-cta{margin:24px 28px 28px}
+.pzp-sobre>:is(.info-summary,.bp-nota){margin:0!important;padding:20px 28px 0}
+.pzp-sobre>:last-child{padding-bottom:24px}
+:is(.abp,.bp) .pzp-links{display:none}
+/* Aberturas e Partidas numa tela só: tabuleiro na medida única à esquerda; abas, conteúdo e links à direita */
+@media (min-width:900px) and (min-height:560px){
+  body:is(.abp-page,.bp-page)>:is(.info-footer,.fb-botao),:is(.abp,.bp)>:is(.info-kicker,.info-summary,.bp-nota,.ap-sobre,.ap-cta){display:none!important}
+  main:is(.abp,.bp){box-sizing:border-box;position:absolute!important;top:var(--tab-pc-topo);left:var(--tab-pc-esq);right:16px;width:auto;max-width:none;height:calc(100dvh - var(--tab-pc-topo) - 12px);margin:0;padding:0 0 0 calc(var(--tab-pc) + 24px)}
+  :is(.abp,.bp)>.est-abas{width:auto;max-width:none;margin:0;padding:4px;zoom:var(--zoom-pc,1)}
+  :is(.abp,.bp)>.est-abas a{min-height:40px;padding:2px 12px;gap:10px}
+  :is(.abp,.bp)>.est-abas svg{width:22px;height:22px}
+  :is(.abp,.bp)>.est-abas strong{font-size:15px}
+  :is(.abp,.bp)>.est-abas small{display:none}
+  :is(.abp,.bp) .pzp-links{flex:none;display:flex;gap:16px;margin:0!important;padding:6px 0 0}
+  :is(.abp,.bp) .pzp-links button{padding:2px 0;border:0;background:none;color:#a6989d;font:400 13px/1.3 'Outfit',system-ui,sans-serif;text-decoration:underline;text-decoration-color:#ffffff2e;text-underline-offset:3px;cursor:pointer}
+  :is(.abp,.bp) .pzp-links button:hover{color:#f1ecee}
+}

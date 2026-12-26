@@ -340,21 +340,6 @@
     el.tema.dispatchEvent(new Event('change'));
     if (!teia) raiz.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
-  // Computador: o texto da página abre por cima, no link "Sobre esta página", e volta para o lugar ao fechar
-  document.addEventListener('click', e => {
-    if (!e.target.closest('[data-sobre]')) return;
-    const d = document.createElement('dialog'), sobre = $('.ap-sobre'), marca = document.createComment('');
-    d.className = 'pzp-sobre';
-    d.setAttribute('aria-label', 'Sobre esta página');
-    d.innerHTML = '<div class="pzp-sobre-topo"><strong>Sobre esta página</strong><button type="button" class="nav-gaveta-fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>';
-    sobre.before(marca);
-    d.append(sobre, $('.ap-cta'));
-    d.addEventListener('click', ev => { if (ev.target === d || ev.target.closest('.nav-gaveta-fechar,a[href^="#"]')) d.close(); });
-    d.addEventListener('close', () => { marca.replaceWith(...d.querySelectorAll('.ap-sobre,.ap-cta')); d.remove(); });
-    $('.pzp').append(d);
-    d.showModal();
-  });
-
   // Tema e Foco numa lista com rolagem, igual à abertura do Jogar. O select
   // continua lá (escondido) e é quem manda: a lista só muda o valor e avisa.
   // O <label> vira <div>: com label, tocar no espaço vazio abria o select escondido.

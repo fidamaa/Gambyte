@@ -575,7 +575,7 @@ const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=15'], ce
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site-info.css?v=66"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0a0507"><link rel="apple-touch-icon" href="/apple-touch-icon-v4.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
-<link rel="stylesheet" href="/aprender.css?v=49">${css ? `<link rel="stylesheet" href="${css}">` : ''}${js.some(j => j.startsWith('/js/tela-app.js')) ? '<link rel="stylesheet" href="/css/tela-app.css?v=42">' : ''}${url.startsWith(SITE + '/aprender/') ? '<link rel="stylesheet" href="/aprender-figuras.css?v=3">' : ''}${cedo ? `<script src="${cedo}"></script>` : ''}
+<link rel="stylesheet" href="/aprender.css?v=49">${css ? `<link rel="stylesheet" href="${css}">` : ''}${js.some(j => j.startsWith('/js/tela-app.js')) ? '<link rel="stylesheet" href="/css/tela-app.css?v=43">' : ''}${url.startsWith(SITE + '/aprender/') ? '<link rel="stylesheet" href="/aprender-figuras.css?v=3">' : ''}${cedo ? `<script src="${cedo}"></script>` : ''}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 
 ${js.map(j => `<script src="${j}" defer></script>`).join('')}
@@ -908,7 +908,7 @@ ${dadosJS({ guias: guiasJSON })}
       { '@type': 'ListItem', position: 2, name: 'Puzzles', item: url }] }];
   const faixas = Object.keys(faixasPz).map(Number).sort((a, b) => a - b);
   const temas = Object.keys(TEMAS_TREINO).filter(t => Object.values(faixasPz).some(l => l.some(p => p[4].split(' ').includes(t))));
-  fs.writeFileSync(path.join(ROOT, 'puzzles.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/css/puzzles.css?v=11', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=22', '/js/modules/puzzles-radar.js?v=3', '/js/modules/puzzles-teia.js?v=1', '/js/tela-app.js?v=20', '/js/modules/puzzles-acervo.js?v=1', '/js/pages/puzzles.js?v=34', '/js/modules/puzzles-nuvem.js?v=6', '/js/modules/player-dna.js?v=12', '/js/modules/dna-treino.js?v=6', '/js/data/pz-dia.js?v=1', '/js/pages/puzzles-posicoes.js?v=17'], cedo: '/js/pz-cedo.js' })}
+  fs.writeFileSync(path.join(ROOT, 'puzzles.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/css/puzzles.css?v=12', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=22', '/js/modules/puzzles-radar.js?v=3', '/js/modules/puzzles-teia.js?v=1', '/js/tela-app.js?v=20', '/js/modules/puzzles-acervo.js?v=1', '/js/modules/sobre-pagina.js', '/js/pages/puzzles.js?v=35', '/js/modules/puzzles-nuvem.js?v=6', '/js/modules/player-dna.js?v=12', '/js/modules/dna-treino.js?v=6', '/js/data/pz-dia.js?v=1', '/js/pages/puzzles-posicoes.js?v=17'], cedo: '/js/pz-cedo.js' })}
 <body class="info-page ap-page pzp-page" data-site="gambyte">
 ${NAV('')}
 <main class="info-content ap-content pzp">
@@ -1019,7 +1019,7 @@ ${FOOTER}
     ['/partidas', 'tabuleiro', 'Partidas de mestres', 'Torneios entre jogadores 2200+']].map(([href, ic, nome, sub]) =>
     `<a href="${href}"${href === atual ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICONES[ic]}</svg><span><strong>${nome}</strong><small>${sub}</small></span></a>`).join('')}</nav>`;
   const semAcento = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  fs.writeFileSync(path.join(ROOT, 'aberturas.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/aberturas.css?v=12', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=24', '/js/tela-app.js?v=20', '/js/pages/aberturas.js?v=7', '/js/modules/aberturas-nuvem.js?v=1'], cedo: '/js/pz-cedo.js' })}
+  fs.writeFileSync(path.join(ROOT, 'aberturas.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/aberturas.css?v=13', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=24', '/js/tela-app.js?v=20', '/js/pages/aberturas.js?v=7', '/js/modules/sobre-pagina.js', '/js/modules/aberturas-nuvem.js?v=1'], cedo: '/js/pz-cedo.js' })}
 <body class="info-page ap-page pzp-page abp-page" data-site="gambyte">
 ${NAV('')}
 <main class="info-content ap-content pzp abp">
@@ -1037,6 +1037,7 @@ ${estudoAbas('/aberturas')}
 <div class="pz-bts"></div>
 <form class="pz-digitar" autocomplete="off"><label for="pz-lance" class="pz-digitar-rot">Ou digite o lance</label><input id="pz-lance" type="text" autocapitalize="off" spellcheck="false" placeholder="ex.: Nf3 ou Cf3"><button type="submit" class="pz-bt">Jogar</button></form>
 <div class="ab-vert"><p class="ab-vert-tit"><b>Vertentes</b> <span class="ab-vert-n"></span></p><div class="ab-mapa"><ul>${a0.linhas.map(l => `<li><span class="ab-folha">${esc(l.nome)}</span></li>`).join('')}</ul></div><p class="ab-guia"${a0.guia ? '' : ' hidden'}><a href="/aprender/${a0.guia}">Ler o guia da abertura</a></p></div>
+<p class="pzp-links"><button type="button" data-sobre aria-haspopup="dialog">Sobre esta página</button><button type="button" data-feedback aria-haspopup="dialog">Enviar feedback</button></p>
 <div class="ab-sel"><label class="ab-busca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Buscar abertura ou variante" aria-label="Buscar abertura ou variante" autocomplete="off" spellcheck="false"></label><div class="ab-lados" role="group" aria-label="De que lado você joga"><button type="button" data-lado="w" aria-pressed="true">Com as brancas</button><button type="button" data-lado="b" aria-pressed="false">Com as pretas</button></div>${[['w', 'Com as brancas'], ['b', 'Com as pretas']].map(([lado, rot]) => `<ul class="ab-cartoes" data-lado="${lado}" aria-label="${rot}">${dados.filter(a => a.lado === lado).map(a => `<li><button type="button" data-ab="${a.id}" data-busca="${esc(semAcento([a.nome, a.resumo, ...a.linhas.concat(a.desvios).map(l => l.nome)].join(' ')))}"><canvas width="112" height="112" aria-hidden="true"></canvas><span><b>${esc(a.nome)}</b><small class="ab-resumo">${esc(a.resumo)}</small><small class="ab-prog">0 de ${quantas(a)}</small></span></button></li>`).join('')}</ul>`).join('')}<p class="ab-nada" hidden>Nenhuma abertura com esse nome.</p></div>
 </div></div>
 </section>
