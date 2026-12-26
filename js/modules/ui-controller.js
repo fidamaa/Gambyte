@@ -65,6 +65,16 @@ const UIController = (() => {
   let _branchBaseCtx = null; // { idx, moves, movesData }
 
   // ── Board size: responsive ──────────────────────────────────
+  // Deixa o lance à vista rolando só a caixa dele: a lista ou, na tela única do computador, a aba inteira.
+  function _mostrarNaLista(el) {
+    const lista = el && el.closest('.moves-list');
+    if (!lista || _listaFechada()) return;
+    const cx = getComputedStyle(lista).overflowY === 'visible' ? lista.closest('.side-pane') : lista;
+    const r = cx.getBoundingClientRect(), e = el.getBoundingClientRect();
+    if (e.top < r.top) cx.scrollTop += e.top - r.top - 4;
+    else if (e.bottom > r.bottom) cx.scrollTop += e.bottom - r.bottom + 4;
+  }
+
   function getBoardSize() {
     // Tabuleiro como peça central da tela — proporcional à largura mas com
     // teto generoso, não um selo pequeno perdido ao lado dos outros painéis.
@@ -72,6 +82,8 @@ const UIController = (() => {
     const app = document.querySelector('html.ta-on .ta-tab');
     if (app) return Math.floor(app.clientWidth);
     const panel = document.querySelector('.board-panel');
+    // Tela única do computador (css/tela-pc.css): a medida é --tab-pc, a mesma em Analisar, Puzzles e Jogar (css/tela-app.css)
+    if (panel && getComputedStyle(panel).display === 'contents') return Math.floor(document.getElementById('board-wrapper').clientWidth / 8) * 8;
     const width = panel && panel.clientWidth ? panel.clientWidth : Math.min(window.innerWidth - 32, 560);
     // 48 = barra de avaliação; mais a coluna de ferramentas, quando ela fica
     // ao lado (painel largo). No painel estreito ela vai para baixo.
@@ -527,25 +539,7 @@ const UIController = (() => {
       if (!el) continue;
       if (i === idx) {
         el.classList.add('active');
-        // Scroll suave apenas dentro do container .moves-list
-        const list = el.closest('.moves-list');
-        if (list && !_listaFechada()) {
-          const listRect = list.getBoundingClientRect();
-          const elRect   = el.getBoundingClientRect();
-          // Posição do elemento relativa ao topo do container (considerando scroll atual)
-          const elTop = elRect.top - listRect.top + list.scrollTop;
-          const elBot = elTop + elRect.height;
-          const viewTop = list.scrollTop;
-          const viewBot = viewTop + list.clientHeight;
-          if (elTop < viewTop) {
-            // Item acima da área visível — sobe
-            list.scrollTop = elTop - 4;
-          } else if (elBot > viewBot) {
-            // Item abaixo da área visível — desce só o suficiente
-            list.scrollTop = elBot - list.clientHeight + 4;
-          }
-          // Se já está visível, não faz nada
-        }
+        _mostrarNaLista(el);
       } else {
         el.classList.remove('active');
       }
@@ -892,7 +886,7 @@ const UIController = (() => {
       }
       pairDiv.appendChild(_createBranchMoveEl(path[k]));
     }
-    if (!_listaFechada()) els.movesList.scrollTop = els.movesList.scrollHeight;
+    _mostrarNaLista(els.movesList.lastElementChild);
 
     const branchMovesData   = path.map(p => p.moveData);
     const combinedMoves     = _branchBaseCtx.moves.concat(path.map(p => p.san));

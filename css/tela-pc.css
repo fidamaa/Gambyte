@@ -1,0 +1,137 @@
+/* Computador e tablet deitado: a análise inteira numa tela (o link em index.html traz a condição de tamanho).
+   Tabuleiro à esquerda com a medida única --tab-pc (css/tela-app.css); todo o resto na coluna da direita, e só o painel rola.
+   #results-section vira uma grade; com partida aberta ou lances à mão, o texto da página sai de baixo (continua no HTML).
+   Janela menor que o limite do link: vale o arranjo antigo, que rola. */
+html:not(.em-aula) .container{max-width:none; padding:calc(var(--tab-pc-topo) - 72px) 0 0}   /* 72 = topo da página */
+html:not(.em-aula) .container>:not(#results-section,.abertura){box-sizing:border-box; max-width:1340px; margin-inline:auto}
+html:not(.em-aula) .container>.info-home{width:calc(100% - 40px)}
+html:not(.em-aula) #results-section{display:grid; box-sizing:border-box; height:var(--tab-pc); margin:0; overflow:visible;
+  padding-right:max(20px,calc(100vw - var(--tab-pc) - 1140px));   /* em tela muito larga o painel para em ~1000px */
+  grid-template-columns:auto minmax(0,1.25fr) minmax(0,1fr); grid-template-rows:auto auto auto minmax(0,1fr) auto auto}
+html:not(.em-aula) :is(.analysis-layout,.board-panel){display:contents}
+html:not(.em-aula) .board-panel-inner{grid-area:1/1/-1/2; display:flex; justify-content:flex-start; align-items:stretch; gap:0; margin:0; min-height:0}
+html:not(.em-aula) #eval-bar-wrapper{box-sizing:border-box; flex:none; width:var(--tab-pc-esq); margin:0; padding:0 8px 0 16px}
+html:not(.em-aula) #board-wrapper{width:var(--tab-pc); height:var(--tab-pc)}
+html:not(.em-aula) .tab-ferr{align-self:stretch; margin:0 0 0 8px}
+html:not(.em-aula) #results-section>.hero{grid-area:1/2/2/4; margin:0 0 10px 16px; max-width:none; min-width:0}
+html:not(.em-aula) #results-section>.game-strip{grid-area:1/2/2/4; height:48px; margin:0 0 8px 16px; gap:8px; min-width:0}
+html:not(.em-aula) #lance-info{grid-area:2/2/3/4; margin:0 0 8px 16px; min-width:0}
+html:not(.em-aula) #fant{grid-area:3/2/4/4; margin:0 0 8px 16px; min-width:0}
+html:not(.em-aula) .side-panel{grid-area:4/2/5/4; margin-left:16px; height:auto!important; min-height:0}
+html:not(.em-aula) #free-play-bar{grid-area:5/2/6/4; margin:8px 0 0 16px; height:36px; min-width:0}
+html:not(.em-aula) .nav-controls{grid-area:6/2/7/3; display:grid; grid-template-columns:44px 1fr 1fr 44px; margin:8px 0 0 16px; width:auto; min-width:0}
+html:not(.em-aula) .lance-digitado{grid-area:6/3/7/4; margin:8px 0 0 8px; min-width:0}
+html:not(.em-aula) :is(.nav-controls .nav-btn,.lance-digitado .nav-btn,.lance-digitado input){height:44px; min-height:44px; min-width:0}
+html:not(.em-aula) .lance-digitado .nav-btn{padding:0 14px}
+html:not(.em-aula) .nav-controls .nav-btn{padding:0 6px}
+html:not(.em-aula) :is(#nav-start,#nav-end)>span{display:none}
+html:not(.em-aula) #lance-texto{text-overflow:ellipsis}
+html:not(.em-aula) #results-section>:is(.ad-slot,.history-panel),html:not(.em-aula) .board-panel>.ad-slot{display:none}
+
+/* letras e números das casas por dentro, como no celular e na sala de aula */
+html:not(.em-aula) .board-wrapper canvas{border-radius:6px}
+html:not(.em-aula) :is(.board-coords-files,.board-coords-ranks){font-size:11px; font-weight:700; color:#ede8ea; pointer-events:none}
+html:not(.em-aula) .board-coords-files{position:absolute; inset:auto 0 3px; margin:0; padding:0; text-align:right}
+html:not(.em-aula) .board-coords-files>*{padding-right:4px}
+html:not(.em-aula) .board-coords-ranks{left:4px; padding-top:3px; display:grid; grid-template-rows:repeat(8,1fr); justify-content:start}
+html:not(.em-aula) :is(.board-coords-files>:nth-child(even),.board-coords-ranks>:nth-child(odd)){color:#937b7e}
+
+/* a busca, no alto do painel; com a lista de partidas ou a foto aberta ela toma a coluna inteira */
+html:not(.em-aula) .hero-topo{display:block}
+html:not(.em-aula) .hero-atalhos:not(:empty){position:static; display:flex; flex-direction:row; flex-wrap:nowrap; gap:6px; width:auto; max-width:none; margin:0 0 6px; overflow-x:auto; scrollbar-width:none; transform:none}
+@media (max-width:1700px){
+  html:not(.em-aula) .hero-form{display:grid; grid-template-columns:auto minmax(0,1fr) auto}
+  html:not(.em-aula) .hero-form>.hero-sites{grid-area:1/1; min-height:44px}
+  html:not(.em-aula) .hero-form>#hero-foto{grid-area:1/3; justify-self:end}
+  html:not(.em-aula) .hero-form>.hero-campo{grid-area:2/1/3/3}
+  html:not(.em-aula) .hero-form>#hero-btn{grid-area:2/3}
+}
+html:not(.em-aula) #results-section>.hero.com-lista{grid-row:1/-1; z-index:6; display:flex; flex-direction:column; height:auto; margin-bottom:0; border-radius:18px; background:#0f080b}
+html:not(.em-aula) .hero.com-lista>.trazer.aberto{flex:0 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#392a30 transparent}   /* uma rolagem só, a da lista */
+html:not(.em-aula) .hero.com-lista .imp-list{max-height:none; overflow:visible}
+@media (max-width:1700px){html:not(.em-aula) .hero-rodape{align-content:flex-start; min-height:36px}}   /* duas linhas guardadas: o aviso do motor cresce ao carregar */
+.foto-pop{flex-wrap:wrap; gap:8px 14px; max-width:400px}
+.foto-pop>.fecha-topo{flex:1 0 100%}
+.foto-pop>.fp-aviso{max-width:none}
+
+/* o painel: uma coisa de cada vez, rolando por dentro */
+html:not(.em-aula) .side-tabs{flex:none}
+html:not(.em-aula) .side-pane{flex:1; overscroll-behavior:contain; padding:14px 16px}
+html:not(.em-aula) .pane-lances :is(.moves-section,.cls-detalhes,.players-row,.momentos,.lances-vazio){flex:none}
+html:not(.em-aula) .pane-lances .moves-list{max-height:none!important; overflow:visible}   /* a aba inteira rola, não a lista dentro dela */
+html:not(.em-aula) .pane-lances>.momentos{order:1}
+html:not(.em-aula) .side-panel:not(.no-resumo)>.chart-section{display:none}
+html:not(.em-aula) .side-panel canvas#chart{height:104px!important}
+html:not(.em-aula) .side-panel>.chart-section{padding:12px 16px 0!important; border:0!important}
+html:not(.em-aula) .side-panel>.chart-section .chart-head{display:none}
+html:not(.em-aula) .side-panel.no-resumo{overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#392a30 transparent}
+html:not(.em-aula) .side-panel.no-resumo>.side-tabs{position:sticky; top:0; z-index:5; background:#120a0d}
+html:not(.em-aula) .side-panel.no-resumo>.side-pane{flex:1 0 auto; overflow:visible}
+html:not(.em-aula) .pov-seg button.active{background:rgba(255,255,255,.1); color:#f8f5f6}   /* um botão cheio só: Rever a partida */
+html:not(.em-aula) .side-panel .vd-texto{min-height:0}
+html:not(.em-aula) .vd-texto .lance-info{display:none}   /* Rever a partida: o lance já está no cartão de cima */
+html:not(.em-aula) .pane-resumo>.veredito{display:contents}
+html:not(.em-aula) .pane-resumo>.veredito>.vd-bts{position:sticky; bottom:0; z-index:3; order:9; margin:auto -16px -14px; padding:10px 16px 12px; border-top:1px solid var(--linha); background:#0f080b}   /* preso no pé do painel */
+
+/* com partida aberta */
+html:not(.em-aula) body.em-analise #results-section>.hero:not(.com-lista){position:static; margin:0; height:0}
+html:not(.em-aula) body.em-analise .hero>*{display:none}
+html:not(.em-aula) body.em-analise:not(.busca) .hero>.error-msg.visible{display:block; position:fixed; z-index:45; left:calc(var(--tab-pc-esq) + 12px); top:calc(var(--tab-pc-topo) + 12px); width:max-content; max-width:calc(var(--tab-pc) - 24px); box-sizing:border-box; margin:0; background:#21100f; font-size:13px; animation:erro-sai .3s 10s forwards}
+@keyframes erro-sai{to{opacity:0; visibility:hidden}}
+html:not(.em-aula) body.em-analise.busca #results-section>.hero{position:relative; z-index:1300; grid-row:1/-1; align-self:start; height:auto; max-height:100%; margin:0 0 0 16px; overflow-y:auto; box-sizing:border-box; padding:14px; border:1px solid var(--border2); border-radius:18px; background:#150c0f; box-shadow:0 0 0 100vmax rgba(8,3,5,.6),0 24px 60px rgba(0,0,0,.6)}
+html:not(.em-aula) body.em-analise.busca .hero>:is(.hero-topo,.error-msg.visible,.trazer.aberto){display:block}
+html:not(.em-aula) body.em-analise.busca .hero>.hero-rodape{display:flex}
+html:not(.em-aula) body:is(.em-analise,.a-mao) :is(.container>:is(.ad-slot,.info-home),.info-footer){display:none}
+html:not(.em-aula) body:is(.em-analise,.a-mao){min-height:0}
+html:not(.em-aula) body.em-analise .nova-partida{display:block}
+.nova-partida{flex:none; padding:0 16px; border:1px solid rgba(246,195,189,.4); border-radius:12px; background:none; color:#fecac4; font:600 14px 'Outfit',sans-serif; cursor:pointer}
+.nova-partida:hover{background:rgba(246,195,189,.08)}
+.nova-partida:focus-visible{outline:2px solid #fecac4; outline-offset:2px}
+html:not(.em-aula) .game-strip>:is(.opening-banner,.progress-container.visible){height:48px; box-sizing:border-box; padding:2px 12px; flex:1 1 0; min-width:0; margin:0}
+html:not(.em-aula) .game-strip>.progress-container.visible~.opening-banner{display:none}
+html:not(.em-aula) .opening-banner>div:nth-child(2){min-width:0}
+html:not(.em-aula) .opening-banner :is(.opening-name,.opening-variation){overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+html:not(.em-aula) .game-strip>.progress-container.visible{row-gap:0}
+html:not(.em-aula) .game-strip .progress-title{line-height:15px}
+html:not(.em-aula) .game-strip .progress-bar-track{margin:4px 0 3px}
+html:not(.em-aula) .game-strip .progress-stats{white-space:nowrap; overflow:hidden; line-height:14px}
+html:not(.em-aula) .game-strip :is(.progress-phase,.etapas,.an-fita){display:none}   /* repetem o título, e a linha de baixo ficava cortada */
+
+/* o lance da vez: altura fixa, para o painel não pular de um lance para o outro */
+html:not(.em-aula) body.em-analise #lance-info{display:flex; align-content:flex-start; height:78px; box-sizing:border-box; padding:7px 12px; border:1px solid var(--linha); border-radius:14px; gap:3px 10px; overflow-y:auto; scrollbar-width:thin; scrollbar-color:#392a30 transparent}
+html:not(.em-aula) body.em-analise #lance-info:empty::before{content:"Avance os lances para ver a nota, o melhor lance e o porquê."; margin:auto; color:var(--text3)}
+
+/* Feedback: no pé das ferramentas do tabuleiro, sem cobrir o painel */
+.fb-botao{display:none!important}
+#toast-container{right:auto; left:calc(var(--tab-pc-esq) + 12px); bottom:24px}   /* o aviso não cobre os botões do painel */
+html:not(.em-aula) .tab-ferr .tab-cores-btn.fb-tab{display:grid; margin-top:auto}
+html:not(.em-aula) .tab-ferr .pgn-menu{bottom:-120px}   /* sem rolagem, o menu tem de caber embaixo do topo */
+.tab-cores-pop{box-sizing:border-box; max-height:calc(100dvh - 16px); overflow-y:auto}
+
+@media (max-width:1240px){
+  html:not(.em-aula) body.em-analise #lance-info{height:94px}
+  html:not(.em-aula) #lance-info :is(.li-porque,.li-importa){font-size:13.5px; line-height:1.4}
+  html:not(.em-aula) .side-panel .vd-bts button{min-width:0; padding:0 8px; font-size:14.5px}
+  html:not(.em-aula) .side-panel .vd-bts small{display:none}
+  html:not(.em-aula) .nav-controls .nav-btn>span{display:none}
+}
+html:not(.em-aula) .pane-resumo{gap:10px}
+html:not(.em-aula) .pane-resumo>.fases{order:1}
+html:not(.em-aula) .pane-resumo>.veredito>:is(.vd-bom,.vd-pos){order:2}
+html:not(.em-aula) .pane-resumo>.rs-mais{order:3}
+@media (max-height:799px){
+  html:not(.em-aula) .side-panel canvas#chart{height:72px!important}
+  html:not(.em-aula) body.fim-relatorio.em-analise #lance-info{display:none}   /* o Resumo já conta o lance da virada: sobra lugar para as fases */
+  html:not(.em-aula) .vd-frase{font-size:15px; line-height:1.4; margin:0}
+  html:not(.em-aula) .fases .fs-prec td{font-size:28px; line-height:32px}
+  html:not(.em-aula) .fases .fs-rating :is(td,th){padding-bottom:5px}
+  html:not(.em-aula) .fases :is(.fs-fase,.fs-graves) :is(td,th){padding-block:6px}
+  html:not(.em-aula) #fant:not([hidden])~#lance-info{display:none}   /* fantasmas ligadas ocupam o lugar do lance */
+}
+@media (max-height:719px){
+  html:not(.em-aula) .side-tabs{padding:4px 6px}
+  html:not(.em-aula) .side-panel canvas#chart{height:48px!important}
+  html:not(.em-aula) .pane-resumo{gap:6px}
+  html:not(.em-aula) .fases .fs-rating{display:none}   /* o rating está no placar, na aba Lances */
+  html:not(.em-aula) .fases .fs-fase :is(td,th){padding-block:4px}
+}

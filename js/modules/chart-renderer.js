@@ -155,6 +155,22 @@ const ChartRenderer = (() => {
     ctx.beginPath(); ctx.moveTo(pad.l, midY); ctx.lineTo(pad.l + pw, midY); ctx.stroke();
     ctx.setLineDash([]);
 
+    // Onde começam o meio-jogo e o final (a fase das brancas), com o nome quando há lugar
+    if (typeof InsightsEngine !== 'undefined') {
+      let antes = 'opening', livre = 0;
+      ctx.font = '600 10.5px "Outfit", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      for (const f of InsightsEngine.fasesDe(moves, 'white')) {
+        if (f.fase === antes) continue;
+        antes = f.fase;
+        const fx = x(moves.findIndex(m => m.index === f.index)), nome = antes === 'endgame' ? 'Final' : 'Meio-jogo', tw = ctx.measureText(nome).width + 10;
+        ctx.fillStyle = 'rgba(142,130,134,.6)'; ctx.fillRect(fx, pad.t, 1, ph);
+        if (ph < 44 || fx + tw > W || fx < livre) continue;
+        ctx.fillStyle = 'rgba(33,24,27,.82)'; ctx.fillRect(fx + 1, pad.t, tw, 17);
+        ctx.fillStyle = '#d9cdd1'; ctx.fillText(nome, fx + 6, pad.t + 3);
+        livre = fx + tw;
+      }
+    }
+
     // Lance sob o mouse: guia vertical suave
     if (_hover >= 0 && _hover < n) {
       ctx.fillStyle = 'rgba(246,195,189,.18)';

@@ -48,17 +48,20 @@ const InsightsEngine = (() => {
     return 'midgame';
   }
 
-  function calcPhaseAccuracy(moves, color) {
-    const cm = moves.filter(m => m.color === color);
+  // A fase de cada lance de um lado: [{ index, fase }]
+  function fasesDe(moves, color) {
     // Uma vez fora da abertura, não volta; uma vez no final, fica no final.
-    const fase = [];
     let atual = 'opening';
-    cm.forEach((m, i) => {
+    return moves.filter(m => m && m.color === color).map((m, i) => {
       let f = phaseOf(m, i);
       if (atual === 'endgame' || (atual === 'midgame' && f === 'opening')) f = atual;
       atual = f;
-      fase.push(f);
+      return { index: m.index, fase: f };
     });
+  }
+
+  function calcPhaseAccuracy(moves, color) {
+    const cm = moves.filter(m => m.color === color), fase = fasesDe(moves, color).map(x => x.fase);
     const opening = cm.filter((_, i) => fase[i] === 'opening');
     const midgame = cm.filter((_, i) => fase[i] === 'midgame');
     const endgame = cm.filter((_, i) => fase[i] === 'endgame');
@@ -484,7 +487,7 @@ const InsightsEngine = (() => {
   }
 
   return {
-    calcAccuracy, calcPhaseAccuracy, findCriticalMoment, virada,
+    calcAccuracy, calcPhaseAccuracy, fasesDe, findCriticalMoment, virada,
     findBiggestBlunder, estimateRating, playerProfile,
     chartInsights, suggestions, dna, moveInsight, detectPatterns,
     keyMoments, distribution, headline, moveLoss, moveLabel, describeEval, pct, phaseVerdict, NOMES

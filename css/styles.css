@@ -1315,7 +1315,7 @@ canvas#chart{height:150px}
 
 /* Coluna do resumo antes da primeira análise */
 .summary-empty{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 18px}
-.insights-section.visible~.summary-empty{display:none}
+:is(.veredito,.fases):not([hidden])~.summary-empty{display:none}
 .summary-empty .section-title{margin-bottom:8px}
 .summary-empty p{font-size:14px;line-height:1.55;color:var(--text2);margin:0}
 .se-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 12px}

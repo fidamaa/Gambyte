@@ -150,7 +150,7 @@ const GameDNA = (() => {
 
   /* ── Desenho ───────────────────────────────────────────────── */
   const COR = { book: 'var(--book)', brilliant: 'var(--brilliant)', great: 'var(--great)', excellent: 'var(--excellent)', 'best-move': 'var(--best-move)', good: 'var(--good)', inaccuracy: 'var(--inaccuracy)', mistake: 'var(--mistake)', miss: 'var(--miss)', blunder: 'var(--blunder)' };
-  let _moves = null, _nomes = { white: 'Brancas', black: 'Pretas' }, _pov = 'both', _idx = -1, _aberta = null;
+  let _moves = null, _parsed = null, _nomes = { white: 'Brancas', black: 'Pretas' }, _pov = 'both', _idx = -1, _aberta = null;
   const rot = m => `${Math.floor(m.index / 2) + 1}${m.color === 'white' ? '.' : '...'} ${m.san || ''}`;
 
   function fita(moves) {
@@ -167,10 +167,34 @@ const GameDNA = (() => {
   // Só mexe no DOM se o HTML mudou: durante a análise isto é chamado a cada aviso do motor.
   function por(box, html) { if (box._html !== html) box.innerHTML = box._html = html; }
 
+  /* Precisão e tempo por fase, os dois lados. Grátis para todos (decisão do dono, 2026-12-26). */
+  const FASES = [['opening', 'Abertura'], ['midgame', 'Meio-jogo'], ['endgame', 'Final']];
+  function renderFases(d) {
+    const box = $('fases');
+    box.hidden = !d || !d.white && !d.black;
+    if (box.hidden) { por(box, ''); return; }
+    const tempos = TempoPartida.porLance(_parsed), L = {};
+    for (const c of ['white', 'black']) {
+      const er = d[c] && d[c].erros;
+      L[c] = { acc: InsightsEngine.calcAccuracy(_moves, c), fase: InsightsEngine.calcPhaseAccuracy(_moves, c),
+        tempo: TempoPartida.porFase(tempos, InsightsEngine.fasesDe(_moves, c)), graves: er ? er.gafes + er.erros + er.chances : null };
+    }
+    const cor = v => v == null ? 'sem' : porPrecisao(v)[1], pct = v => v == null ? '—' : InsightsEngine.pct(v);
+    const linha = (nome, w, b, cls) => `<tr class="${cls || ''}"><td>${w}</td><th scope="row">${nome}</th><td>${b}</td></tr>`;
+    const celFase = (c, k) => { const v = L[c].fase[k], t = TempoPartida.texto(L[c].tempo[k]);
+      return `<span class="fs-n gd-n-${cor(v)}">${pct(v)}</span><i class="fs-barra" aria-hidden="true"><i class="gd-b-${cor(v)}" style="width:${v || 0}%"></i></i>${t ? `<small>${t}</small>` : ''}`; };
+    por(box, `<table><thead><tr><th scope="col"><i class="gd-dot gd-white"></i>${esc(_nomes.white)}</th><td></td><th scope="col">${esc(_nomes.black)}<i class="gd-dot gd-black"></i></th></tr></thead><tbody>`
+      + linha('Precisão', pct(L.white.acc), pct(L.black.acc), 'fs-prec')
+      + linha('Rating estimado', esc($('white-rating').textContent), esc($('black-rating').textContent), 'fs-rating')
+      + FASES.filter(([k]) => L.white.fase[k] != null || L.black.fase[k] != null).map(([k, n]) => linha(n, celFase('white', k), celFase('black', k), 'fs-fase')).join('')
+      + linha('Erros graves', L.white.graves ?? '—', L.black.graves ?? '—', 'fs-graves') + '</tbody></table>');
+  }
+
   function render() {
     const box = $('game-dna');
     if (!box) return;
     const d = calcular(_moves);
+    renderFases(d);
     if (!d || (!d.white && !d.black)) {
       por(box, `<div class="gd-vazio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M7 3c0 6 10 6 10 12s-10 6-10 6M17 3c0 6-10 6-10 12"/><path d="M8.5 7h7M8.5 17h7M10 12h4"/></svg><p><strong>DNA desta partida</strong>Aparece assim que a análise classifica os lances. Ele descreve só esta partida; o retrato de todas as suas partidas fica em <a href="/dna">Seu DNA</a>.</p></div>`);
       return;
@@ -228,7 +252,7 @@ const GameDNA = (() => {
     });
     window.addEventListener('gambyte:lances', e => {
       const d = e.detail || {};
-      _moves = d.movesData || null;
+      _moves = d.movesData || null; _parsed = d.parsed || null;
       const h = (d.parsed && d.parsed.headers) || {};
       _nomes = { white: h.White || 'Brancas', black: h.Black || 'Pretas' };
       agendar();

@@ -59,11 +59,13 @@
     try { return JSON.parse(localStorage.getItem('gambyte_import_v1') || '{}').site || 'chesscom'; } catch (e) { return 'chesscom'; }
   }
   const siteNome = () => (document.querySelector('[data-hero-site][aria-pressed="true"]')?.dataset.heroSite === 'lichess' ? 'Lichess' : 'Chess.com');
+  // Computador, tela única (css/tela-pc.css)
+  const telaUnica = () => getComputedStyle(document.querySelector('.board-panel')).display === 'contents';
   function exemplo() {
     if (!campo) return;
     const curto = innerWidth < 520;
     // tela muito baixa: o campo divide o topo com Voltar e ⋯ (css/tela-app.css)
-    campo.placeholder = curto ? (innerHeight <= 620 ? 'Usuário ou PGN' : `Seu usuário do ${siteNome()} ou PGN aqui`) : `Digite aqui seu usuário do ${siteNome()}, ou cole o PGN da partida`;
+    campo.placeholder = curto || telaUnica() ? (curto && innerHeight <= 620 ? 'Usuário ou PGN' : `Seu usuário do ${siteNome()} ou PGN aqui`) : `Digite aqui seu usuário do ${siteNome()}, ou cole o PGN da partida`;
   }
   function marcarSite(s) {
     document.querySelectorAll('[data-hero-site]').forEach(b => b.setAttribute('aria-pressed', b.dataset.heroSite === s ? 'true' : 'false'));
@@ -77,6 +79,7 @@
   }));
 
   function irParaAnalise() {
+    if (telaUnica()) { scrollTo({ top: 0, behavior: reduzir ? 'auto' : 'smooth' }); return; }
     const alvo = $('analise');
     if (alvo) alvo.scrollIntoView({ behavior: reduzir ? 'auto' : 'smooth', block: 'start' });
   }
@@ -165,6 +168,8 @@
       else if (!on) p.hidden = true;
     });
     $('side-panel').classList.toggle('no-resumo', qual === 'resumo');
+    // computador: a aba abre no começo (placar e contagem), mesmo com um lance marcado
+    if (lembrar && telaUnica()) $('side-panel').scrollTop = $('side-' + qual).scrollTop = 0;
     if (lembrar) { try { localStorage.setItem(KEY_ABA, qual); } catch (e) { /* sem armazenamento */ } }
     window.dispatchEvent(new Event('resize'));   // a coluna recalcula a altura
   }
@@ -178,11 +183,31 @@
       prox.focus(); mostrarAbaLateral(prox.dataset.side, true);
     });
   });
+  /* ── Computador, tela única (css/tela-pc.css): com partida aberta a busca fica no botão "Nova partida" ── */
+  const btnNova = $('nova-partida');
+  function abrirBusca(abrir) {
+    const sim = !!abrir && document.body.classList.contains('em-analise');
+    document.body.classList.toggle('busca', sim);
+    btnNova.setAttribute('aria-expanded', sim);
+  }
+  btnNova.addEventListener('click', () => { abrirBusca(true); campo.value = ''; crescer(); campo.focus(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && document.body.classList.contains('busca')) { abrirBusca(false); btnNova.focus(); return; }
+    // PageUp e PageDown rolam o painel (as setas são do tabuleiro)
+    if ((e.key !== 'PageDown' && e.key !== 'PageUp') || e.target.closest('input,textarea,select,dialog') || !telaUnica()) return;
+    const lado = $('side-panel'), alvo = lado.classList.contains('no-resumo') ? lado : lado.querySelector('.side-pane:not([hidden])');
+    e.preventDefault();
+    alvo.scrollBy({ top: (e.key === 'PageDown' ? .8 : -.8) * alvo.clientHeight, behavior: reduzir ? 'auto' : 'smooth' });
+  });
+  document.addEventListener('pointerdown', e => { if (document.body.classList.contains('busca') && !e.target.closest('.hero,.nova-partida,dialog')) abrirBusca(false); });
+
   /* ── Painel embaixo da barra: partidas encontradas e foto ────── */
   const painel = $('trazer');
   function abrirPainel(abrir) {
     if (!painel) return;
     painel.classList.toggle('aberto', !!abrir);
+    $('hero').classList.toggle('com-lista', !!abrir);
+    if (abrir) abrirBusca(true);
     window.dispatchEvent(new Event('resize'));
   }
   window.addEventListener('gambyte:painel', e => abrirPainel(e.detail && e.detail.abrir));
@@ -237,8 +262,10 @@
     temPartida = !!(p && p.moves && p.moves.length);
     document.body.classList.toggle('em-analise', temPartida);
     if (temPartida) abrirPainel(false);
+    abrirBusca(false);
     cobrirTabuleiro(temPartida);
-    if (temPartida) mostrarAbaLateral(location.hash === '#dna-da-partida' ? 'dna' : 'lances');
+    if (temPartida) mostrarAbaLateral(location.hash === '#dna-da-partida' ? 'resumo' : 'lances');
+    $('rs-mais').open = location.hash === '#dna-da-partida';
     $('side-tab-resumo')?.classList.remove('novo');
     renderMomentos([], -1);
     renderInfo(null, -1);
@@ -320,14 +347,11 @@
     }
     const r = (p.headers || {}).Result, v = InsightsEngine.virada(moves, r);
     const aW = InsightsEngine.calcAccuracy(moves, 'white'), aB = InsightsEngine.calcAccuracy(moves, 'black');
-    const pc = x => InsightsEngine.pct(x), melhor = aW != null && aB != null && Math.abs(aW - aB) >= 1 ? (aW > aB ? 'white' : 'black') : '';
+    const melhor = aW != null && aB != null && Math.abs(aW - aB) >= 1 ? (aW > aB ? 'white' : 'black') : '';
     const titulo = r === '1-0' ? `Vitória de ${nomeDe('white')}` : r === '0-1' ? `Vitória de ${nomeDe('black')}` : r === '1/2-1/2' ? 'Empate' : 'Partida analisada';
-    const quem = melhor
-      ? `${esc(nomeDe(melhor))} jogou melhor: ${pc(melhor === 'white' ? aW : aB)} de precisão, contra ${pc(melhor === 'white' ? aB : aW)}.`
-      : `Os dois lados jogaram parecido: ${pc(aW)} e ${pc(aB)} de precisão.`;
     const bom = moves.find(m => m && m.classification === 'brilliant') || moves.find(m => m && m.classification === 'great');
-    box.innerHTML = `<div class="vd-texto"><strong class="vd-tit">${esc(titulo)}</strong><p class="vd-frase">${fraseVirada(v, moves, lanceBtn)}</p>
-      <p><span class="vd-prec">${quem} </span>${bom ? `Melhor momento: ${lanceBtn(bom)}, ${nota(bom)} de ${esc(nomeDe(bom.color))}.` : ''}</p></div><div class="vd-bts">${bts}</div>`
+    box.innerHTML = `<div class="vd-texto"><strong class="vd-tit">${esc(titulo)}</strong><p class="vd-frase">${fraseVirada(v, moves, lanceBtn)}</p></div><div class="vd-bts">${bts}</div>`
+      + (bom ? `<p class="vd-bom">Melhor momento: ${lanceBtn(bom)}, ${nota(bom)} de ${esc(nomeDe(bom.color))}.</p>` : '')
       + (moves.some(m => m && m._motor === 'lite') ? '<p class="vd-pos">Análise feita com o motor rápido.</p>' : '')
       + (viraramPosicoes() ? '<p class="vd-pos">Os erros desta partida já viraram puzzles em <a href="/puzzles?posicoes=1">Suas posições</a>.</p>' : '')
       + (p.parou ? `<p class="vd-pos">${esc(p.parou.texto)}</p>` : '');
@@ -405,8 +429,9 @@
     abrirRelatorio(true);
     if (document.querySelector('.ta')) return;
     if (naLista) mostrarAbaLateral('resumo');
+    if (telaUnica()) return;
     // computador: os números grandes e o tabuleiro inteiro na mesma tela
-    const t = $('board-wrapper').getBoundingClientRect(), n = document.querySelector('.players-row').getBoundingClientRect();
+    const t = $('board-wrapper').getBoundingClientRect(), n = $('results-section').getBoundingClientRect();
     const falta = Math.min(document.querySelector('.nav-controls').getBoundingClientRect().bottom + 8 - innerHeight, n.top - 8);
     if (falta > 0 && t.top < innerHeight && t.bottom > 0) scrollBy({ top: falta, behavior: reduzir ? 'auto' : 'smooth' });
   });

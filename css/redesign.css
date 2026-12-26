@@ -380,6 +380,7 @@ body:not(.em-analise) .game-strip>.opening-banner{border-color:transparent; padd
 .vd-texto{min-width:0; min-height:146px}
 .vd-texto .vd-frase{margin-bottom:6px; font-size:16px; line-height:1.5; color:#f1ecee}
 .vd-texto .lance-info{align-items:center; padding:0; font-size:15px}
+.vd-bom{margin:0; font-size:14.5px; line-height:1.6; color:var(--text2)}
 .vd-pos{margin:0; font-size:13px; color:#a09297}
 .vd-pos a{color:var(--accent)}
 .vd-tit{display:block; font:400 21px/1.2 'DM Serif Display',Georgia,serif; color:#f8f5f6; margin-bottom:4px}
@@ -577,6 +578,7 @@ body.em-analise .lances-vazio{display:none}
 .tab-ferr{display:flex; flex-direction:column; align-items:center; gap:6px; flex:none}
 .tab-ferr .tab-cores-btn{margin-top:0}
 .tab-ferr-grupo{position:relative}
+.so-pc,.tab-cores-btn.so-pc{display:none}   /* só na tela única do computador (css/tela-pc.css) */
 .tab-cores-btn.so-cel{display:none}   /* só na grade de Opções do celular (css/tela-app.css) */
 /* Computador: nome embaixo de cada ícone onde ele não tira tamanho do tabuleiro (janela larga e baixa,
    como a dos notebooks); nas outras o nome sai ao lado, na hora, com o mouse ou o teclado */
@@ -784,6 +786,7 @@ body:not(.em-analise) .rating-nota{display:none}
 .vd-bts .fim-pri:hover{background:#b93358}
 .vd-bts small{margin-left:8px; font-size:13px; font-weight:500; opacity:.8}
 .vd-bts button:focus-visible,.fim-bts button:focus-visible{outline:2px solid #fecac4; outline-offset:2px}
+body.em-analise>.app-faixa{display:none}   /* o convite do app espera a análise fechar */
 .fim-bts,.pl-frase,.li-quem,.li-importa{display:none}
 .fim-revendo .li-importa{display:block; flex-basis:100%; margin:2px 0 6px; font-size:14px; line-height:1.5; color:#e6dee1}
 .fim-revendo .li-quem{display:inline; color:var(--text)}
@@ -850,3 +853,72 @@ body:not(.em-analise) .rating-nota{display:none}
 .progress-stats .motor-uso{flex:none; font:600 12px/1.2 'Outfit',sans-serif; color:var(--text)}
 .motor-uso:empty{display:none}
 .ta-topo strong.com-motor{font-size:14px; text-wrap:balance}
+/* aba Lances: placar dos dois lados (brancas à esquerda, pretas à direita) e a contagem com o nome no meio */
+#side-lances>.players-row{display:grid; grid-template-columns:1fr 1fr!important; margin:0; border:0; border-radius:0; background:none}
+body:not(.em-analise) #side-lances>.players-row{display:none}
+#side-lances .player-card{display:grid; grid-template-columns:auto auto auto minmax(0,1fr); align-items:end; gap:2px 16px; min-width:0; padding:0 12px 0 0!important; border:0; background:none}
+#side-lances .player-card.black{padding:0 0 0 12px!important; border-left:1px solid var(--linha); direction:rtl}
+#side-lances .player-card.black>*{direction:ltr}
+#side-lances .player-card .pc-id{grid-column:1/-1; min-width:0}
+#side-lances .player-card.black .pc-id{flex-direction:row-reverse}
+#side-lances .player-card :is(.player-color-badge,.pc-stat:nth-child(n+3)){display:none!important}   /* erros e gafes estão na contagem, logo embaixo */
+#side-lances .player-card .pc-stats{display:contents}
+#side-lances .player-card :is(.pc-acc,.pc-stat){display:flex; flex-direction:column; align-items:flex-start; gap:2px; min-width:0; padding:0; text-align:left}
+#side-lances .player-card.black :is(.pc-acc,.pc-stat){align-items:flex-end}
+#side-lances .pc-acc-val{min-width:0; font-size:30px; line-height:34px}
+#side-lances .player-rating-display{font-size:20px!important; line-height:28px}
+#side-lances .player-stat-value{font-size:16px; line-height:26px}
+#side-lances .pc-lbl{margin:0; font-size:12px; line-height:1.2; letter-spacing:0; text-transform:none; white-space:nowrap; color:var(--text3)!important; font-weight:500}
+#side-lances .pc-lbl[data-curto]{font-size:0}
+#side-lances .pc-lbl[data-curto]::after{content:attr(data-curto); font-size:12px}
+@media (min-width:761px){
+  #side-lances .cls-detalhes{padding:10px 0; border-width:1px 0; border-radius:0}
+  #side-lances .legend-header{display:none}
+  #side-lances .legend-grid{display:grid; grid-auto-flow:column; grid-template:repeat(5,auto)/repeat(2,minmax(0,1fr)); gap:0 28px}
+  #side-lances .legend-row{display:grid; grid-template-columns:30px minmax(0,1fr) 30px; align-items:center; gap:6px; min-height:27px; padding:0; border:0}
+  #side-lances .legend-label{grid-area:1/2; justify-content:center}
+  #side-lances .legend-counts{display:contents}
+  #side-lances .legend-count{grid-row:1; min-width:0; padding:1px 0; font-size:14px}
+  #side-lances .legend-count.w{grid-column:1}#side-lances .legend-count.b{grid-column:3}
+}
+
+/* Resumo: precisão e tempo por fase dos dois lados (js/modules/game-dna.js) */
+.fases[hidden]{display:none}
+.fases table{width:100%; table-layout:fixed; border-collapse:collapse; font:500 14px/1.3 'Outfit',sans-serif}
+.fases :is(td,th){padding:9px 0; font-weight:500; vertical-align:top}
+.fases thead :is(td,th){padding:0 0 2px; font-weight:600; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.fases tr>:first-child{text-align:left}.fases tr>:last-child{text-align:right}
+.fases tbody th{width:31%; padding-inline:10px; color:var(--text2); text-align:center}
+.fases thead td{width:31%}
+.fases tbody td{font:600 17px/1.25 'JetBrains Mono',monospace; font-variant-numeric:tabular-nums; color:var(--text)}
+.fases .gd-dot{display:inline-block; margin:0 7px 0 0}.fases .gd-dot.gd-white{background:#f5f0f2}.fases .gd-dot.gd-black{margin:0 0 0 7px; background:#111}
+.fases .fs-prec td{padding-block:0; font-size:34px; line-height:42px}.fases .fs-prec th{padding-block:0; vertical-align:middle}
+.fases .fs-rating :is(td,th){padding:0 10px 10px}.fases .fs-rating td{padding-inline:0; color:var(--text2)}
+.fases :is(.fs-fase,.fs-graves) :is(td,th){border-top:1px solid var(--linha)}
+.fs-fase td{display:table-cell}
+.fs-barra{display:inline-block; width:calc(100% - 78px); height:8px; margin-left:10px; border-radius:4px; background:rgba(255,255,255,.07); overflow:hidden; vertical-align:2px}
+.fs-barra>i{display:block; height:100%; border-radius:4px}
+.fs-fase td:last-child{direction:rtl}.fs-fase td:last-child>*{direction:ltr}
+.fs-fase td:last-child .fs-barra{margin:0 10px 0 0; transform:scaleX(-1)}
+.fs-n{display:inline-block; min-width:58px}
+.fs-fase small{display:block; margin-top:2px; font:500 13px/1.3 'Outfit',sans-serif; color:var(--text3)}
+@media (min-width:1241px){   /* há lugar: o tempo na mesma linha */
+  .fs-fase small{display:inline-block; width:52px; margin:0 0 0 10px; white-space:nowrap}
+  .fs-fase td:last-child small{margin:0 10px 0 0}
+  .fs-barra{width:calc(100% - 140px)}
+  .fases tbody th,.fases thead td{width:122px; padding-inline:4px}
+}
+.gd-n-bom{color:#8ff0c4}.gd-n-medio{color:#f0d27a}.gd-n-fraco{color:#f29a86}.gd-n-sem{color:var(--text3)}
+.gd-b-bom{background:#4fc795}.gd-b-medio{background:#d8b64f}.gd-b-fraco{background:#d9705a}
+
+/* Resumo: o detalhe longo fica recolhido */
+.rs-mais{border-top:1px solid var(--linha)}
+.rs-mais>summary{display:flex; align-items:center; gap:10px; min-height:52px; list-style:none; cursor:pointer; color:var(--text); font:600 15px/1.2 'Outfit',sans-serif}
+.rs-mais>summary::-webkit-details-marker{display:none}
+.rs-mais>summary small{flex:1; min-width:0; color:var(--text3); font-size:13px; font-weight:400}
+.rs-mais>summary::after{content:""; flex:none; width:8px; height:8px; margin:-4px 4px 0 0; border:solid #f6c3bd; border-width:0 2px 2px 0; transform:rotate(45deg)}
+.rs-mais[open]>summary::after{margin-top:4px; transform:rotate(225deg)}
+.rs-mais>summary:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:8px}
+.rs-mais>:not(summary){margin-bottom:20px}
+.rs-mais .gd-topo{display:none}
+body:not(.em-analise,.a-mao) .rs-mais{display:none}

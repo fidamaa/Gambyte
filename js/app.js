@@ -377,6 +377,7 @@ const App = (() => {
       requestAnimationFrame(() => {
         pendente = false;
         const mesmaLinha = window.innerWidth > 760 && Math.abs(lado.getBoundingClientRect().top - board.getBoundingClientRect().top) < 4;
+        if (getComputedStyle(board).display === 'contents') { lado.style.height = ''; lado.classList.remove('alinhado'); return; }   // tela única (css/tela-pc.css)
         const ult = document.getElementById('lance-digitado');
         const fim = ult ? ult.getBoundingClientRect().bottom - board.getBoundingClientRect().top : board.offsetHeight;
         lado.style.height = mesmaLinha ? Math.max(420, fim) + 'px' : '';

@@ -57,7 +57,9 @@
   }
   function posicionar() {
     const r = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, vao = 10;
-    const acima = r.top >= h + vao + 4;
+    // no computador a busca fica logo abaixo do menu: a caixinha não pode cobrir ele
+    const menu = matchMedia('(min-width:900px)').matches ? document.querySelector('.info-nav')?.getBoundingClientRect().bottom || 0 : 0;
+    const acima = r.top - menu >= h + vao + 4;
     const centro = r.left + r.width / 2;
     const x = Math.max(8, Math.min(document.documentElement.clientWidth - w - 8, centro - w / 2));
     pop.style.left = x + scrollX + 'px';

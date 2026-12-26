@@ -19,7 +19,6 @@ const InsightsUI = (() => {
   const $ = id => document.getElementById(id);
   const esc = s => AuthSystem.escapeHTML(s);
   const LADO = { white: 'Brancas', black: 'Pretas' };
-  const FASES = [['opening', 'Abertura', 'até o lance 10'], ['midgame', 'Meio-jogo', 'peças em jogo'], ['endgame', 'Final', '6 peças ou menos']];
   const cores = () => (_pov === 'both' ? ['white', 'black'] : [_pov]);
   const nome = cor => (($(cor + '-name') || {}).textContent || LADO[cor]).trim();
   const num = cp => (cp / 100).toFixed(2).replace('.', ',');
@@ -158,24 +157,6 @@ const InsightsUI = (() => {
       </button></li>`).join('')}</ol><p class="ins-note">Clique em um lance para abri-lo no tabuleiro.</p></section>`;
   }
 
-  function blocoFases() {
-    const dados = { white: InsightsEngine.calcPhaseAccuracy(_moves, 'white'), black: InsightsEngine.calcPhaseAccuracy(_moves, 'black') };
-    const linhas = FASES.map(([k, rotulo, faixa]) => `<div class="ins-phase">
-        <div class="ins-phase-name">${rotulo}<small>${faixa}</small></div>
-        <div class="ins-phase-bars">${cores().map(cor => {
-          const v = dados[cor][k];
-          const ver = InsightsEngine.phaseVerdict(v);
-          return `<div class="ins-bar-row"><span class="ins-side ins-side-${cor}" title="${LADO[cor]}"></span><div class="ins-bar"><i class="ins-bar-fill ins-fill-${cor}" style="width:${v == null ? 0 : v}%"></i></div><span class="ins-bar-val">${pct(v)}</span>${ver ? `<span class="cls-chip cls-${ver.cls} ins-verdict">${ver.label}</span>` : '<span></span>'}</div>`;
-        }).join('')}</div></div>`).join('');
-    const fracas = cores().map(cor => {
-      const f = FASES.filter(x => dados[cor][x[0]] != null).sort((a, b) => dados[cor][a[0]] - dados[cor][b[0]])[0];
-      if (!f) return '';
-      return `<li>${_pov === 'both' ? LADO[cor] + ': fase' : 'Fase'} mais fraca foi ${f[1].toLowerCase() === 'abertura' ? 'a abertura' : 'o ' + f[1].toLowerCase()}, com ${pct(dados[cor][f[0]])}.</li>`;
-    }).join('');
-    const legenda = _pov === 'both' ? `<div class="ins-legend"><span><i class="ins-side ins-side-white"></i>Brancas</span><span><i class="ins-side ins-side-black"></i>Pretas</span></div>` : '';
-    return `<section class="ins-block"><div class="ins-block-head"><h4>Precisão por fase</h4>${legenda}</div>${linhas}${fracas ? `<ul class="ins-bullets">${fracas}</ul>` : ''}<p class="ins-note">Um traço indica que a partida não chegou àquela fase.</p></section>`;
-  }
-
   function blocoTreino() {
     const grupo = cor => `<ul class="ins-sugg">${InsightsEngine.suggestions(_moves, cor).map(s => `<li class="ins-sugg-item ${s.level}"><span>${esc(s.text)}</span>${s.href ? `<a href="${s.href}">Guia: ${esc(s.link)}</a>` : ''}</li>`).join('')}</ul>`;
     const corpo = _pov === 'both'
@@ -253,8 +234,8 @@ const InsightsUI = (() => {
       <section class="rs-q rs-perdeu"><h4>${ico('perdeu')}Onde perdeu oportunidades</h4><ul>${perdas.join('') || '<li><span>Nenhuma oportunidade clara desperdiçada.</span></li>'}</ul></section>
       <section class="rs-q rs-aprender"><h4>${ico('aprender')}O que aprender com esta partida</h4>${licoes.map(({ cor, s: x }) => `<p>${_pov === 'both' ? `<i class="ins-side ins-side-${cor}" title="${LADO[cor]}"></i>` : ''}${esc(x.text)}${x.href ? ` <a href="${x.href}">Guia: ${esc(x.link)}</a>` : ''}</p>`).join('')}</section>
     </div>
-    <details class="rs-detalhes"><summary>Ver a análise detalhada <small>momentos decisivos, fases, gráfico e nível</small></summary>
-      ${blocoMomentos()}${blocoFases()}${blocoTreino()}${blocoGrafico()}${blocoNivel()}
+    <details class="rs-detalhes"><summary>Ver a análise detalhada <small>momentos decisivos, treino, gráfico e nível</small></summary>
+      ${blocoMomentos()}${blocoTreino()}${blocoGrafico()}${blocoNivel()}
     </details>`;
   }
 
@@ -305,7 +286,7 @@ const InsightsUI = (() => {
     const rever = `${qtd(n, 'lance', 'lances')} para rever`;
     [tit.textContent, txt.textContent, bt.textContent] = !n ? conviteHTML : [
       _pov === 'both' ? `Esta partida tem ${rever}` : `Você tem ${rever} nesta partida`,
-      `O Pro mostra ${n === 1 ? 'qual era o melhor lance' : 'cada um com o melhor lance'}, a fase mais fraca e o que treinar.`,
+      `O Pro mostra ${n === 1 ? 'qual era o melhor lance' : 'cada um com o melhor lance'} e o que treinar.`,
       'Ver no Gambyte Pro'];
     preco?.toggleAttribute('hidden', !n);
   }
