@@ -1,0 +1,116 @@
+/* DNA no computador (1000px ou mais): quatro quadros numa tela só.
+   Em cima, o quadro unido (pior problema, teia e treino de hoje) e os erros;
+   embaixo, as aberturas e a evolução. O conteúdo inteiro de cada seção abre numa
+   janela por cima, sem a página crescer. Só move o que já existe (e devolve se a
+   janela ficar estreita); o CSS está em css/dna-quadros.css. */
+window.DNAQuadros = (() => {
+  const mq = matchMedia('(min-width: 1000px)');
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const TITULO = { erros: 'Seus erros', aberturas: 'Suas aberturas', evolucao: 'Evolução e partidas', metodo: 'Como o DNA é calculado' };
+  const janelas = {}, quadros = {};
+  let montado = false, voltas = [], ultimo = null, pe = null;
+
+  function mover(el, destino) { const marca = document.createComment(''); el.before(marca); voltas.push([marca, el]); destino.append(el); }
+  function criar(tag, classe, html, pai) { const e = document.createElement(tag); e.className = classe; e.innerHTML = html; pai.append(e); return e; }
+
+  function montar() {
+    if (montado) return;
+    montado = true;
+    document.body.classList.add('dq');
+    $('#dna-radar').setAttribute('viewBox', '0 8 460 324');   // sem a folga de cima e de baixo, os nomes ficam maiores
+    mover($('.vg-topo'), $('main.dna'));
+    pe = criar('div', 'dq-pe', '<nav aria-label="Informações"><a href="#metodo">Como o DNA é calculado</a><a href="sobre">Sobre</a><a href="privacidade">Privacidade</a><a href="termos">Termos</a><a href="contato">Contato</a></nav>', $('main.dna'));
+    mover($('#dna-contas'), pe);
+    for (const k of ['erros', 'aberturas', 'evolucao']) quadros[k] = criar('section', 'dq-q dq-' + k, '', $('#dna-corpo'));
+    for (const s of document.querySelectorAll('.dna-sec')) {
+      const k = s.dataset.sec;
+      let d = janelas[k];
+      if (!d) {
+        d = janelas[k] = criar('dialog', 'dq-janela', `<div class="dq-cab"><h2>${TITULO[k]}</h2>${k === 'erros' ? '<button type="button" class="dq-ver dq-todos" data-dq="erros">Todos os erros</button>' : ''}<button type="button" class="dq-x" aria-label="Fechar">×</button></div>`, s);
+        d.setAttribute('aria-label', TITULO[k]);
+        d.addEventListener('click', e => { if (e.target === d || e.target.closest('.dq-x')) d.close(); });
+        d.addEventListener('close', () => { if (montado && document.body.dataset.hub === k) { DNAHub.mostrar(''); DNAHub.estado({}, ''); } });
+      }
+      mover(s.querySelector('.sec-dentro'), d);
+    }
+    // pedido antes de os quadros existirem (link para /dna#erros, F5): abre agora
+    if (document.body.dataset.hub) DNAHub.mostrar(document.body.dataset.hub);
+  }
+  function desmontar() {
+    if (!montado) return;
+    montado = false;
+    Object.values(janelas).forEach(d => d.open && d.close());
+    voltas.forEach(([marca, el]) => { marca.replaceWith(el); });
+    voltas = [];
+    Object.values(quadros).forEach(q => q.remove());
+    pe.remove();
+    $('#dna-radar').setAttribute('viewBox', '0 0 460 350');
+    document.body.classList.remove('dq');
+  }
+
+  const cab = (k, txt) => `<div class="dq-cab"><h2>${txt}</h2><button type="button" class="dq-ver" data-dq="${k}">Ver tudo</button></div>`;
+  function erros({ ps, pf, ctx }) {
+    const v = ctx ? pf.vazamentos.slice(0, 6) : [], falta = DNAPlano.MIN - pf.n;
+    const lista = v.length ? `<ol class="dq-lista">${v.map((e, i) => `<li><button type="button" data-dq-erro="${e.k}"><b class="dq-n">${i + 1}</b><span>${esc(e.nome)}</span><em>${e.jogos} de ${pf.n}</em><i style="--w:${Math.max(4, Math.round(e.parte / v[0].parte * 100))}%"></i></button></li>`).join('')}</ol>`
+      : `<p class="dq-vazio">${falta > 0 && ps.length >= DNAPlano.MIN ? 'Aparecem quando o diagnóstico das suas partidas ficar pronto.' : falta > 0 ? `Aparecem com ${DNAPlano.MIN} partidas analisadas. ${falta === 1 ? 'Falta 1' : 'Faltam ' + falta}.` : 'Nenhum tipo de erro seu se repete.'}</p>`;
+    quadros.erros.innerHTML = cab('erros', 'Seus erros') + lista;
+  }
+  function aberturas({ A }) {
+    // as mais jogadas; a pior e a melhor entram mesmo que sejam menos jogadas
+    const marcadas = [A.pior, A.melhor].filter(Boolean);
+    const l = marcadas.concat(A.lista.filter(a => !marcadas.some(m => m.cor === a.cor && m.nome === a.nome))).slice(0, 4);
+    quadros.aberturas.innerHTML = cab('aberturas', 'Suas aberturas') + (l.length ? `<ul class="dq-lista">${l.map(a => {
+      const selo = A.pior && a.cor === A.pior.cor && a.nome === A.pior.nome ? '<small class="dq-mau">sua pior</small>' : A.melhor && a.cor === A.melhor.cor && a.nome === A.melhor.nome ? '<small class="dq-bom">sua melhor</small>' : '';
+      return `<li><button type="button" data-dq-ab="${a.cor}|${esc(a.nome)}"><i class="dq-cor dq-cor-${a.cor}" title="${a.cor === 'w' ? 'De brancas' : 'De pretas'}"></i><span>${esc(a.nome)} ${selo}</span><em><b>${Math.round(a.pts * 100)}%</b> em ${a.n}</em></button></li>`;
+    }).join('')}</ul>` : '<p class="dq-vazio">Nenhuma abertura reconhecida ainda.</p>');
+  }
+  // o nível ao longo das partidas, em miniatura (a mesma conta do gráfico grande)
+  function linha(ps) {
+    if (ps.length < 3) return '';
+    const v = ps.map((p, i) => PlayerDNA.rating(ps.slice(Math.max(0, i - 9), i + 1)).valor).slice(ps.length >= 6 ? 2 : 0);
+    const lo = Math.min(...v), alt = Math.max(160, Math.max(...v) - lo);
+    const pts = v.map((n, i) => `${(i / (v.length - 1) * 300).toFixed(1)},${(56 - (n - lo) / alt * 52).toFixed(1)}`).join(' ');
+    return `<svg class="dq-linha" viewBox="0 0 300 60" preserveAspectRatio="none" role="img" aria-label="Nível ao longo das partidas"><polyline points="${pts}" vector-effect="non-scaling-stroke"/></svg>`;
+  }
+  function evolucao({ ps }) {
+    const ult = ps.slice(-3).reverse();
+    quadros.evolucao.innerHTML = cab('evolucao', 'Evolução e partidas') + `<p class="dq-resumo">${esc(DNAHub.resumo(ps))}</p>${linha(ps)}<ul class="dq-lista">${ult.map(p => {
+      const d = new Date(p.quando), r = p.pontos === 1 ? ['v', 'V'] : p.pontos === 0 ? ['d', 'D'] : p.pontos === .5 ? ['e', 'E'] : ['s', '–'];
+      return `<li><button type="button" data-dq-partida="${p.id}"><i class="dq-res dq-res-${r[0]}">${r[1]}</i><span>${esc(p.adv.nome)}<small>${isNaN(d) ? '' : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}</small></span><em>${PlayerDNA.fmtPct(p.eu.acc)}</em></button></li>`;
+    }).join('')}</ul>`;
+  }
+
+  // chamado por DNAVisao a cada vez que o alto da página é escrito
+  function render(x) {
+    ultimo = x;
+    if (!(mq.matches && x && x.pf && x.ps.length)) return desmontar();
+    montar();
+    erros(x); aberturas(x); evolucao(x);
+  }
+  document.addEventListener('click', e => {
+    if (!montado) return;
+    const b = e.target.closest('[data-dq],[data-dq-erro],[data-dq-ab],[data-dq-partida]');
+    if (!b) return;
+    const d = b.dataset;
+    if (d.dqErro) DNAPlano.abrir(d.dqErro);
+    else if (d.dqAb) DNAHub.verAbertura(d.dqAb[0], d.dqAb.slice(2));
+    else if (d.dqPartida) DNAHub.verPartida(d.dqPartida);
+    else if (d.dq === 'erros') DNAPlano.abrir('');
+    else DNAHub.ir(d.dq);
+  });
+  mq.addEventListener('change', () => render(ultimo));
+
+  return {
+    render,
+    vale: () => montado,
+    // a seção aberta manda (js/pages/dna-hub.js); aqui a janela dela só acompanha
+    abrir(qual) {
+      for (const k in janelas) {
+        const d = janelas[k];
+        if (montado && k === qual) { if (!d.open) d.showModal(); }
+        else if (d.open) d.close();
+      }
+    },
+  };
+})();

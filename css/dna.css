@@ -484,19 +484,19 @@
 .dp-grade .dp-g-acoes .dp-acoes{margin-top:0}
 .dp-grade .dp-exs,.dp-grade .dp-amostra{max-width:none}
 .dp-grade .dp-amostra{margin:0}
+.dp-g-sol .dp-habito{margin-top:0}
+.dp-g-sol .dp-trava{margin:14px 0 0; font-size:14px}
+.dp-mais{border-top:1px solid var(--linha,rgba(255,255,255,.07))}
+.dp-mais>summary{min-height:44px; display:flex; align-items:center; gap:8px; color:#fecac4; font:500 15px 'Outfit',sans-serif; cursor:pointer; list-style:none}
+.dp-mais>summary::-webkit-details-marker{display:none}
+.dp-mais>summary::after{content:""; width:7px; height:7px; margin-top:-4px; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg)}
+.dp-mais[open]>summary::after{margin-top:2px; transform:rotate(225deg)}
 @media (min-width:900px){
   .dp-det{padding-right:8px}
-  .dp-grade{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); grid-template-rows:auto 1fr auto; column-gap:40px;
-    grid-template-areas:"erro ex" "causa ex" "corr acoes"}
-  .dp-g-erro{grid-area:erro} .dp-g-ex{grid-area:ex} .dp-g-causa{grid-area:causa} .dp-g-corr{grid-area:corr} .dp-g-acoes{grid-area:acoes}
-  .dp-g-causa{border-bottom:1px solid var(--linha,rgba(255,255,255,.07))}
+  .dp-grade{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); grid-template-rows:auto 1fr auto; column-gap:40px; grid-template-areas:"sol ex" "guia ex" "mais mais"}
+  .dp-g-sol{grid-area:sol} .dp-g-ex{grid-area:ex; border-bottom:0} .dp-g-guia{grid-area:guia; border-bottom:0} .dp-mais{grid-area:mais}
   .dp-g-ex{padding-top:4px}
-  .dp-g-corr{border-bottom:0}
   .dp-grade .dp-sec>p,.dp-grade .dp-sec ul{max-width:none}
-  .dp-grade-trava{grid-template-rows:auto auto; grid-template-areas:"erro ex" "acoes acoes"}
-  .dp-grade-trava .dp-g-erro{border-bottom:0}
-  .dp-grade-trava .dp-g-acoes{display:flex; align-items:center; gap:20px; border-top:1px solid var(--linha,rgba(255,255,255,.07))}
-  .dp-grade-trava .dp-g-acoes .dna-btn{width:auto; white-space:nowrap}
 }
 @media (min-width:1200px){
   .dp-ex{grid-template-columns:150px minmax(0,1fr)}
@@ -645,7 +645,7 @@
 .dp-g-acoes>h4{margin-top:18px}
 .dp-g-acoes .dp-progp{margin-top:0; padding-top:0; border-top:0}
 .dp-g-acoes .dp-progp p+p{margin-top:8px}
-.dp-outro{box-sizing:border-box; min-height:44px; margin-top:12px; border:1px solid var(--border2); font:600 14.5px 'Outfit',sans-serif; cursor:pointer}
+.dp-outro{box-sizing:border-box; min-height:44px; margin-top:12px; padding:0 16px; border:1px solid var(--border2); border-radius:10px; font:600 14.5px 'Outfit',sans-serif; text-decoration:none; cursor:pointer}
 .dg-momento{margin-top:20px}
 /* cartão deitado: o desenho, o texto e o botão numa linha */
 @media (min-width:761px){
@@ -687,22 +687,7 @@
 .dna-teia .dna-seg[hidden]{display:none}
 .pzp-rd-falta:empty{display:none}
 .dna-teia>.dna-radar-info{grid-column:1/-1}
-/* computador: a teia divide a linha com o pior problema, e o essencial cabe na primeira tela.
-   "Ponto forte" não se repete no alto: a frase da teia, ao lado, já diz. */
 @media (max-width:700px){.dna-teia{grid-template-columns:minmax(0,1fr)}}
-@media (min-width:1200px){
-  #sec-visao{display:grid; grid-template-columns:minmax(0,1fr) clamp(320px,24vw,400px); column-gap:16px}
-  #sec-visao>.vg-topo{grid-column:1/-1}
-  #sec-visao>.vg{grid-column:1; grid-row:2; min-width:0}
-  #sec-visao>.dna-teia{grid-column:2; grid-row:2; grid-template-columns:minmax(0,1fr); align-content:center; gap:4px; margin:0; padding:16px 18px}
-  .dna-teia h2{font-size:21px!important} .dna-teia .pzp-rd-frase{font-size:15.5px!important; line-height:1.4}
-  .dna-teia .pzp-rd-nota{font-size:13px!important}
-  .dna-teia .rd-rot{font-size:22px} .dna-teia .rd-num{font-size:19px}
-  #sec-visao>.vg{align-self:start}
-  .vg-eu .vg-forte{display:none}
-  #sec-visao .dg-1:not(.dg-falta){grid-template-columns:clamp(190px,14vw,230px) minmax(0,1fr) clamp(250px,19vw,300px); column-gap:22px; padding:20px}
-  #sec-visao .dg-1 h2{font-size:clamp(25px,1.9vw,30px)}
-}
 .dna-radar-info b{color:#f8f5f6}
 .pzp-rd-svg .rd-comp{fill:none; stroke:rgba(120,170,235,.7); stroke-width:1.5; stroke-dasharray:4 4}
 .pzp-rd-svg .rd-eixo-g{cursor:pointer; outline:none}

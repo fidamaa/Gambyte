@@ -200,6 +200,7 @@ const DNAVisao = (() => {
     $('dna-numeros').innerHTML = vazio ? '' : numeros(PlayerDNA.calcular(PlayerDNA.meusNomes()));
     if (!vazio) resumos(x);
     if (window.DNACelular) DNACelular.treino();
+    if (window.DNAQuadros) DNAQuadros.render(x);
   }
   $('dna-corpo').addEventListener('click', e => {
     const c = e.target.closest('[data-erro]');

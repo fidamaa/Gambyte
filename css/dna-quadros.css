@@ -1,0 +1,147 @@
+/* DNA no computador: quatro quadros numa tela só (js/pages/dna-quadros.js põe body.dq) */
+.dq-q,.dq-pe,.dq-janela:not([open]),.ri-x{display:none}
+body.dna-carregando .dq-pe,body.dna-carregando.dq .vg-topo{visibility:hidden}   /* tudo aparece junto */
+@media (min-width:1000px){
+  body.dq{display:flex; flex-direction:column; box-sizing:border-box; height:100vh; height:100dvh}
+  body.dq>.info-nav{flex:none}
+  body.dq>.info-footer{display:none}   /* os mesmos links estão na linha de baixo dos quadros */
+  /* janela baixa demais: a página rola em vez de cortar */
+  body.dq main.dna{flex:1 0 520px; box-sizing:border-box; width:100%; max-width:1760px; min-height:520px; max-height:max(520px,calc(100dvh - 90px)); margin:0 auto; padding:8px 16px 10px; display:grid; gap:10px 12px;
+    grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); grid-template-rows:auto auto minmax(0,1.7fr) minmax(0,1fr) auto; grid-template-areas:"topo topo" "eu eu" "um erros" "ab evo" "pe pe"}
+  body.dq .dna-corpo:not([hidden]),body.dq .dna-metodo,body.dq .dna-sec{display:contents}
+  body.dq .dna-sec>summary{display:none}
+  body.dq .dna-topo{grid-area:topo; margin:0; max-width:none}
+  body.dq .dna-topo:not(:has(>:not([hidden]))){display:none}
+  body.dq .dna-topo>*{margin:0}
+
+  /* a linha de cima: quem você é e três números */
+  body.dq .vg-topo{grid-area:eu; flex-wrap:nowrap; margin:0; gap:24px}
+  body.dq .vg-eu{flex:1 1 auto; min-width:0}
+  body.dq .vg-eu .rs-frase{font-size:clamp(21px,1.9vw,28px)}
+  body.dq .vg-eu .vg-forte{display:none}
+  body.dq .vg-eu .dc-abrir{min-height:36px}
+  body.dq .vg-numeros li{grid-template-columns:auto auto; align-items:baseline; column-gap:8px; row-gap:0}
+  body.dq .vg-numeros span{grid-column:1/-1; font-size:12.5px; line-height:1.2}
+  body.dq .vg-numeros b{font-size:21px}
+  body.dq .vg-numeros small{font-size:12.5px; white-space:nowrap}
+
+  body.dq :is(#sec-visao,.dq-q){box-sizing:border-box; min-width:0; min-height:0; border:1px solid var(--linha); border-radius:18px; background:rgba(21,13,16,.6)}
+
+  /* o quadro unido: à esquerda o problema e o treino, à direita a teia */
+  body.dq #sec-visao{grid-area:um; display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); grid-template-rows:minmax(0,1fr); gap:0 8px; border-color:rgba(246,195,189,.32); background:rgba(28,15,20,.7); overflow:hidden}
+  body.dq #sec-visao>.vg{min-height:0; overflow:auto}
+  body.dq #sec-visao .dg{display:block; height:100%}
+  body.dq #sec-visao .dg-i:not(.dg-1,.dg-falta){display:none}
+  body.dq #sec-visao .dg-des{align-self:start}
+  body.dq #sec-visao .dg-i{border:0; border-radius:0; background:none; box-sizing:border-box; height:100%; padding:14px 6px 14px 16px}
+  body.dq #sec-visao .dg-1:not(.dg-falta){grid-template-columns:clamp(84px,7.6vw,168px) minmax(0,1fr); grid-template-areas:"txt txt" "des num" "des ac" "dose dose"; grid-template-rows:auto auto minmax(min-content,1fr) auto; gap:6px 14px; align-content:stretch}
+  body.dq #sec-visao .dg-1 h2{font-size:clamp(19px,1.75vw,28px); line-height:1.15}
+  body.dq #sec-visao .dg-1 .dg-oq,body.dq #sec-visao .dg-des small{display:none}
+  body.dq #sec-visao .dg-1 .dg-num{display:block; align-self:start}
+  body.dq #sec-visao .dg-1 .dg-num b{font-size:clamp(20px,1.8vw,28px)}
+  body.dq #sec-visao .dg-1 .dg-num span{display:block; font-size:13.5px}
+  body.dq #sec-visao .dg-1 .dg-ac{align-self:start; margin:0}
+  body.dq #sec-visao .dg-ac .dna-btn{min-height:36px; font-size:13.5px}
+  body.dq #sec-visao .vg-dose{grid-area:dose; align-self:end; margin:0; padding:8px 10px}
+  body.dq #sec-visao .vg-dose h3{margin:0 0 6px; font-size:14.5px}
+  body.dq #sec-visao .vg-dose ol{grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px}
+  body.dq #sec-visao .vg-dose li:first-child{grid-column:1/-1}
+  body.dq #sec-visao .vg-dose a{min-height:38px; height:100%; box-sizing:border-box; padding:4px 10px}
+  body.dq #sec-visao .vg-dose li:first-child a{min-height:46px}
+  body.dq #sec-visao .vg-dose b{font-size:14.5px}
+  body.dq #sec-visao .vg-dose small{display:none}
+  body.dq #sec-visao .vg-dose li:first-child small{display:block; font-size:12.5px}
+
+  body.dq .dna-teia{position:relative; display:flex; flex-direction:column; align-items:stretch; min-width:0; min-height:0; margin:0; padding:12px 14px 8px 4px; border:0; border-radius:0; background:none}
+  body.dq .dna-teia .pzp-rd-txt{flex:none}
+  body.dq .dna-teia h2,body.dq .dna-teia .pzp-rd-nota{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
+  body.dq .dna-teia .pzp-rd-frase{margin:0 0 6px!important; font-size:clamp(13.5px,1.05vw,16px)!important; line-height:1.35}
+  body.dq .dna-teia .pzp-rd-falta{margin:0 0 4px!important; font-size:12.5px!important}
+  body.dq .dna-teia .dna-seg{margin:0}
+  body.dq .dna-teia .dna-seg button{min-height:28px; padding-block:2px; font-size:13px}
+  body.dq .dna-teia>svg{flex:1 1 0; min-height:0; width:100%; height:auto; overflow:visible}
+  body.dq .dna-teia .rd-rot{font-size:21px} body.dq .dna-teia .rd-num{font-size:18px}
+  /* a explicação de uma nota cobre a teia, sem o quadro crescer */
+  body.dq .dna-teia>.dna-radar-info{position:absolute; inset:8px; z-index:2; margin:0; padding:14px 16px; overflow:auto; align-content:start; border-radius:14px; background:#1c1015}
+  body.dq .dna-teia>.dna-radar-info[hidden]{display:none}
+  body.dq .ri-x{display:block; position:absolute; top:6px; right:8px; width:32px; height:32px; border:0; border-radius:8px; background:#ffffff12; color:#f8f5f6; font-size:20px; line-height:1; cursor:pointer}
+
+  /* os outros três quadros */
+  body.dq .dq-q{display:flex; flex-direction:column; padding:10px 14px; overflow:hidden}
+  body.dq .dq-erros{grid-area:erros} body.dq .dq-aberturas{grid-area:ab} body.dq .dq-evolucao{grid-area:evo}
+  body.dq .dq-cab{flex:none; display:flex; align-items:center; gap:10px; margin:0 0 4px}
+  body.dq .dq-cab h2{flex:1; margin:0; font:400 19px/1.2 'DM Serif Display',Georgia,serif; color:#f8f5f6}
+  .dq-ver{min-height:30px; padding:0 10px; border:1px solid var(--border2); border-radius:8px; background:none; color:#fecac4; font:500 13px 'Outfit',sans-serif; cursor:pointer}
+  .dq-lista{list-style:none; margin:0; padding:0; flex:1 1 0; min-height:0; overflow:auto; display:flex; flex-direction:column; justify-content:space-evenly}
+  .dq-lista button{display:flex; align-items:center; gap:10px; width:100%; min-height:30px; padding:2px 6px; border:0; border-radius:8px; background:none; color:#eee7e9; font:400 14.5px/1.25 'Outfit',sans-serif; text-align:left; cursor:pointer}
+  .dq-lista button:hover{background:#ffffff0d}
+  .dq-lista span{flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .dq-lista em{flex:none; font-style:normal; font-size:13px; color:var(--text3); font-variant-numeric:tabular-nums}
+  .dq-lista em b{font-weight:600; color:#f8f5f6}
+  .dq-n{flex:none; width:16px; font:600 13px 'JetBrains Mono',monospace; color:#fecac4}
+  .dq-erros .dq-lista i{flex:none; width:clamp(40px,5vw,90px); height:6px; border-radius:3px; background:linear-gradient(90deg,var(--marca,#a52a4c) var(--w),#ffffff12 var(--w))}
+  .dq-cor{flex:none; width:11px; height:11px; border-radius:3px; border:1px solid #ffffff55}
+  .dq-cor-w{background:#f3ece6} .dq-cor-b{background:#2a1a20}
+  .dq-lista small{margin-left:6px; font-size:12px; color:var(--text3)}
+  .dq-lista small.dq-mau{color:#f3a6a0} .dq-lista small.dq-bom{color:#7fe3b2}
+  .dq-res{flex:none; width:20px; font:600 12px/20px 'JetBrains Mono',monospace; font-style:normal; text-align:center; border-radius:5px; background:#ffffff14; color:#ddd4d7}
+  .dq-res-v{background:#3fd69a26; color:#7fe3b2} .dq-res-d{background:#f08a8a26; color:#f3a6a0}
+  .dq-resumo{flex:none; margin:0; font-size:13.5px; line-height:1.35; color:var(--text2)}
+  .dq-linha{flex:1 1 0; min-height:0; width:100%; margin:4px 0} .dq-linha polyline{fill:none; stroke:#f6c3bd; stroke-width:2}
+  .dq-evolucao .dq-lista{flex:none; justify-content:flex-start}
+  .dq-vazio{margin:8px 0; font-size:14.5px; line-height:1.5; color:var(--text2)}
+
+  /* a linha de baixo: de onde vêm as partidas e os links */
+  body.dq .dq-pe{grid-area:pe; display:flex; align-items:center; justify-content:space-between; gap:6px 24px; min-width:0; padding-right:130px}
+  body.dq .dq-pe nav{order:2; display:flex; flex-wrap:wrap; gap:4px 16px; margin-left:auto}
+  body.dq .dq-pe nav a{font-size:13px; color:var(--text3)}
+  body.dq .dq-pe .dna-contas{display:flex; align-items:center; gap:14px; min-width:0; margin:0}
+  body.dq .dq-pe .dna-contas[hidden]{display:none}
+  body.dq .dq-pe :is(.dc-topo,.dc-status){margin:0; font-size:13px}
+  body.dq .dq-pe .dc-fontes button{min-height:28px; padding-block:2px; font-size:13px}
+
+  /* a janela de cada seção: tamanho fixo, rola por dentro */
+  .dq-janela[open]{display:flex; flex-direction:column; box-sizing:border-box; width:min(1100px,calc(100vw - 48px)); height:min(780px,calc(100dvh - 48px)); max-width:none; max-height:none; margin:auto; padding:0; border:1px solid rgba(246,195,189,.32); border-radius:18px; background:#140b0f; color:var(--text,#f8f5f6)}
+  .dq-janela::backdrop{background:rgba(5,2,3,.72)}
+  .dq-janela>.dq-cab{display:flex!important; gap:12px; margin:0!important; padding:10px 14px 10px 22px; border-bottom:1px solid var(--linha)}
+  .dq-janela>.dq-cab h2{font-size:22px!important}
+  .dq-janela:not(:has(.dna-plano.lendo)) .dq-todos{display:none}
+  .dq-x{flex:none; width:36px; height:36px; border:0; border-radius:10px; background:#ffffff12; color:#f8f5f6; font-size:22px; line-height:1; cursor:pointer}
+  .dq-janela>.sec-dentro{flex:1 1 0; min-height:0; overflow:auto; overscroll-behavior:contain; padding:14px 22px 22px; animation:none}
+  .dq-janela .dna-plano{margin:0; padding:0; border:0; background:none}
+  /* um erro aberto: só ele */
+  .dq-janela .dna-plano.lendo>:not(.dp-vaz),.dq-janela .dna-plano.lendo .dp-v:not(.aberta),.dq-janela .dna-plano.lendo~.dna-erros-bloco{display:none}
+  .dq-janela .dna-plano.lendo .dp-v{border:0}
+}
+/* tela baixa: menos texto de apoio, o quadro unido ganha altura */
+@media (min-width:1000px) and (max-height:759px){
+  body.dq main.dna{gap:8px; padding-block:4px 6px; grid-template-rows:auto auto minmax(0,2fr) minmax(0,1fr) auto}
+  body.dq #sec-visao .dg-i{padding-block:8px}
+  body.dq #sec-visao .dg-1:not(.dg-falta){gap:4px 12px; grid-template-columns:clamp(76px,6.6vw,110px) minmax(0,1fr)}
+  body.dq #sec-visao .dg-1 h2{font-size:clamp(17px,1.5vw,22px)}
+  body.dq #sec-visao .dg-1 .dg-txt span{display:none}
+  body.dq #sec-visao .vg-dose{padding:6px}
+  body.dq #sec-visao .vg-dose h3{display:none}
+  body.dq .dna-teia{padding-top:8px}
+  body.dq .dna-teia .pzp-rd-frase{margin-bottom:2px!important; font-size:13.5px!important}
+  body.dq .dna-teia .dna-seg button{min-height:24px; padding-block:0; font-size:12.5px}
+  body.dq .dna-teia .rd-rot{font-size:24px} body.dq .dna-teia .rd-num{font-size:21px}
+  body.dq .dna-teia .rd-escala{display:none}
+  body.dq .dq-q{padding-block:6px}
+  body.dq .dq-linha{display:none}
+  .dq-lista button{min-height:26px}
+}
+@media (min-width:1000px) and (max-height:699px){
+  body.dq .dq-aberturas li:nth-child(4){display:none}
+}
+@media (min-width:1000px) and (max-height:659px){
+  body.dq .dq-evolucao li:nth-child(3){display:none}
+}
+/* tela estreita (ou zoom): a linha de baixo cabe numa linha */
+@media (min-width:1000px) and (max-width:1279px){
+  body.dq .dc-lbl{display:none}
+  body.dq .dq-pe{gap:12px}
+  body.dq .dq-pe nav{flex-wrap:nowrap; gap:12px; white-space:nowrap}
+  body.dq .dq-pe .dna-contas{flex:1 1 0; overflow:hidden}
+  body.dq .dq-pe .dc-status{min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+}

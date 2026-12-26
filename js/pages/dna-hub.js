@@ -26,6 +26,7 @@
     document.body.dataset.hub = qual;
     secoes.forEach(s => { s.open = s.dataset.sec === qual; });
     if (window.DNACelular) DNACelular.abrir(qual);
+    if (window.DNAQuadros) DNAQuadros.abrir(qual);
     // os gráficos medem a largura: desenham com a seção já aberta
     if (window.DNAPagina) DNAPagina.render();
     if (!partidas().length) return;
@@ -38,7 +39,8 @@
   const estado = (novo, q) => { try { history.replaceState(Object.assign({}, history.state, novo), '', q == null ? location.href : url(q)); } catch (e) { /* ok */ } };
   // O que foi tocado fica no mesmo lugar da tela, e com o foco, enquanto a página muda em volta
   function noLugar(achar, mudar) {
-    if (folha()) {   // celular: a caixa cuida do lugar (menu.js); o foco volta depois que ela se arruma
+    // celular e janelas do computador: o conteúdo rola por dentro, a página não se mexe
+    if (folha() || (window.DNAQuadros && DNAQuadros.vale())) {   // o foco volta depois que tudo se arruma
       const foco = document.activeElement === achar();
       mudar();
       if (foco) requestAnimationFrame(() => { const e = achar(); if (e) e.focus({ preventScroll: true }); });
@@ -73,6 +75,12 @@
     exCor = cor; exSel = nome; exCaminho = caminho || null;
     document.querySelectorAll('[data-ex-cor]').forEach(x => x.setAttribute('aria-pressed', x.dataset.exCor === cor ? 'true' : 'false'));
     ir('aberturas', '.ex-palco');
+  }
+  // o quadro "Evolução e partidas" leva direto à partida tocada, já aberta
+  function verPartida(id) {
+    aberta = +id; filtro = 'todas'; quantas = LOTE;
+    document.querySelectorAll('[data-filtro]').forEach(x => x.setAttribute('aria-pressed', x.dataset.filtro === filtro ? 'true' : 'false'));
+    ir('evolucao', `[data-partida="${id}"]`);
   }
   secoes.forEach(s => {
     const tit = s.firstElementChild;
@@ -558,7 +566,7 @@
     const dif = agora - em(2);
     return `Nível ${agora} ${n > JANELA ? `nas últimas ${JANELA}` : 'até agora'}, ${Math.abs(dif) < 25 ? 'o mesmo do começo' : `${Math.abs(dif)} ${dif > 0 ? 'acima' : 'abaixo'} do começo`}.`;
   }
-  window.DNAHub = { mostrar, ir, verAbertura, noLugar, estado, resumo };
+  window.DNAHub = { mostrar, ir, verAbertura, verPartida, noLugar, estado, resumo };
 
   // Seção pelo endereço: ao chegar, no voltar do navegador e ao trocar só o "#"
   const pedido = () => { const h = location.hash.slice(1); return conhece(h) ? h : ''; };

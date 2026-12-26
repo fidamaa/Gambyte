@@ -250,7 +250,7 @@
         const va = antes && antes.v;
         if (va != null) comparar = e.v - va >= 3 ? `Subiu ${e.v - va} pontos com as 5 partidas mais recentes.` : va - e.v >= 3 ? `Caiu ${va - e.v} pontos com as 5 partidas mais recentes.` : 'Estável nas partidas mais recentes.';
       }
-      info.innerHTML = `<b class="ri-tit">${e.nome}: ${e.firme === false ? 'poucos dados' : rotuloEixo(e.v)[0].toLowerCase()}</b>
+      info.innerHTML = `<button type="button" class="ri-x" aria-label="Fechar">×</button><b class="ri-tit">${e.nome}: ${e.firme === false ? 'poucos dados' : rotuloEixo(e.v)[0].toLowerCase()}</b>
         <span class="ri-l"><i>O que é</i>${esc(e.o || '')}</span>
         <span class="ri-l"><i>Você</i>${esc(e.info)}${e.firme === false ? ' ' + esc(baseTxt(e)) : ''}</span>
         ${comparar ? `<span class="ri-l"><i>Ultimamente</i>${esc(comparar)}</span>` : ''}
@@ -271,6 +271,7 @@
       g.addEventListener('click', tocar);
       g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tocar(); } });
     });
+    info.onclick = ev => { if (ev.target.closest('.ri-x')) { eixoAtivo = null; explicar(); } };
     explicar();
   }
 

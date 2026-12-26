@@ -435,7 +435,7 @@ body .dc-fundo.dc-fundo.dc-fundo{position:fixed;z-index:20000}
   .ta-folha .ev-painel:not([hidden]){display:flex; flex-direction:column} .ta-folha .h-evo-filtros{order:-2; gap:6px; margin:6px 0} .ta-folha .dna-evo-wrap{order:-1} .ta-folha .dna-evo-wrap>svg{height:168px} .ta-folha .dna-bloco-topo{margin:0}
   .ta-folha .dna-evo-bloco .dna-bloco-topo{position:relative; display:flex; justify-content:flex-end; margin:-60px 0 12px; pointer-events:none} .ta-folha .dna-evo-bloco .dna-bloco-topo>*{pointer-events:auto}
   /* aberto um erro, primeiro o que é e como corrigir */
-  .ta-folha .dp-grade>.dp-sec{padding:0 0 12px; margin:0 0 12px} .ta-folha .dp-g-corr{order:1} .ta-folha .dp-g-acoes{order:2; padding:0 0 12px} .ta-folha :is(.dp-g-ex,.dp-g-causa){order:3}
+  .ta-folha .dp-grade>.dp-sec{padding:0 0 12px; margin:0 0 12px}
   /* aberturas: a lista numa página; o tabuleiro, com os lances ao lado, na seguinte */
   .ta-folha .ex{display:block} .ta-folha .ex-lista ul{flex-direction:column; overflow:visible} .ta-folha .ex-lista li{flex:none}
   .ta-folha .ex-ab{padding:6px 12px; gap:2px; border-color:var(--linha)} .ta-folha .ex-ab-freq{display:none} .ta-folha .ex-ab-contra{grid-area:2/2; justify-self:end} .ta-folha .ex-ab:has(.ex-ab-contra){grid-template-columns:auto 1fr} .ta-folha .ex-ab:has(.ex-ab-contra) .ex-ab-nome{grid-column:1/-1} .ta-folha .ex-lista{gap:8px}

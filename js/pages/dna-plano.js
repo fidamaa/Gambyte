@@ -144,31 +144,35 @@ const DNAPlano = (() => {
     const diag = B() ? B().de(v.k, sub1) : { observado: '', causas: [], habilidade: '', ler: v.guia ? [v.guia] : [], treinar: [] };
     const aprender = diag.ler[0] ? `<a class="dna-btn" href="${linkGuia(diag.ler[0], v.k)}">Aprender a corrigir</a>` : '';
     const observado = `<h4 class="dp-obs-t">O erro</h4><p class="dp-obs">${esc(diag.observado)}</p>${subsTxt(v)}`;
+    const mais = corpo => `<details class="dp-mais"><summary>Ver mais</summary><div>${corpo}</div></details>`;
     if (bloqueado) {
-      // o erro, um exemplo em texto (mostra que o diagnóstico é das partidas dela) e o guia, que é grátis
+      // a solução grátis é o guia; um exemplo em texto mostra que o diagnóstico é das partidas dela
       const ex = DNATreino.exemplos(pf, v.k, 1)[0];
-      return `<div class="dp-grade dp-grade-trava"><div class="dp-sec dp-g-erro">${observado}</div>${ex ? `<div class="dp-sec dp-g-ex"><h4>Exemplo da sua partida</h4><p class="dp-amostra"><span class="dp-ex-rot">${ex.adv ? 'contra ' + esc(ex.adv) : 'numa partida sua'}, lance ${Math.floor(ex.p / 2) + 1}</span>${esc(ex.texto)}</p></div>` : ''}
-        <div class="dp-g-acoes"><div class="dp-acoes">${aprender}</div>
-        <p class="dp-trava">${ex ? 'Os outros exemplos' : 'Os exemplos das suas partidas'}, a causa provável, o hábito e o treino deste ponto são do <a href="/gambyte-premium">Gambyte Pro</a>. O ponto nº 1, o que mais custa, fica aberto para todos.</p></div></div>`;
+      return `<div class="dp-grade dp-grade-trava"><div class="dp-sec dp-g-sol"><h4>Como corrigir</h4><p>${esc(diag.observado)}</p><div class="dp-acoes">${aprender}</div>
+        <p class="dp-trava">${ex ? 'Os outros exemplos' : 'Os exemplos das suas partidas'}, a causa provável, o hábito e o treino deste ponto são do <a href="/gambyte-premium">Gambyte Pro</a>. O ponto nº 1, o que mais custa, fica aberto para todos.</p></div>
+        ${ex ? `<div class="dp-sec dp-g-ex"><h4>Exemplo da sua partida</h4><p class="dp-amostra"><span class="dp-ex-rot">${ex.adv ? 'contra ' + esc(ex.adv) : 'numa partida sua'}, lance ${Math.floor(ex.p / 2) + 1}</span><br>${esc(ex.texto)}</p></div>` : ''}
+        ${mais(observado + outrosHTML(diag.ler, v))}</div>`;
     }
     const exs = DNATreino.exemplos(pf, v.k, 3);
     const ev = evidencias(v);
     const [c1, ...cOutras] = diag.causas;
-    /* Desktop: duas colunas. Esquerda, o problema e o porquê; direita, como
-       aparece nas partidas; embaixo, como corrigir ao lado de onde treinar.
-       No celular vira uma coluna, nessa mesma ordem de leitura. */
+    const temPos = diag.treinar.includes('posicoes') && ids.length;
+    const bt = (href, txt, sec) => `<a class="dna-btn${sec ? ' dna-btn-sec' : ''}" href="${href}">${txt}</a>`;
+    const treinar = (pz ? bt(pz.href, 'Treinar: ' + pz.txt) : '') + (temPos ? bt(linkTreino(v.k), 'Treinar as suas posições', pz) : '')
+      || (diag.treinar.includes('aberturas') ? bt('/aberturas', 'Treinar aberturas') : aprender);
+    const aula = diag.ler.filter(temAula).map(r => r.split('#')[0])[0];
+    const guia = diag.ler[0] ? `<div class="dp-sec dp-g-guia"><h4>Para aprender</h4><div class="dp-acoes">${bt(linkGuia(diag.ler[0], v.k), 'Ler o guia: ' + esc(B().titulo(diag.ler[0])), 1)}${aula ? bt('/aprender/aula-' + aula, 'Ver a aulinha', 1) : ''}</div></div>` : '';
     return `<div class="dp-grade">
-      <div class="dp-sec dp-g-erro">${observado}</div>
-      ${exs.length ? `<div class="dp-sec dp-g-ex"><h4>Exemplo da sua partida</h4><div class="dp-exs">${exs.map(exemploHTML).join('')}</div><p class="dp-leg"><i class="dp-leg-u"></i>o seu lance <i class="dp-leg-m"></i>o melhor</p>${exs.length > 1 ? `<button type="button" class="dna-btn dna-btn-sec dp-outro" data-outro="0">Ver outro exemplo (1 de ${exs.length})</button>` : ''}</div>` : ''}
+      <div class="dp-sec dp-g-sol"><h4>Como corrigir</h4><p class="dp-habito">${esc(v.habito)}</p><div class="dp-acoes">${treinar}</div></div>
+      ${exs.length ? `<div class="dp-sec dp-g-ex"><h4>Exemplo da sua partida</h4><div class="dp-exs">${exs.map(exemploHTML).join('')}</div><p class="dp-leg"><i class="dp-leg-u"></i>o seu lance <i class="dp-leg-m"></i>o melhor</p>${exs.length > 1 ? `<button type="button" class="dp-nao dp-outro" data-outro="0">Ver outro exemplo (1 de ${exs.length})</button>` : ''}</div>` : ''}
+      ${guia}
+      ${mais(`<div class="dp-sec">${observado}</div>
       ${c1 ? `<div class="dp-sec dp-g-causa"><h4>O que pode estar causando isso?</h4>${ev.length ? `<ul class="dp-ev">${ev.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
         <p class="dp-c1"><b>Causa mais comum neste tipo de erro:</b> ${esc(c1)}</p>
         ${cOutras.length ? `<h5>Outras causas possíveis</h5><ul class="dp-causas">${cOutras.map(c => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}
         <p class="dp-hip">É um palpite: o motor vê o lance, não o que você pensou.</p></div>` : ''}
-      <div class="dp-sec dp-g-corr"><h4>Como corrigir</h4><p class="dp-habito"><b>Em todo lance:</b> ${esc(v.habito)}</p>${rotinaHTML(diag.ler[0])}</div>
-      <div class="dp-g-acoes"><div class="dc-via">${passosHTML(diag, v, ids, pz)}</div>
-        ${outrosHTML(diag.ler, v)}
-        <h4>Seu progresso neste ponto</h4>${progPonto(v, ids)}
-      </div></div>`;
+      <div class="dp-sec">${rotinaHTML(diag.ler[0])}<div class="dc-via">${passosHTML(diag, v, ids, pz)}</div>${outrosHTML(diag.ler, v)}</div>
+      <div class="dp-sec"><h4>Seu progresso neste ponto</h4>${progPonto(v, ids)}</div>`)}</div>`;
   }
   /* Dose diária de puzzles do tema que treina este erro (o banco tem 11 temas e
      escolhe a dificuldade pelo rating de puzzles da pessoa). */
