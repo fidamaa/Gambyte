@@ -383,7 +383,7 @@ const App = (() => {
     // Colou outra partida no meio de uma análise: o botão volta a valer e
     // troca de partida (a análise atual é interrompida em runAnalysis).
     document.getElementById('pgn-input').addEventListener('input', () => {
-      if (!analyzing) return;
+      if (!analyzing) { StockfishManager.preparar(); return; }
       const b = document.getElementById('btn-analyze');
       b.disabled = false;
       b.textContent = 'Analisar esta partida';

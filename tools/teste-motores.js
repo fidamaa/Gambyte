@@ -40,7 +40,7 @@ function novo({ nucleos = 16, memoria = 8, ua = 'Windows' } = {}) {
 (async () => {
   // Quantos motores cada aparelho aguenta.
   for (const [ap, esperado] of [
-    [{}, 4], [{ nucleos: 12 }, 3], [{ nucleos: 8 }, 2], [{ memoria: 4 }, 2], [{ nucleos: 4 }, 1], [{ memoria: 2 }, 1],
+    [{}, 6], [{ nucleos: 32 }, 6], [{ nucleos: 12 }, 5], [{ nucleos: 8 }, 3], [{ nucleos: 6 }, 2], [{ memoria: 4 }, 2], [{ nucleos: 4 }, 1], [{ nucleos: 1 }, 1], [{ memoria: 2 }, 1],
     [{ ua: 'Android Mobile', nucleos: 6 }, 2], [{ ua: 'Android Mobile', nucleos: 8, memoria: 4 }, 1], [{ ua: 'iPhone', nucleos: 6 }, 1],
   ]) {
     const t = novo(ap); await t.SM.init();
@@ -49,7 +49,7 @@ function novo({ nucleos = 16, memoria = 8, ua = 'Windows' } = {}) {
 
   // Fila: sobem os extras, cada posição num motor, todas respondem, e saem depois de parados.
   {
-    const t = novo(); await t.SM.init();
+    const t = novo({ nucleos: 10 }); await t.SM.init();
     assert.strictEqual(t.ligados().length, 1, 'parado, um motor só');
     const r = ['a', 'b', 'c', 'd', 'e', 'f'].map(f => t.SM.analyzePosition(f, 10, 1));
     await t.assentar();
@@ -62,9 +62,30 @@ function novo({ nucleos = 16, memoria = 8, ua = 'Windows' } = {}) {
     assert.strictEqual(t.ligados().length, 1, 'extras parados são desligados');
   }
 
+  // Preparar: sobe os extras sem fila, uma vez só, e eles saem se ninguém usar.
+  {
+    const t = novo(); await t.SM.init();
+    t.SM.preparar(); t.SM.preparar(); await t.assentar();
+    assert.strictEqual(t.ligados().length, t.SM.getEngineInfo().max);
+    t.passar(31000); assert.strictEqual(t.ligados().length, 1);
+  }
+
+  // As buscas longas (frente) passam na frente das adiantadas, uma por motor, e saem com elas numa análise nova.
+  {
+    const t = novo({ nucleos: 6 }); await t.SM.init();
+    for (const [f, par] of [['a', 1], ['b', 1], ['c', 2], ['d', 2], ['e', 1]]) t.SM.analyzePosition(f, 16, 3, [], null, { fundo: true, par });
+    await t.assentar();
+    for (const f of ['longa1', 'longa2', 'longa3']) t.SM.analyzePosition(f, 22, 1, [], null, { fundo: true, frente: true });
+    t.ligados().forEach(m => m.acabar()); await t.assentar();
+    assert.strictEqual(t.buscando().filter(f => f.startsWith('longa')).length, 2);
+    t.SM.descartarFundo();
+    t.ligados().forEach(m => m.acabar()); await t.assentar();
+    assert.deepStrictEqual(t.buscando(), [], 'nada da análise antiga continua');
+  }
+
   // Ao vivo: a nota urgente do lance não interrompe a busca da seta.
   {
-    const t = novo({ nucleos: 8 }); await t.SM.init();
+    const t = novo({ nucleos: 6 }); await t.SM.init();
     t.SM.analyzeLive('vivo', 18, () => {});
     t.SM.analyzePosition('nota1', 12, 3, [], null, { urgente: true });
     t.SM.analyzePosition('nota2', 12, 3, [], null, { urgente: true });
@@ -78,7 +99,7 @@ function novo({ nucleos = 16, memoria = 8, ua = 'Windows' } = {}) {
 
   // Lance previsto jogado: a ao vivo vai para o motor que já adiantou a posição.
   {
-    const t = novo({ nucleos: 12 }); await t.SM.init();
+    const t = novo({ nucleos: 8 }); await t.SM.init();
     t.SM.analyzeLive('atual', 18, () => {});
     for (const f of ['prev1', 'prev2']) t.SM.analyzePosition(f, 18, 1, [], null, { fundo: true, grupo: 'g', chave: f });
     await t.assentar();
@@ -102,7 +123,7 @@ function novo({ nucleos = 16, memoria = 8, ua = 'Windows' } = {}) {
 
   // Extra que quebra: sai, a posição volta para a fila e não sobem outros.
   {
-    const t = novo({ nucleos: 8 }); await t.SM.init();
+    const t = novo({ nucleos: 6 }); await t.SM.init();
     const a = t.SM.analyzePosition('a', 10, 1), b = t.SM.analyzePosition('b', 10, 1);
     await t.assentar();
     t.ligados()[1].onerror({ message: 'sem memória' }); await t.assentar();

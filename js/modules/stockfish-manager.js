@@ -132,8 +132,8 @@ const StockfishManager = (() => {
     // iPhone e iPad fecham a aba com pouca memória: um motor só.
     if (mem < 4 || /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 1;
     if (/Android|Mobi/.test(ua)) return n >= 6 && mem >= 8 ? 2 : 1;
-    if (mem >= 8 && n >= 12) return n >= 16 ? 4 : 3;
-    return n >= 6 ? 2 : 1;
+    // Um por núcleo de verdade (metade dos fios), menos um para a página e o resto do computador.
+    return Math.max(1, Math.min(mem >= 8 ? 6 : 2, (n >> 1) - 1));
   }
 
   // Só o completo já guardado no aparelho (nunca baixa de novo).
@@ -173,6 +173,9 @@ const StockfishManager = (() => {
     }
     _runNext();   // a fila pode ter crescido enquanto subiam
   }
+
+  // A pessoa está para abrir uma partida: os extras sobem antes do clique (e saem sozinhos se ela desistir).
+  const preparar = () => _reforcar(_maxMotores());
 
   // Desliga um motor extra (a busca dele, se houver, volta para a fila).
   function _dispensar(slot) {
@@ -735,7 +738,8 @@ const StockfishManager = (() => {
    *                            {bestMove, eval, mateN, depth}.
    * @param {object} opts       { movetime, travaAuto (trava pelo aparelho,
    *                            com movetime como padrão), fundo (vai para o
-   *                            fim da fila: posições adiantadas), elo (força
+   *                            fim da fila: posições adiantadas; com frente,
+   *                            passa na frente das outras adiantadas), elo (força
    *                            limitada só nesta busca, UCI_Elo), searchMoves
    *                            (só estes lances são buscados) }
    */
@@ -761,7 +765,7 @@ const StockfishManager = (() => {
                      (slots.length === 1 && !_podeReforcar() ? slots.find(x => x.item && !x.item.urgente && !x.item.preempted) : null);
           if (sl) { sl.item.preempted = true; sl.onUpdate = null; _parar(sl); }
         }
-      } else if (item.fundo) analysisQueue.push(item);
+      } else if (item.fundo && !opts.frente) analysisQueue.push(item);
       else {
         let pos = analysisQueue.findIndex(it => it.fundo);
         if (pos < 0) pos = analysisQueue.length;
@@ -896,5 +900,5 @@ const StockfishManager = (() => {
     estado: () => slots.map(s => ({ kind: s.kind, busy: s.busy, morto: s.morto, fila: analysisQueue.length }))
   };
 
-  return { init, segurarTroca, analyzePosition, analyzeLive, verifySacrificeTrap, parsePV, abort, cancelar, descartarFundo, terminate, getEngineInfo, isReady, _teste };
+  return { init, preparar, segurarTroca, analyzePosition, analyzeLive, verifySacrificeTrap, parsePV, abort, cancelar, descartarFundo, terminate, getEngineInfo, isReady, _teste };
 })();

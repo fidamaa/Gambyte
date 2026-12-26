@@ -15,7 +15,10 @@ const AnalysisEngine = (() => {
   // e Hash maiores (ver StockfishManager.init), não de paralelismo.
   const PHASE2_DEPTHS_FREE = [12, 16];
   const PHASE2_DEPTHS_PRO  = [14, 18, 22];
-  const STABILITY_THRESHOLD = 30; // cp change below which we stop refining
+  // Firme: entre duas passadas, a chance de vitória mudou menos do que 30
+  // centésimos de peão mudam numa posição igual. Numa partida já decidida a
+  // avaliação oscila mais que isso sem mudar nota nenhuma.
+  const FIRME = 30;
   const MULTIPV = 3;
   // Passada final da Análise Profunda (profundidade 22). Medido no
   // navegador: com 3 linhas (MultiPV 3) cada posição levava ~19 s até a
@@ -331,12 +334,12 @@ const AnalysisEngine = (() => {
     // Busca da passada final da Análise Profunda: 1 linha, trava de tempo
     // e atualização ao vivo da profundidade alcançada.
     const ouvintes = new Map();   // quem quer ver a profundidade de cada busca
-    function getDeepAnalysis(fen, depth, onLive, movetime = DEEP_MOVETIME, par = null) {
+    function getDeepAnalysis(fen, depth, onLive, movetime = DEEP_MOVETIME, fila = {}) {
       const key = `${fen}@${depth}#deep`;
       if (onLive) ouvintes.set(key, onLive);
       if (cache.has(key)) return cache.get(key);
       const p = StockfishManager.analyzePosition(fen, depth, DEEP_MULTIPV, [],
-        u => { const f = ouvintes.get(key); if (f) f(u.depth); }, { movetime, fundo: par != null, par });
+        u => { const f = ouvintes.get(key); if (f) f(u.depth); }, { movetime, ...fila });
       cache.set(key, p);
       return p;
     }
@@ -555,9 +558,21 @@ const AnalysisEngine = (() => {
       // por busca) continua só para os instáveis.
       return !mm.isBook && (!mm._stable || (mm._grave && !ehProfunda(p)));
     };
+    // O lance jogado está entre as linhas da busca de antes: a nota dele sai de lá. Sem erro, sacrifício nem
+    // mate em jogo, a busca depois do lance não muda nada, e vale a da passada anterior.
+    const bastaAntes = (m, antes) => {
+      const k = linhaDoLance(antes, m.playedMoveUCI);
+      return m._calmo && k >= 0 && antes.evals[k] > -29000 &&
+        MoveClassifier.epFromCp(antes.evals[0]) - MoveClassifier.epFromCp(antes.evals[k]) < 0.1;
+    };
     const adiantarPassada = (i, p) => {
+      if (p > 0 && !ehProfunda(p)) {
+        getAnalysis(fensBefore[i], passadas[p], true, i).then(r => { if (!dead() && !bastaAntes(movesData[i], r)) getAnalysis(fensAfter[i], passadas[p], true, i); });
+        return;
+      }
       if (!ehProfunda(p)) { adiantar([i], passadas[p]); return; }
-      for (const fen of [fensBefore[i], fensAfter[i]]) getDeepAnalysis(fen, passadas[p], null, ehConferir(p) ? CONFERIR_MOVETIME : undefined, i);
+      // Conferir são duas buscas de 2 s: na frente e uma por motor, senão no fim só um motor estaria trabalhando.
+      for (const fen of [fensBefore[i], fensAfter[i]]) getDeepAnalysis(fen, passadas[p], null, ehConferir(p) ? CONFERIR_MOVETIME : undefined, ehConferir(p) ? { fundo: true, frente: true } : { fundo: true, par: i });
     };
     for (let pass = 0; pass < passadas.length; pass++) {
       const depth = passadas[pass];
@@ -570,6 +585,7 @@ const AnalysisEngine = (() => {
 
       progresso({ phase: 2, done: 0, total: toRefine.length, depth, ...passInfo });
       for (const c of toRefine) adiantarPassada(c.index, pass);
+      const vao = new Set(toRefine.map(c => c.index));
 
       for (let ci = 0; ci < toRefine.length; ci++) {
         if (dead()) return;
@@ -588,30 +604,31 @@ const AnalysisEngine = (() => {
         // Only refine if not stable
         const prevBestEval = m.bestEval;
 
-        let bRes, aRes;
+        let bRes, aRes, soAntes = false;
         if (deep) {
           bRes = await getDeepAnalysis(fenBefore, depth, onLive, conferir ? CONFERIR_MOVETIME : undefined);
           lastLive = 0; half = 1;
           aRes = await getDeepAnalysis(fenAfter, depth, onLive, conferir ? CONFERIR_MOVETIME : undefined);
         } else {
           bRes = await getAnalysis(fenBefore, depth);
-          aRes = await getAnalysis(fenAfter,  depth);
+          soAntes = pass > 0 && !vao.has(i + 1) && bastaAntes(m, bRes);
+          aRes = await getAnalysis(fenAfter, soAntes ? prevDepth : depth);
         }
         m._motor = bRes.motor === 'lite' || aRes.motor === 'lite' ? 'lite' : 'full';
         if (dead()) return;
         if (trocou(bRes, aRes)) return recomecar();
         // Na passada profunda, as 3 linhas (lance único, peça pendurada)
-        // vêm da passada anterior, que ainda usou MultiPV 3.
-        const aResLines = deep ? ((await cache.get(`${fenAfter}@${prevDepth}`)) || aRes) : aRes;
-        m.depthReached = Math.min(bRes.reachedDepth ?? depth, aRes.reachedDepth ?? depth);
+        // vêm da passada mais funda que usou MultiPV 3 nesta posição.
+        const aResLines = deep ? ((await (cache.get(`${fenAfter}@${prevDepth}`) || cache.get(`${fenAfter}@${PHASE2_DEPTHS[0]}`))) || aRes) : aRes;
+        m.depthReached = Math.min(bRes.reachedDepth ?? depth, soAntes ? depth : aRes.reachedDepth ?? depth);
         if (deep && !conferir) m._deepRefined = true;
 
         const newBestEval  = bRes.evals[0] ?? m.bestEval;
         const newEvalAfter = aRes.evals[0] ?? m.evalAfter;
 
         // Check stability — se a avaliação mudou menos que o threshold, não refinar mais
-        const change = Math.abs(newBestEval - prevBestEval);
-        const isStable = change < STABILITY_THRESHOLD && depth > PHASE1_DEPTH;
+        const change = Math.abs(MoveClassifier.epFromCp(newBestEval) - MoveClassifier.epFromCp(prevBestEval));
+        const isStable = change < MoveClassifier.epFromCp(FIRME) - 0.5 && depth > PHASE1_DEPTH;
 
         // ── IMPORTANTE: evalBefore NÃO é sobrescrito aqui ──────────────────
         // evalBefore representa a eval da posição ANTES do lance (context de decisão),
@@ -693,6 +710,7 @@ const AnalysisEngine = (() => {
         m._stable = isStable && salto <= 1;
         m._saltou = pass > 0 && salto > 1;
         m._grave = NIVEL_ROTULO[newCls] >= 4;
+        m._calmo = !m._grave && !opponentGetsMate2 && sacrificeValue2 < 300 && !pieceIsHanging2;
         // Já se sabe se o lance vai para a próxima passada: entra na fila agora,
         // para nenhum motor ficar parado esperando esta acabar.
         if (pass + 1 < passadas.length && entra(m, pass + 1)) adiantarPassada(i, pass + 1);

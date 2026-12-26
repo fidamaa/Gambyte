@@ -440,6 +440,7 @@ const GameImport = (() => {
       if (s.usuario) { usuario = s.usuario; const c = $('imp-input'); if (c) c.value = s.usuario; }
     } catch (e) { /* sem armazenamento */ }
     setSite(site);
+    box.addEventListener('pointerover', e => { if (e.target.closest('[data-imp-game]')) StockfishManager.preparar(); });
     box.addEventListener('click', e => {
       const s = e.target.closest('[data-imp-site]');
       if (s) { setSite(s.dataset.impSite); lembrar(); return; }

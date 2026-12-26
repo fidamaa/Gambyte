@@ -337,10 +337,11 @@ const LiveEngine = (() => {
     // 2) Busca ao vivo (pequena espera para juntar cliques rápidos)
     const profundidade = alvo();
     const alts = querAlts(), linhas = qtdAlts() + 1;
-    // Os lances mais prováveis: com três motores ou mais, os 3 primeiros de uma
-    // busca rasa, já no começo; com dois, só o melhor, no fim da busca.
+    // Os lances mais prováveis: com quatro motores ou mais, os 3 primeiros de uma
+    // busca rasa, já no começo; com menos, só o melhor, no fim da busca (em 4
+    // núcleos, três buscas juntas atrasam a seta).
     const prever = () => {
-      if (!temReforco(3)) { const m = cache.get(fen) || r; if (m && temReforco()) adiantar(fen, hist, [m.pv[0]], tok); return; }
+      if (!temReforco(4)) { const m = cache.get(fen) || r; if (m && temReforco()) adiantar(fen, hist, [m.pv[0]], tok); return; }
       StockfishManager.analyzePosition(hist ? hist.inicio : fen, 10, 3, hist ? hist.lances : [], null, { grupo: GRUPO }).then(fim => {
         if (tok === token && fim && !fim.cancelled) adiantar(fen, hist, (fim.pvLines || []).filter(Boolean).map(pv => pv.split(' ')[0]), tok);
       });
@@ -394,7 +395,7 @@ const LiveEngine = (() => {
       if (!evitar) {
         const pr = buscar(chave);
         if (!modo.arrow) return;
-        if (temReforco(3)) prever();
+        if (temReforco(4)) prever();
         else pr.then(fim => { if (tok === token && fim && !fim.cancelled) prever(); });
         return;
       }
