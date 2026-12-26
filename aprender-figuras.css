@@ -176,3 +176,44 @@ figure.esq>figcaption{margin-top:12px;font-size:15px;line-height:1.55;color:var(
 .tab-setas polygon{fill:#f0a63a;opacity:.92}
 .tab-setas .tr polyline{stroke-dasharray:.22 .2;opacity:.75}
 .tab-setas .tr polygon{opacity:.75}
+
+/* Computador: a Biblioteca usa a largura da tela, com as mesmas margens das outras páginas. A página rola. */
+@media (min-width:1200px){
+  .ap-content.ap-hub.bb,.ap-art .ap-content{box-sizing:border-box;width:min(1800px,calc(100% - 85px))}
+
+  /* entrada: à esquerda o título e a busca, sempre à vista; à direita as partes, lado a lado */
+  main.bb{display:grid;grid-template-columns:292px minmax(0,1fr) minmax(0,1fr);gap:36px 32px;align-items:start}
+  .bb .bb-topo{display:contents}
+  .bb>*,.bb .bb-trilha{grid-column:2/-1;margin:0!important;min-width:0}
+  .bb .bb-intro{grid-area:1/1/span 9/2;position:sticky;top:96px}
+  .bb .bb-treino{grid-template-columns:minmax(0,1fr)}
+  .bb .bb-busca input{text-overflow:ellipsis}
+  .bb>#aulas{grid-column:2}
+  .bb>[aria-labelledby=dest-t]{grid-column:3}
+  .bb>.bb-artigos{order:1}
+  .bb>:is(#todos,[aria-labelledby=tb-t],.bb-sobre,.ap-cta){order:2}
+  .bb .bb-aulas{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .bb .bb-dest{grid-template-columns:minmax(0,1fr);margin:0}
+  .bb .bb-temas{columns:270px;column-gap:32px}
+
+  /* guias: índice preso à esquerda, texto em linha curta no meio e os tabuleiros na sobra da direita */
+  .ap-art .ap-content{--indice:clamp(220px,17vw,280px);--linha:clamp(540px,42.5vw,585px);--vao:clamp(28px,2.6vw,48px);--fig:min(460px,calc(min(1800px,100vw - 90px) - var(--indice) - var(--linha) - 2*var(--vao)))}
+  .ap-art article{display:grid;grid-template-columns:var(--indice) var(--linha) var(--fig);column-gap:var(--vao);justify-content:center}
+  .ap-art article>*{grid-column:2;min-width:0}
+  .ap-art article>.ap-cab{grid-column:2/-1;grid-template-columns:var(--linha) var(--fig);column-gap:var(--vao)}
+  .ap-art article>.ap-cab>.ap-capa{width:min(300px,100%);justify-self:center}
+  .ap-art article>.ap-toc{grid-area:1/1/span 12/2;align-self:start;position:sticky;top:96px;box-sizing:border-box;max-height:calc(100vh - 112px);margin:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#392a30 transparent}
+  .ap-art .ap-toc ol{grid-template-columns:minmax(0,1fr)}
+  .ap-art .ap-toc a{min-height:40px;gap:10px;padding:6px 8px}
+  .ap-art .ap-corpo>:is(figure.tab-fig,figure.esq){float:right;clear:right;width:var(--fig);max-width:none;margin:6px calc(-1*var(--fig) - var(--vao)) 26px var(--vao)}   /* largura zero na linha: não estreita o texto */
+  .ap-art .ap-corpo>h2~h2{clear:right}   /* o tabuleiro não passa da seção dele; o da introdução pode */
+  .ap-art .ap-corpo>.tab-par{clear:right;width:calc(100% + var(--vao) + var(--fig))}   /* dois tabuleiros lado a lado usam também a sobra */
+}
+
+/* Aulinhas no computador: tabuleiro e painel na medida das outras telas (css/tela-app.css) */
+@media (min-width:1100px) and (min-height:560px){
+  .b5-page main.av{width:calc(var(--tab-pc) + 24px + var(--pnl-pc));max-width:none;margin:calc(var(--tab-pc-topo) - 72px) 0 0 var(--tab-pc-esq);padding-top:0}
+  .b5-page .pzp .pz,.b5-page .pzp.av .pz{grid-template-columns:var(--tab-pc) var(--pnl-pc);gap:24px;margin:0}
+  .b5-page .pzp .pz-tab{width:var(--tab-pc);max-width:none}
+  .b5-page .pzp .pz-lado{box-sizing:border-box;height:var(--tab-pc);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#392a30 transparent}
+}
