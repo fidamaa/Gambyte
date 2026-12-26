@@ -8,10 +8,17 @@
 .av-puzzle,.av-puzzle>div:not(.av-dois){display:flex;flex-direction:column;gap:10px}
 .av-um{display:grid;gap:5px}
 .av-alunos.av-forte{font-size:15px;color:var(--text)}
-/* Partida contra o bot: nada do motor na tela (o espaço fica, para o tabuleiro não mudar de lugar) */
-/* av-pensar: o mesmo durante o puzzle, se quem ensina pedir */
-:is(body.av-bot,body.av-pensar) :is(#eval-bar-wrapper,#move-class-overlay,#board-mate,#lance-info,#fant,#fant-camada,#btn-fantasmas,#live-line,#live-depth,#live-ab,#free-play-eval){visibility:hidden!important}
-body.av-pensar #av-lances-aqui{visibility:hidden}
+/* Partida contra o bot: some o que é da análise (o espaço fica, para o tabuleiro não mudar de lugar) */
+body.av-bot :is(#move-class-overlay,#board-mate,#lance-info,#fant,#fant-camada,#btn-fantasmas,#live-ab){visibility:hidden!important}
+/* av-pensar: puzzle com a avaliação escondida · av-sem-ajuda: botão do olho desligado */
+body:is(.av-pensar,.av-sem-ajuda) :is(#eval-bar-wrapper,#move-class-overlay,#board-mate,#lance-info,#fant,#fant-camada,#btn-fantasmas,#live-line,#live-depth,#live-ab,#free-play-eval){visibility:hidden!important}
+body.av-pensar #av-lances-aqui,body.av-sem-ajuda :is(#av-lances-aqui .move-eval,.chart-section){visibility:hidden}
+#av-ajuda[aria-pressed="true"] .desligado,#av-ajuda[aria-pressed="false"] .ligado{display:none}
+#av-ajuda[aria-pressed="false"]{color:var(--accent);border-color:var(--accent)}
+@media(min-width:761px){
+  html.em-aula body.av-bot .live-bar{display:flex!important}
+  html.em-aula body.av-bot #lance-info{display:none}
+}
 body.av-bot [inert]{opacity:.4}
 .av-dois label{display:grid;gap:5px;min-width:0}
 .av-dois select{min-width:0;width:100%}
@@ -152,10 +159,10 @@ body.av-desenhando #board-canvas{touch-action:none;cursor:crosshair}
   .av-pecas{gap:4px}
   .av-pecas button{aspect-ratio:auto}
   /* uma fileira só no pé: seta, apagar e virar à esquerda; voltar e avançar à direita */
-  html.em-aula .ta .tab-ferr{position:fixed;left:10px;bottom:calc(5px + env(safe-area-inset-bottom));z-index:3;width:calc(50vw - 14px);padding:0;gap:6px}
+  html.em-aula .ta .tab-ferr{position:fixed;left:10px;bottom:calc(5px + env(safe-area-inset-bottom));z-index:3;width:calc(58vw - 14px);padding:0;gap:4px}
   html.em-aula .ta .tab-ferr>:not(.so-aula,#btn-flip){display:none!important}
   html.em-aula .ta .tab-ferr .tab-cores-btn{height:44px!important}
-  html.em-aula .ta .nav-controls{grid-template-columns:1fr 1fr;margin-left:calc(50vw - 7px)}
+  html.em-aula .ta .nav-controls{grid-template-columns:1fr 1fr;margin-left:calc(58vw - 7px)}
   html.em-aula .ta .nav-controls :is(#nav-start,#nav-end){display:none}
   html.em-aula .ta .ta-acoes{padding-bottom:calc(5px + env(safe-area-inset-bottom))}
   html.em-aula body.av-trazendo .ta .ta-barra{display:flex!important;position:fixed;z-index:56;top:calc(var(--sl-h) + 62px);left:0;right:0;height:auto;padding:12px 10px;background:#0a0507}

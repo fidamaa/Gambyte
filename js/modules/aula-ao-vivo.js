@@ -42,7 +42,12 @@
   let modo = 'partida';           // 'partida', 'puzzle' ou 'bot' (a montagem tem o próprio estado)
   let bot = null;                 // a partida contra o bot (ver comecarBot)
   let puz = null;                 // { pid, fen, sol, fase: 'tentar' | 'solucao', res: { aluno: { nome, ok, erros } } }
-  let pensar = null;              // avaliação escondida no puzzle: as setas do motor guardadas
+  // Seta e avaliação: quem ensina esconde pelo botão do olho (fica lembrado) ou no puzzle.
+  let ajuda = true;
+  try { ajuda = localStorage.getItem('gambyte_aula_ajuda') !== '0'; } catch (e) { /* sem armazenamento */ }
+  let escondida = false;
+  const querida = { setEngineArrow: [null, null], setAltArrows: [[]] };  // o que o motor quer desenhar
+  const pintar = {};                                                     // as funções que desenham
 
   const tabuleiro8 = fen => fen.split(' ')[0].split('/').map(l => {
     const out = [];
@@ -83,10 +88,13 @@
   };
   BoardUI.setFlipped = function (v) { orig.flip.call(BoardUI, v); if (montagem) desenharMontagem(); else if (bot) desenharBot(); agendar(); };
   for (const f of ['setEngineArrow', 'setAltArrows', 'setShowEngine']) {
-    const o = ArrowSystem[f];
+    const o = pintar[f] = ArrowSystem[f];
     ArrowSystem[f] = function () {
-      const guarda = bot || pensar;
-      if (guarda && f !== 'setShowEngine') { guarda[f] = arguments; return; }   // volta ao sair do bot (ou do puzzle)
+      if (f !== 'setShowEngine') {
+        if (bot && !meu) { bot[f] = arguments; return; }   // as setas da análise voltam ao sair do bot
+        querida[f] = arguments;
+        if (escondida) return;
+      }
       const r = o.apply(ArrowSystem, arguments); agendar(500); return r;
     };
   }
@@ -115,6 +123,12 @@
   // ── Envio ─────────────────────────────────────────────────────
   let timer = 0;
   function verMotor() { return $('av-motor').checked && !montagem; }
+  // Os alunos recebem a seta mesmo quando quem ensina a esconde na própria tela.
+  function setaDoMotor() {
+    if (!escondida) return ArrowSystem.getEngine();
+    const [from, to] = querida.setEngineArrow;
+    return from && to ? { from, to } : null;
+  }
   function pacote() {
     // Puzzle no ar: o tabuleiro daqui não vai, só o puzzle (quem ensina pode testar sem entregar nada).
     if (puz && puz.fase === 'tentar') return {
@@ -124,7 +138,8 @@
     if (bot) return {
       pos: quadro.pos, de: quadro.de, para: quadro.para, sel: quadro.sel, dots: quadro.dots, anim: quadro.anim, fen: bot.fen,
       setas: ArrowSystem.getManual().setas, marcas: ArrowSystem.getManual().marcas, virado: BoardUI.isFlipped(),
-      ini: INICIAL, lances: bot.sans, i: bot.sans.length, mexe: vezDaPessoa() ? bot.quem : 'prof', nome, botDe: bot.quem, bot: textoBot(bot.quem === 'prof' || !alunos[bot.quem] ? undefined : 'Um aluno')
+      ini: INICIAL, lances: bot.sans, i: bot.sans.length, motor: verMotor() ? setaDoMotor() : null, aval: verMotor() ? avaliacao() : null,
+      mexe: vezDaPessoa() ? bot.quem : 'prof', nome, botDe: bot.quem, bot: textoBot(bot.quem === 'prof' || !alunos[bot.quem] ? undefined : 'Um aluno')
     };
     const L = montagem ? { ini: INICIAL, sans: [], i: 0 } : UIController.lancesAtuais();
     const m = ArrowSystem.getManual();
@@ -134,7 +149,7 @@
       fen: montagem ? fenDe(montagem.tab, montagem.vez) : UIController.fenAtual(),
       setas: m.setas, marcas: m.marcas, virado: BoardUI.isFlipped(),
       ini: L.ini, lances: L.sans.slice(0, 600), i: L.i,
-      motor: motor ? ArrowSystem.getEngine() : null, aval: motor ? avaliacao() : null, selo: motor ? selo : null,
+      motor: motor ? setaDoMotor() : null, aval: motor ? avaliacao() : null, selo: motor ? selo : null,
       mexe: montagem ? 'prof' : mexe, montando: !!montagem, nome, titulo: montagem ? '' : tituloDaPartida()
     };
   }
@@ -292,6 +307,7 @@
       dispatchEvent(new Event('resize'));
       if (sim) { scrollTo(0, 0); const r = document.querySelector('.ta-rolo'); if (r) r.scrollTop = 0; }
     }
+    aplicarAjuda();
   }
   function trazer(sim) { document.body.classList.toggle('av-trazendo', sim); $('av-trazer').setAttribute('aria-expanded', String(sim)); if (sim) $('hero-input').focus({ preventScroll: true }); }
 
@@ -461,24 +477,23 @@
     puz.res[p.id] = { nome: alunos[p.id], ok: r.ok || p.ok === true, erros: r.ok ? r.erros : Math.max(0, Math.min(99, p.erros | 0)) };
     desenharPuzzle();
   }
-  // Enquanto a turma pensa, quem olha esta tela também não vê barra, seta nem nota.
-  function esconderAval() {
-    const sim = !!puz && puz.fase === 'tentar' && $('av-pz-esconde').checked;
-    if (sim === !!pensar) return;
-    document.body.classList.toggle('av-pensar', sim);
-    if (sim) {
-      const seta = ArrowSystem.getEngine() || {};
-      ArrowSystem.setEngineArrow(null, null); ArrowSystem.setAltArrows([]);
-      pensar = { setEngineArrow: [seta.from || null, seta.to || null], setAltArrows: [[]] };
-      return;
-    }
-    const g = pensar;
-    pensar = null;
-    for (const f of ['setEngineArrow', 'setAltArrows']) ArrowSystem[f].apply(ArrowSystem, g[f]);
-    if (FreePlay.isActive()) FreePlay.reavaliar();      // as setas do motor voltam
+  // Quem olha esta tela não vê seta nem avaliação: no puzzle (enquanto a turma pensa) ou pelo botão.
+  function aplicarAjuda() {
+    const naSala = !$('av-corpo').hidden;
+    const pensando = !!puz && puz.fase === 'tentar' && $('av-pz-esconde').checked;
+    document.body.classList.toggle('av-pensar', pensando);
+    document.body.classList.toggle('av-sem-ajuda', naSala && !ajuda);
+    $('av-ajuda').setAttribute('aria-pressed', String(ajuda));
+    const sim = pensando || (naSala && !ajuda);
+    if (sim === escondida) return;
+    escondida = sim;
+    pintar.setEngineArrow.apply(ArrowSystem, sim ? [null, null] : querida.setEngineArrow);
+    pintar.setAltArrows.apply(ArrowSystem, sim ? [[]] : querida.setAltArrows);
+    if (!sim && !bot && FreePlay.isActive()) FreePlay.reavaliar();
+    agendar();
   }
   function desenharPuzzle() {
-    mostrarTopo(); preencherAlunos(); esconderAval();
+    mostrarTopo(); preencherAlunos(); aplicarAjuda();
     $('av-pz-no').hidden = !puz;
     $('av-pz-por').textContent = puz ? 'Outro puzzle' : 'Pôr no tabuleiro de todos';
     $('av-pz-por').className = puz ? 'btn-secondary' : 'btn-primary';
@@ -497,14 +512,17 @@
     const fant = $('btn-fantasmas');
     if (fant && fant.getAttribute('aria-pressed') === 'true') fant.click();
     ArrowSystem.clearManual();
-    const seta = ArrowSystem.getEngine() || {};
+    LiveEngine.parar();                       // a busca do tabuleiro da análise não pinta por cima
+    const antes = querida.setEngineArrow;
     ArrowSystem.setEngineArrow(null, null); ArrowSystem.setAltArrows([]);
+    EvalBar.update(0, false, 0);
     bot = { fen: INICIAL, fens: [INICIAL], lances: [], sans: [], nivel: +$('av-bot-nivel').value, cor: $('av-bot-cor').value, quem: $('av-bot-quem').value,
-      de: null, para: null, sel: null, dots: [], fim: '', resultado: '*', virado: BoardUI.isFlipped(), setEngineArrow: [seta.from || null, seta.to || null], setAltArrows: [[]] };
+      de: null, para: null, sel: null, dots: [], fim: '', resultado: '*', virado: BoardUI.isFlipped(), setEngineArrow: antes, setAltArrows: [[]] };
     telaDoBot(true);
     BoardUI.setFlipped(bot.cor === 'b');
     preencherBot(); enviarJa(); bater();
     abrirFolha('');
+    ajudarNoBot();
     if (!vezDaPessoa()) lanceDoBot();
   }
   // O que é da análise (avaliação, linha do motor, passar lances) some durante a partida.
@@ -512,8 +530,34 @@
     document.body.classList.toggle('av-bot', sim);
     for (const el of [$('nav-start').parentNode, $('lance-digitado')]) el.inert = sim;
   }
+  // Ajuda durante a partida: uma busca curta na vez de quem joga, cancelada no lance, para o bot não esperar.
+  const GRUPO_AJUDA = 'sala-ajuda';
+  function escreverLinha(nota, lances, prof) {
+    for (const [id, t] of [['free-play-eval', nota], ['live-line', lances], ['live-depth', prof]]) if ($(id)) $(id).textContent = t;
+    if ($('free-play-eval')) $('free-play-eval').classList.toggle('neg', nota.startsWith('−'));
+  }
+  function ajudarNoBot() {
+    StockfishManager.cancelar(GRUPO_AJUDA);
+    if (!bot) return;
+    meu = true;
+    try { ArrowSystem.setEngineArrow(null, null); } finally { meu = false; }
+    escreverLinha('', '', '');
+    if (bot.fim || !vezDaPessoa() || !(ajuda || $('av-motor').checked)) return;
+    const este = bot, fen = bot.fen, sinal = fen.split(' ')[1] === 'w' ? 1 : -1;
+    StockfishManager.analyzePosition(INICIAL, 18, 1, bot.lances.slice(), r => {
+      if (bot !== este || bot.fen !== fen || !r.bestMove) return;
+      meu = true;
+      try { EngineSuggestion.updateArrow(r.bestMove); } finally { meu = false; }
+      const cp = sinal * r.eval, mate = r.mateN ? sinal * r.mateN : 0;
+      EvalBar.update(cp, !!mate, mate);
+      escreverLinha((cp > 0 ? '+' : cp < 0 ? '−' : '') + (mate ? 'M' + Math.abs(mate) : (Math.abs(cp) / 100).toFixed(2).replace('.', ',')),
+        LiveEngine.linhaSAN(fen, r.pv), 'prof. ' + r.depth);
+      agendar(500);
+    }, { movetime: 2500, grupo: GRUPO_AJUDA });
+  }
   function largarBot() {
     if (!bot) return;
+    StockfishManager.cancelar(GRUPO_AJUDA);
     const b = bot;
     bot = null;
     telaDoBot(false);
@@ -522,6 +566,7 @@
     for (const f of ['setEngineArrow', 'setAltArrows']) ArrowSystem[f].apply(ArrowSystem, b[f]);
     if (ultimo) BoardUI.render.apply(BoardUI, ultimo.slice(0, 5));
     if (FreePlay.isActive()) FreePlay.reavaliar();      // as setas do motor voltam
+    else UIController.irPara(UIController.lancesAtuais().i - 1, true);   // barra e linha voltam ao lance mostrado
     preencherBot();
   }
   function desenharBot(anim) {
@@ -551,6 +596,7 @@
     ArrowSystem.clearManual();
     desenharBot(anima);
     preencherBot(); enviarJa();
+    ajudarNoBot();                 // antes do bot pensar: larga a busca da ajuda
     if (!bot.fim && !vezDaPessoa()) lanceDoBot();
     return true;
   }
@@ -766,7 +812,7 @@
       if (!(montagem || bot) || (e.pointerType === 'mouse' && e.button !== 0)) return;
       const sq = sqDoPonto(e.clientX, e.clientY);
       e.stopPropagation(); e.preventDefault();
-      if (bot) { tocarBot(e, sq); return; }
+      if (bot) { ArrowSystem.clearManual(); tocarBot(e, sq); return; }
       if (!sq) return;
       if (!montagem.peca && casa(sq) && (!montagem.sel || montagem.sel === sq)) comecar(e, casa(sq), sq);
       else tocarCasa(sq);
@@ -789,10 +835,15 @@
 
     for (const b of document.querySelectorAll('#side-aula [data-modo]')) b.addEventListener('click', () => {
       const m = b.dataset.modo;
-      if (m === 'montagem') { abrirFolha(''); entrarMontagem(); return; }
+      if (m === 'montagem') {
+        if (bot && !bot.fim && bot.sans.length && !confirm('Encerrar a partida contra o bot?')) return;
+        abrirFolha(''); entrarMontagem(); return;
+      }
       const montava = !!montagem;
       if (!sairMontagem(m === 'partida')) return;      // ao voltar para a partida, usa a posição montada
-      if (celular.matches) { if (!(montava && m === 'partida')) abrirFolha(m); desenharPuzzle(); preencherBot(); return; }
+      // No celular, e no computador com partida contra o bot, a aba só mostra o painel.
+      if (celular.matches || (bot && !bot.fim)) { if (!(montava && m === 'partida')) abrirFolha(m); desenharPuzzle(); preencherBot(); return; }
+      abrirFolha('');
       if (m === modo) return;
       sairModo();
       modo = m; marcarModo(); desenharPuzzle(); preencherBot();
@@ -821,7 +872,13 @@
   };
   addEventListener('gambyte:partida', () => { trazer(false); abrirFolha(''); agendar(); });
   addEventListener('keydown', e => { if (e.key === 'Escape') { trazer(false); abrirFolha(''); } });
-  $('av-motor').onchange = () => { lerSelo(); enviarJa(); };
+  $('av-motor').onchange = () => { lerSelo(); if (bot) ajudarNoBot(); enviarJa(); };
+  $('av-ajuda').onclick = () => {
+    ajuda = !ajuda;
+    try { localStorage.setItem('gambyte_aula_ajuda', ajuda ? '1' : '0'); } catch (e) { /* sem armazenamento */ }
+    aplicarAjuda();
+    if (bot) ajudarNoBot();
+  };
   $('av-copiar').onclick = async () => {
     const url = $('av-link').value;
     if (navigator.share && matchMedia('(pointer:coarse)').matches) {
@@ -843,7 +900,7 @@
   };
   $('av-bot-analisar').onclick = analisarBot;
   for (let f = 4; f <= 29; f++) $('av-pz-nivel').append(new Option(`${f}00 a ${f}99`, f, f === 8, f === 8));
-  $('av-pz-esconde').onchange = esconderAval;
+  $('av-pz-esconde').onchange = aplicarAjuda;
   $('av-pz-por').onclick = porPuzzle;
   $('av-pz-sol').onclick = mostrarSolucao;
   ligarMontagem();
