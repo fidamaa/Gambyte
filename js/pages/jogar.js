@@ -65,6 +65,8 @@
     const largura = caixa && caixa.clientWidth ? caixa.clientWidth : Math.min(innerWidth - 32, 560);
     const app = document.documentElement.classList.contains('ta-on');   // celular em jogo: tabuleiro de ponta a ponta
     const disp = Math.max(200, largura - (app ? 0 : innerWidth > 760 ? 20 : 14));
+    // PC numa tela só: o lado é o da caixa (--tab-pc), igual ao de Analisar e Puzzles.
+    if (matchMedia('(min-width: 901px) and (min-height: 560px)').matches && caixa) return caixa.clientWidth;
     // No computador, o tabuleiro inteiro (com a faixa de baixo) cabe na tela
     // durante a partida; antes dela, o texto de cima pode empurrar um pouco.
     let altura = 9999;
@@ -1130,6 +1132,7 @@
       else if (!e.shiftKey && i === fs.length - 1) { e.preventDefault(); fs[0].focus(); }
     });
     ligarPonteiro();
+    ligarSobre();
     // Largura da coluna mudou (janela, fontes carregando): refaz o tabuleiro.
     let t, largura = 0;
     const refazer = () => { clearTimeout(t); t = setTimeout(montarTabuleiro, 120); };
@@ -1140,6 +1143,26 @@
     }
     mostrarMotor();
     if (!restaurarSalva()) voltarParaConfig(false);
+  }
+
+  // PC numa tela só: o texto da página e o rodapé vão para uma janela e voltam ao fechar
+  // (no celular a tela de app usa os mesmos blocos).
+  function ligarSobre() {
+    const cx = $('jg-sobre-cx');
+    let volta = [];
+    $('jg-sobre-abrir').addEventListener('click', () => {
+      volta = ['.jg-sobre', '.info-footer'].map(s => document.querySelector(s)).filter(Boolean).map(el => {
+        const marca = document.createComment('sobre');
+        el.before(marca); cx.append(el);
+        return () => marca.replaceWith(el);
+      });
+      cx.showModal();
+      cx.scrollTop = 0;
+    });
+    $('jg-feedback').addEventListener('click', e => { e.stopPropagation(); document.querySelector('.fb-botao')?.click(); });
+    cx.addEventListener('close', () => { volta.forEach(f => f()); volta = []; });
+    cx.addEventListener('click', e => { if (e.target === cx) cx.close(); });
+    addEventListener('resize', () => cx.open && !$('jg-sobre-abrir').offsetParent && cx.close());
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
