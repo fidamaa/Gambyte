@@ -222,6 +222,9 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
       lista.appendChild(a);
       if (a.getAttribute('aria-current') === 'page') caixa.classList.add('tem-atual');
     }
+    // Links que só existiam no rodapé: nas telas de computador que não rolam (Analisar, Puzzles, Jogar) ele não aparece.
+    lista.insertAdjacentHTML('beforeend', '<div style="display:flex;margin-top:4px;padding-top:6px;border-top:1px solid #ffffff14">'
+      + [['privacidade', 'Privacidade'], ['termos', 'Termos'], ['licencas', 'Créditos']].map(([h, t]) => `<a href="/${h}" style="width:auto;min-height:32px;padding:6px 9px;font-size:13px">${t}</a>`).join('') + '</div>');
     const abrir = sim => { caixa.classList.toggle('aberta', sim); btn.setAttribute('aria-expanded', String(sim)); };
     btn.addEventListener('click', e => { e.stopPropagation(); abrir(!caixa.classList.contains('aberta')); });
     document.addEventListener('click', e => { if (!caixa.contains(e.target)) abrir(false); });
