@@ -47,10 +47,10 @@
    rola; em janela mais baixa que isto, vale a página de antes, que rola. */
 @media (min-width:900px) and (min-height:560px){
   .pzp-page .info-footer,.pzp-page .fb-botao,.pzp>:is(.ap-sobre,.ap-cta){display:none!important}
-  .pzp{--pnl:calc(var(--tab-pc) + 24px);--l1:30px;--l2:56px;--l3:44px;--l4:74px;position:absolute!important;top:var(--tab-pc-topo);left:var(--tab-pc-esq);right:24px;width:auto;height:calc(100dvh - var(--tab-pc-topo) - 12px);margin:0;padding:0}
+  .pzp{--pnl:calc(var(--tab-pc) + 24px);--l1:30px;--l2:56px;--l3:44px;--l4:74px;position:absolute!important;top:var(--tab-pc-topo);left:var(--tab-pc-esq);right:16px;width:auto;height:calc(100dvh - var(--tab-pc-topo) - 12px);margin:0;padding:0}
   .pzp>:is(.pzp-modos,.som-btn,.pre-btn){position:absolute;top:0;z-index:1;margin:0!important}
   .pzp>.pzp-modos{left:var(--pnl)}.pzp>.som-btn{right:52px}.pzp>.pre-btn{right:0}
-  .pzp{--larg:calc(100vw - var(--tab-pc) - var(--tab-pc-esq) - 48px)}   /* largura do painel */
+  .pzp{--larg:calc(100vw - var(--tab-pc) - var(--tab-pc-esq) - 40px)}   /* largura do painel */
   .pzp-modos .pzm-n{display:inline-block;max-width:clamp(0px,calc((var(--larg) - 470px)*99),80px);overflow:hidden;vertical-align:bottom;white-space:pre}   /* painel estreito: as abas ficam sem o número */
   .pzp>.pzp-modos button{padding-inline:clamp(9px,calc((var(--larg) - 356px)/8 + 9px),16px)}
   .pzp>:is(.pzp-palco,.pzp-pos){height:100%;margin:0}
@@ -151,7 +151,7 @@
     .pzp-hist li:nth-last-child(n){display:block}
     .pzp .pzp-hist button{width:100%;min-width:0;padding:0}
     .pzp .pz-lado>.ppa.ppa{grid-area:eu;align-self:end;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 6px;margin:0 0 18px 42px}
-    .pz-lado>.ppa .ppa-ir{grid-row:2;justify-self:start}
+    .pz-lado>.ppa .ppa-ir{min-height:34px;grid-row:2;justify-self:start}
     .pz-lado>.ppa small{display:none}
     .pzp-links{grid-area:tei;align-self:end;justify-self:start;flex-direction:column;align-items:flex-start;gap:0}
   }

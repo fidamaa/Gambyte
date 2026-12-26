@@ -358,16 +358,19 @@ body.jg-jogando .jg-intro{display:none}
   .jg-tab :is(.board-coords-files,.board-coords-ranks){font-size:10px;font-weight:700;color:#ede8ea}
   .jg-tab .board-coords-files>:nth-child(even),.jg-tab .board-coords-ranks>:nth-child(odd){color:#937b7e}
   .jg-painel{max-width:none;margin:0}
-  .jg-jogador{margin:0;min-height:46px;padding:5px 10px 5px 6px;border-radius:12px;gap:10px}
+  :is(#jg-topo,#jg-baixo,.jg-painel,.jg-pe){zoom:var(--zoom-pc,1)}
+  .jg-jogador{margin:0;min-height:50px;padding:3px 10px 3px 6px;border-radius:14px;gap:10px}
+  .jg-tab .board-wrapper canvas{border-radius:6px}
   .jg-jogador .jg-av{width:34px;height:34px;border-radius:10px}
   #jg-topo{grid-area:topo}
   #jg-baixo{grid-area:baixo}
   body:not(.jg-jogando) :is(#jg-topo,#jg-baixo){display:none}
-  .jg-fala{top:calc(100% + 4px);bottom:auto;left:44px;right:0;margin:0;max-width:none}
+  .jg-fala{position:static;flex:0 1 auto;margin:0 0 0 auto;max-width:none;padding:3px 12px;font-size:13.5px;line-height:1.3;box-shadow:none}   /* na linha do bot, do tamanho da frase */
+  .jg-pensa:not([hidden])~.jg-fala{margin-left:0}
   .jg-painel{grid-area:meio;min-height:0;overflow-y:auto;display:flex;flex-direction:column;scrollbar-width:thin}
   body:not(.jg-jogando) .jg-painel{grid-row:1/4}
   .jg-painel>*{flex:none}
-  .jg-painel>.jg-card{padding:14px;gap:12px;border-radius:14px}
+  .jg-painel>.jg-card{padding:14px;gap:12px;border-radius:18px}
   .jg-painel>#jg-partida:not([hidden]){flex:1 0 auto;height:0}
   .jg-lances-caixa{flex:1 0 auto;height:0}
   .jg-lances{flex:1 0 auto;height:0;min-height:72px;max-height:none}
@@ -397,3 +400,6 @@ body.jg-jogando .jg-intro{display:none}
   .jg-fim-mais .btn-secondary{min-height:34px;padding:4px}
   .jg-fim:not([hidden])~.jg-status{display:none}
 }
+/* mesmos botões das outras telas: canto 12, letra 14 */
+@media (min-width:901px) and (min-height:560px){#jg-config :is(.jg-cores,.jg-estilos) button{border-radius:12px;font-size:14px!important}}
+@media (min-width:1200px) and (min-height:560px){#jg-topo .jg-quem{flex:none}}   /* frase comprida não corta o nome do bot */

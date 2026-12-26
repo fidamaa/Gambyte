@@ -10,36 +10,24 @@ const App = (() => {
   let analyzing      = false;
   let currentMovesData = [];
 
-  // Aviso embaixo do botão Analisar: Lite (rápido, 7 MB) e completo
-  // (108 MB, carrega sozinho em segundo plano e entra quando termina).
+  // Aviso embaixo do botão Analisar: uma linha só, a do motor em uso. O Lite (7 MB) abre primeiro;
+  // o completo (108 MB) carrega em segundo plano e entra quando termina.
   function mostrarMotores(info) {
-    const box = document.getElementById('motor-status');
-    if (!box) return;
-    const lite = box.querySelector('[data-motor="lite"]'), full = box.querySelector('[data-motor="full"]');
-    const por = (el, estado, txt) => { el.dataset.estado = estado; el.querySelector('.motor-txt').textContent = txt; };
-    const k = info && info.kind;
-    const juntos = info && info.motores > 1 ? ` (${info.motores} ao mesmo tempo)` : '';
-    if (!k) por(lite, 'carregando', 'Carregando o motor rápido (7 MB)…');
-    else if (k === 'lite') por(lite, 'ativo', 'Motor rápido pronto: já dá para analisar' + juntos);
-    else por(lite, 'pronto', 'Motor rápido carregado');
-    if (k === 'full') por(full, 'ativo', 'Motor completo em uso: avaliações ainda melhores' + juntos);
-    else if (info && info.esperando) por(full, 'pronto', 'Motor completo pronto: entra na próxima análise');
-    else if (info && info.carregandoCompleto) {
-      const p = info.progresso;
-      por(full, 'carregando', info.doAparelho ? 'Motor completo: abrindo o que já está salvo no aparelho…'
-        : p != null && p < 100 ? `Motor completo baixando: ${p}% de 108 MB, só na primeira visita. Você já pode analisar enquanto isso`
-        : 'Motor completo carregando (108 MB, só na primeira visita). Você já pode analisar enquanto isso');
-    }
-    else if (info && info.lenta) por(full, 'off', 'Internet lenta agora: seguindo só com o motor rápido, sem gastar seus dados');
-    else if (info && info.poupado) por(full, 'off', info.poupado === 'memoria'
-      ? 'Motor rápido em uso para poupar a memória deste aparelho. A análise funciona normalmente'
-      : 'Modo de economia de dados: seguindo só com o motor rápido');
-    else if (info && info.falhou) por(full, 'off', 'Motor completo não carregou. A análise segue com o rápido');
-    else por(full, 'off', 'Motor completo: aguardando');
-    // Barrinha de progresso do download do motor completo.
-    const baixando = info && info.carregandoCompleto && !info.doAparelho && info.progresso != null && info.progresso < 100;
-    full.style.setProperty('--motor-p', baixando ? info.progresso + '%' : '');
-    full.classList.toggle('com-barra', !!baixando);
+    const el = document.querySelector('#motor-status .motor-linha');
+    if (!el) return;
+    const i = info || {}, p = i.progresso;
+    const juntos = i.motores > 1 ? ` (${i.motores} ao mesmo tempo)` : '';
+    const baixando = i.kind === 'lite' && i.carregandoCompleto && !i.doAparelho && p != null && p < 100;
+    const porque = i.esperando ? ' · o completo entra na próxima análise'
+      : i.carregandoCompleto ? (i.doAparelho ? ' · abrindo o completo' : ` · completo baixando${baixando ? `: ${p}% de` : ','} 108 MB, só na primeira visita`)
+      : i.lenta ? ' · internet lenta, sem baixar o completo'
+      : i.poupado ? (i.poupado === 'memoria' ? ' · poupa a memória do aparelho' : ' · economia de dados')
+      : i.falhou ? ' · o completo não carregou' : '';
+    el.dataset.estado = i.kind ? 'ativo' : 'carregando';
+    el.querySelector('.motor-txt').textContent = !i.kind ? 'Carregando o motor rápido (7 MB)…'
+      : i.kind === 'full' ? 'Motor completo em uso' + juntos : 'Motor rápido em uso' + juntos + porque;
+    el.style.setProperty('--motor-p', baixando ? p + '%' : '');
+    el.classList.toggle('com-barra', baixando);
   }
   window.addEventListener('stockfish-motor', e => { mostrarMotores(e.detail); avisarMotor(); });
 

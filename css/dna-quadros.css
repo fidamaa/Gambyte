@@ -6,7 +6,7 @@ body.dna-carregando .dq-pe,body.dna-carregando.dq .vg-topo{visibility:hidden}   
   body.dq>.info-nav{flex:none}
   body.dq>.info-footer{display:none}   /* os mesmos links estão na linha de baixo dos quadros */
   /* janela baixa demais: a página rola em vez de cortar */
-  body.dq main.dna{flex:1 0 520px; box-sizing:border-box; width:100%; max-width:1760px; min-height:520px; max-height:max(520px,calc(100dvh - 90px)); margin:0 auto; padding:8px 16px 10px; display:grid; gap:10px 12px;
+  body.dq main.dna{flex:1 0 520px; box-sizing:border-box; width:100%; max-width:none; min-height:520px; max-height:max(520px,calc(100dvh - 90px)); margin:0 auto; padding:8px 16px 10px; display:grid; gap:10px 12px;
     grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); grid-template-rows:auto auto minmax(0,1.7fr) minmax(0,1fr) auto; grid-template-areas:"topo topo" "eu eu" "um erros" "ab evo" "pe pe"}
   body.dq .dna-corpo:not([hidden]),body.dq .dna-metodo,body.dq .dna-sec{display:contents}
   body.dq .dna-sec>summary{display:none}
@@ -44,11 +44,11 @@ body.dna-carregando .dq-pe,body.dna-carregando.dq .vg-topo{visibility:hidden}   
   body.dq #sec-visao .dg-ac .dna-btn{min-height:36px; font-size:13.5px}
   body.dq #sec-visao .vg-dose{grid-area:dose; align-self:end; margin:0; padding:8px 10px}
   body.dq #sec-visao .vg-dose h3{margin:0 0 6px; font-size:14.5px}
-  body.dq #sec-visao .vg-dose ol{grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px}
+  body.dq #sec-visao .vg-dose ol{grid-template-columns:repeat(2,minmax(max-content,1fr)); gap:6px}
   body.dq #sec-visao .vg-dose li:first-child{grid-column:1/-1}
   body.dq #sec-visao .vg-dose a{min-height:38px; height:100%; box-sizing:border-box; padding:4px 10px}
   body.dq #sec-visao .vg-dose li:first-child a{min-height:46px}
-  body.dq #sec-visao .vg-dose b{font-size:14.5px}
+  body.dq #sec-visao .vg-dose b{font-size:14.5px; white-space:nowrap}
   body.dq #sec-visao .vg-dose small{display:none}
   body.dq #sec-visao .vg-dose li:first-child small{display:block; font-size:12.5px}
 
@@ -70,8 +70,8 @@ body.dna-carregando .dq-pe,body.dna-carregando.dq .vg-topo{visibility:hidden}   
   body.dq .dq-q{display:flex; flex-direction:column; padding:10px 14px; overflow:hidden}
   body.dq .dq-erros{grid-area:erros} body.dq .dq-aberturas{grid-area:ab} body.dq .dq-evolucao{grid-area:evo}
   body.dq .dq-cab{flex:none; display:flex; align-items:center; gap:10px; margin:0 0 4px}
-  body.dq .dq-cab h2{flex:1; margin:0; font:400 19px/1.2 'DM Serif Display',Georgia,serif; color:#f8f5f6}
-  .dq-ver{min-height:30px; padding:0 10px; border:1px solid var(--border2); border-radius:8px; background:none; color:#fecac4; font:500 13px 'Outfit',sans-serif; cursor:pointer}
+  body.dq .dq-cab h2{flex:1; margin:0; font:400 21px/1.2 'DM Serif Display',Georgia,serif; color:#f8f5f6}
+  .dq-ver{min-height:34px; padding:0 12px; border:1px solid var(--border2); border-radius:10px; background:none; color:#fecac4; font:500 14px 'Outfit',sans-serif; cursor:pointer}
   .dq-lista{list-style:none; margin:0; padding:0; flex:1 1 0; min-height:0; overflow:auto; display:flex; flex-direction:column; justify-content:space-evenly}
   .dq-lista button{display:flex; align-items:center; gap:10px; width:100%; min-height:30px; padding:2px 6px; border:0; border-radius:8px; background:none; color:#eee7e9; font:400 14.5px/1.25 'Outfit',sans-serif; text-align:left; cursor:pointer}
   .dq-lista button:hover{background:#ffffff0d}
@@ -145,3 +145,4 @@ body.dna-carregando .dq-pe,body.dna-carregando.dq .vg-topo{visibility:hidden}   
   body.dq .dq-pe .dna-contas{flex:1 1 0; overflow:hidden}
   body.dq .dq-pe .dc-status{min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 }
+@media (min-width:1000px) and (max-height:800px){body.dq #sec-visao .vg-dose{padding:6px} body.dq #sec-visao .vg-dose h3{display:none}}   /* o segundo treino saía pela borda do quadro */

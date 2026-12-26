@@ -6,7 +6,7 @@ html:not(.em-aula) .container{max-width:none; padding:calc(var(--tab-pc-topo) - 
 html:not(.em-aula) .container>:not(#results-section,.abertura){box-sizing:border-box; max-width:1340px; margin-inline:auto}
 html:not(.em-aula) .container>.info-home{width:calc(100% - 40px)}
 html:not(.em-aula) #results-section{display:grid; box-sizing:border-box; height:var(--tab-pc); margin:0; overflow:visible;
-  padding-right:max(20px,calc(100vw - var(--tab-pc) - 1140px));   /* em tela muito larga o painel para em ~1000px */
+  padding-right:max(16px,calc(100vw - var(--tab-pc) - 1140px));   /* em tela muito larga o painel para em ~1000px */
   grid-template-columns:auto minmax(0,1.25fr) minmax(0,1fr); grid-template-rows:auto auto auto minmax(0,1fr) auto auto}
 html:not(.em-aula) :is(.analysis-layout,.board-panel){display:contents}
 html:not(.em-aula) .board-panel-inner{grid-area:1/1/-1/2; display:flex; justify-content:flex-start; align-items:stretch; gap:0; margin:0; min-height:0}
@@ -25,7 +25,9 @@ html:not(.em-aula) :is(.nav-controls .nav-btn,.lance-digitado .nav-btn,.lance-di
 html:not(.em-aula) .lance-digitado .nav-btn{padding:0 14px}
 html:not(.em-aula) .nav-controls .nav-btn{padding:0 6px}
 html:not(.em-aula) :is(#nav-start,#nav-end)>span{display:none}
-html:not(.em-aula) #lance-texto{text-overflow:ellipsis}
+html:not(.em-aula) #lance-texto{text-overflow:ellipsis; border-radius:12px}
+html:not(.em-aula) .hero-form :is(#hero-foto,#hero-btn){border-radius:12px}
+html:not(.em-aula) :is(#results-section>.hero,#results-section>.game-strip,#lance-info,#fant,.side-panel,#free-play-bar,.nav-controls,.lance-digitado){zoom:var(--zoom-pc,1)}
 html:not(.em-aula) #results-section>:is(.ad-slot,.history-panel),html:not(.em-aula) .board-panel>.ad-slot{display:none}
 
 /* letras e números das casas por dentro, como no celular e na sala de aula */
@@ -91,6 +93,7 @@ html:not(.em-aula) .game-strip>:is(.opening-banner,.progress-container.visible){
 html:not(.em-aula) .game-strip>.progress-container.visible~.opening-banner{display:none}
 html:not(.em-aula) .opening-banner>div:nth-child(2){min-width:0}
 html:not(.em-aula) .opening-banner :is(.opening-name,.opening-variation){overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+html:not(.em-aula) .opening-variation:not(:empty)::before{content:none}   /* aqui ela tem a própria linha */
 html:not(.em-aula) .game-strip>.progress-container.visible{row-gap:0}
 html:not(.em-aula) .game-strip .progress-title{line-height:15px}
 html:not(.em-aula) .game-strip .progress-bar-track{margin:4px 0 3px}

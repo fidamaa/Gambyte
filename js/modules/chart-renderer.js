@@ -53,7 +53,7 @@ const ChartRenderer = (() => {
     const indice = ev => {
       if (!_estado) return -1;
       const r = canvas.getBoundingClientRect();
-      const x = ev.clientX - r.left;
+      const x = (ev.clientX - r.left) * canvas.clientWidth / r.width;   // painel ampliado em monitor grande
       const { pad, pw, n } = _estado;
       if (n < 1) return -1;
       const i = Math.round(((x - pad.l) / pw) * Math.max(1, n - 1));
@@ -100,7 +100,7 @@ const ChartRenderer = (() => {
     const { moves, evals, activeIdx } = _estado;
     const W = canvas.clientWidth || _lastW || 400;
     const H = canvas.clientHeight || _lastH || 150;
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = (window.devicePixelRatio || 1) * (canvas.currentCSSZoom || 1);
     if (W !== _lastW || H !== _lastH || canvas.width !== Math.round(W * dpr)) {
       _lastW = W; _lastH = H;
       canvas.width = Math.round(W * dpr);
@@ -155,20 +155,13 @@ const ChartRenderer = (() => {
     ctx.beginPath(); ctx.moveTo(pad.l, midY); ctx.lineTo(pad.l + pw, midY); ctx.stroke();
     ctx.setLineDash([]);
 
-    // Onde começam o meio-jogo e o final (a fase das brancas), com o nome quando há lugar
-    if (typeof InsightsEngine !== 'undefined') {
-      let antes = 'opening', livre = 0;
-      ctx.font = '600 10.5px "Outfit", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-      for (const f of InsightsEngine.fasesDe(moves, 'white')) {
-        if (f.fase === antes) continue;
-        antes = f.fase;
-        const fx = x(moves.findIndex(m => m.index === f.index)), nome = antes === 'endgame' ? 'Final' : 'Meio-jogo', tw = ctx.measureText(nome).width + 10;
-        ctx.fillStyle = 'rgba(142,130,134,.6)'; ctx.fillRect(fx, pad.t, 1, ph);
-        if (ph < 44 || fx + tw > W || fx < livre) continue;
-        ctx.fillStyle = 'rgba(33,24,27,.82)'; ctx.fillRect(fx + 1, pad.t, tw, 17);
-        ctx.fillStyle = '#d9cdd1'; ctx.fillText(nome, fx + 6, pad.t + 3);
-        livre = fx + tw;
-      }
+    // Onde começam o meio-jogo e o final (a fase das brancas); os nomes vêm depois dos pontos
+    const inicios = [];
+    if (typeof InsightsEngine !== 'undefined') for (const f of InsightsEngine.fasesDe(moves, 'white')) {
+      if (f.fase === 'opening' || f.fase === inicios.at(-1)?.fase) continue;
+      const fx = x(moves.findIndex(m => m.index === f.index));
+      inicios.push({ fase: f.fase, fx });
+      ctx.fillStyle = 'rgba(142,130,134,.6)'; ctx.fillRect(fx, pad.t, 1, ph);
     }
 
     // Lance sob o mouse: guia vertical suave
@@ -203,16 +196,36 @@ const ChartRenderer = (() => {
 
     // Onde a partida virou: etiqueta ao lado do ponto, no lado do gráfico que está livre
     const vi = _virada < 0 || _hover >= 0 ? -1 : moves.findIndex(m => m.index === _virada);
+    let vr = null;
     if (vi >= 0) {
       ctx.font = '600 12px "Outfit", sans-serif';
-      const tw = ctx.measureText('Virada').width + 14, th = 19, py = y(evals[vi]);
-      const tx = x(vi) - tw - 8 > 2 ? x(vi) - tw - 8 : x(vi) + 8, ty = Math.max(2, Math.min(pad.t + ph - th - 2, py - th / 2));
+      const w = ctx.measureText('Virada').width + 14, h = 19;
+      vr = { x: x(vi) - w - 8 > 2 ? x(vi) - w - 8 : x(vi) + 8, y: Math.max(2, Math.min(pad.t + ph - h - 2, y(evals[vi]) - h / 2)), w, h };
+    }
+
+    // Nome das fases: em cima ou embaixo, onde não cobre ponto nem a etiqueta da virada
+    let livre = 0;
+    ctx.font = '600 10.5px "Outfit", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    for (const { fase, fx } of inicios) {
+      const nome = fase === 'endgame' ? 'Final' : 'Meio-jogo', tw = ctx.measureText(nome).width + 10, th = 17;
+      if (ph < 44 || fx + tw > W || fx < livre) continue;
+      const cabe = ty => !(vr && fx < vr.x + vr.w && fx + tw > vr.x && ty < vr.y + vr.h && ty + th > vr.y)
+        && !moves.some((m, i) => (MARCAR.has(m.classification) || i === ai) && x(i) > fx - r && x(i) < fx + tw + r && y(evals[i]) > ty - r && y(evals[i]) < ty + th + r);
+      const ty = [pad.t, pad.t + ph - th].find(cabe);
+      if (ty === undefined) continue;
+      ctx.fillStyle = 'rgba(33,24,27,.82)'; ctx.fillRect(fx + 1, ty, tw, th);
+      ctx.fillStyle = '#d9cdd1'; ctx.fillText(nome, fx + 6, ty + 3);
+      livre = fx + tw;
+    }
+
+    if (vr) {
+      ctx.font = '600 12px "Outfit", sans-serif';
       ctx.fillStyle = '#a52a4c';
       ctx.beginPath();
-      ctx.roundRect ? ctx.roundRect(tx, ty, tw, th, 6) : ctx.rect(tx, ty, tw, th);
+      ctx.roundRect ? ctx.roundRect(vr.x, vr.y, vr.w, vr.h, 6) : ctx.rect(vr.x, vr.y, vr.w, vr.h);
       ctx.fill();
-      ctx.fillStyle = '#fff1ea'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-      ctx.fillText('Virada', tx + 7, ty + th / 2 + 1);
+      ctx.fillStyle = '#fff1ea'; ctx.textBaseline = 'middle';
+      ctx.fillText('Virada', vr.x + 7, vr.y + vr.h / 2 + 1);
     }
 
     // Etiqueta do lance sob o mouse: número, lance e avaliação

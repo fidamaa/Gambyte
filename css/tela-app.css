@@ -294,7 +294,7 @@ body:not(.em-analise) .ta .chart-section{display:none}
 .placar small,.pl-tit{display:none}
 .pl-tit,.pl-quem{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .placar b{min-width:3.4em;text-align:right;font-size:17.5px;line-height:1.1;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
-.placar b+b{min-width:2.4em;color:#a9c8f5}
+.placar b+b{min-width:2.4em}
 .placar button{grid-area:1/4/-1/5;align-self:stretch;margin:2px 0;padding:0 6px;border:0;border-radius:10px;background:var(--marca,#a52a4c);color:#fff1ea;font:600 13.5px/1.15 'Outfit',sans-serif}
 .placar [data-placar-resumo]{width:min-content;min-width:74px;justify-self:end}   /* em duas linhas: a largura fica para o nome */
 .placar .pl-lance{display:none;align-items:center;justify-content:center;gap:6px;background:#2b1d22;box-shadow:inset 0 0 0 1px #4a363c;text-align:left;white-space:nowrap}
@@ -372,7 +372,7 @@ body:not(.em-analise) .ta .chart-section{display:none}
   .fim-revendo .ta-analise .ta-fala:not(.toda) .lance-info.lance-info{gap:6px 8px;margin-top:6px}.fim-revendo .ta.ta-analise :is(.li-porque,.li-importa){font-size:15.5px}}
 .fim-revendo .ta-analise .placar~.lance-info.lance-info{display:flex!important}
 @media(min-height:501px){.fim-revendo .ta-analise .ta-fala:not(.toda) .placar~.lance-info.lance-info{display:grid!important}}
-.fim-relatorio .placar[data-melhor="white"] :is(#pl-n-black,#pl-p-black),.fim-relatorio .placar[data-melhor="black"] :is(#pl-n-white,#pl-p-white){color:#a99ca1}
+.fim-relatorio .placar[data-melhor="white"] :is(#pl-n-black,#pl-p-black,#pl-r-black),.fim-relatorio .placar[data-melhor="black"] :is(#pl-n-white,#pl-p-white,#pl-r-white){color:#a99ca1}
 @media(min-height:671px),(max-height:500px){
   .fim-relatorio .ta-analise .placar:not([hidden]){grid-template:auto repeat(2,minmax(min-content,1fr)) max-content/minmax(0,1fr) auto auto;gap:0 8px}
   .fim-relatorio .ta-analise .placar.justo>:is(small,.pl-tit){display:none}   /* letra grande: os títulos cedem o lugar */
@@ -595,7 +595,7 @@ html.ta-on.pg-saindo body>.container{animation:ta-sai .15s ease-in forwards}
 .ta #jg-pensa{flex:none;margin:0;padding:2px 6px}
 @media(max-width:380px){.ta #jg-pensa>span:last-child{display:none}}
 .ta #jg-topo .jg-av{width:26px;height:26px}
-.ta #jg-topo .jg-fala{position:static;flex:1 0 100%;max-width:100%;margin:0;padding:4px 9px;border-radius:4px 12px 12px 12px;box-shadow:none;font-size:calc(13px*var(--f,1));line-height:1.3}
+.ta #jg-topo .jg-fala{position:static;flex:0 0 auto;box-sizing:border-box;max-width:100%;margin:0 100% 0 0;padding:4px 9px;border-radius:4px 12px 12px 12px;box-shadow:none;font-size:calc(13px*var(--f,1));line-height:1.3}
 .ta .av-t{font-size:calc(16px*var(--f,1))!important}
 /* aula: texto que nem menor cabe ainda rola */
 .av .ta-fala>div{overflow-y:auto}
@@ -687,3 +687,6 @@ html.ta-on.pg-saindo body>.container{animation:ta-sai .15s ease-in forwards}
   :root{--tab-pc:min(calc(100dvh - 92px),calc(100vw - 560px));--tab-pc-topo:80px;--tab-pc-esq:56px}
   @supports (width:round(down,9px,8px)){:root{--tab-pc:round(down,min(100dvh - 92px,100vw - 560px),8px)}}
 }
+/* monitor grande: o painel da direita cresce junto com o tabuleiro (o tabuleiro já ocupa a altura) */
+@media (min-width:1700px) and (min-height:860px){:root{--zoom-pc:1.15}}
+@media (min-width:2300px) and (min-height:1150px){:root{--zoom-pc:1.4}}
