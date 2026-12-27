@@ -23,10 +23,11 @@ body.dna-carregando .dq-pe,body.dna-carregando.dq .vg-topo{visibility:hidden}   
   body.dq .vg-eu .rs-frase{font-size:clamp(21px,1.9vw,28px)}
   body.dq .vg-eu .vg-forte{display:none}
   body.dq .vg-eu .dc-abrir{min-height:36px}
-  body.dq .vg-numeros li{grid-template-columns:auto auto; align-items:baseline; column-gap:8px; row-gap:0}
-  body.dq .vg-numeros span{grid-column:1/-1; font-size:12.5px; line-height:1.2}
-  body.dq .vg-numeros b{font-size:21px}
-  body.dq .vg-numeros small{font-size:12.5px; white-space:nowrap}
+  body.dq .vg-numeros ul{gap:10px}
+  body.dq .vg-numeros :is(li,li+li){grid-template-columns:auto auto; justify-content:start; align-items:baseline; column-gap:10px; row-gap:2px; padding:9px 18px 8px; border:1px solid rgba(246,195,189,.32); border-radius:14px; background:rgba(28,15,20,.7)}
+  body.dq .vg-numeros span{grid-column:1/-1; line-height:1.2; color:#f8f5f6; font-weight:500}
+  body.dq .vg-numeros b{font-size:clamp(34px,2.7vw,44px); line-height:1}
+  body.dq .vg-numeros small{color:var(--text2); white-space:nowrap}
 
   body.dq :is(#sec-visao,.dq-q){box-sizing:border-box; min-width:0; min-height:0; border:1px solid var(--linha); border-radius:18px; background:rgba(21,13,16,.6)}
 
@@ -125,6 +126,8 @@ body.dna-carregando .dq-pe,body.dna-carregando.dq .vg-topo{visibility:hidden}   
   body.dq #sec-visao .dg-1 .dg-txt span{display:none}
   body.dq #sec-visao .vg-dose{padding:6px}
   body.dq #sec-visao .vg-dose h3{display:none}
+  body.dq .vg-numeros :is(li,li+li){padding:6px 14px 5px}
+  body.dq .vg-numeros b{font-size:31px}
   body.dq .dna-teia{padding-top:8px}
   body.dq .dna-teia .pzp-rd-frase{margin-bottom:2px!important; font-size:14px!important}
   body.dq .dna-teia .dna-seg button{min-height:24px; padding-block:0; font-size:12.5px}
@@ -151,6 +154,6 @@ body.dna-carregando .dq-pe,body.dna-carregando.dq .vg-topo{visibility:hidden}   
 @media (min-width:1000px) and (max-height:800px){body.dq #sec-visao .vg-dose{padding:6px} body.dq #sec-visao .vg-dose h3{display:none}}   /* o segundo treino saía pela borda do quadro */
 /* com mouse: um pouco menor ainda, na largura do menu e no meio (dono, 2026-12-26). 14.8px aqui dentro = 13px na tela, o mínimo */
 @media (min-width:1000px) and (hover:hover) and (pointer:fine){
-  body.dq main.dna{zoom:.88; width:calc(var(--menu-pc)/.88); max-width:100%; max-height:max(520px,calc(104dvh - 90px)); margin:auto; padding-inline:0}
+  body.dq main.dna{zoom:.88; width:calc(var(--menu-pc)/.88); max-width:100%; max-height:max(520px,calc(109dvh - 90px)); margin:auto; padding-inline:0}
   body.dq main.dna.dna :is(.dna-btn,.dna-btn-sec,.dg-txt>span,.vg-dose b,.vg-dose h3,.pzp-rd-nota,.dq-lista button,.dq-vazio,small,em,.vg-numeros span,.dq-lista b,.cx-bt span,.cx-dentro span,.dg-num span,.dna-btn-sec,.pzp-rd-frase,.pzp-rd-frase b,.pzp-rd-falta,.dna-seg button,.dq-n,.dq-n b,.dq-res,.dq-resumo,.dq-ver,.dg-ac .dna-btn,.dq-pe :is(a,button,.dc-topo,.dc-status)){font-size:14.8px!important}
 }

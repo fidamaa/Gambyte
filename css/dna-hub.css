@@ -375,9 +375,9 @@ body .dc-fundo.dc-fundo.dc-fundo{position:fixed;z-index:20000}
   .dna-page .vg-eu .rs-frase.rs-frase{font-size:21px; line-height:1.2}
   .dna-page .vg-forte{margin:0; font-size:15px}
   .dna-page .vg-numeros ul{grid-template-columns:repeat(3,auto); justify-content:stretch; gap:6px; margin:0}
-  .dna-page .vg-numeros li,.dna-page .vg-numeros li+li{padding:7px 4px; border:0; border-radius:12px; background:#ffffff0d; text-align:center; justify-items:center; gap:1px}
-  .dna-page .vg-numeros span{font-size:13px; line-height:1.2}
-  .dna-page .vg-numeros b{font-size:24px}
+  .dna-page .vg-numeros li,.dna-page .vg-numeros li+li{padding:7px 4px; border:1px solid rgba(246,195,189,.28); border-radius:12px; background:rgba(28,15,20,.7); text-align:center; justify-items:center; gap:1px}
+  .dna-page .vg-numeros span{font-size:13.5px; line-height:1.2; font-weight:500; color:#f8f5f6}
+  .dna-page .vg-numeros b{font-size:28px}
   .dna-page .vg-numeros small{font-size:12.5px; line-height:1.2; color:var(--text2)}
 
   /* o pior problema ocupa o que sobra */
