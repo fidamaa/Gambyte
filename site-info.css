@@ -663,6 +663,7 @@ body[data-site] :is(.hp-atencao,.hp-info){border-left:1px solid #ffffff0f}
   body[data-site="gambyte"]>.info-nav .info-brand span{font-size:19.5px}
   .info-links a,.nav-mais-btn{min-height:38px;padding:6px 11px;border-radius:12px;font-size:16.5px}
   .info-links>a>svg{width:18px;height:18px}
+  body[data-site="gambyte"]>.info-nav>.info-links{justify-content:space-evenly;max-width:940px;margin-inline:auto}
   .info-links>a[aria-current="page"]::after,.nav-mais.tem-atual .nav-mais-btn::after{left:12px;right:12px;bottom:2px}
   .nav-mais-lista a{padding:8px 11px}
   .nav-mais-lista a svg{width:16px;height:16px}
@@ -675,7 +676,8 @@ body[data-site] :is(.hp-atencao,.hp-info){border-left:1px solid #ffffff0f}
   .info-nav-side .perfil-nome{font-size:15px}
 }
 @media (min-width:901px) and (max-width:1340px) and (hover:hover) and (pointer:fine){.info-links a,.nav-mais-btn{padding-inline:7px;font-size:15.5px}.info-links>a>svg{width:16px;height:16px}}
-@media (min-width:901px) and (max-width:980px) and (hover:hover) and (pointer:fine){.info-links a,.nav-mais-btn{font-size:14.5px}}
+@media (min-width:901px) and (max-width:980px) and (hover:hover) and (pointer:fine){.info-links a,.nav-mais-btn{font-size:14.5px;padding-inline:5px}}
+@media (min-width:901px) and (max-width:1400px) and (hover:hover) and (pointer:fine){.info-nav-side .perfil-nome{max-width:90px}}
 @media (min-width:901px) and (min-height:560px) and (hover:hover) and (pointer:fine){
   :root{--pnl-pc:min(max(calc((100vw - var(--tab-pc) - 133px)*.72),432px),calc(100vw - var(--tab-pc) - 134px));--menu-pc:min(calc(100% - 32px),max(1080px,calc(var(--tab-pc) + var(--pnl-pc) + 102px)))}
 }
