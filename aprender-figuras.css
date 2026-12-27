@@ -212,8 +212,8 @@ figure.esq>figcaption{margin-top:12px;font-size:15px;line-height:1.55;color:var(
 
 /* Aulinhas no computador: tabuleiro e painel na medida das outras telas (css/tela-app.css) */
 @media (min-width:1100px) and (min-height:560px){
-  .b5-page main.av{width:calc(var(--tab-pc) + 24px + var(--pnl-pc));max-width:none;margin:calc(var(--tab-pc-topo) - 108px) 0 0 var(--tab-pc-esq);padding-top:0}
+  .b5-page main.av{width:calc(var(--tab-pc) + 24px + var(--pnl-pc));max-width:none;margin:calc(var(--tab-pc-topo) - 72px) 0 0 var(--tab-pc-esq);padding-top:0}
   .b5-page .pzp .pz,.b5-page .pzp.av .pz{grid-template-columns:var(--tab-pc) var(--pnl-pc);gap:24px;margin:0}
   .b5-page .pzp .pz-tab{width:var(--tab-pc);max-width:none}
-  .b5-page .pzp .pz-lado{box-sizing:border-box;min-height:var(--tab-pc)}
+  .b5-page .pzp .pz-lado{box-sizing:border-box;height:var(--tab-pc);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#392a30 transparent}
 }
