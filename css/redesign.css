@@ -802,6 +802,11 @@ body:not(.em-analise) .rating-nota{display:none}
 .vd-bts button:hover{background:rgba(246,195,189,.08)}
 .vd-bts .fim-pri{flex-grow:1.4; border-color:transparent; background:var(--marca,#a52a4c); color:#fff1ea}
 .vd-bts .fim-pri:hover{background:#b93358}
+/* revisão dos erros: a faixa enche até passar sozinho para o próximo */
+.fim-pri.conta{position:relative; overflow:hidden}
+.fim-pri.conta::after{content:""; position:absolute; inset:auto 0 0; height:3px; background:currentColor; opacity:.75; transform-origin:left; animation:fim-conta var(--conta) linear both}
+@keyframes fim-conta{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.fim-pri.conta::after{animation:none; content:none}}
 .vd-bts small{margin-left:8px; font-size:13px; font-weight:500; opacity:.8}
 .vd-bts button:focus-visible,.fim-bts button:focus-visible{outline:2px solid #fecac4; outline-offset:2px}
 body.em-analise>.app-faixa{display:none}   /* o convite do app espera a análise fechar */

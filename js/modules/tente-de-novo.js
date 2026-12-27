@@ -93,11 +93,11 @@ const TenteDeNovo = (() => {
     if (bom.length && (/#/.test(bom[0].san) || (bom[0].tira && !retoma) || !forte(bom[2]))) bom.length = 1;
 
     const ult = i > 0 && p.movesData[i - 1] && p.movesData[i - 1].playedMoveUCI, sq = u => [u.slice(0, 2), casa(u)];
-    const hl0 = ult ? sq(ult) : [], linha = (l, n) => l.slice(0, n).map(x => x.uci), melhor = { color: m.color, evalAfter: m.bestEval ?? m.evalBefore };
-    const l = ruim.map((x, k) => ({ fen: x.fen, uci: x.uci, linha: linha(ruim, k + 1), cls: k ? null : m.classification, barra: p.movesData[i + k].evalAfter == null ? null : p.movesData[i + k], espera: k === ruim.length - 1 ? 1500 : 1000 }));
-    for (let k = ruim.length - 1; k >= 0; k--) l.push({ fen: k ? ruim[k - 1].fen : antes, uci: ruim[k].uci, reverso: true, antes: !k, linha: linha(ruim, k), hl: k ? sq(ruim[k - 1].uci) : hl0, espera: 650 });
+    const hl0 = ult ? sq(ult) : [], melhor = { color: m.color, evalAfter: m.bestEval ?? m.evalBefore };
+    const l = ruim.map((x, k) => ({ fen: x.fen, uci: x.uci, cls: k ? null : m.classification, barra: p.movesData[i + k].evalAfter == null ? null : p.movesData[i + k], espera: k === ruim.length - 1 ? 1500 : 1000 }));
+    for (let k = ruim.length - 1; k >= 0; k--) l.push({ fen: k ? ruim[k - 1].fen : antes, uci: ruim[k].uci, reverso: true, antes: !k, hl: k ? sq(ruim[k - 1].uci) : hl0, espera: 650 });
     l.push({ fen: antes, uci: null, antes: true, hl: hl0, seta: m.bestMoveUCI, barra: melhor.evalAfter == null ? null : melhor, espera: 1300 });
-    bom.forEach((x, k) => l.push({ fen: x.fen, uci: x.uci, linha: linha(bom, k + 1), cls: k ? null : 'best-move', motor: k === bom.length - 1, espera: 1000 }));
+    bom.forEach((x, k) => l.push({ fen: x.fen, uci: x.uci, cls: k ? null : 'best-move', motor: k === bom.length - 1, espera: 1000 }));
     return l;
   }
 

@@ -276,7 +276,7 @@
   let estado = '', indo = false, mexeu = false;
   // revisão: de quem são os erros, o que está na tela, a espera até o próximo passo e o recado de uma linha
   // fase: erro (o erro passa sozinho), tentar, errou, achou, ver (a solução) ou andou (a pessoa mudou de lance)
-  let corErros = '', erroI = -1, fase = '', tempoPasso = 0, recado = '';
+  let corErros = '', erroI = -1, fase = '', tempoPasso = 0, tempoProx = 0, recado = '';
   const semResposta = () => ['erro', 'tentar', 'errou'].includes(fase);   // a pessoa ainda não viu o melhor lance
   const pronta = () => { const p = temPartida && UIController.partida(); return p && p.movesData ? p : null; };
   const nomeDe = c => (((pronta() || {}).headers || {})[c === 'white' ? 'White' : 'Black']) || (c === 'white' ? 'Brancas' : 'Pretas');
@@ -388,7 +388,7 @@
 
   function mudarEstado(novo) {
     if (novo !== 'revendo') {
-      clearTimeout(tempoPasso); fase = '';
+      clearTimeout(tempoPasso); clearTimeout(tempoProx); fase = '';
       if (recado) { recado = ''; renderInfo(ultimoParsed, ultimoIdx); }
     }
     estado = novo;
@@ -396,6 +396,9 @@
     document.body.classList.toggle('fim-vez', fase === 'tentar');   // o pedido em destaque, no tabuleiro e ao lado
     document.body.classList.toggle('fim-errou', fase === 'errou');
     const fora = document.documentElement.classList.contains('em-aula');   // a sala de aula tem a tela dela
+    const preso = estado === 'revendo' && fase !== 'tentar' && !fora;
+    UIController.travar(preso);
+    if ($('lance-texto')) $('lance-texto').readOnly = preso;   // e não disabled: o teclado continua no campo
     document.body.classList.toggle('fim-relatorio', estado === 'relatorio' && !fora);
     document.body.classList.toggle('fim-revendo', estado === 'revendo' && !fora);
     renderVeredito();
@@ -432,12 +435,18 @@
     if (!prox) { if (revendo) abrirRelatorio(); else { irLance(0); mudarEstado(''); } return; }   // partida limpa: do primeiro lance
     if (!revendo && BoardUI.isFlipped() !== (corErros === 'black')) UIController.orientar(corErros === 'white');
     erroI = prox.index;
-    demonstrar(passosDe(false).map(x => ({ ...x, preso: true })), 'erro', 'Veja o erro.', tentar);
+    demonstrar(passosDe(false), 'erro', 'Veja o erro.', tentar);
   }
   function mudarFase(f, texto) {
+    clearTimeout(tempoProx);
     fase = f; recado = texto || '';
     renderInfo(ultimoParsed, ultimoIdx);
     mudarEstado('revendo');
+  }
+  // Respondido: passa sozinho para o próximo erro (ou para o resumo). O botão mostra o tempo; com a explicação ou uma caixa aberta, espera.
+  function seguir(ms) {
+    document.querySelectorAll('.fim-pri[data-vd-rever=""]').forEach(b => { b.style.setProperty('--conta', ms + 'ms'); b.classList.remove('conta'); void b.offsetWidth; b.classList.add('conta'); });
+    tempoProx = setTimeout(() => { if (document.querySelector('dialog[open],.modal-overlay.visible,.ta-fala.toda')) seguir(1500); else rever(); }, ms);
   }
   // A posição de antes do erro no tabuleiro, sem nada em andamento
   function abrirErro(f, texto) {
@@ -470,25 +479,25 @@
       if (TenteDeNovo.acertou(m, fen, uci)) {
         const melhor = uci === m.bestMoveUCI, a = (m.altUCI || []).find(x => x && x.uci === uci);
         mudarFase('achou', melhor ? `Isso! ${nome} é o melhor lance.` : `Isso! ${nome} também é bom.`);
-        UIController.quadro(depois, uci, { solto, linha: [uci], cls: melhor ? 'best-move' : 'excellent', motor: true, barra: { color: m.color, evalAfter: (a && a.ev) ?? m.bestEval } });
+        UIController.quadro(depois, uci, { solto, cls: melhor ? 'best-move' : 'excellent', motor: true, barra: { color: m.color, evalAfter: (a && a.ev) ?? m.bestEval } });
         if (window.Sons) setTimeout(() => Sons.tocar('acerto'), 250);
+        seguir(2200);
         return;
       }
       TenteDeNovo.errou(p, i);
       mudarFase('errou', `${nome} não é o melhor lance.`);
-      UIController.quadro(depois, uci, { solto, cls: 'errado', preso: true });
+      UIController.quadro(depois, uci, { solto, cls: 'errado' });
       if (window.Sons) setTimeout(() => Sons.tocar('erro'), 150);
       tempoPasso = setTimeout(() => {
-        UIController.quadro(fen, uci, { reverso: true, preso: true, hl: [ult.from, ult.to] });
-        tempoPasso = setTimeout(() => demonstrar(passosDe(true), 'ver'), 380);
+        UIController.quadro(fen, uci, { reverso: true, hl: [ult.from, ult.to] });
+        tempoPasso = setTimeout(() => demonstrar(passosDe(true), 'ver', '', () => seguir(3500)), 380);
       }, 800);
     });
   }
-  window.addEventListener('gambyte:tentar', () => { if (estado === 'revendo' && fase === 'erro') tentar(); });
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-vd-rever],[data-vd-sair]');
     if (!b) return;
-    if (b.dataset.vdRever === 'ver') demonstrar([...passosDe(false), ...passosDe(true)], 'ver');
+    if (b.dataset.vdRever === 'ver') demonstrar([...passosDe(false), ...passosDe(true)], 'ver', '', () => seguir(3500));
     else if (b.matches('[data-vd-sair]')) abrirRelatorio();
     else rever(b.dataset.vdRever);
   });
