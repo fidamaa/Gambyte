@@ -11,7 +11,10 @@ const PGNExporter = (() => {
     pgn += `[Date "${date}"]\n`;
     pgn += `[White "${h.White || '?'}"]\n`;
     pgn += `[Black "${h.Black || '?'}"]\n`;
-    pgn += `[Result "${h.Result || '*'}"]\n\n`;
+    pgn += `[Result "${h.Result || '*'}"]\n`;
+    // sem os ratings, a mesma partida colada de novo sai com outro nível estimado
+    for (const k of ['WhiteElo', 'BlackElo']) if (h[k]) pgn += `[${k} "${h[k]}"]\n`;
+    pgn += '\n';
 
     const moves = parsedGame.moves || [];
     for (let i = 0; i < moves.length; i++) {
