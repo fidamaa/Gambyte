@@ -160,7 +160,7 @@ const DNAVisao = (() => {
   /* ── Três números; o detalhe fica na seção da evolução ── */
   function numeros(d) {
     const r = d.rating, t = DNAPagina.tendencia(d), li = (nome, val, sub) => `<li><span>${nome}</span><b>${val}</b><small>${sub}</small></li>`;
-    return `<ul>${li('Nível estimado', Math.round(r.valor), `entre ${Math.round(r.min)} e ${Math.round(r.max)}`)
+    return `<ul>${li('Nível estimado', Math.round(r.valor), r.palpite ? 'só um palpite' : `entre ${Math.round(r.min)} e ${Math.round(r.max)}`)
       }${d.precisao == null ? '' : li('Precisão', PlayerDNA.fmtPct(d.precisao), t ? { bom: 'subindo', fraco: 'caindo', medio: 'estável' }[t[2]] : `em ${pl(d.n, 'partida', 'partidas')}`)
       }${d.pontos == null ? '' : li('Pontos feitos', Math.round(d.pontos * 100) + '%', `${pl(d.vde.v, 'vitória', 'vitórias')}, ${pl(d.vde.d, 'derrota', 'derrotas')}`)}</ul>`;
   }

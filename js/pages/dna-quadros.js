@@ -66,7 +66,8 @@ window.DNAQuadros = (() => {
     }).join('')}</ul>` : '<p class="dq-vazio">Nenhuma abertura reconhecida ainda.</p>');
   }
   // o nível ao longo das partidas, em miniatura (a mesma conta do gráfico grande)
-  function linha(ps) {
+  function linha(todas) {
+    const ps = PlayerDNA.paraNivel(todas);
     if (ps.length < 3) return '';
     const v = ps.map((p, i) => PlayerDNA.rating(ps.slice(Math.max(0, i - 9), i + 1)).valor).slice(ps.length >= 6 ? 2 : 0);
     const lo = Math.min(...v), alt = Math.max(160, Math.max(...v) - lo);

@@ -157,7 +157,7 @@
       <div>
         <h3>O seu nível</h3>
         <p>O número não sai de uma tabela de precisão para Elo. Para cada partida, o Gambyte estima o nível do jogo com o mesmo modelo da análise (precisão, por quanto tempo a partida ficou equilibrada e a força do adversário), <strong>sem usar o seu próprio Elo</strong>. Partidas curtas valem menos, porque dizem menos.</p>
-        <p>Quando o PGN traz o Elo do adversário, o resultado também entra, com a curva do sistema Elo: vencer quem tem 1800 puxa a estimativa para cima; perder para quem tem 1200, para baixo. Tudo isso é combinado numa distribuição de probabilidade; o número mostrado é o centro dela e a faixa cobre 80% dela.</p>
+        <p>Quando o PGN traz o Elo do adversário, o resultado também entra, com a curva do sistema Elo: vencer quem tem 1800 puxa a estimativa para cima; perder para quem tem 1200, para baixo. Por isso, para o nível contam só as partidas com o Elo do adversário, e as jogadas contra o bot só entram quando ainda faltam partidas com outras pessoas. Sem nenhum Elo, o número é só um palpite. Tudo isso é combinado numa distribuição de probabilidade; o número mostrado é o centro dela e a faixa cobre 80% dela.</p>
       </div>
       <div>
         <h3>Faixa e dados insuficientes</h3>
@@ -197,13 +197,13 @@
 <script src="js/modules/auth-system.js?v=15"></script>
 <script src="js/modules/game-import.js?v=8"></script>
 <script src="js/modules/dna-treino.js?v=7"></script>
-<script src="js/modules/player-dna.js?v=14"></script>
+<script src="js/modules/player-dna.js?v=15"></script>
 <script src="js/modules/dna-nuvem.js?v=3"></script>
 <script src="js/modules/dna-sync.js?v=5"></script>
-<script src="js/modules/dna-cartao.js?v=2"></script><script src="js/pages/dna-celular.js?v=7"></script><script src="js/pages/dna.js?v=23"></script>
+<script src="js/modules/dna-cartao.js?v=2"></script><script src="js/pages/dna-celular.js?v=7"></script><script src="js/pages/dna.js?v=24"></script>
 <script src="js/puzzles-motor.js?v=25"></script>
 <script src="js/data/dna-biblioteca.js?v=4"></script><script src="js/data/guias-dicas.js?v=4"></script>
-<script src="js/pages/dna-quadros.js?v=1"></script><script src="js/pages/dna-visao.js?v=6"></script><script src="js/pages/dna-hub.js?v=26"></script><script src="js/pages/dna-plano.js?v=23"></script>
+<script src="js/pages/dna-quadros.js?v=2"></script><script src="js/pages/dna-visao.js?v=7"></script><script src="js/pages/dna-hub.js?v=27"></script><script src="js/pages/dna-plano.js?v=23"></script>
 <!-- por último: mostra a página, já com tudo desenhado -->
 <script src="js/data/dna-exemplo.js?v=3"></script><script src="js/pages/dna-contas.js?v=8"></script>
 </body></html>

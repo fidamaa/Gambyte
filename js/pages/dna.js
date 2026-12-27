@@ -38,7 +38,9 @@
     const r = d.rating;
     $('dna-rating-valor').innerHTML = `${milhar(r.valor)}<small>${r.preliminar ? 'preliminar' : ''}</small>`;
     $('dna-rating-faixa').innerHTML = `Provavelmente entre <b>${milhar(r.min)} e ${milhar(r.max)}</b>`;
-    $('dna-aviso').textContent = d.n < d.minimo
+    $('dna-aviso').textContent = r.palpite
+      ? 'Estas partidas não trazem o rating dos adversários, então o número é só um palpite. Com partidas do Chess.com ou do Lichess ele fica confiável.'
+      : d.n < d.minimo
       ? `Ainda faltam informações: com ${d.n === 1 ? 'uma partida' : d.n + ' partidas'} a estimativa é só um começo. Analise pelo menos ${d.minimo} partidas suas para uma faixa mais confiável.`
       : (r.max - r.min > 500 ? 'A faixa ainda é larga: seus resultados variam bastante. Mais partidas analisadas deixam a estimativa mais firme.' : '');
     renderRitmos(d);

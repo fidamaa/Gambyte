@@ -12,7 +12,7 @@
      • o nível de cada partida pelo modelo calibrado do Gambyte
        (RatingModel.estimarPartida: precisão, equilíbrio da partida e
        adversário), calculado SEM o Elo do próprio jogador, com incerteza
-       maior em partidas curtas;
+       maior em partidas curtas e contra o bot, que a pessoa escolhe;
      • o resultado contra o Elo do adversário, quando o PGN traz esse
        número (a mesma curva logística do Elo);
      • uma crença inicial larga (1500 ± 700), que pesa pouco depois de
@@ -305,7 +305,8 @@ const PlayerDNA = (() => {
       const deles = !defesa ? '' : cor === 'w' ? pt(livro) : brancas;
       const est = (eu && eu.est && eu.est.forc != null) ? eu.est : Object.assign({}, tracosSan(sansDoPgn(x.pgn), cor) || {}, { accPior: eu && eu.est ? eu.est.accPior : null });
       out.push({ id: x.id, gid: x.gameId || hashChave(x.chave), quando, cor, eu, adv, pontos, est, abertura: livro, minha, deles, variante: x.abVar || '', eco: x.eco || '',
-        ritmo: x.ritmo, plies: x.plies, inicio: x.inicio || null, saida: x.saida || null, temPgn: !!x.pgn, res: x.res });
+        ritmo: x.ritmo, plies: x.plies, inicio: x.inicio || null, saida: x.saida || null, temPgn: !!x.pgn, res: x.res,
+        bot: /^Bot do Gambyte/.test((adv && adv.nome) || '') || /gambyte\.com\.br\/jogar/.test(x.site || '') });
     });
     return out.sort((a, b) => a.quando - b.quando);
   }
@@ -359,8 +360,19 @@ const PlayerDNA = (() => {
     return OUTRAS[w1] || `1. ${w1}`;
   }
 
+  // As partidas que dizem o nível geral da pessoa. Medido em 2026-12-27 com
+  // rating real conhecido (300 a GM): com o rating do adversário no PGN, 10
+  // partidas erram 72 pontos; sem ele, 500 em qualquer quantidade, e misturar
+  // as duas dobrava o erro. O bot só entra quando faltam partidas com gente.
+  function paraNivel(partidas) {
+    const comElo = partidas.filter(p => p.adv && p.adv.elo > 0), gente = comElo.filter(p => !p.bot);
+    return gente.length >= MIN_PARTIDAS ? gente : comElo.length ? comElo : partidas;
+  }
+
   // Distribuição do rating numa grade (100…3200 de 10 em 10).
-  function rating(partidas) {
+  function rating(todas) {
+    const partidas = paraNivel(todas);
+    const palpite = !partidas.some(p => p.adv && p.adv.elo > 0);
     const G = []; for (let r = 100; r <= 3200; r += 10) G.push(r);
     const logp = G.map(r => -0.5 * Math.pow((r - 1500) / 700, 2));
     let usados = 0, comResultado = 0;
@@ -368,7 +380,7 @@ const PlayerDNA = (() => {
       const q = p.eu && p.eu.nivel;
       if (q > 0) {
         usados++;
-        const sig = clamp(330 * Math.sqrt(18 / Math.max(8, p.eu.lances || 8)), 300, 620);
+        const sig = clamp(330 * Math.sqrt(18 / Math.max(8, p.eu.lances || 8)), 300, 620) * (p.bot ? 2 : 1);
         for (let i = 0; i < G.length; i++) logp[i] += -0.5 * Math.pow((G[i] - q) / sig, 2);
       }
       // Resultado contra o adversário: Elo do PGN (peso cheio) ou, sem ele,
@@ -401,7 +413,9 @@ const PlayerDNA = (() => {
     let lo = arr(p10), hi = arr(p90);
     if (meio - lo < 75) lo = meio - 75;
     if (hi - meio < 75) hi = meio + 75;
-    return { valor: meio, min: Math.max(100, lo), max: hi, usados, comResultado, curva: G.map((r, i) => [r, pr[i] / tot]) };
+    // Nenhum adversário com rating: o erro é do modelo e não diminui com mais partidas.
+    if (palpite) { lo = meio - 850; hi = Math.min(3200, meio + 850); }
+    return { valor: meio, min: Math.max(100, lo), max: hi, usados, comResultado, palpite, curva: G.map((r, i) => [r, pr[i] / tot]) };
   }
 
   /* ── Estilo de jogo: classificador por protótipos ─────────────────
@@ -503,7 +517,7 @@ const PlayerDNA = (() => {
     res.eloPgn = elos.length ? { media: Math.round(media(elos)), n: elos.length } : null;
 
     res.rating = rating(ps);
-    res.rating.preliminar = n < MIN_PARTIDAS;
+    res.rating.preliminar = res.rating.palpite || res.rating.usados < MIN_PARTIDAS;
 
     // Radar (0–100)
     const segur = clamp(Math.round(100 - 22 * res.erros.blunder - 8 * res.erros.mistake - 6 * res.erros.miss - 2 * res.erros.inaccuracy), 0, 100);
@@ -609,5 +623,5 @@ const PlayerDNA = (() => {
     return `${r.charAt(0).toUpperCase() + r.slice(1)} · ${tempo}`;
   }
 
-  return { registrar, aoRegistrar, mesclar, manter, ler, lerTudo, usarContas, exigirConta, usarExemplo, emExemplo, sitesAtivos, fonteDe, idsGuardados, apagar, calcular, nomesDisponiveis, meusNomes, definirMeusNomes, rating, evolucaoRating, partidasDe, hashChave, pgnDe, ritmoDe, ritmoRotulo, grupoRitmo, MIN_PARTIDAS, num, fmtPct, aberturaBrancas, classificarEstilo, tracosEstilo, tracosSan, sansDoPgn, ESTILOS };
+  return { registrar, aoRegistrar, mesclar, manter, ler, lerTudo, usarContas, exigirConta, usarExemplo, emExemplo, sitesAtivos, fonteDe, idsGuardados, apagar, calcular, nomesDisponiveis, meusNomes, definirMeusNomes, rating, paraNivel, evolucaoRating, partidasDe, hashChave, pgnDe, ritmoDe, ritmoRotulo, grupoRitmo, MIN_PARTIDAS, num, fmtPct, aberturaBrancas, classificarEstilo, tracosEstilo, tracosSan, sansDoPgn, ESTILOS };
 })();

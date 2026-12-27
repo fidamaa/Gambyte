@@ -118,7 +118,7 @@
     const svg = $('h-rating'); svg.innerHTML = '';
     const tip = $('h-rating-tip'); tip.hidden = true;
     const resumo = $('h-evo-resumo');
-    const ps = hRitmo ? todas.filter(p => PlayerDNA.grupoRitmo(p.ritmo) === hRitmo) : todas;
+    const ps = PlayerDNA.paraNivel(hRitmo ? todas.filter(p => PlayerDNA.grupoRitmo(p.ritmo) === hRitmo) : todas);
     const ini = ps.length >= 6 ? 2 : 0;   // os primeiros pontos, com 1 ou 2 partidas, dizem pouco
     let ev = ps.map((p, i) => { const r = PlayerDNA.rating(ps.slice(Math.max(0, i - JANELA + 1), i + 1)); return { i, t: +p.quando || 0, valor: r.valor, min: r.min, max: r.max }; }).slice(ini);
     // Período escolhido: conta a partir da partida mais recente
@@ -307,7 +307,8 @@
     const sub = arr => { const ids = new Set(arr.map(p => p.id)); return PlayerDNA.calcular(nomes, todos.filter(x => ids.has(x.id))); };
     const agora = sub(ps.slice(-tamComp)), antes = sub(ps.slice(-tamComp * 2, -tamComp));
     const linhas = [
-      ['Nível', antes.rating.valor, agora.rating.valor, v => String(v), 1, 25],
+      // só um dos lados com o rating dos adversários: não dá para comparar
+      ...(antes.rating.palpite === agora.rating.palpite ? [['Nível', antes.rating.valor, agora.rating.valor, v => String(v), 1, 25]] : []),
       ['Precisão', antes.precisao, agora.precisao, v => pct(v), 1, 1],
       ['Pontos', antes.pontos == null ? null : antes.pontos * 100, agora.pontos == null ? null : agora.pontos * 100, v => v == null ? '—' : Math.round(v) + '%', 1, 5],
       ['Gafes por partida', antes.erros.blunder, agora.erros.blunder, v => num(v), -1, .15],
@@ -559,8 +560,8 @@
   window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (document.body.dataset.hub === 'evolucao') renderRating(partidas()); }, 200); });
 
   // A linha da seção fechada: o nível de agora contra o do começo (a mesma conta do gráfico)
-  function resumo(ps) {
-    const n = ps.length, em = i => PlayerDNA.rating(ps.slice(Math.max(0, i - JANELA + 1), i + 1)).valor;
+  function resumo(todas) {
+    const ps = PlayerDNA.paraNivel(todas), n = ps.length, em = i => PlayerDNA.rating(ps.slice(Math.max(0, i - JANELA + 1), i + 1)).valor;
     const agora = em(n - 1);
     if (n < 6) return `Nível ${agora} até agora.`;   // com tão poucas, não há começo para comparar
     const dif = agora - em(2);

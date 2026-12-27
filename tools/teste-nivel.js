@@ -37,4 +37,11 @@ const longa = item(169), copia = JSON.stringify(longa);
 assert(PlayerDNA.partidasDe(['Ana'], [longa])[0].eu.nivel < 2100);
 assert.strictEqual(JSON.stringify(longa), copia);
 assert(PlayerDNA.partidasDe(['Ana'], [item(50)])[0].eu.nivel < 2100);   // as curtas também: todas na mesma escala
+// DNA, nível geral: só valem as partidas com o rating do adversário; o bot fica de fora quando há 3 com gente
+const jogo = (nivel, elo, bot) => ({ eu: { nivel, lances: 30 }, adv: { elo, nivel }, pontos: 0.5, bot });
+const gente = [1050, 1080, 1100].map(r => jogo(r, r)), semElo = Array(10).fill(jogo(1700, 0)), bots = Array(5).fill(jogo(1900, 1800, true));
+assert.strictEqual(PlayerDNA.rating([...gente, ...semElo, ...bots]).valor, PlayerDNA.rating(gente).valor);
+assert.strictEqual(PlayerDNA.paraNivel([...bots, ...semElo, gente[0]]).length, 6);
+const chute = PlayerDNA.rating(semElo);
+assert(chute.palpite && chute.max - chute.min >= 1200 && !PlayerDNA.rating(gente).palpite);
 console.log('ok');
