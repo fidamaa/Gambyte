@@ -275,8 +275,9 @@
      tabuleiro; no celular, na faixa do alto e na fileira de botões (css/tela-app.css). */
   let estado = '', indo = false, mexeu = false;
   // revisão: de quem são os erros, o que está na tela, a espera até o próximo passo e o recado de uma linha
-  // fase: erro (o erro passa sozinho), tentar, achou, ver (a solução) ou andou (a pessoa mudou de lance)
+  // fase: erro (o erro passa sozinho), tentar, errou, achou, ver (a solução) ou andou (a pessoa mudou de lance)
   let corErros = '', erroI = -1, fase = '', tempoPasso = 0, recado = '';
+  const semResposta = () => ['erro', 'tentar', 'errou'].includes(fase);   // a pessoa ainda não viu o melhor lance
   const pronta = () => { const p = temPartida && UIController.partida(); return p && p.movesData ? p : null; };
   const nomeDe = c => (((pronta() || {}).headers || {})[c === 'white' ? 'White' : 'Black']) || (c === 'white' ? 'Brancas' : 'Pretas');
   const nota = m => (InsightsEngine.NOMES[m.classification] || '').toLowerCase();
@@ -325,7 +326,7 @@
     if (estado === 'revendo') {
       const lista = errosDe(corErros), k = ondeRevejo(lista), falta = k < lista.length;
       const n = `<small>${k} de ${lista.length}</small>`, sair = '<button type="button" class="fim-sair" data-vd-sair>Sair</button>';
-      if (fase === 'erro' || fase === 'tentar') return `<button type="button" class="fim-seg" data-vd-rever>Pular${n}</button>${sair}`;
+      if (semResposta()) return `<button type="button" class="fim-seg" data-vd-rever>Pular${n}</button>${sair}`;
       return `<button type="button" class="fim-pri" data-vd-rever>${falta ? 'Próximo<span class="fim-nome"> erro</span>' : 'Concluir'}${n}</button>`
         + '<button type="button" class="fim-seg" data-vd-rever="ver">Ver de novo</button>' + (falta ? sair : '');
     }
@@ -391,7 +392,9 @@
       if (recado) { recado = ''; renderInfo(ultimoParsed, ultimoIdx); }
     }
     estado = novo;
-    document.body.classList.toggle('fim-antes', fase === 'erro' || fase === 'tentar');   // nada na tela entrega a resposta
+    document.body.classList.toggle('fim-antes', semResposta());   // nada na tela entrega a resposta
+    document.body.classList.toggle('fim-vez', fase === 'tentar');   // o pedido em destaque, no tabuleiro e ao lado
+    document.body.classList.toggle('fim-errou', fase === 'errou');
     const fora = document.documentElement.classList.contains('em-aula');   // a sala de aula tem a tela dela
     document.body.classList.toggle('fim-relatorio', estado === 'relatorio' && !fora);
     document.body.classList.toggle('fim-revendo', estado === 'revendo' && !fora);
@@ -459,7 +462,9 @@
   // A pessoa joga no próprio tabuleiro; o lance vem para cá e não vira variante. Uma tentativa só, como no puzzle.
   function tentar() {
     const p = pronta(), i = erroI, m = p.movesData[i], fen = p.fensBefore[i], ult = (p.moveSquares || [])[i - 1] || {};
-    abrirErro('tentar', 'Qual é o melhor lance?');
+    const pedido = `Ache o melhor lance das ${m.color === 'white' ? 'brancas' : 'pretas'}`;
+    $('revisao-vez').innerHTML = `<b>Sua vez!</b>${pedido}`;
+    abrirErro('tentar', `Sua vez! ${pedido}.`);
     FreePlay.start(fen, {}, { idx: i - 1, moves: [], movesData: [], lastFrom: ult.from, lastTo: ult.to }, null, (uci, animar) => {
       const depois = TenteDeNovo.joga(fen, uci), nome = TenteDeNovo.san(fen, uci), solto = !animar;
       if (TenteDeNovo.acertou(m, fen, uci)) {
@@ -470,7 +475,7 @@
         return;
       }
       TenteDeNovo.errou(p, i);
-      mudarFase('tentar', `${nome} não é o melhor.`);
+      mudarFase('errou', `${nome} não é o melhor lance.`);
       UIController.quadro(depois, uci, { solto, cls: 'errado', preso: true });
       if (window.Sons) setTimeout(() => Sons.tocar('erro'), 150);
       tempoPasso = setTimeout(() => {
