@@ -90,6 +90,7 @@ html:not(.em-aula) .game-strip>:is(.opening-banner,.progress-container.visible){
 html:not(.em-aula) .game-strip>.progress-container.visible~.opening-banner{display:none}
 html:not(.em-aula) .opening-banner>div:nth-child(2){min-width:0}
 html:not(.em-aula) .opening-banner :is(.opening-name,.opening-variation){overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+@media (max-width:1500px){html:not(.em-aula) .opening-banner:has(.opening-ritmo:not([hidden])) .opening-eco-badge{display:none}}   /* caixa estreita: o nome da abertura vale mais que o código */
 html:not(.em-aula) .opening-variation:not(:empty)::before{content:none}   /* aqui ela tem a própria linha */
 html:not(.em-aula) .game-strip>.progress-container.visible{row-gap:0}
 html:not(.em-aula) .game-strip .progress-title{line-height:15px}
