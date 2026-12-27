@@ -244,7 +244,9 @@
             inicio: texto enquanto o 1º lance (d.o) é jogado,
             aceitar(uci, k): outro lance que também vale (encerra o puzzle),
             aoLance(k, certo): a cada tentativa do jogador (k = índice em d.m),
-            desvio(uci, k): lances novos (d.m inteiro) se este também vale e a linha muda daqui em diante } */
+            desvio(uci, k): lances novos (d.m inteiro) se este também vale e a linha muda daqui em diante,
+            aoRever(): a pessoa voltou a um lance já jogado }
+     A cada passo a raiz recebe "pz-passo" {i, n, livre}: a posição mostrada, a última jogada e se dá para rever agora. */
   function Puzzle(raiz, d, op) {
     op = op || {};
     raiz.classList.remove('treme');
@@ -264,6 +266,23 @@
     // Pré-lance: enquanto o adversário vai jogar (esperaAdv), o jogador já marca
     // o próximo lance (pre = [de, para]); ele sai quando chega a vez.
     let esperaAdv = false, pre = null, preSel = null;
+    // Rever: só as posições por que o puzzle já passou ([fen, lance]); vendo = a mostrada, null = a atual.
+    let hist = [[d.f, null]], vendo = null, dicaEm = -1;
+    const livre = () => vendo !== null || fim || !travado;
+    const avisar = () => raiz.dispatchEvent(new CustomEvent('pz-passo', { detail: { i: vendo === null ? hist.length - 1 : vendo, n: hist.length - 1, livre: livre() } }));
+    function ir(i) {
+      const n = hist.length - 1, de = vendo === null ? n : vendo;
+      if (!livre() || i === de || !hist[i]) return;
+      soltar(); setas.limpar(); ['h', 'certo'].forEach(c => marcas(c));
+      vendo = i === n ? null : i;
+      travado = fim || vendo !== null;
+      mostrar(hist[i][0], Math.abs(i - de) === 1);
+      ultimo(hist[i][1]);
+      if (vendo === null && !fim && dicaEm === k) marcas('h', [m[k].slice(0, 2)]);
+      if (vendo !== null && op.aoRever) op.aoRever();
+      avisar();
+    }
+    const aoAtual = () => { if (vendo !== null) ir(hist.length - 1); };
     const preLigado = () => { try { return localStorage.getItem('gambyte_prelance_v1') !== '0'; } catch (e) { return true; } };
     const minha = sq => { const p = casas[idx(sq)]; return !!p && (branca(p) ? 'w' : 'b') === meu; };
     function preLimpar() { pre = null; preSel = null; marcas('pre'); marcas('sel'); }
@@ -311,11 +330,14 @@
     function adversario(depois) {
       mostrar(fens[k + 1]);
       ultimo(m[k]);
+      hist.push([fen, m[k]]);
       k++;
       depois && depois();
+      avisar();
     }
     function suaVez(primeira) {
       travado = false; esperaAdv = false;
+      avisar();
       preparar();
       const pl = pre;
       preLimpar();
@@ -352,9 +374,11 @@
         mostrar(depois, !arrastado);
         ultimo(uci);
         marcas('certo', [para]);
+        hist.push([depois, uci]);
         k++;
         if (k >= m.length || ehMate(depois) || outro) { terminar(true); return; }
         travado = true; esperaAdv = true;
+        avisar();
         msg('Isso!', 'ok');
         espera(550, () => { marcas('certo'); adversario(() => suaVez(false)); });
       } else {
@@ -362,13 +386,14 @@
         if (window.Sons) setTimeout(() => Sons.tocar('erro'), 150);
         if (op.aoErrar) op.aoErrar();
         travado = true;
+        avisar();
         const voltar = fen;
         mostrar(depois, !arrastado);
         marcas('errado', [para]);
         msg(op.erro || 'Não é esse lance. Tente de novo.', 'erro');
         raiz.classList.remove('treme'); void raiz.offsetWidth; raiz.classList.add('treme');
         setTimeout(() => raiz.classList.remove('treme'), 400);   // senão o próximo puzzle treme ao montar
-        espera(800, () => { marcas('errado'); mostrar(voltar); ultimo(k ? m[k - 1] : null); travado = false; });
+        espera(800, () => { marcas('errado'); mostrar(voltar); ultimo(k ? m[k - 1] : null); travado = false; avisar(); });
       }
     }
     function terminar(acertou) {
@@ -387,18 +412,21 @@
       raiz.classList.add('feito');
       bts.querySelectorAll('[data-acao="dica"],[data-acao="resposta"]').forEach(b => { b.hidden = true; });
       bts.querySelector('[data-acao="recomecar"]').hidden = false;
+      avisar();
       if (op.aoTerminar) op.aoTerminar({ acertou, limpo, dica: usouDica, erros });
     }
     function verSolucao() {
       if (fim) return;
-      viu = true; travado = true; esperaAdv = false; preLimpar();
+      aoAtual();
+      viu = true; travado = true; avisar(); esperaAdv = false; preLimpar();
       soltar(); marcas('h');
       if (op.aoErrar) op.aoErrar();
-      const passo = () => { if (k >= m.length) { terminar(false); return; } mostrar(fens[k + 1]); ultimo(m[k]); k++; espera(750, passo); };
+      const passo = () => { if (k >= m.length) { terminar(false); return; } mostrar(fens[k + 1]); ultimo(m[k]); hist.push([fen, m[k]]); k++; espera(750, passo); };
       espera(200, passo);
     }
     function comecar() {
       limpar();
+      hist = [[d.f, null]]; vendo = null; dicaEm = -1;
       k = 0; erros = 0; usouDica = false; viu = false; fim = false; travado = true; esperaAdv = !!o; preLimpar();
       raiz.classList.remove('feito');
       soltar(); setas.limpar(); ['h', 'u', 'certo', 'errado'].forEach(c => marcas(c));
@@ -407,14 +435,16 @@
       if (explEl) explEl.hidden = true;
       bts.querySelectorAll('[data-acao="dica"],[data-acao="resposta"]').forEach(b => { b.hidden = false; });
       bts.querySelector('[data-acao="recomecar"]').hidden = true;
+      avisar();
       if (o) { msg(op.inicio || 'O adversário joga…'); espera(600, () => adversario(() => suaVez(true))); }
       else suaVez(true);
     }
     bts.addEventListener('click', e => {
       const b = e.target.closest('[data-acao]');
       if (!b) return;
+      if (b.dataset.acao === 'dica') aoAtual();
       if (b.dataset.acao === 'dica' && !fim && !travado) {
-        usouDica = true;
+        usouDica = true; dicaEm = k;
         if (dicaEl) dicaEl.hidden = false;
         marcas('h', [m[k].slice(0, 2)]);
         msg('A peça marcada é a que se mexe.', 'info');
@@ -440,6 +470,7 @@
     document.addEventListener('pointerdown', e => { if (pre && tab.isConnected && !tab.contains(e.target) && !e.target.closest('.pz-bts')) preLimpar(); });
     tab.addEventListener('pointerdown', e => {
       if (e.button > 0) return;
+      if (vendo !== null) { e.preventDefault(); aoAtual(); return; }   // revendo: o toque volta à posição atual
       if (travado && esperaAdv && !fim && preLigado()) { prePonteiro(e); return; }
       if (travado || fim) return;
       const c = e.target.closest('[data-sq]');
@@ -481,9 +512,11 @@
     tab.addEventListener('pointercancel', e => fimArrasto(e, false));
     tab.addEventListener('dragstart', e => e.preventDefault());
     this.parar = limpar;
-    // Lance digitado (teclado e leitor de tela); false se não é legal aqui.
+    this.ir = ir;
+    // Lance digitado (teclado e leitor de tela); false se não é legal aqui, null se não é a vez.
     this.digitar = txt => {
-      if (travado || fim) return false;
+      aoAtual();
+      if (travado || fim) return null;
       const uci = PGNParser.lanceDoTexto(txt, fen, legais(fen).flatMap(({ uci: u }) => (u[4] ? ['q', 'r', 'b', 'n'].map(x => u.slice(0, 4) + x) : [u])));
       if (!uci) return false;
       tentar(uci.slice(0, 2), uci.slice(2, 4), false, 'rbn'.includes(uci[4] || '-') ? uci[4] : null);

@@ -689,6 +689,25 @@ html.ta-on.pg-saindo body>.container{animation:ta-sai .15s ease-in forwards}
   :root{--tab-pc:min(calc(100dvh - 124px),calc(100vw - 560px));--tab-pc-topo:80px;--pnl-pc:min(max(calc((100vw - var(--tab-pc) - 133px)*.8),480px),calc(100vw - var(--tab-pc) - 134px));--tab-pc-esq:calc(56px + (100vw - var(--tab-pc) - var(--pnl-pc) - 134px)/2)}
   @supports (width:round(down,9px,8px)){:root{--tab-pc:round(down,min(100dvh - 124px,100vw - 560px),8px);--tab-pc-esq:round(down,56px + (100vw - var(--tab-pc) - var(--pnl-pc) - 134px)/2,1px)}}
 }
+/* A barra embaixo do tabuleiro, a mesma em Jogar, Analisar e Puzzles: as quatro setas e o campo do lance.
+   Cada página diz só onde ela fica. .so-barra e .fora-barra: desenho da seta só no computador ou só fora dele (index.html). */
+.so-barra{display:none}
+@media (min-width:900px) and (min-height:560px){
+  html:not(.em-aula) .barra-setas:not([hidden]){display:flex;box-sizing:border-box;gap:6px;width:calc(var(--tab-pc)*.6 - 8px);min-width:0;height:32px}
+  html:not(.em-aula) .barra-setas button{flex:1;display:grid;place-items:center;width:auto;min-width:0;height:32px;min-height:0;padding:0;border:1px solid #3a2c31;border-radius:10px;background:#1c1316;color:#f1ecee;cursor:pointer}
+  html:not(.em-aula) .barra-setas button svg{width:18px;height:18px}
+  html:not(.em-aula) .barra-setas button:hover:not(:disabled){border-color:#8d7f84;background:#1c1316}
+  html:not(.em-aula) .barra-setas button:disabled{opacity:.35;cursor:default}
+  html:not(.em-aula) :is(.barra-setas button,.barra-lance input,.barra-lance button):focus-visible{outline:2px solid #fecac4;outline-offset:2px}
+  html:not(.em-aula) .barra-setas :is(span,.fora-barra){display:none}
+  html:not(.em-aula) .barra-setas .so-barra{display:inline}
+  html:not(.em-aula) .barra-lance:not([hidden]){display:grid;box-sizing:border-box;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;gap:0;width:calc(var(--tab-pc)*.4);min-width:0;height:32px}
+  html:not(.em-aula) .barra-lance :is(label,small){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  html:not(.em-aula) .barra-lance :is(input,button){box-sizing:border-box;width:auto;min-width:0;height:32px;min-height:32px;border:1px solid #3a2c31;background:#1c1316;font-family:'Outfit',system-ui,sans-serif;font-size:13.5px}
+  html:not(.em-aula) .barra-lance input{padding:0 12px;border-radius:10px 0 0 10px;color:#f1ecee;text-overflow:ellipsis}
+  html:not(.em-aula) .barra-lance button{display:flex;align-items:center;justify-content:center;padding:0 12px;border-left:0;border-radius:0 10px 10px 0;color:#f6c3bd;font-weight:600}
+  html:not(.em-aula) .barra-lance button:hover{background:#f6c3bd14;color:#f6c3bd}
+}
 /* monitor grande: o painel da direita cresce junto com o tabuleiro (o tabuleiro já ocupa a altura) */
 @media (min-width:1700px) and (min-height:860px){:root{--zoom-pc:1.05}}
 @media (min-width:2300px) and (min-height:1150px){:root{--zoom-pc:1.25}}

@@ -6,6 +6,7 @@
 /* campo do lance: o botão Jogar não passa da caixa em tela estreita */
 .pz-digitar.pz-digitar{grid-template-columns:minmax(0,1fr) auto}
 .pz-digitar input{min-width:0;width:100%}
+.pz-nav,.pzp-pos .pz-digitar{display:none}   /* as setas (e o campo em Suas posições) só existem na barra do computador */
 
 /* Tema e Foco: lista com rolagem, no estilo da abertura do Jogar (js/pages/puzzles.js) */
 .pzp .pz-lado .pzt-sel.pzt-sel,.pzp-pos .pzt-sel.pzt-sel{display:grid;grid-template-columns:1fr;gap:8px;align-items:start}
@@ -47,7 +48,7 @@
    rola; em janela mais baixa que isto, vale a página de antes, que rola. */
 @media (min-width:900px) and (min-height:560px){
   .pzp-page .info-footer,.pzp-page .fb-botao,.pzp>:is(.ap-sobre,.ap-cta){display:none!important}
-  .pzp{--pnl:calc(var(--tab-pc) + 24px);--l1:30px;--l2:56px;--l3:44px;--l4:74px;position:absolute!important;top:var(--tab-pc-topo);left:var(--tab-pc-esq);width:calc(var(--pnl) + var(--pnl-pc));max-width:none;height:calc(100dvh - var(--tab-pc-topo) - 6px);margin:0;padding:0}
+  .pzp{--pnl:calc(var(--tab-pc) + 24px);--l1:30px;--l2:56px;--l3:44px;--l4:54px;position:absolute!important;top:var(--tab-pc-topo);left:var(--tab-pc-esq);width:calc(var(--pnl) + var(--pnl-pc));max-width:none;height:calc(100dvh - var(--tab-pc-topo) - 6px);margin:0;padding:0}
   .pzp>:is(.pzp-modos,.som-btn,.pre-btn){position:absolute;top:0;z-index:1;margin:0!important}
   .pzp>.pzp-modos{left:var(--pnl)}.pzp>.som-btn{right:52px}.pzp>.pre-btn{right:0}
   .pzp{--larg:var(--pnl-pc)}   /* largura do painel */
@@ -58,8 +59,8 @@
   .pzp .pz-tab{position:absolute;right:calc(100% + 24px);top:0;width:var(--tab-pc)}
 
   .pzp .pz .pz-lado{box-sizing:border-box;height:100%;padding:16px 20px 0;gap:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#392a30 transparent;
-    display:grid;grid-template-columns:auto auto minmax(0,1fr);grid-template-rows:auto var(--l1) minmax(var(--l2),auto) minmax(26px,auto) var(--l3) var(--l4) auto minmax(290px,1fr) auto;
-    grid-template-areas:"eu eu pla" "vez dif dif" "txt txt txt" "obs obs obs" "bts bts bts" "sol sol sol" "ult ult ult" "tei tei tei" "pe pe pe"}
+    display:grid;grid-template-columns:auto auto minmax(0,1fr);grid-template-rows:auto var(--l1) minmax(var(--l2),auto) minmax(26px,auto) var(--l3) 14px auto minmax(290px,1fr) auto;
+    grid-template-areas:"eu eu pla" "vez dif dif" "txt txt txt" "obs obs obs" "bts bts bts" ". . ." "ult ult ult" "tei tei tei" "pe pe pe"}
   .pzp .pz-lado .pzp-topo{display:contents}
   .pzp .pzp-topo>div:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}   /* o título está na aba; aqui, só para leitor de tela e busca */
   .pzp .pz-lado .pzp-rating,.pzp .pz-lado .pzp-rating:hover{grid-area:eu;align-content:start;margin:0;padding:0 0 14px;border:0;border-radius:0;background:none;pointer-events:none}
@@ -72,12 +73,15 @@
   .pzp .pz-lado .pz-msg.ok{margin-top:4px!important;padding:4px 14px}
   .pzp .pz-lado .pzp-seguinte{grid-area:obs;align-self:end;padding-bottom:7px;font-size:13.5px!important;line-height:1.3!important}
   .pzp .pz-lado .pz-bts{grid-area:bts;flex-wrap:nowrap}
-  .pzp .pz-lado .pz-bt{flex:0 1 auto;min-height:var(--l3);padding:0 18px;white-space:nowrap}
+  .pzp .pz-bts .pz-bt{flex:0 1 auto;min-height:var(--l3);padding:0 18px;white-space:nowrap}
   .pzp .pz-lado .pz-bt-prox{flex-basis:auto}
-  .pzp .pz-lado .pz-digitar.pz-digitar{grid-area:sol;grid-template-columns:auto minmax(0,190px) auto;place-self:start;align-items:center;gap:8px 12px;margin:10px 0 0}
-  .pzp .pz-lado .pz-digitar-rot{grid-column:auto}
-  .pzp .pz.feito .pz-digitar.pz-digitar,.pzp .pz-dica{display:none}   /* a solução entra no lugar do campo; a dica já está na fala */
-  .pzp .pz-lado .pz-expl{grid-area:sol;height:calc(var(--l4) - 10px);margin:8px 0 0;padding:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#392a30 transparent;border:0;border-radius:0;background:none;font-size:14.5px;line-height:21px}
+  .pzp .pz-lado :is(.pz-nav,.pz-digitar){position:absolute;top:calc(var(--tab-pc) + 6px);left:calc(-1*var(--pnl));margin:0}   /* a barra embaixo do tabuleiro: .barra-setas e .barra-lance, em css/tela-app.css */
+  .pzp .pz-lado .pz-digitar.pz-digitar{left:calc(var(--tab-pc)*.6 - var(--pnl))}
+  .pzp .pz.feito .pz-digitar{opacity:.35}
+  .pzp .pz-dica{display:none}   /* a dica já está na fala */
+  /* a solução entra no lugar do título da teia: nada muda de lugar quando o puzzle acaba */
+  .pzp .pz.feito .teia-tit{visibility:hidden}
+  .pzp .pz-lado .pz-expl{grid-area:tei;align-self:start;z-index:1;height:63px;margin:8px 124px 0 0;padding:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#392a30 transparent;border:0;border-radius:0;background:none;font-size:14.5px;line-height:21px}
   .pzp .pz-expl .pz-linha{font-size:14px;line-height:21px}
   .pzp .pz-expl .pzp-tt{margin:0!important;font-size:14px!important;line-height:21px!important;color:#ebdfe2!important}
   .pzp .pzp-palco .pzt-sel.pzt-sel{display:none}   /* o tema se escolhe na teia */
@@ -92,8 +96,8 @@
 
   /* a teia: os nomes em volta são os botões; --cab é a altura do título, que some do caminho quando o painel é largo e baixo */
   .pzp .pz-lado>.pzp-radar{grid-area:tei;display:block;position:relative;margin:0 -20px;padding:0;container-type:size}
-  .teia{--cab:38px;--r:min(calc(50cqw - 104px),calc(50cqh - 34px - var(--cab)/2),300px);--cy:calc(50% + 4px + var(--cab)/2);position:absolute;inset:0;overflow:hidden}
-  .teia svg{position:absolute;left:50%;top:var(--cy);width:calc(2*var(--r));height:calc(2*var(--r));margin:calc(-1*var(--r)) 0 0 calc(-1*var(--r));overflow:visible}
+  .teia{--cx:50%;--cab:64px;--r:min(calc(50cqw - 104px),calc(50cqh - 34px - var(--cab)/2),300px);--cy:calc(50% + 4px + var(--cab)/2);position:absolute;inset:0;overflow:hidden}
+  .teia svg{position:absolute;left:var(--cx);top:var(--cy);width:calc(2*var(--r));height:calc(2*var(--r));margin:calc(-1*var(--r)) 0 0 calc(-1*var(--r));overflow:visible}
   .teia :is(polygon,line){vector-effect:non-scaling-stroke}
   .t-anel{fill:none;stroke:#ffffff17}
   .t-raio{stroke:#ffffff12}
@@ -103,13 +107,13 @@
   .t-pt.bom{fill:#b5f5d8;r:4.4px}.t-pt.fraco{fill:#f08a8a;r:4.4px}.t-pt.fora{opacity:0}
   .t-eixo{stroke:#f08a8a;stroke-width:3;stroke-linecap:round}.t-eixo.ok{stroke:#5fe0ab}
   .t-onda{fill:none;stroke:#f08a8a;stroke-width:1.2}.t-onda.ok{stroke:#5fe0ab}
-  .pzp .teia-vazia{position:absolute;left:50%;top:var(--cy);width:calc(var(--r)*1.2);margin:0!important;transform:translate(-50%,-50%);text-align:center;font-size:14px!important;line-height:1.35!important;color:#a6989d!important;text-wrap:balance}
+  .pzp .teia-vazia{position:absolute;left:var(--cx);top:var(--cy);width:calc(var(--r)*1.2);margin:0!important;transform:translate(-50%,-50%);text-align:center;font-size:14px!important;line-height:1.35!important;color:#a6989d!important;text-wrap:balance}
   .teia-tit{position:absolute;left:20px;top:12px;display:flex;align-items:baseline;gap:12px;max-width:calc(100cqw - 170px)}
   .teia-tit h2{flex:none;margin:0!important;font-size:21px!important;line-height:1.3}
   .teia-tit p{margin:0!important;font-size:13px!important;line-height:1.4!important;color:#a6989d!important}
   .teia button{border:0;background:none;color:#ddd4d7;font:500 clamp(14px,calc(9px + 1.6cqh),17px)/1.25 'Outfit',system-ui,sans-serif;cursor:pointer}
   .teia .teia-todos{position:absolute;right:16px;top:10px;padding:7px 12px;border:1px solid var(--info-line);border-radius:10px;font-size:14px}
-  .teia-t{position:absolute;left:calc(50% + var(--x)*(var(--r) + 8px));top:calc(var(--cy) + var(--y)*(var(--r) + 8px));padding:4px 8px;border-radius:9px;font-variant-numeric:tabular-nums}
+  .teia-t{position:absolute;left:calc(var(--cx) + var(--x)*(var(--r) + 8px));top:calc(var(--cy) + var(--y)*(var(--r) + 8px));padding:4px 8px;border-radius:9px;font-variant-numeric:tabular-nums}
   .teia-t.dir{max-width:calc(50cqw - var(--x)*(var(--r) + 8px) - 38px);text-align:left;transform:translateY(-50%)}   /* 38px: o lugar do ganho */
   .teia-t.esq{max-width:calc(50cqw + var(--x)*(var(--r) + 8px) - 38px);text-align:right;transform:translate(-100%,-50%)}
   .teia-t.cima{transform:translate(-50%,-100%)}
@@ -124,7 +128,6 @@
   .teia button[aria-pressed="true"]{background:#f6c3bd1c;color:#f6c3bd;box-shadow:inset 0 0 0 1px #f6c3bd}
   .teia button:focus-visible{outline:2px solid #fecac4;outline-offset:1px}
   @container (max-width:499px){
-    .teia{--cab:58px}
     .teia-tit{display:block}
   }
   @container (min-aspect-ratio:11/5){
@@ -140,15 +143,17 @@
 
   /* painel largo: rating, contagem e últimos puzzles numa coluna à direita do puzzle; os links no canto da teia */
   @container (min-width:460px){
-    /* nomes da teia numa linha só; o ganho aparece em cima do nome */
-    .teia{--r:min(calc(50cqw - 144px),calc(50cqh - 34px - var(--cab)/2),300px)}
+    /* nomes da teia numa linha só, com a nota embaixo; o ganho aparece em cima do nome.
+       --nomes: os dois nomes mais largos, um de cada lado; os da direita são maiores, e o centro vai um pouco para a esquerda */
+    .teia{--nomes:240px;--cx:calc(50% - 20px);--r:min(calc((100cqw - 24px - var(--nomes))/1.87),calc(50cqh - 44px - var(--cab)/2),300px)}
+    .teia-t.teia-t b{display:block;line-height:1.15}
     .teia-t.teia-t{max-width:none;padding-inline:4px;white-space:nowrap}
     .teia-t.teia-t em{left:auto;right:0;top:0;margin-top:-18px}
     .pzp .pz .pz-lado{grid-template-columns:auto auto minmax(0,1fr) 222px;grid-template-rows:var(--l1) minmax(var(--l2),auto) minmax(26px,auto) var(--l3) var(--l4) minmax(190px,1fr);
-      grid-template-areas:"vez dif dif eu" "txt txt txt eu" "obs obs obs eu" "bts bts bts eu" "sol sol sol eu" "tei tei tei tei"}
+      grid-template-areas:"vez dif dif eu" "txt txt txt eu" "obs obs obs eu" "bts bts bts eu" ". . . eu" "tei tei tei tei"}
     .pzp .pz-lado .pzp-rating,.pzp .pz-lado .pzp-rating:hover{margin-left:20px;padding:0 0 0 22px;border-left:1px solid var(--info-line)}
-    .pzp .pz-lado .pzp-rating b{font-size:44px}
-    .pzp .pz-lado .pzp-placar{grid-area:eu;align-self:start;justify-content:space-between;gap:0;margin:74px 0 0 42px!important;padding:0}
+    .pzp .pz-lado .pzp-rating b{font-size:40px;line-height:1}
+    .pzp .pz-lado .pzp-placar{grid-area:eu;align-self:start;justify-content:space-between;gap:0;margin:62px 0 0 42px!important;padding:0}
     .pzp .pz-lado .pzp-hist-tit{display:block;grid-area:eu;align-self:end;margin:0 0 80px 42px!important;line-height:1.2!important}
     .pzp-hist-tit small,.pzp-hist-tit:has(+ .pzp-hist:empty){display:none}
     .pzp .pz-lado .pzp-hist{display:grid;grid-area:eu;align-self:end;grid-template-columns:repeat(6,1fr);gap:6px;margin:0 0 18px 42px!important}
@@ -166,10 +171,13 @@
   }
   @container (max-width:699px){.pzp-modo+.pzp-dif,.pzp-modo i{display:none}}   /* "Revendo 1807", sem quebrar a linha */
 
+  @media (max-height:700px){   /* janela baixa: a nota ao lado do nome, sem encostar no de baixo */
+    @container (min-width:460px){.teia-t.teia-t b{display:inline}}
+  }
   @container (min-width:460px) and (max-width:599px){
-    .pzp .pz .pz-lado{--l4:82px;padding-inline:14px;grid-template-columns:auto auto minmax(0,1fr) 182px}
+    .pzp .pz .pz-lado{padding-inline:14px;grid-template-columns:auto auto minmax(0,1fr) 182px}
     .pzp .pz-lado .pz-msg{font-size:16px!important;text-wrap:balance}
-    .teia{--r:min(calc(50cqw - 134px),calc(50cqh - 34px - var(--cab)/2),300px)}
+    .teia{--nomes:200px}
     .teia-t.teia-t{font-size:14.5px}
     .pzp .pz-lado>.pzp-radar{margin:0 -14px}
     .pzp .pz-lado .pzp-topo .pzp-rating{margin-left:10px;padding-left:14px}
@@ -179,15 +187,15 @@
     .pzp .pz-lado>.ppa.ppa{margin-left:24px}
     .pzp .pz-lado .pz-obj{margin-right:10px!important}
     .pzp .pz-obj .pzp-vez img{display:none}
-    .pzp .pz-lado .pz-bt{padding:0 12px}
-    .pzp .pz-lado .pz-digitar.pz-digitar{grid-template-columns:minmax(0,190px) auto;gap:3px 8px;margin-top:8px}
-    .pzp .pz-lado .pz-digitar-rot{grid-column:1/-1}
+    .pzp .pz-bts .pz-bt{padding:0 12px}
+    .pzp .pz.feito .pz-bts .pz-bt{padding:0 9px}
+    .pzp .pz-bt[data-acao=recomecar] svg{display:none}
   }
 
   /* Suas posições: sem teia; embaixo do puzzle vêm a explicação, o foco e as notas */
   .pzp .pzp-pos .pz .pz-lado{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-rows:auto;align-content:start;grid-template-areas:"eu" "pla" "vez" "dif" "txt" "obs" "bts" "sol" "foc"}
   .pzp .pzp-pos .pz .pz-lado .pz-kicker{display:block;margin:6px 0 0!important;white-space:normal}
-  .pzp .pzp-pos .pz .pz-lado .pz-expl{height:auto;margin:14px 0 0}
+  .pzp .pzp-pos .pz .pz-lado .pz-expl{grid-area:sol;height:auto;margin:14px 0 0}
   .pzp .pzp-pos .pz .pz-lado .pzp-placar{align-self:start;justify-content:start;margin:0!important;padding:0 0 14px}
   .pzp .pzp-pos .pz .pz-lado .pzt-sel.pzt-sel{grid-area:foc;margin:18px 0 0}
   .pzp .pzp-pos .pzt-lista{height:auto;max-height:176px}
@@ -201,12 +209,17 @@
     .pzp .pzp-pos .pzp-placar span{flex-direction:row;align-items:baseline;gap:8px}
     .pzp .pzp-pos .pz .pz-lado :is(.pp-nota,.pzp-links){grid-column:1/-1}
   }
+  @container (min-width:460px) and (max-width:599px){
+    .pzp .pzp-pos .pz .pz-lado{grid-template-columns:minmax(0,1fr) 182px}
+    .pzp .pzp-pos .pz .pz-lado .pzp-placar{margin-left:24px!important}
+  }
+  @media (max-height:700px){.pzp .pzp-pos .pz.feito .pzt-sel.pzt-sel.pzt-sel{display:none}}   /* janela baixa: a solução fica no lugar da lista de foco */
 
   /* janela alta: o puzzle cresce junto com a teia */
   @media (min-height:860px){
-    .pzp{--l1:36px;--l2:64px;--l3:50px;--l4:86px}
+    .pzp{--l1:36px;--l2:64px;--l3:50px;--l4:40px}
     .pzp .pz .pz-lado{padding-top:20px}
-    .pzp .pz-lado .pz-bt{font-size:16px}
+    .pzp .pz-bts .pz-bt{font-size:16px}
     @container (min-width:700px){
       .pzp .pz .pz-lado{--l2:56px}
       .pzp .pz-lado .pz-msg{font-size:22px!important}

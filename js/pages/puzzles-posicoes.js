@@ -163,6 +163,7 @@
     const raiz = box.firstElementChild;
     const id = atual.id;
     let primeira = true;
+    PuzzlesBarra(raiz, () => puzzle);
     puzzle = new G.Puzzle(raiz, d, {
       dica: true,
       inicio: d.inicio,

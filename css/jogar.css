@@ -374,13 +374,9 @@ body.jg-jogando .jg-intro{display:none}
   .jg-painel>#jg-partida:not([hidden]){flex:1 0 auto;height:0}
   .jg-lances-caixa{flex:1 0 auto;height:0}
   /* a linha fina embaixo do tabuleiro: setas e o campo do lance; empate, desistir e voltar lance ficam no painel */
-  .jg-nav,.jg-digitar:not([hidden]){position:absolute;top:calc(var(--tab-pc) + 6px);height:32px;box-sizing:border-box;zoom:calc(1/var(--zoom-pc,1))}
-  .jg-nav{left:0;width:calc(var(--tab-pc)*.6 - 8px);gap:6px}
-  .jg-nav button{flex:1;width:auto;height:32px;border-radius:10px}
-  .jg-digitar:not([hidden]){left:calc(var(--tab-pc)*.6);width:calc(var(--tab-pc)*.4);gap:0}
-  .jg-digitar :is(label,small){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  .jg-digitar :is(input,.btn-board){height:32px;min-height:32px;font-size:13.5px}
-  .jg-digitar .btn-board{padding:0 12px}
+  .jg-nav,.jg-digitar:not([hidden]){position:absolute;top:calc(var(--tab-pc) + 6px);zoom:calc(1/var(--zoom-pc,1))}   /* o desenho: .barra-setas e .barra-lance, em css/tela-app.css */
+  .jg-nav{left:0}
+  .jg-digitar:not([hidden]){left:calc(var(--tab-pc)*.6)}
   .jg-lances{flex:1 0 auto;height:0;min-height:72px;max-height:none}
   #jg-config .jg-comecar{position:sticky;bottom:0;z-index:2;flex:none}
   .jg-hist{margin-top:10px}

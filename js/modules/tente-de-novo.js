@@ -58,7 +58,7 @@ const TenteDeNovo = (() => {
   function carregarMotor(feito) {
     if (window.GambytePuzzle) { feito(); return; }
     const s = document.createElement('script');
-    s.src = '/js/puzzles-motor.js?v=22';
+    s.src = '/js/puzzles-motor.js?v=25';
     s.onload = feito;
     s.onerror = () => AuthUI && AuthUI.showToast && AuthUI.showToast('Não foi possível abrir o treino. Tente de novo.', 'error');
     document.head.appendChild(s);

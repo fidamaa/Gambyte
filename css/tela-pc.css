@@ -18,17 +18,15 @@ html:not(.em-aula) #lance-info{grid-area:2/2/3/3; margin:0 0 8px 16px; min-width
 html:not(.em-aula) #fant{grid-area:3/2/4/3; margin:0 0 8px 16px; min-width:0}
 html:not(.em-aula) .side-panel{grid-area:4/2/5/3; margin-left:16px; height:auto!important; min-height:0}
 html:not(.em-aula) #free-play-bar{grid-area:5/2/6/3; margin:8px 0 0 16px; height:36px; min-width:0}
-html:not(.em-aula) .nav-controls{grid-area:1/1/-1/2; align-self:start; display:grid; grid-template-columns:44px 1fr 1fr 44px; margin:calc(var(--tab-pc) + 6px) 0 0 var(--tab-pc-esq); width:calc(var(--tab-pc)*.6 - 8px); min-width:0}   /* a linha de botões, embaixo do tabuleiro */
-html:not(.em-aula) .lance-digitado{grid-area:1/1/-1/2; align-self:start; margin:calc(var(--tab-pc) + 6px) 0 0 calc(var(--tab-pc-esq) + var(--tab-pc)*.6); width:calc(var(--tab-pc)*.4); min-width:0}
-html:not(.em-aula) :is(.nav-controls .nav-btn,.lance-digitado .nav-btn,.lance-digitado input){height:32px; min-height:32px; min-width:0; font-size:13.5px}
+/* a barra embaixo do tabuleiro; o desenho dela é .barra-setas e .barra-lance, em css/tela-app.css */
+html:not(.em-aula) .nav-controls{grid-area:1/1/-1/2; align-self:start; margin:calc(var(--tab-pc) + 6px) 0 0 var(--tab-pc-esq)}
+html:not(.em-aula) .lance-digitado{grid-area:1/1/-1/2; align-self:start; margin:calc(var(--tab-pc) + 6px) 0 0 calc(var(--tab-pc-esq) + var(--tab-pc)*.6)}
+html:not(.em-aula) :is(#nav-prev,#nav-next){border-color:#3a2c31; background:#1c1316; color:#f1ecee}   /* sem o destaque que têm no celular: as quatro iguais */
+html:not(.em-aula) :is(#nav-prev,#nav-next):hover:not(:disabled){border-color:#8d7f84; background:#1c1316}
 .an-links{grid-area:6/2/7/3; display:flex; gap:16px; margin:0 0 0 16px; padding:8px 0 0}
 .an-links button{padding:2px 0; border:0; background:none; color:#a6989d; font:400 13px/1.3 'Outfit',system-ui,sans-serif; text-decoration:underline; text-decoration-color:#ffffff2e; text-underline-offset:3px; cursor:pointer}
 .an-links button:hover{color:#f1ecee}
 :is(body.em-analise,body.a-mao,html.em-aula) .an-links{display:none}
-html:not(.em-aula) .lance-digitado .nav-btn{padding:0 14px}
-html:not(.em-aula) .nav-controls .nav-btn{padding:0 6px}
-html:not(.em-aula) :is(#nav-start,#nav-end)>span{display:none}
-html:not(.em-aula) #lance-texto{text-overflow:ellipsis; border-radius:12px}
 html:not(.em-aula) .hero-form :is(#hero-foto,#hero-btn){border-radius:12px}
 html:not(.em-aula) :is(#results-section>.hero,#results-section>.game-strip,#lance-info,#fant,.side-panel,#free-play-bar){zoom:var(--zoom-pc,1)}
 html:not(.em-aula) #results-section>:is(.ad-slot,.history-panel),html:not(.em-aula) .board-panel>.ad-slot{display:none}
@@ -115,7 +113,6 @@ html:not(.em-aula) .tab-ferr .pgn-menu{bottom:-120px}   /* sem rolagem, o menu t
   html:not(.em-aula) #lance-info :is(.li-porque,.li-importa){font-size:13.5px; line-height:1.4}
   html:not(.em-aula) .side-panel .vd-bts button{min-width:0; padding:0 8px; font-size:14.5px}
   html:not(.em-aula) .side-panel .vd-bts small{display:none}
-  html:not(.em-aula) .nav-controls .nav-btn>span{display:none}
 }
 html:not(.em-aula) .vd-frase{text-wrap:pretty}
 html:not(.em-aula) .pane-resumo{gap:10px}

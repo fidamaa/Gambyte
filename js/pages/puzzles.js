@@ -57,6 +57,7 @@
     dispatchEvent(new Event('gambyte-pz-mudou'));
   }
   const usouDica = id => lerPref().ajuda.includes(id);
+  PuzzlesBarra(raiz, () => jogo);
   let ultimoP = null, pendente = null;   // pendente: puzzle da vez deixado aberto para rever um anterior
 
   /* Puzzle do dia: o mesmo para todo mundo, troca à meia-noite de Brasília.
@@ -189,7 +190,7 @@
     const [id, fen, lances, rating, temas] = p;
     s = G.lerRating();
     ultimoP = p; terminado = false; fimFora = false; dia = !!doDia;
-    clearTimeout(timerProx);
+    clearTimeout(timerProx); timerProx = 0;
     const m = lances.split(' ');
     let f = fen;
     for (const u of m) f = G.jogar(f, u);
@@ -224,6 +225,7 @@
       rotuloVer: 'Pular',
       erro: revendo ? 'Não é esse lance. Tente de novo.' : 'Não é esse lance. Conta como erro, mas você pode continuar.',
       aoErrar: () => contar(false),
+      aoRever: () => { if (timerProx) { clearTimeout(timerProx); timerProx = 0; el.seguinte.hidden = true; } },   // revendo o que acabou: não pula sozinho
       aoTerminar: ({ acertou, limpo, dica: aqui }) => {
         const dica = aqui || usouDica(id);   // dica em outro aparelho também vale meio acerto
         const rever = revendo || refeito; // já contado: só para treinar
@@ -434,17 +436,4 @@
     if (guardado && !guardado.fim && (guardado.v || guardado.contado || Math.abs(guardado.p[3] - s.r) <= 400)) mostrar(guardado.p, guardado.contado);
     else proximo();
   });
-
-  // Lance digitado (teclado e leitor de tela)
-  const fz = document.querySelector('.pz-digitar'), iz = document.getElementById('pz-lance');
-  if (fz && iz) {
-    iz.addEventListener('input', () => iz.setCustomValidity(''));
-    fz.addEventListener('submit', e => {
-      e.preventDefault();
-      if (!iz.value.trim() || !jogo || !jogo.digitar) return;
-      if (jogo.digitar(iz.value)) { iz.value = ''; return; }
-      iz.setCustomValidity(`"${iz.value.trim()}" não é um lance possível nesta posição.`);
-      iz.reportValidity();
-    });
-  }
 })();
