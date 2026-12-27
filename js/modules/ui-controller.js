@@ -161,6 +161,8 @@ const UIController = (() => {
           console.log(`[DEBUG] ⇅ Flip durante Modo Livre — redesenhando FreePlay`);
           // força FreePlay a redesenhar no novo flip
           FreePlay._redrawPublic();
+        } else if (_melhor) {
+          quadro(_melhor.fen, _melhor.uci, { ..._melhor, parado: true });
         } else {
           renderBoardAtMove(currentMoveIdx);
         }
@@ -239,7 +241,7 @@ const UIController = (() => {
       const lista = res.pvLines.map((pv, k) => ({ uci: pv ? pv.split(' ')[0] : null, ev: res.evals ? res.evals[k] : null })).filter(a => a.uci);
       if (lista.length < 2) return;
       md._alt4 = lista;
-      if (parsedGameRef === g && currentMoveIdx === idx && EngineSuggestion.updateAlts) EngineSuggestion.updateAlts(lista);
+      if (parsedGameRef === g && currentMoveIdx === idx && !_melhor && EngineSuggestion.updateAlts) EngineSuggestion.updateAlts(lista);
     });
   }
 
@@ -295,8 +297,9 @@ const UIController = (() => {
   }
 
   function _enterFreePlay() {
-    const uci = _melhor && _melhor.uci;
-    if (uci) { _melhor = null; currentMoveIdx--; }   // na tela está o melhor lance, não o jogado: a linha começa com ele
+    if (_melhor && _melhor.antes) { _avisar('gambyte:tentar'); if (FreePlay.isActive()) return; }   // mexeu na posição do erro: é uma tentativa
+    const linha = (_melhor && _melhor.linha) || [];
+    if (_melhor) { _melhor = null; currentMoveIdx--; ArrowSystem.clearManual(); }   // na tela está a demonstração: a linha começa com os lances dela
     const startFEN = currentMoveIdx < 0
       ? _fenInicial()
       : (parsedGameRef && parsedGameRef.fensAfter[currentMoveIdx]) || PGNParser.INITIAL_FEN;
@@ -331,8 +334,8 @@ const UIController = (() => {
     _branchBaseCtx = baseCtx;
     _showClassOverlay(null);
     FreePlay.start(startFEN, parsedGameRef ? parsedGameRef.headers : {}, baseCtx, () => renderBranch());
-    if (uci) FreePlay.tryMove(uci.slice(0, 2), uci.slice(2, 4), false, uci[4]);
-    else FreePlay._redrawPublic();
+    for (const u of linha) FreePlay.tryMove(u.slice(0, 2), u.slice(2, 4), false, u[4]);
+    if (!linha.length) FreePlay._redrawPublic();
   }
 
   // Volta para a partida carregada, descartando a linha livre.
@@ -360,6 +363,7 @@ const UIController = (() => {
     return parsedGameRef.fensAfter[currentMoveIdx] || PGNParser.INITIAL_FEN;
   }
   function _movivelNaRevisao(sq) {
+    if (_melhor && _melhor.preso) return false;   // a tentativa errada ainda está voltando
     const st = PGNParser.fenToBoard(_fenRevisao());
     if (!st) return false;
     const p = st.board[8 - parseInt(sq[1], 10)][sq.charCodeAt(0) - 97];
@@ -476,7 +480,8 @@ const UIController = (() => {
         cv.style.cursor = 'grab';
         const to = cancelar ? null : sqAt(e);
         if (to && to !== p.sq && FreePlay.tryMove(p.sq, to, false)) return;
-        FreePlay._redrawPublic();                          // a peça volta para a casa
+        if (FreePlay.isActive()) FreePlay._redrawPublic(); // a peça volta para a casa
+        else BoardUI._forceRedraw();
       } else if (p.wasSelected) {
         FreePlay.deselect();                               // segundo clique na mesma peça
       }
@@ -488,25 +493,50 @@ const UIController = (() => {
   // No celular a lista mora numa caixa: fechada, medir a rolagem só atrasaria o lance.
   const _listaFechada = () => !!els.movesList.closest('dialog:not([open])');
 
-  // Revisão dos erros (index-redesign.js): no lugar do lance jogado, o melhor lance, no próprio tabuleiro.
-  let _melhor = null;   // { uci, fen } enquanto ele está na tela
-  function mostrarMelhor() {
-    const g = parsedGameRef, md = g && g.movesData && g.movesData[currentMoveIdx], antes = g && g.fensBefore[currentMoveIdx];
-    if (!md || !md.bestMoveUCI || !antes || FreePlay.isActive()) return;
-    const uci = md.bestMoveUCI, st = PGNParser.applyMoveUCI(PGNParser.fenToBoard(antes), uci);
-    if (!st) return;
-    _melhor = { uci, fen: PGNParser.boardToFen(st) };
+  // Revisão dos erros (index-redesign.js): o que está no tabuleiro no lugar do lance marcado.
+  // { fen, uci (o lance que trouxe até ela), antes: é a posição de antes do erro, linha: lances desde ela, … }
+  let _melhor = null;
+  const _semMexer = matchMedia('(prefers-reduced-motion: reduce)');
+  // Um passo da demonstração. o: reverso (o lance uci é desfeito), hl (casas marcadas), seta, cls (selo), barra
+  // (avaliação), motor (liga a linha do motor), solto (a peça já foi arrastada), parado (só redesenha), preso.
+  function quadro(fen, uci, o = {}) {
+    if (!parsedGameRef || FreePlay.isActive()) return false;
+    const anterior = _melhor && _melhor.fen, board = __fenToBoard8x8(fen);
+    _melhor = { ...o, fen, uci };
+    const de = uci ? uci.slice(0, 2) : null, para = uci ? uci.slice(2, 4) : null;
+    const [hlFrom, hlTo] = o.hl || (o.reverso ? [null, null] : [de, para]);
+    ArrowSystem.clearManual();
     esconderSetas();
-    BoardUI.renderWithAnim(__fenToBoard8x8(_melhor.fen), uci.slice(0, 2), uci.slice(2, 4), null, null, { prev: __fenToBoard8x8(antes) });
-    _barraRevisao(_melhor.fen);
-    if (md.bestEval != null) EvalBar.updateFromMoveData({ color: md.color, evalAfter: md.bestEval });
-    _showClassOverlay('best-move', uci.slice(2, 4));
+    if (uci && !o.parado && !_semMexer.matches) {
+      BoardUI.renderWithAnim(board, de, para, null, null, { reverso: o.reverso, semMover: o.solto, hlFrom, hlTo, duration: 360 });
+    } else {
+      BoardUI.render(board, hlFrom, hlTo);
+      if (uci && !o.parado && !o.reverso && anterior && window.Sons) Sons.doLance(board, __fenToBoard8x8(anterior), para);
+    }
+    if (o.seta) ArrowSystem.setManual([{ from: o.seta.slice(0, 2), to: o.seta.slice(2, 4), cor: 'verde' }]);
+    if (o.barra) EvalBar.updateFromMoveData(o.barra);
+    _barraRevisao(fen);
+    _showClassOverlay(o.cls || null, para);
+    els.navStart.disabled = els.navPrev.disabled = !!o.antes && currentMoveIdx < 1;
+    els.navNext.disabled = els.navEnd.disabled = false;
+    return true;
+  }
+  // Marca o lance errado na partida e mostra a posição de antes dele.
+  function abrirErro(i) {
+    navTo(i, true);
+    const m = (parsedGameRef.moveSquares || [])[i - 1];
+    quadro(parsedGameRef.fensBefore[i], null, { antes: true, hl: m ? [m.from, m.to] : [] });
   }
   function esconderSetas() { EngineSuggestion.updateArrow(null); if (EngineSuggestion.updateAlts) EngineSuggestion.updateAlts(null); }
 
   function renderBoardAtMove(idx, mudo) {
     if (!parsedGameRef) return;
-    _melhor = null;
+    if (FreePlay.tentando()) FreePlay.stop();
+    if (_melhor) {   // sai da demonstração pela posição de antes do erro, e o passo anima a partir dela
+      const antes = parsedGameRef.fensBefore[currentMoveIdx];
+      if (antes) BoardUI.render(__fenToBoard8x8(antes));
+      _melhor = null; currentMoveIdx--;
+    }
     const fensAft = parsedGameRef.fensAfter;
 
     const fen = idx < 0 ? _fenInicial()
@@ -612,6 +642,7 @@ const UIController = (() => {
   // sendo analisada, não disputa o motor com ela.
   let _fenMate = null;   // posição de xeque-mate mostrada na revisão
   function _barraRevisao(fen) {
+    if (_melhor && !_melhor.motor) { LiveEngine.parar(' '); return; }   // a linha do motor entregaria a resposta
     if (fen && fen === _fenMate) { LiveEngine.fimDeJogo(fen); return; }
     if (els.progressContainer.classList.contains('visible')) {
       LiveEngine.parar(document.querySelector('.ta-analise') ? '' : 'Análise da partida em andamento…');   // no celular a faixa do alto já mostra o andamento
@@ -639,6 +670,11 @@ const UIController = (() => {
   // No Modo Livre, as MESMAS setas/teclas navegam a linha do Modo Livre
   // (Voltar/Avançar) em vez da partida carregada — sem botões extras.
   function navigate(delta) {
+    if (_melhor && (!FreePlay.hasTree() || FreePlay.tentando())) {   // revisão: o passo conta da posição de antes do erro
+      const para = currentMoveIdx - 1 + (_melhor.antes || delta > 0 ? delta : 0);
+      if (para >= -1) renderBoardAtMove(para);
+      return;
+    }
     if (FreePlay.hasTree()) {
       if (delta < 0) {
         if (FreePlay.canGoBack()) { FreePlay.goBack(); return; }
@@ -660,10 +696,10 @@ const UIController = (() => {
     if (newIdx !== currentMoveIdx) renderBoardAtMove(newIdx);
   }
 
-  function navTo(idx) {
+  function navTo(idx, mudo) {
     if (!parsedGameRef) return;
     if (FreePlay.hasTree() && _temPartida()) _leaveBranch();
-    renderBoardAtMove(idx);
+    renderBoardAtMove(idx, mudo);
   }
 
   function navToStart() {
@@ -1183,7 +1219,7 @@ const UIController = (() => {
       const acao = ACOES[e.key];
       if (!acao || e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented) return;
       const t = e.target;
-      if (t && (t.isContentEditable || /^(TEXTAREA|INPUT|SELECT)$/.test(t.tagName))) return;
+      if (t && (t.isContentEditable || /^(TEXTAREA|INPUT|SELECT)$/.test(t.tagName) && t.type !== 'checkbox')) return;
       if (document.body.classList.contains('pos-ed-aberto')) return;
       if (e.key.startsWith('Arrow')) e.preventDefault();
       acao();
@@ -1204,7 +1240,7 @@ const UIController = (() => {
     // Fim da análise da partida: a barra ao vivo volta a analisar a posição mostrada.
     refreshLive: () => { if (!FreePlay.isActive()) _barraRevisao(_fenRevisao()); },
     // Campo "Digite um lance": abre a linha livre na posição mostrada e joga.
-    jogarTexto: txt => { if (!FreePlay.isActive()) _enterFreePlay(); return FreePlay.jogarTexto(txt); },
+    jogarTexto: txt => { if (_melhor && _melhor.preso) return false; if (!FreePlay.isActive()) _enterFreePlay(); return FreePlay.jogarTexto(txt); },
     // Link compartilhado (?p=...&l=...): abrir a partida num lance.
     partida: () => parsedGameRef,
     alternativasDoLance: () => { if (currentMoveIdx >= 0) _alternativasExtras(currentMoveIdx); },
@@ -1223,7 +1259,7 @@ const UIController = (() => {
       return { ini, sans: parsedGameRef ? parsedGameRef.moves.slice() : [], i: currentMoveIdx + 1 };
     },
     // "Continuar análise": a variante que a pessoa tinha jogado a partir do lance mostrado.
-    mostrarMelhor, esconderSetas,
+    quadro, abrirErro,
     retomarLinha: l => { if (!FreePlay.isActive()) _enterFreePlay(); FreePlay.retomar(l); },
     jogarLance: (de, para, promo) => { if (!FreePlay.isActive()) _enterFreePlay(); return FreePlay.tryMove(de, para, true, promo); }
   };

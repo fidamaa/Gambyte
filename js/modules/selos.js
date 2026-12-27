@@ -9,7 +9,7 @@
 const Selos = (() => {
   const COR = {
     book: '#9aa3b8', brilliant: '#2fd3c0', great: '#8f7cf0', 'best-move': '#3fd69a', excellent: '#8fd36a',
-    good: '#95b08a', inaccuracy: '#f0c94a', mistake: '#f08a4b', miss: '#ea6fa6', blunder: '#e5484d'
+    good: '#95b08a', inaccuracy: '#f0c94a', mistake: '#f08a4b', miss: '#ea6fa6', blunder: '#e5484d', errado: '#e5484d'
   };
   const P = {
     book: 'M4 5.5c2.5-1 5.5-1 8 .8 2.5-1.8 5.5-1.8 8-.8V19c-2.5-1-5.5-1-8 .8-2.5-1.8-5.5-1.8-8-.8zM12 6.3v13.5',
@@ -20,7 +20,7 @@ const Selos = (() => {
   const SIMBOLO = {
     book: ['traco', 'book'], brilliant: ['texto', '!!'], great: ['texto', '!'], 'best-move': ['cheio', 'star'],
     excellent: ['texto', '+'], good: ['traco', 'check'], inaccuracy: ['texto', '?!'], mistake: ['texto', '?'],
-    miss: ['traco', 'x'], blunder: ['texto', '??']
+    miss: ['traco', 'x'], blunder: ['texto', '??'], errado: ['traco', 'x']
   };
   const TINTA = '#0b0f0e';
   // ! e ? desenhados em vetor (não em texto): nítidos a 16 px, sem depender da fonte.

@@ -68,7 +68,11 @@ const FreePlay = (() => {
   // temporariamente e voltar depois sem perder nada, use pause()/resume()
   // — start() é só para a primeira vez, ou depois de um stop() de verdade
   // (nova partida carregada, "Limpar").
-  function start(startFEN, headers, baseCtx, onBranchUpdate) {
+  // tentativa (opcional): revisão dos erros. O lance jogado vai para esta função em vez de virar linha,
+  // e nada é pedido ao motor.
+  let _tentativa = null;
+  function start(startFEN, headers, baseCtx, onBranchUpdate, tentativa) {
+    _tentativa = tentativa || null;
     console.log(`[DEBUG] 🎮 FreePlay.start — FEN: ${(startFEN||'').slice(0,40)}…`);
     _session++;
     _pararNotas(); _pendentes = [];
@@ -123,7 +127,7 @@ const FreePlay = (() => {
     console.log(`[DEBUG] 🎮 FreePlay.stop — descarta a linha`);
     _session++; // invalida qualquer classificação/eval assíncrona pendente desta sessão
     _pararNotas(); _pendentes = [];
-    active = false;
+    active = false; _tentativa = null;
     selectedSq   = null;
     legalTargets = [];
     document.getElementById('board-canvas').classList.remove('free-play', 'piece-selected');
@@ -408,14 +412,16 @@ const FreePlay = (() => {
     const piece = _pieceAt(state.board, fromSq);
     const isPromo = (piece === 'P' && toSq[1] === '8') || (piece === 'p' && toSq[1] === '1');
     if (isPromo && !promo && window.Promocao && PGNParser.applyMoveUCI(state, uciMove + 'q')) {
+      const sessao = _session;
       Promocao.escolher({ casa: BoardUI.casaRect(toSq), tabuleiro: document.getElementById('board-canvas').getBoundingClientRect(), branca: piece === 'P', src: BoardUI.pieceSrc })
-        .then(p => { if (p) _makeMove(fromSq, toSq, state, animate, p); else { selectedSq = null; legalTargets = []; _redraw(null, null, false); } });
+        .then(p => { if (sessao !== _session) return; if (p) _makeMove(fromSq, toSq, state, animate, p); else { selectedSq = null; legalTargets = []; _redraw(null, null, false); } });
       return;
     }
     const uci = isPromo ? uciMove + (promo || 'q') : uciMove;
 
     const newState = PGNParser.applyMoveUCI(state, uci);
     if (!newState) { selectedSq = null; legalTargets = []; _redraw(null, null, false); return; }
+    if (_tentativa) { const entregar = _tentativa; stop(); entregar(uci, animate); return; }
 
     const newFEN    = PGNParser.boardToFen(newState);
     const san       = PGNParser.uciToSan(state, uci) || uci;
@@ -734,6 +740,7 @@ const FreePlay = (() => {
   // Análise ao vivo da posição atual (ver live-engine.js). played/fenBefore
   // permitem reaproveitar a linha prevista quando o lance era o esperado.
   function _requestEval(played, fenBefore) {
+    if (_tentativa) return;
     if (_gameStatus && _gameStatus.type === 'checkmate') {
       LiveEngine.fimDeJogo(currentFEN);
       return;
@@ -856,7 +863,7 @@ const FreePlay = (() => {
 
   return {
     regras,
-    start, stop, pause, resume, hasTree, isActive, linha, retomar,
+    start, stop, pause, resume, hasTree, isActive, tentando: () => !!_tentativa, linha, retomar,
     isMovable, select, deselect, getSelection, pieceAt, tryMove, resolveTarget, lineLength: () => sans.length,
     handleClick, undoMove, exportPGN, copyPGN, pgnTexto: () => _buildPGN(),
     currentFEN: () => currentFEN, _redrawPublic,

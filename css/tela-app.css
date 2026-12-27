@@ -361,7 +361,7 @@ body:not(.em-analise) .ta .chart-section{display:none}
   .fim-revendo .placar b{min-width:0;font-size:15.5px}
   .fim-revendo .ta-analise .ta-fala:not(.toda) .lance-info.lance-info{grid-template-columns:auto auto minmax(0,1fr) auto;align-content:start;align-items:center;gap:2px 8px;margin-top:3px}
   .fim-revendo .placar.justo .pl-quem{font-size:0;text-align:right}.fim-revendo .placar.justo~.lance-info .li-quem i{display:none}
-  .fim-revendo .ta-analise .ta-fala:not(.toda) :is(.li-porque,.li-importa){grid-column:1/-1}
+  .fim-revendo .ta-analise .ta-fala:not(.toda) :is(.li-porque,.li-importa,.li-msg){grid-column:1/-1}
   .fim-revendo .ta-analise .ta-fala:not(.toda) .li-alt{display:none}
 }
 .fim-revendo .ta-analise .ta-fala:not(.toda) .li-eval{display:none}   /* a barra embaixo do tabuleiro já mostra */

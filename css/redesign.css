@@ -383,7 +383,9 @@ body:not(.em-analise) .game-strip>.opening-banner{border-color:transparent; padd
 .vd-bom{margin:0; font-size:14.5px; line-height:1.6; color:var(--text2)}
 .vd-pos{margin:0; font-size:13px; color:#a09297}
 .vd-pos a{color:var(--accent)}
-body.fim-revendo:not(.fim-mostrou) :is(.li-melhor,.li-alt){display:none!important}   /* o melhor lance aparece no tabuleiro logo depois */
+body.fim-antes :is(.li-melhor,.li-alt,.li-eval){display:none!important}   /* antes de a pessoa responder, nada entrega o lance */
+body.fim-antes :is(#eval-bar-wrapper,#free-play-bar,#insights-section){visibility:hidden}
+.li-msg{flex-basis:100%; font-size:15px; line-height:1.4; color:#fff6f9}
 .vd-tempo{font-size:14.5px; line-height:1.5; color:var(--text2)}
 .vd-tempo>b{color:var(--text); font-weight:600}
 .vd-tempo ul{list-style:none; margin:4px 0 0; padding:0}
@@ -783,7 +785,7 @@ body:not(.em-analise) .rating-nota{display:none}
 .fant-pro{display:inline-flex; align-items:center; gap:6px; min-height:34px; padding:0 4px; font-size:13px; color:var(--text3); text-decoration:none}
 .fant-pro:hover{color:#fff6f9}
 
-/* ── Tente de novo: os erros da partida no tabuleiro dos puzzles (js/modules/tente-de-novo.js) ── */
+/* ── Os botões do fim da análise e da revisão dos erros ── */
 .vd-bts{display:flex; flex-wrap:wrap; gap:8px}
 /* os botões do fim: o principal cheio, o segundo só com a borda (no celular, css/tela-app.css) */
 .vd-bts button{flex:1 1 0; min-width:max-content; min-height:48px; padding:0 18px; border:1px solid rgba(246,195,189,.45); border-radius:12px; background:none; color:#fecac4; font:600 15.5px/1.2 'Outfit',sans-serif; cursor:pointer; transition:background .2s}
@@ -809,15 +811,6 @@ body.em-analise>.app-faixa{display:none}   /* o convite do app espera a análise
 @media (max-width:760px){.ta-folha.continuar{height:auto!important} .ta-folha.continuar>.ta-folha-corpo{columns:auto; overflow-y:auto}}
 @media (pointer:coarse){.continuar .ta-menu{outline:none!important}}
 @media (min-width:761px){.ta-folha.continuar{inset:0; margin:auto; width:min(420px,calc(100vw - 32px)); height:fit-content; border-radius:20px}}
-.tdn{margin:auto; inset:0; width:min(980px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); padding:0; border:0; border-radius:20px; background:transparent; color:inherit; overflow:auto}
-.tdn::backdrop{background:rgba(12,5,7,.72)}
-.tdn .pz{margin:0; background:#150c0f}
-.tdn [hidden]{display:none!important}
-.tdn-topo{display:flex; align-items:center; justify-content:space-between; gap:10px}
-.tdn-x{width:40px; height:40px; flex:none; border:1px solid #362a2e; border-radius:10px; background:none; color:#d7ced1; font-size:22px; line-height:1; cursor:pointer}
-.tdn-x:hover{border-color:var(--accent); color:#fff}
-.tdn .pz-bt-prox{background:var(--marca,#a52a4c); border-color:var(--accent); color:#fff1ea; font-weight:600}
-@media (max-width:900px){.tdn .pz-tab{max-width:min(520px,calc(100dvh - 330px))}}
 .momentos-tente{display:none}
 .ta .momentos-tente{display:inline-flex; align-items:center; margin-left:10px; min-height:34px; padding:0 12px; border:0; border-radius:9px; background:var(--marca,#a52a4c); color:#fff1ea; font:600 13px 'Outfit',sans-serif; cursor:pointer}
 .ta .momentos-tit{align-items:center}

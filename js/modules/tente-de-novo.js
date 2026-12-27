@@ -1,14 +1,13 @@
-/* Os erros grandes da partida (gafe, erro, chance perdida) e o "Tentar achar" da revisão deles:
-   a posição de um erro no tabuleiro dos puzzles (js/puzzles-motor.js, carregado só no clique).
-   Uma tentativa: acertou ou errou, aparece o lance do motor com o comentário (InsightsEngine.moveInsight).
-   Errou: a posição entra na repetição espaçada do Suas posições (DNATreino), quando o DNA guardou o momento.
+/* Os erros grandes da partida (gafe, erro, chance perdida) e as regras da revisão deles, feita no tabuleiro
+   da análise (js/pages/index-redesign.js): os passos do "Ver o erro" e o que vale no "Tentar achar".
+   Errou a primeira tentativa: a posição entra na repetição espaçada do Suas posições (DNATreino), quando o
+   DNA guardou o momento.
    Quem é "você": o lado que a pessoa tocou nesta partida; depois, o nome do DNA (PlayerDNA.meusNomes).
    Sem nenhum é palpite: o último lado escolhido em "Mostrar análise de" ou o de baixo do tabuleiro. */
 const TenteDeNovo = (() => {
   const GRAVES = ['blunder', 'mistake', 'miss'];
   const norm = s => String(s || '').trim().toLowerCase();
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  let dlg = null, puzzle = null, partida = null, escolha = '';
+  let escolha = '';
 
   document.addEventListener('click', e => { const b = e.target.closest('[data-pov]'); if (b) escolha = b.dataset.pov === 'both' ? '' : b.dataset.pov; }, true);
   window.addEventListener('gambyte:partida', () => { escolha = ''; });
@@ -45,7 +44,7 @@ const TenteDeNovo = (() => {
   }
 
   // id do momento no treino do DNA (gid:ply), só se o DNA guardou esse momento
-  function idTreino(i) {
+  function idTreino(partida, i) {
     try {
       const chave = partida.moves.join(' ').slice(0, 600);
       const item = PlayerDNA.lerTudo().find(x => x.chave === chave);
@@ -55,73 +54,52 @@ const TenteDeNovo = (() => {
     } catch (e) { return null; }
   }
 
-  function carregarMotor(feito) {
-    if (window.GambytePuzzle) { feito(); return; }
-    const s = document.createElement('script');
-    s.src = '/js/puzzles-motor.js?v=25';
-    s.onload = feito;
-    s.onerror = () => AuthUI && AuthUI.showToast && AuthUI.showToast('Não foi possível abrir o treino. Tente de novo.', 'error');
-    document.head.appendChild(s);
+  // A primeira tentativa errada (ou desistir sem tentar) conta no treino
+  function errou(p, i) {
+    const id = idTreino(p, i);
+    if (id && typeof DNATreino !== 'undefined') DNATreino.responder(id, false, true);
   }
-
-  function abrir(i) {
-    partida = UIController.partida();
-    if (!partida || !partida.movesData || !partida.movesData[i]) return;
-    carregarMotor(() => {
-      if (!dlg) {
-        dlg = document.createElement('dialog');
-        dlg.className = 'tdn';
-        dlg.setAttribute('aria-label', 'Tentar achar o melhor lance');
-        dlg.addEventListener('close', () => { if (puzzle && puzzle.parar) puzzle.parar(); puzzle = null; dlg.innerHTML = ''; });
-        dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('[data-tdn="fechar"]')) dlg.close(); });
-        document.body.appendChild(dlg);
-      }
-      mostrar(partida.movesData[i], i, partida.fensBefore[i]);
-      if (!dlg.open) dlg.showModal();
-    });
-  }
-
-  function mostrar(m, i, f) {
-    const G = window.GambytePuzzle;
-    const virado = f.split(' ')[1] === 'b';
-    const nLance = Math.floor(i / 2) + 1 + (m.color === 'white' ? '.' : '...');
-    dlg.innerHTML = `<div class="pz tdn-pz"><div class="pz-tab">${G.tabuleiroHTML(f, virado)}</div><div class="pz-lado">
-      <div class="tdn-topo"><p class="pz-kicker">Tentar achar</p><button type="button" class="tdn-x" data-tdn="fechar" aria-label="Fechar">×</button></div>
-      <p class="pz-obj">No lugar de <b>${nLance} ${esc(m.san || partida.moves[i])}</b>, o que jogar?</p>
-      <p class="pz-msg" role="status" aria-live="polite"></p>
-      <div class="pz-expl" hidden><strong>Lance do motor:</strong> <span class="lances pz-linha"></span><p class="tdn-expl"></p></div>
-      <div class="pz-bts"></div></div></div>`;
-    const raiz = dlg.firstElementChild;
+  const san = (fen, uci) => PGNParser.uciToSan(PGNParser.fenToBoard(fen), uci) || uci;
+  const joga = (fen, uci) => { const s = uci && PGNParser.applyMoveUCI(PGNParser.fenToBoard(fen), uci); return s ? PGNParser.boardToFen(s) : null; };
+  // O melhor lance, outro do motor quase igual a ele (Excelente ou melhor) ou um xeque-mate
+  function acertou(m, fen, uci) {
     const EP = MoveClassifier.epFromCp;
-    // outro lance do motor quase igual ao melhor (Excelente ou melhor) também vale
-    const bons = new Set((m.altUCI || []).filter(a => a && a.ev != null && m.bestEval != null && EP(m.bestEval) - EP(a.ev) < 0.02).map(a => a.uci));
-    let primeira = true;
-    puzzle = new G.Puzzle(raiz, { f, m: [m.bestMoveUCI], o: false }, {
-      rotuloVer: 'Não sei',
-      erro: 'Não foi esse.',
-      aceitar: uci => bons.has(uci),
-      aoLance(k, certo) {
-        if (!primeira) return;
-        primeira = false;
-        if (certo) return;
-        const id = idTreino(i);
-        if (id && typeof DNATreino !== 'undefined') DNATreino.responder(id, false, true);
-        // uma tentativa só: mostra o lance do motor
-        setTimeout(() => raiz.querySelector('[data-acao="resposta"]')?.click(), 900);
-      },
-      aoErrar() { if (primeira) { primeira = false; const id = idTreino(i); if (id && typeof DNATreino !== 'undefined') DNATreino.responder(id, false, true); } },
-      aoTerminar() {
-        let best = m.bestMoveUCI;
-        try { best = PGNParser.uciToSan(PGNParser.fenToBoard(f), m.bestMoveUCI); } catch (e) { /* uci */ }
-        const ins = InsightsEngine.moveInsight(m, best);
-        raiz.querySelector('.tdn-expl').textContent = ins ? ins.comment : '';
-        const bts = raiz.querySelector('.pz-bts');
-        bts.querySelector('[data-acao="recomecar"]')?.remove();
-        bts.insertAdjacentHTML('afterbegin', '<button type="button" class="pz-bt pz-bt-prox" data-tdn="fechar"><span>Voltar aos erros</span></button>');
-        bts.querySelector('[data-tdn="fechar"]').focus();
-      },
-    });
+    return uci === m.bestMoveUCI || san(fen, uci).includes('#')
+      || (m.altUCI || []).some(a => a && a.uci === uci && a.ev != null && m.bestEval != null && EP(m.bestEval) - EP(a.ev) < 0.02);
   }
 
-  return { momentos, abrir, lado, certo };
+  // "Ver o erro", um meio-lance por passo (os campos são os de UIController.quadro; espera: até o passo seguinte).
+  // Só lances da partida e da linha que a análise guardou.
+  function passos(p, i) {
+    const m = p.movesData[i], antes = p.fensBefore[i], BOM = ['brilliant', 'great', 'best-move', 'excellent'];
+    const captura = (fen, u) => { const s = PGNParser.fenToBoard(fen).board, c = q => s[8 - q[1]][q.charCodeAt(0) - 97]; return !!c(u.slice(2, 4)) || (/p/i.test(c(u.slice(0, 2))) && u[0] !== u[2]); };
+    const casa = u => u.slice(2, 4), lances = (fen, ucis) => {
+      const l = [];
+      for (const uci of ucis) { const depois = joga(fen, uci); if (!depois) break; l.push({ uci, fen: depois, tira: captura(fen, uci), san: san(fen, uci) }); fen = depois; }
+      return l;
+    };
+    // O erro; a resposta, se ela foi o castigo; e a retomada na mesma casa, para a troca aparecer inteira.
+    // O lance guardado não diz a peça da promoção: ela sai da posição seguinte da partida.
+    const casas = fen => String(fen).split(' ')[0], jogado = k => {
+      const u = (p.movesData[k] || {}).playedMoveUCI;
+      return u && ['', 'q', 'r', 'b', 'n'].map(x => u + x).find(x => casas(joga(p.fensBefore[k], x)) === casas(p.fensAfter[k]));
+    };
+    const r = p.movesData[i + 1], ruim = lances(antes, [i, i + 1, i + 2].map(jogado));
+    const castigo = m.classification !== 'miss' && ruim[1] && ((m.pvDepois || [])[0] === ruim[1].uci || BOM.includes(r.classification));
+    ruim.length = Math.min(ruim.length, !castigo ? 1 : ruim[2] && ruim[1].tira && ruim[2].tira && casa(ruim[2].uci) === casa(ruim[1].uci) ? 3 : 2);
+    // O melhor lance; mais dois da linha do motor quando a ideia só aparece no terceiro (captura, xeque ou promoção).
+    const pv = m.pvMelhor || [], bom = lances(antes, pv[0] === m.bestMoveUCI ? pv.slice(0, 3) : [m.bestMoveUCI]);
+    const forte = x => !!x && (x.tira || /[+#=]/.test(x.san)), retoma = bom[1] && bom[1].tira && casa(bom[1].uci) === casa(bom[0].uci);
+    if (bom.length && (/#/.test(bom[0].san) || (bom[0].tira && !retoma) || !forte(bom[2]))) bom.length = 1;
+
+    const ult = i > 0 && p.movesData[i - 1] && p.movesData[i - 1].playedMoveUCI, sq = u => [u.slice(0, 2), casa(u)];
+    const hl0 = ult ? sq(ult) : [], linha = (l, n) => l.slice(0, n).map(x => x.uci), melhor = { color: m.color, evalAfter: m.bestEval ?? m.evalBefore };
+    const l = ruim.map((x, k) => ({ fen: x.fen, uci: x.uci, linha: linha(ruim, k + 1), cls: k ? null : m.classification, barra: p.movesData[i + k].evalAfter == null ? null : p.movesData[i + k], espera: k === ruim.length - 1 ? 1500 : 1000 }));
+    for (let k = ruim.length - 1; k >= 0; k--) l.push({ fen: k ? ruim[k - 1].fen : antes, uci: ruim[k].uci, reverso: true, antes: !k, linha: linha(ruim, k), hl: k ? sq(ruim[k - 1].uci) : hl0, espera: 650 });
+    l.push({ fen: antes, uci: null, antes: true, hl: hl0, seta: m.bestMoveUCI, barra: melhor.evalAfter == null ? null : melhor, espera: 1300 });
+    bom.forEach((x, k) => l.push({ fen: x.fen, uci: x.uci, linha: linha(bom, k + 1), cls: k ? null : 'best-move', motor: k === bom.length - 1, espera: 1000 }));
+    return l;
+  }
+
+  return { momentos, lado, certo, passos, acertou, errou, san, joga };
 })();
