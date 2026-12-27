@@ -1,6 +1,6 @@
 /* Os erros grandes da partida (gafe, erro, chance perdida) e as regras da revisão deles, feita no tabuleiro
-   da análise (js/pages/index-redesign.js): os passos do "Ver o erro" e o que vale no "Tentar achar".
-   Errou a primeira tentativa: a posição entra na repetição espaçada do Suas posições (DNATreino), quando o
+   da análise (js/pages/index-redesign.js): os passos da demonstração e o que vale como resposta.
+   Errou: a posição entra na repetição espaçada do Suas posições (DNATreino), quando o
    DNA guardou o momento.
    Quem é "você": o lado que a pessoa tocou nesta partida; depois, o nome do DNA (PlayerDNA.meusNomes).
    Sem nenhum é palpite: o último lado escolhido em "Mostrar análise de" ou o de baixo do tabuleiro. */
@@ -54,7 +54,7 @@ const TenteDeNovo = (() => {
     } catch (e) { return null; }
   }
 
-  // A primeira tentativa errada (ou desistir sem tentar) conta no treino
+  // A tentativa errada conta no treino
   function errou(p, i) {
     const id = idTreino(p, i);
     if (id && typeof DNATreino !== 'undefined') DNATreino.responder(id, false, true);
@@ -68,7 +68,7 @@ const TenteDeNovo = (() => {
       || (m.altUCI || []).some(a => a && a.uci === uci && a.ev != null && m.bestEval != null && EP(m.bestEval) - EP(a.ev) < 0.02);
   }
 
-  // "Ver o erro", um meio-lance por passo (os campos são os de UIController.quadro; espera: até o passo seguinte).
+  // A demonstração (o erro, a volta e o melhor lance), um meio-lance por passo (os campos são os de UIController.quadro; espera: até o passo seguinte).
   // Só lances da partida e da linha que a análise guardou.
   function passos(p, i) {
     const m = p.movesData[i], antes = p.fensBefore[i], BOM = ['brilliant', 'great', 'best-move', 'excellent'];

@@ -1,4 +1,4 @@
-// "Ver o erro": passos no tabuleiro (ida, volta e melhor lance) e o que vale no "Tentar achar". Rodar: node tools/teste-ver-erro.js
+// Revisão dos erros: passos no tabuleiro (ida, volta e melhor lance) e o que vale como resposta. Rodar: node tools/teste-ver-erro.js
 const assert = require('assert'), fs = require('fs'), path = require('path'), ler = f => fs.readFileSync(path.join(__dirname, '../js/modules', f), 'utf8');
 const P = new Function(ler('pgn-parser.js') + '\nreturn PGNParser;')();
 const T = new Function('PGNParser', 'MoveClassifier', 'document', 'window', ler('tente-de-novo.js') + '\nreturn TenteDeNovo;')(

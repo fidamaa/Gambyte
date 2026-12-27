@@ -270,13 +270,13 @@
   /* ── Relatório do fim da análise ───────────────────────────────
      Quem jogou melhor, onde a partida virou e o que fazer agora. Dois estados, em classes do body:
        fim-relatorio: a análise acabou (ou a pessoa voltou ao começo); o tabuleiro mostra a virada
-       fim-revendo:   os erros grandes de um lado: a posição antes de cada um, com "Tentar achar" e "Ver o erro"
+       fim-revendo:   os erros grandes de um lado: o erro passa sozinho, a pessoa responde no tabuleiro e, se errar, vê o melhor lance
      Fora deles, a análise de sempre. No computador o quadro fica no alto da aba Resumo, ao lado do
      tabuleiro; no celular, na faixa do alto e na fileira de botões (css/tela-app.css). */
   let estado = '', indo = false, mexeu = false;
   // revisão: de quem são os erros, o que está na tela, a espera até o próximo passo e o recado de uma linha
-  // fase: escolha, tentar, achou, ver (demonstração) ou andou (a pessoa mudou de lance)
-  let corErros = '', erroI = -1, fase = '', tempoPasso = 0, errouJa = false, recado = '';
+  // fase: erro (o erro passa sozinho), tentar, achou, ver (a solução) ou andou (a pessoa mudou de lance)
+  let corErros = '', erroI = -1, fase = '', tempoPasso = 0, recado = '';
   const pronta = () => { const p = temPartida && UIController.partida(); return p && p.movesData ? p : null; };
   const nomeDe = c => (((pronta() || {}).headers || {})[c === 'white' ? 'White' : 'Black']) || (c === 'white' ? 'Brancas' : 'Pretas');
   const nota = m => (InsightsEngine.NOMES[m.classification] || '').toLowerCase();
@@ -324,11 +324,10 @@
   function botoesFim() {
     if (estado === 'revendo') {
       const lista = errosDe(corErros), k = ondeRevejo(lista), falta = k < lista.length;
-      const n = `<small>${k} de ${lista.length}</small>`, ver = '<button type="button" class="fim-seg" data-vd-rever="ver">Ver o erro</button>', sair = '<button type="button" class="fim-sair" data-vd-sair>Sair</button>';
-      if (fase === 'escolha') return `<button type="button" class="fim-pri" data-vd-tente>Tentar achar${n}</button>${ver}${sair}`;
-      if (fase === 'tentar') return ver + sair;
+      const n = `<small>${k} de ${lista.length}</small>`, sair = '<button type="button" class="fim-sair" data-vd-sair>Sair</button>';
+      if (fase === 'erro' || fase === 'tentar') return `<button type="button" class="fim-seg" data-vd-rever>Pular${n}</button>${sair}`;
       return `<button type="button" class="fim-pri" data-vd-rever>${falta ? 'Próximo<span class="fim-nome"> erro</span>' : 'Concluir'}${n}</button>`
-        + (fase === 'ver' ? ver.replace('Ver o erro', 'Ver de novo') : ver) + (falta ? sair : '');
+        + '<button type="button" class="fim-seg" data-vd-rever="ver">Ver de novo</button>' + (falta ? sair : '');
     }
     const eu = TenteDeNovo.certo(), c = TenteDeNovo.lado(), outra = c === 'white' ? 'black' : 'white';
     const bt = (cor, nome, cls) => { const n = errosDe(cor).length; return n ? `<button type="button" class="${cls}" data-vd-rever="${cor}">${nome}<small>${n}</small></button>` : ''; };
@@ -392,7 +391,7 @@
       if (recado) { recado = ''; renderInfo(ultimoParsed, ultimoIdx); }
     }
     estado = novo;
-    document.body.classList.toggle('fim-antes', fase === 'escolha' || fase === 'tentar');   // nada na tela entrega a resposta
+    document.body.classList.toggle('fim-antes', fase === 'erro' || fase === 'tentar');   // nada na tela entrega a resposta
     const fora = document.documentElement.classList.contains('em-aula');   // a sala de aula tem a tela dela
     document.body.classList.toggle('fim-relatorio', estado === 'relatorio' && !fora);
     document.body.classList.toggle('fim-revendo', estado === 'revendo' && !fora);
@@ -429,8 +428,8 @@
     const lista = errosDe(corErros), prox = revendo ? lista.find(m => m.index > erroI) : lista[0];
     if (!prox) { if (revendo) abrirRelatorio(); else { irLance(0); mudarEstado(''); } return; }   // partida limpa: do primeiro lance
     if (!revendo && BoardUI.isFlipped() !== (corErros === 'black')) UIController.orientar(corErros === 'white');
-    erroI = prox.index; errouJa = false;
-    abrirErro('escolha', 'Qual era o melhor lance?');
+    erroI = prox.index;
+    demonstrar(passosDe(false).map(x => ({ ...x, preso: true })), 'erro', 'Veja o erro.', tentar);
   }
   function mudarFase(f, texto) {
     fase = f; recado = texto || '';
@@ -443,45 +442,48 @@
     indo = true; try { UIController.abrirErro(erroI); } finally { indo = false; }
     mudarFase(f, texto);
   }
-  function verErro() {
-    const p = pronta();
-    if (!p) return;
-    if (fase === 'tentar' && !errouJa) { errouJa = true; TenteDeNovo.errou(p, erroI); }   // desistiu sem tentar
-    const passos = TenteDeNovo.passos(p, erroI);
-    abrirErro('ver');
+  // Os passos do erro (ida e volta) ou, com solucao, os da seta do melhor lance em diante
+  function passosDe(solucao) {
+    const l = TenteDeNovo.passos(pronta(), erroI), s = l.findIndex(x => x.seta);
+    return solucao ? l.slice(s) : l.slice(0, s);
+  }
+  function demonstrar(passos, f, texto, depois) {
+    abrirErro(f, texto);
     const andar = k => {
       const x = passos[k];
-      if (x && UIController.quadro(x.fen, x.uci, x)) tempoPasso = setTimeout(andar, x.espera, k + 1);
+      if (!x) { if (depois) depois(); return; }
+      if (UIController.quadro(x.fen, x.uci, x)) tempoPasso = setTimeout(andar, x.espera, k + 1);
     };
     tempoPasso = setTimeout(andar, 400, 0);
   }
-  // A pessoa joga no próprio tabuleiro; o lance vem para cá e não vira variante
-  function tentar(texto) {
+  // A pessoa joga no próprio tabuleiro; o lance vem para cá e não vira variante. Uma tentativa só, como no puzzle.
+  function tentar() {
     const p = pronta(), i = erroI, m = p.movesData[i], fen = p.fensBefore[i], ult = (p.moveSquares || [])[i - 1] || {};
-    abrirErro('tentar', texto || 'Sua vez: jogue no tabuleiro.');
+    abrirErro('tentar', 'Qual é o melhor lance?');
     FreePlay.start(fen, {}, { idx: i - 1, moves: [], movesData: [], lastFrom: ult.from, lastTo: ult.to }, null, (uci, animar) => {
       const depois = TenteDeNovo.joga(fen, uci), nome = TenteDeNovo.san(fen, uci), solto = !animar;
       if (TenteDeNovo.acertou(m, fen, uci)) {
         const melhor = uci === m.bestMoveUCI, a = (m.altUCI || []).find(x => x && x.uci === uci);
         mudarFase('achou', melhor ? `Isso! ${nome} é o melhor lance.` : `Isso! ${nome} também é bom.`);
         UIController.quadro(depois, uci, { solto, linha: [uci], cls: melhor ? 'best-move' : 'excellent', motor: true, barra: { color: m.color, evalAfter: (a && a.ev) ?? m.bestEval } });
+        if (window.Sons) setTimeout(() => Sons.tocar('acerto'), 250);
         return;
       }
-      if (!errouJa) { errouJa = true; TenteDeNovo.errou(p, i); }
+      TenteDeNovo.errou(p, i);
       mudarFase('tentar', `${nome} não é o melhor.`);
       UIController.quadro(depois, uci, { solto, cls: 'errado', preso: true });
+      if (window.Sons) setTimeout(() => Sons.tocar('erro'), 150);
       tempoPasso = setTimeout(() => {
         UIController.quadro(fen, uci, { reverso: true, preso: true, hl: [ult.from, ult.to] });
-        tempoPasso = setTimeout(tentar, 380, `${nome} não é o melhor. Tente outro.`);
+        tempoPasso = setTimeout(() => demonstrar(passosDe(true), 'ver'), 380);
       }, 800);
     });
   }
-  window.addEventListener('gambyte:tentar', () => { if (estado === 'revendo' && fase === 'escolha') tentar(); });
+  window.addEventListener('gambyte:tentar', () => { if (estado === 'revendo' && fase === 'erro') tentar(); });
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-vd-rever],[data-vd-tente],[data-vd-sair]');
+    const b = e.target.closest('[data-vd-rever],[data-vd-sair]');
     if (!b) return;
-    if (b.matches('[data-vd-tente]')) tentar();
-    else if (b.dataset.vdRever === 'ver') verErro();
+    if (b.dataset.vdRever === 'ver') demonstrar([...passosDe(false), ...passosDe(true)], 'ver');
     else if (b.matches('[data-vd-sair]')) abrirRelatorio();
     else rever(b.dataset.vdRever);
   });
