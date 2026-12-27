@@ -736,7 +736,7 @@ const rapidas = RAPIDAS.map(a => {
 /* A tela da aula: tabuleiro, fala, passos, botões e a lista. */
 function paginaAula({ cabeca, aulas, h1, sub, voltar, rotulo, fim, depois, lista, extra }) {
   const a0 = aulas[0];
-  return `${head({ ...cabeca, css: B5_CSS, cedo: '/js/pz-cedo.js', js: ['/js/puzzles-motor.js?v=25', '/js/tela-app.js?v=20', '/js/pages/aula-basica.js?v=6'] })}
+  return `${head({ ...cabeca, css: B5_CSS, cedo: '/js/pz-cedo.js', js: ['/js/puzzles-motor.js?v=25', '/js/tela-app.js?v=21', '/js/pages/aula-basica.js?v=6'] })}
 <body class="info-page ap-page b5-page" data-site="gambyte">
 ${NAV('/aprender/')}
 <main class="info-content ap-content pzp av" data-voltar="${voltar}">
@@ -908,11 +908,11 @@ ${dadosJS({ guias: guiasJSON })}
       { '@type': 'ListItem', position: 2, name: 'Puzzles', item: url }] }];
   const faixas = Object.keys(faixasPz).map(Number).sort((a, b) => a - b);
   const temas = Object.keys(TEMAS_TREINO).filter(t => Object.values(faixasPz).some(l => l.some(p => p[4].split(' ').includes(t))));
-  fs.writeFileSync(path.join(ROOT, 'puzzles.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/css/puzzles.css?v=16', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=25', '/js/modules/puzzles-radar.js?v=3', '/js/modules/puzzles-teia.js?v=1', '/js/tela-app.js?v=20', '/js/modules/puzzles-acervo.js?v=1', '/js/modules/puzzles-barra.js?v=1', '/js/modules/sobre-pagina.js?v=2', '/js/pages/puzzles.js?v=36', '/js/modules/puzzles-nuvem.js?v=6', '/js/modules/player-dna.js?v=15', '/js/modules/dna-treino.js?v=6', '/js/data/pz-dia.js?v=1', '/js/pages/puzzles-posicoes.js?v=18'], cedo: '/js/pz-cedo.js' })}
+  fs.writeFileSync(path.join(ROOT, 'puzzles.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/css/puzzles.css?v=17', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=25', '/js/modules/puzzles-radar.js?v=3', '/js/modules/puzzles-teia.js?v=1', '/js/tela-app.js?v=21', '/js/modules/puzzles-acervo.js?v=1', '/js/modules/puzzles-barra.js?v=1', '/js/modules/sobre-pagina.js?v=2', '/js/pages/puzzles.js?v=36', '/js/modules/puzzles-nuvem.js?v=6', '/js/modules/player-dna.js?v=15', '/js/modules/dna-treino.js?v=6', '/js/data/pz-dia.js?v=1', '/js/pages/puzzles-posicoes.js?v=18'], cedo: '/js/pz-cedo.js' })}
 <body class="info-page ap-page pzp-page" data-site="gambyte">
 ${NAV('')}
 <main class="info-content ap-content pzp">
-<nav class="pzp-modos" aria-label="O que treinar"><button type="button" data-modo="puzzles" aria-pressed="true">Puzzles</button><button type="button" data-modo="dia" aria-pressed="false">Do dia</button><button type="button" data-modo="posicoes" aria-pressed="false">Suas posições</button></nav>
+<nav class="pzp-modos" aria-label="O que treinar"><button type="button" data-modo="puzzles" aria-pressed="true">Puzzles</button><button type="button" data-modo="dia" aria-pressed="false">Do dia</button><button type="button" data-modo="posicoes" aria-pressed="false">Suas posições</button><a href="/radar" title="Radar de perigo: ache as suas peças que podem ser capturadas">Radar</a></nav>
 <section class="pzp-palco" aria-label="Puzzle">
 <div class="pz pzp-pz"><div class="pz-tab">${tabPuzzle(PGNParser.INITIAL_FEN, false)}</div><div class="pz-lado">
 <div class="pzp-topo">
@@ -957,6 +957,50 @@ ${FOOTER}
 </html>
 `);
   if (fs.existsSync(path.join(OUT, 'puzzles.html'))) fs.unlinkSync(path.join(OUT, 'puzzles.html'));
+}
+
+/* ── Radar de perigo (/radar): achar as próprias peças em perigo ── */
+{
+  const url = `${SITE}/radar`;
+  const titulo = 'Radar de perigo: ache as peças que você vai perder';
+  const total = (fs.readFileSync(path.join(ROOT, 'js/data/radar-posicoes.js'), 'utf8').match(/^\{"f"/gm) || []).length;
+  const descricao = `Minijogo de xadrez grátis: toque nas suas peças que o adversário pode capturar com ganho de material. ${total} posições de partidas reais, com explicação.`;
+  const ld = [{ '@context': 'https://schema.org', '@type': 'WebPage', name: titulo, description: descricao, inLanguage: 'pt-BR', url },
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Gambyte', item: SITE + '/' },
+      { '@type': 'ListItem', position: 2, name: 'Puzzles', item: SITE + '/puzzles' },
+      { '@type': 'ListItem', position: 3, name: 'Radar de perigo', item: url }] }];
+  fs.writeFileSync(path.join(ROOT, 'radar.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/css/radar.css?v=1', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=25', '/js/tela-app.js?v=21', '/js/modules/sobre-pagina.js?v=2', '/js/modules/player-dna.js?v=15', '/js/data/radar-posicoes.js?v=1', '/js/pages/radar.js?v=1'], cedo: '/js/pz-cedo.js' })}
+<body class="info-page ap-page rd-page" data-site="gambyte">
+${NAV('')}
+<main class="info-content ap-content rd" id="rd-jogo" data-t="inicio">
+<header id="rd-topo"><h1>Radar de perigo</h1><p class="av-som"></p><button type="button" id="rd-sair" aria-label="Parar e voltar ao início"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button></header>
+<div id="rd-tab" class="tab" role="group" aria-label="Tabuleiro"></div>
+<div id="rd-cx"><noscript><p>O Radar precisa do JavaScript ligado.</p></noscript>
+<div id="rd-jg" hidden><div id="rd-txt"><p id="rd-vezk"></p><p id="rd-perg"></p><div id="rd-fala" role="status"></div></div>
+<div id="rd-tempo"><span id="rd-seg" class="rd-nu"></span><div id="rd-barra" aria-hidden="true"><i></i></div></div>
+<div id="rd-rodada"><div id="rd-placar"><h2 id="rd-rt">Sua rodada</h2><span><b id="rd-pos"></b><span class="rd-pc">tabuleiro</span></span><span><b id="rd-ac"></b> <span>certos</span></span><span class="pt" title="Pontuação do Radar"><span class="rd-pc">Pontuação do Radar</span><span class="li"><b class="pts"></b><i class="dl"></i></span><span class="rd-pc mel"></span></span></div><div id="rd-fita" class="fita" role="img"></div></div>
+<div id="rd-pe"><button type="button" class="rd-bt" id="rd-bt"></button></div></div>
+<div id="rd-telas"><section class="rd-tela" id="rd-inicio"><div class="rd-corpo"><h2 id="rd-it">Ache o perigo antes do adversário</h2><ul id="rd-regras"><li>Toque nas suas peças que ele pode capturar e ganhar material. Peão também conta.</li><li>Às vezes não há nenhuma.</li></ul><p id="rd-sit"></p><fieldset id="rd-fx"><legend>Seu rating nas partidas</legend><div role="radiogroup" aria-label="Seu rating nas partidas"><button type="button" role="radio" data-f="600">Até 800</button><button type="button" role="radio" data-f="1000">800 a 1200</button><button type="button" role="radio" data-f="1400">1200 a 1600</button><button type="button" role="radio" data-f="1800">1600 ou mais</button></div></fieldset></div><div class="rd-bts"><button type="button" class="rd-bt f" id="rd-vai"></button><button type="button" class="rd-bt q" id="rd-vai2"></button><label class="rd-rl"><input type="checkbox" id="rd-semr"> Sem relógio (não vale pontos)</label></div></section>
+<section class="rd-tela" id="rd-fim" hidden><div class="rd-corpo"><h2 id="rd-ft"></h2><p id="rd-fp"></p><div id="rd-fita2"></div><dl id="rd-fd"></dl></div><div class="rd-bts"><button type="button" class="rd-bt f" id="rd-f1"></button><button type="button" class="rd-bt q" id="rd-f2">Voltar ao início</button></div></section></div>
+<p class="rd-links"><button type="button" data-sobre aria-haspopup="dialog">Sobre esta página</button><button type="button" data-feedback aria-haspopup="dialog">Enviar feedback</button></p></div>
+<section class="ap-sobre"><h2>Como funciona</h2>
+<p>O tabuleiro mostra uma posição de partida real. Toque nas suas peças que o adversário pode capturar agora e sair ganhando material. Peão também conta, o rei não. Às vezes não há nenhuma peça em perigo, e aí a resposta é o botão embaixo.</p>
+<p>São quatro tipos de perigo: peça sem defesa, peça atacada por outra mais barata, troca em que o adversário tem mais atacantes do que você tem defensores, e defesa que não vale porque o defensor está cravado no rei. Quando você erra, as setas mostram quem captura e uma frase explica o motivo.</p>
+<p>A rodada tem 14 tabuleiros misturados. No fim, o Radar compara o que você achou com o esperado pela dificuldade de cada posição. Se um tipo escapou bem mais que os outros, ele vira um treino só dele, que termina com lances para salvar a peça. Se não dá para saber, a página diz isso.</p>
+<p>São ${total} posições da base aberta do Lichess (domínio público), sem nome de jogador. O tempo e a dificuldade acompanham os seus acertos.</p>
+<h2>Perguntas rápidas</h2>
+<div class="home-faq">
+<details><summary>O que é a Pontuação do Radar?</summary><p>Um número só deste jogo, que começa em 800. Ele sobe quando você acha o perigo e desce quando erra, conforme a dificuldade e o tempo. Só vale na rodada misturada com relógio. Não é o seu rating de partida nem o dos Puzzles.</p></details>
+<details><summary>Por que perguntar o meu rating?</summary><p>Só para escolher as primeiras posições. Se o seu DNA já tem um nível medido neste aparelho, o Radar começa por ele e não pergunta. Depois, só os seus acertos contam.</p></details>
+<details><summary>Onde fica o meu progresso?</summary><p>Só neste aparelho. Limpar os dados do site no navegador apaga a pontuação e as rodadas.</p></details>
+</div></section>
+<aside class="ap-cta"><div><strong>Quer ganhar as peças soltas do adversário?</strong><p>Nos Puzzles, você acha a sequência que ganha em posições de partidas reais.</p></div><a class="btn-ap btn-ap-solid" href="/puzzles">Ir para os Puzzles</a></aside>
+</main>
+${FOOTER}
+</body>
+</html>
+`);
 }
 
 /* ── Treino de aberturas (/aberturas): as linhas de tools/aberturas.mjs,
@@ -1019,7 +1063,7 @@ ${FOOTER}
     ['/partidas', 'tabuleiro', 'Partidas de mestres', 'Torneios entre jogadores 2200+']].map(([href, ic, nome, sub]) =>
     `<a href="${href}"${href === atual ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICONES[ic]}</svg><span><strong>${nome}</strong><small>${sub}</small></span></a>`).join('')}</nav>`;
   const semAcento = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  fs.writeFileSync(path.join(ROOT, 'aberturas.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/aberturas.css?v=14', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=25', '/js/tela-app.js?v=20', '/js/pages/aberturas.js?v=7', '/js/modules/sobre-pagina.js?v=2', '/js/modules/aberturas-nuvem.js?v=1'], cedo: '/js/pz-cedo.js' })}
+  fs.writeFileSync(path.join(ROOT, 'aberturas.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/aberturas.css?v=14', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=25', '/js/tela-app.js?v=21', '/js/pages/aberturas.js?v=7', '/js/modules/sobre-pagina.js?v=2', '/js/modules/aberturas-nuvem.js?v=1'], cedo: '/js/pz-cedo.js' })}
 <body class="info-page ap-page pzp-page abp-page" data-site="gambyte">
 ${NAV('')}
 <main class="info-content ap-content pzp abp">
@@ -1078,7 +1122,7 @@ fs.writeFileSync(path.join(ROOT, 'js/data/sample-games.js'),
     if (!/<article>[\s\S]*<\/article>/.test(html)) throw new Error('como-usar.html sem <article>');
     fs.writeFileSync(pag, html.replace(/<article>[\s\S]*<\/article>/, () => '<article>\n' + corpo + '</article>'));
   }
-  const fixas = ['', 'jogar', 'aula', 'dna', 'aprender/', 'puzzles', 'aberturas', 'partidas', 'como-usar', 'sobre', 'novidades', 'contato', 'gambyte-premium', 'privacidade', 'termos', 'licencas'];
+  const fixas = ['', 'jogar', 'aula', 'dna', 'aprender/', 'puzzles', 'radar', 'aberturas', 'partidas', 'como-usar', 'sobre', 'novidades', 'contato', 'gambyte-premium', 'privacidade', 'termos', 'licencas'];
   // lastmod de cada página = último commit do arquivo dela (o índice do Aprender usa o artigo mais recente)
   const recente = artigos.map(a => a.meta.atualizado).sort().pop();
   const dataDe = u => u === 'aprender/' ? recente : ultimaData(u === '' ? 'index.html' : u + '.html');

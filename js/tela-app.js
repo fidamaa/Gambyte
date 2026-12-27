@@ -27,12 +27,13 @@ window.TelaApp = (function () {
       info: ['.pz-kicker'], justa: { fala: ['.pz-kicker'] }, fecha: '.ab-lista button',
       folha: [['Escolher a abertura', ['.ab-escolha']], ['Variantes desta abertura', ['.ab-linhas']], ['Digitar o lance', ['.pz-digitar']],
         ['Como funciona', ['.ap-sobre', '.ap-cta']], SOBRE] },
-    // atalhos: botões que abrem a folha ([nome, ícone, 'abrir'], 'relatorio' ou a caixa da folha); com um 4º item, trocam o modo dos Puzzles
+    // atalhos: botões que abrem a folha ([nome, ícone, 'abrir'], 'relatorio' ou a caixa da folha); com um 4º item, trocam o modo dos Puzzles; com um endereço, são links
     { ...PUZZLE, quando: () => $('.pzp-palco:not([hidden]) #seus-temas'), raiz: '.pzp-palco .pz', titulo: 'Puzzles', voltar: '/',
       info: ['.pz-kicker', '.pzp-rating'], justa: { lado: ['.pz-kicker', '.pzp-rating'] }, fecha: '.pzp-hist button,.pzp-rd-treinar,.ta-f-temas .pzt-lista button',
       atalhos: [PUZZLES, ['Do dia', '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', '', 'dia'],
         ['Posições', '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>', '', 'posicoes'],
-        ['Temas', '<path d="M12 2.5 20.5 7.5v9L12 21.5l-8.5-5v-9z"/><path d="M12 7.5l4.3 2.5v4.9L12 17.4 7.7 14.9V10z"/><path d="M12 2.5v19M3.5 7.5l17 9M20.5 7.5l-17 9"/>', 'temas']],
+        ['Temas', '<path d="M12 2.5 20.5 7.5v9L12 21.5l-8.5-5v-9z"/><path d="M12 7.5l4.3 2.5v4.9L12 17.4 7.7 14.9V10z"/><path d="M12 2.5v19M3.5 7.5l17 9M20.5 7.5l-17 9"/>', 'temas'],
+        ['Radar', '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6.4-6.4"/>', '/radar']],
       folhas: [['temas', 'Temas', ['.pzt-sel'], [['Seu rating em cada tema', ['.pzp-radar']]]]],
       folha: [['O que treinar', ['.pzp-modos', '.som-btn', '.pre-btn', '.pzp-pe']], ['Últimos puzzles', ['.pzp-hist-tit', '.pzp-hist']],
         ['Digitar o lance', ['.pz-digitar']], ['Como funciona', ['.ap-sobre', '.ap-cta']], SOBRE] },
@@ -41,6 +42,12 @@ window.TelaApp = (function () {
       folha: [['O que treinar', ['.pzp-modos', '.som-btn', '.pre-btn', '.pzp-pe', '.pp-nota']], ['Como funciona', ['.ap-sobre', '.ap-cta']], SOBRE] },
     { quando: () => $('#pzp-pos:not([hidden]) .pp-vazio'), raiz: '#pzp-pos', titulo: 'Suas posições', voltar: '/puzzles', so: true,
       fala: [], tab: '.pp-vazio', info: [], acoes: [], folha: [['O que treinar', ['.pzp-modos']], ['Como funciona', ['.ap-sobre', '.ap-cta']], SOBRE] },
+    // Radar de perigo (js/pages/radar.js): jogando, e as telas de início e fim
+    { quando: () => $('#rd-jogo[data-t="jogo"]'), raiz: '#rd-jogo', titulo: 'Radar de perigo', voltar: () => dispatchEvent(new Event('rd-voltar')),
+      fala: ['#rd-txt'], tab: '#rd-tab', info: ['#rd-tempo'], justa: { fala: ['#rd-tempo'] }, acoes: ['#rd-placar', '#rd-pe'],
+      folha: [['Som', ['.av-som']], ['Como funciona', ['.ap-sobre', '.ap-cta']], SOBRE] },
+    { quando: () => $('#rd-jogo'), raiz: '#rd-jogo', titulo: 'Radar de perigo', voltar: '/puzzles', so: true, fala: [], tab: '#rd-telas', info: [], acoes: [],
+      folha: [['Som', ['.av-som']], ['Como funciona', ['.ap-sobre', '.ap-cta']], SOBRE] },
     { quando: () => $('body.jg-jogando'), raiz: '.jg', titulo: 'Jogar', voltar: () => $('#jg-mudar').click(),
       fala: ['#jg-topo', '#jg-status', '#jg-fim'], tab: '.jg-tab', info: ['#jg-baixo'], justa: { fala: ['#jg-baixo'] }, acoes: ['#jg-acoes', '#jg-mudar', '#jg-analisar', '.jg-nav'],
       atalhos: [['Mais', '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>', 'fim']], folhas: [['fim', 'Esta partida', ['.jg-fim-mais']]],
@@ -130,7 +137,7 @@ window.TelaApp = (function () {
       itens.forEach((i, k) => { mover(mais[k][1], i.lastChild, raiz); f.append(i); });
     });
     // fora do .pz-bts, que o puzzles.js troca a cada puzzle (a ordem é do css/tela-app.css)
-    if (t.atalhos) z('.ta-acoes').insertAdjacentHTML('beforeend', t.atalhos.map(([nome, icone, abre, modo]) => `<button type="button" class="pz-bt ta-atalho" ${modo ? `data-modo="${modo}"` : `data-ta="atalho" data-abre="${abre}" aria-haspopup="dialog"`}>${svg(icone)}${nome}</button>`).join(''));
+    if (t.atalhos) z('.ta-acoes').insertAdjacentHTML('beforeend', t.atalhos.map(([nome, icone, abre, modo]) => abre[0] === '/' ? `<a class="pz-bt ta-atalho" href="${abre}">${svg(icone)}${nome}</a>` : `<button type="button" class="pz-bt ta-atalho" ${modo ? `data-modo="${modo}"` : `data-ta="atalho" data-abre="${abre}" aria-haspopup="dialog"`}>${svg(icone)}${nome}</button>`).join(''));
     if (t.ferramentas) mover([t.ferramentas], z('.ta-grade'), raiz);
     t.folha.forEach(([, sels], i) => mover(sels, caixa.querySelectorAll(t.painel ? '.ta-cx' : '.ta-opcoes .ta-cx')[i], raiz));
     if (t.painel) { mover([t.painel], z('.ta-painel'), raiz); mover(t.resumo, z('[data-side-pane="resumo"]'), raiz); }

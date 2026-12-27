@@ -53,7 +53,7 @@
   .pzp>.pzp-modos{left:var(--pnl)}.pzp>.som-btn{right:52px}.pzp>.pre-btn{right:0}
   .pzp{--larg:var(--pnl-pc)}   /* largura do painel */
   .pzp-modos .pzm-n{display:inline-block;max-width:clamp(0px,calc((var(--larg) - 470px)*99),80px);overflow:hidden;vertical-align:bottom;white-space:pre}   /* painel estreito: as abas ficam sem o número */
-  .pzp>.pzp-modos button{padding-inline:clamp(9px,calc((var(--larg) - 356px)/8 + 9px),16px)}
+  .pzp>.pzp-modos :is(button,a){padding-inline:clamp(8px,calc((var(--larg) - 432px)/8 + 8px),16px)}
   .pzp>:is(.pzp-palco,.pzp-pos){height:100%;margin:0}
   .pzp .pz{position:relative;display:block;box-sizing:border-box;height:100%;margin:0 0 0 var(--pnl);padding:54px 0 0;container-type:inline-size}
   .pzp .pz-tab{position:absolute;right:calc(100% + 24px);top:0;width:var(--tab-pc)}
@@ -249,3 +249,9 @@
 }
 
 /* "Sobre esta página": o texto de baixo, por cima da tela */
+/* a entrada do Radar (/radar) ao lado dos modos: igual aos botões deles (aprender.css) */
+.pzp-modos a{padding:10px 16px;border-radius:9px;color:#bcb0b4;font:500 14.5px/1 'Outfit',sans-serif;text-decoration:none}
+.pzp-modos a:hover{color:var(--info-text)}
+.ta-acoes a.ta-atalho{text-decoration:none}
+/* resolvido: o Radar também dá lugar a "Próximo puzzle" (os outros atalhos: css/tela-app.css) */
+.ta-acoes:has(>.pz-bts>.pz-bt-prox)>a.ta-atalho{display:none}

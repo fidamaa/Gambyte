@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Radar de perigo: ache as peças que você vai perder | Gambyte</title>
+<meta name="description" content="Minijogo de xadrez grátis: toque nas suas peças que o adversário pode capturar com ganho de material. 508 posições de partidas reais, com explicação.">
+<meta name="author" content="Rampini">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://gambyte.com.br/radar">
+<meta property="og:type" content="website"><meta property="og:image" content="https://gambyte.com.br/og-image.png?v=7"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Gambyte: análise de partidas de xadrez grátis, em português"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://gambyte.com.br/og-image.png?v=7">
+<meta property="og:title" content="Radar de perigo: ache as peças que você vai perder | Gambyte">
+<meta property="og:description" content="Minijogo de xadrez grátis: toque nas suas peças que o adversário pode capturar com ganho de material. 508 posições de partidas reais, com explicação.">
+<meta property="og:url" content="https://gambyte.com.br/radar">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Gambyte">
+<meta name="google-adsense-account" content="ca-pub-7858747311725137"><script src="/js/anuncios.js"></script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7858747311725137" crossorigin="anonymous"></script>
+<link rel="icon" href="/favicon.ico?v=8" sizes="16x16 32x32 48x48"><link rel="icon" href="/favicon-32.png?v=8" type="image/png" sizes="32x32"><link rel="icon" href="/favicon-16.png?v=8" type="image/png" sizes="16x16"><link rel="icon" href="/icone-v4-192.png" type="image/png" sizes="192x192">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site-info.css?v=69"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0a0507"><link rel="apple-touch-icon" href="/apple-touch-icon-v4.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
+<link rel="stylesheet" href="/aprender.css?v=49"><link rel="stylesheet" href="/css/radar.css?v=1"><link rel="stylesheet" href="/css/tela-app.css?v=50"><script src="/js/pz-cedo.js"></script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebPage","name":"Radar de perigo: ache as peças que você vai perder","description":"Minijogo de xadrez grátis: toque nas suas peças que o adversário pode capturar com ganho de material. 508 posições de partidas reais, com explicação.","inLanguage":"pt-BR","url":"https://gambyte.com.br/radar"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gambyte","item":"https://gambyte.com.br/"},{"@type":"ListItem","position":2,"name":"Puzzles","item":"https://gambyte.com.br/puzzles"},{"@type":"ListItem","position":3,"name":"Radar de perigo","item":"https://gambyte.com.br/radar"}]}]</script>
+
+<script src="/js/modules/pgn-parser.js?v=4" defer></script><script src="/js/puzzles-motor.js?v=25" defer></script><script src="/js/tela-app.js?v=21" defer></script><script src="/js/modules/sobre-pagina.js?v=2" defer></script><script src="/js/modules/player-dna.js?v=15" defer></script><script src="/js/data/radar-posicoes.js?v=1" defer></script><script src="/js/pages/radar.js?v=1" defer></script>
+<link rel="expect" href="#menu-pronto" blocking="render"></head>
+<!-- Página gerada por tools/build.mjs — edite o fragmento em tools/artigos/ e rode o build. -->
+<body class="info-page ap-page rd-page" data-site="gambyte">
+<nav class="info-nav" aria-label="Navegação do Gambyte"><a class="info-brand" href="/" aria-label="Gambyte: página inicial"><img src="/logo.png?v=7" alt="" width="32" height="32"><span>Gambyte</span></a><div class="info-links"><a href="/">Analisar partida</a><a href="/aprender/">Biblioteca</a><a href="/como-usar">Guia de análise</a><a href="/sobre">Sobre</a><a href="/contato">Contato</a><a class="nav-loja" href="/gambyte-premium">Gambyte Pro</a></div><div class="info-nav-side"></div></nav><script src="/menu.js"></script><i id="menu-pronto" hidden></i>
+<main class="info-content ap-content rd" id="rd-jogo" data-t="inicio">
+<header id="rd-topo"><h1>Radar de perigo</h1><p class="av-som"></p><button type="button" id="rd-sair" aria-label="Parar e voltar ao início"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button></header>
+<div id="rd-tab" class="tab" role="group" aria-label="Tabuleiro"></div>
+<div id="rd-cx"><noscript><p>O Radar precisa do JavaScript ligado.</p></noscript>
+<div id="rd-jg" hidden><div id="rd-txt"><p id="rd-vezk"></p><p id="rd-perg"></p><div id="rd-fala" role="status"></div></div>
+<div id="rd-tempo"><span id="rd-seg" class="rd-nu"></span><div id="rd-barra" aria-hidden="true"><i></i></div></div>
+<div id="rd-rodada"><div id="rd-placar"><h2 id="rd-rt">Sua rodada</h2><span><b id="rd-pos"></b><span class="rd-pc">tabuleiro</span></span><span><b id="rd-ac"></b> <span>certos</span></span><span class="pt" title="Pontuação do Radar"><span class="rd-pc">Pontuação do Radar</span><span class="li"><b class="pts"></b><i class="dl"></i></span><span class="rd-pc mel"></span></span></div><div id="rd-fita" class="fita" role="img"></div></div>
+<div id="rd-pe"><button type="button" class="rd-bt" id="rd-bt"></button></div></div>
+<div id="rd-telas"><section class="rd-tela" id="rd-inicio"><div class="rd-corpo"><h2 id="rd-it">Ache o perigo antes do adversário</h2><ul id="rd-regras"><li>Toque nas suas peças que ele pode capturar e ganhar material. Peão também conta.</li><li>Às vezes não há nenhuma.</li></ul><p id="rd-sit"></p><fieldset id="rd-fx"><legend>Seu rating nas partidas</legend><div role="radiogroup" aria-label="Seu rating nas partidas"><button type="button" role="radio" data-f="600">Até 800</button><button type="button" role="radio" data-f="1000">800 a 1200</button><button type="button" role="radio" data-f="1400">1200 a 1600</button><button type="button" role="radio" data-f="1800">1600 ou mais</button></div></fieldset></div><div class="rd-bts"><button type="button" class="rd-bt f" id="rd-vai"></button><button type="button" class="rd-bt q" id="rd-vai2"></button><label class="rd-rl"><input type="checkbox" id="rd-semr"> Sem relógio (não vale pontos)</label></div></section>
+<section class="rd-tela" id="rd-fim" hidden><div class="rd-corpo"><h2 id="rd-ft"></h2><p id="rd-fp"></p><div id="rd-fita2"></div><dl id="rd-fd"></dl></div><div class="rd-bts"><button type="button" class="rd-bt f" id="rd-f1"></button><button type="button" class="rd-bt q" id="rd-f2">Voltar ao início</button></div></section></div>
+<p class="rd-links"><button type="button" data-sobre aria-haspopup="dialog">Sobre esta página</button><button type="button" data-feedback aria-haspopup="dialog">Enviar feedback</button></p></div>
+<section class="ap-sobre"><h2>Como funciona</h2>
+<p>O tabuleiro mostra uma posição de partida real. Toque nas suas peças que o adversário pode capturar agora e sair ganhando material. Peão também conta, o rei não. Às vezes não há nenhuma peça em perigo, e aí a resposta é o botão embaixo.</p>
+<p>São quatro tipos de perigo: peça sem defesa, peça atacada por outra mais barata, troca em que o adversário tem mais atacantes do que você tem defensores, e defesa que não vale porque o defensor está cravado no rei. Quando você erra, as setas mostram quem captura e uma frase explica o motivo.</p>
+<p>A rodada tem 14 tabuleiros misturados. No fim, o Radar compara o que você achou com o esperado pela dificuldade de cada posição. Se um tipo escapou bem mais que os outros, ele vira um treino só dele, que termina com lances para salvar a peça. Se não dá para saber, a página diz isso.</p>
+<p>São 508 posições da base aberta do Lichess (domínio público), sem nome de jogador. O tempo e a dificuldade acompanham os seus acertos.</p>
+<h2>Perguntas rápidas</h2>
+<div class="home-faq">
+<details><summary>O que é a Pontuação do Radar?</summary><p>Um número só deste jogo, que começa em 800. Ele sobe quando você acha o perigo e desce quando erra, conforme a dificuldade e o tempo. Só vale na rodada misturada com relógio. Não é o seu rating de partida nem o dos Puzzles.</p></details>
+<details><summary>Por que perguntar o meu rating?</summary><p>Só para escolher as primeiras posições. Se o seu DNA já tem um nível medido neste aparelho, o Radar começa por ele e não pergunta. Depois, só os seus acertos contam.</p></details>
+<details><summary>Onde fica o meu progresso?</summary><p>Só neste aparelho. Limpar os dados do site no navegador apaga a pontuação e as rodadas.</p></details>
+</div></section>
+<aside class="ap-cta"><div><strong>Quer ganhar as peças soltas do adversário?</strong><p>Nos Puzzles, você acha a sequência que ganha em posições de partidas reais.</p></div><a class="btn-ap btn-ap-solid" href="/puzzles">Ir para os Puzzles</a></aside>
+</main>
+<footer class="info-footer"><div><strong>Gambyte</strong><p>Projeto independente de Rampini. Aprender com a prática.</p></div><nav aria-label="Informações institucionais"><a href="/sobre">Sobre</a><a href="/novidades">Novidades</a><a href="/aprender/">Biblioteca</a><a href="/como-usar">Guia de análise</a><a href="/gambyte-premium">Gambyte Pro</a><a href="/contato">Contato</a><a href="/privacidade">Privacidade</a><a href="/termos">Termos de Uso</a><a href="/licencas">Créditos e licença</a></nav><small>© 2026 Rampini</small></footer>
+</body>
+</html>
