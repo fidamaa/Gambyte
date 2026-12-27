@@ -1,7 +1,7 @@
 'use strict';
 /* Radar de perigo (js/pages/radar.js): as contas, com um navegador de mentira. Rode: node tools/teste-radar.js */
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
-const le = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+const le = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n');
 function abre(guardado = {}, dna) {
   const el = () => new Proxy(function () {}, { get: (o, k) => k in o ? o[k] : k === 'dataset' || k === 'style' ? (o[k] = {}) : k === Symbol.iterator ? undefined : k === Symbol.toPrimitive ? () => '' : (o[k] = el()), set: (o, k, v) => (o[k] = v, true), apply: () => el() });
   const loja = { ...guardado }, janela = { localStorage: { getItem: k => loja[k] ?? null, setItem: (k, v) => { loja[k] = v; } } };
