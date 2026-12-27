@@ -312,3 +312,5 @@
   .bb-caixas{gap:6px}.bb-caixas.bb-assuntos{grid-template-columns:repeat(5,minmax(0,1fr))}
   .bb .bb-cx{min-height:44px;gap:2px;padding:4px 3px}.bb-caixas:not(.bb-assuntos) .bb-cx{flex-direction:row;gap:8px}
 }
+/* com mouse: a página na largura do menu de cima */
+@media (min-width:1200px) and (hover:hover) and (pointer:fine){.ap-hub-page>.ap-content.ap-hub.bb{max-width:var(--menu-pc)}}

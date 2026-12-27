@@ -262,3 +262,5 @@
   .bp .ta-folha .bp-filtros{display:grid;grid-template-columns:repeat(3,1fr);margin:0}
   .bp .ta-folha .bp-filtros label{max-width:none}
 }
+/* a contagem ocupa duas linhas na caixa de 432px: o lugar já fica guardado enquanto o banco carrega */
+@media (min-width:1240px) and (max-width:1450px) and (min-height:560px) and (hover:hover) and (pointer:fine){.bp>.bp-barra{min-height:47px}}

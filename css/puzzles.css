@@ -142,7 +142,7 @@
   .pzp-links button:focus-visible{outline:2px solid #fecac4;outline-offset:2px;border-radius:4px}
 
   /* painel largo: rating, contagem e últimos puzzles numa coluna à direita do puzzle; os links no canto da teia */
-  @container (min-width:460px){
+  @container (min-width:428px){
     /* nomes da teia numa linha só, com a nota embaixo; o ganho aparece em cima do nome.
        --nomes: os dois nomes mais largos, um de cada lado; os da direita são maiores, e o centro vai um pouco para a esquerda */
     .teia{--nomes:240px;--cx:calc(50% - 20px);--r:min(calc((100cqw - 24px - var(--nomes))/1.87),calc(50cqh - 44px - var(--cab)/2),300px)}
@@ -172,9 +172,9 @@
   @container (max-width:699px){.pzp-modo+.pzp-dif,.pzp-modo i{display:none}}   /* "Revendo 1807", sem quebrar a linha */
 
   @media (max-height:700px){   /* janela baixa: a nota ao lado do nome, sem encostar no de baixo */
-    @container (min-width:460px){.teia-t.teia-t b{display:inline}}
+    @container (min-width:428px){.teia-t.teia-t b{display:inline}}
   }
-  @container (min-width:460px) and (max-width:599px){
+  @container (min-width:428px) and (max-width:599px){
     .pzp .pz .pz-lado{padding-inline:14px;grid-template-columns:auto auto minmax(0,1fr) 182px}
     .pzp .pz-lado .pz-msg{font-size:16px!important;text-wrap:balance}
     .teia{--nomes:200px}
@@ -203,17 +203,36 @@
   .pzp .pzp-pos .pz .pz-lado .pzp-links{order:13;flex-direction:row;gap:16px}
   .pzp .pp-vazio{box-sizing:border-box;max-width:none;max-height:calc(100% - 54px);margin:0 0 0 var(--pnl);transform:translateY(54px);overflow-y:auto}
   .pzp .pp-parado{display:block;position:absolute;left:0;top:0;width:var(--tab-pc);opacity:.35;pointer-events:none}
-  @container (min-width:460px){
+  @container (min-width:428px){
     .pzp .pzp-pos .pz .pz-lado{grid-template-columns:minmax(0,1fr) 222px;grid-template-rows:none;grid-template-areas:"vez eu" "dif eu" "txt eu" "obs eu" "bts eu" "sol sol" "foc foc"}
     .pzp .pzp-pos .pz .pz-lado .pzp-placar{grid-area:eu;grid-template-columns:1fr;gap:6px;margin:74px 0 0 42px!important;padding:0}
     .pzp .pzp-pos .pzp-placar span{flex-direction:row;align-items:baseline;gap:8px}
     .pzp .pzp-pos .pz .pz-lado :is(.pp-nota,.pzp-links){grid-column:1/-1}
   }
-  @container (min-width:460px) and (max-width:599px){
+  @container (min-width:428px) and (max-width:599px){
     .pzp .pzp-pos .pz .pz-lado{grid-template-columns:minmax(0,1fr) 182px}
     .pzp .pzp-pos .pz .pz-lado .pzp-placar{margin-left:24px!important}
   }
   @media (max-height:700px){.pzp .pzp-pos .pz.feito .pzt-sel.pzt-sel.pzt-sel{display:none}}   /* janela baixa: a solução fica no lugar da lista de foco */
+
+  /* a caixa mais estreita (432px): colunas justas, as mesmas letras */
+  @container (min-width:428px) and (max-width:459px){
+    .pzp .pz .pz-lado,.pzp .pzp-pos .pz .pz-lado{padding-inline:12px}
+    .pzp .pz .pz-lado{grid-template-columns:auto auto minmax(0,1fr) 162px;grid-template-areas:"vez vez vez eu" "txt txt txt eu" "obs obs obs eu" "bts bts bts eu" "dif dif dif eu" "tei tei tei tei"}   /* a dificuldade desce para a linha livre */
+    .pzp .pzp-pos .pz .pz-lado{grid-template-columns:minmax(0,1fr) 162px}
+    .pzp .pz-lado>.pzp-radar{margin:0 -12px}
+    .pzp .pz-lado .pzp-topo .pzp-rating{margin-left:6px;padding-left:10px}
+    .pzp .pz-lado :is(.pzp-placar,.pzp-hist-tit,.pzp-hist),.pzp .pzp-pos .pz .pz-lado .pzp-placar{margin-left:16px!important}
+    .pzp .pz-lado>.ppa.ppa{margin-left:16px}
+    .pzp .pz-lado .pzp-hist{grid-template-columns:repeat(5,1fr);gap:5px}
+    .pzp .pzp-hist li:nth-last-child(n+11){display:none}
+    .pzp .pz-lado .pz-obj{margin-right:6px!important}
+    .pzp .pz-bts{gap:6px}
+    .pzp .pz.feito .pz-bts .pz-bt{padding:0 8px;font-size:14px}
+    .pzp .pz.feito .pz-bts .pz-bt svg{display:none}
+    .teia{--r:min(calc((100cqw - 24px - var(--nomes))/1.87),calc(50cqh - 54px - var(--cab)/2),300px);--cy:calc(50% - 6px + var(--cab)/2)}
+    .pzp .pz-lado .pzp-links{flex-direction:row;gap:16px}
+  }
 
   /* janela alta: o puzzle cresce junto com a teia */
   @media (min-height:860px){

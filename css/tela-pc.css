@@ -134,3 +134,13 @@ html:not(.em-aula) .pane-resumo>.rs-mais{order:3}
   html:not(.em-aula) .pane-resumo{gap:6px}
   html:not(.em-aula) .fases .fs-fase :is(td,th){padding-block:4px}
 }
+@media (hover:hover) and (pointer:fine){
+/* contagem dos lances: as duas colunas mais juntas, para "Chance Perdida" caber na caixa de 432px */
+html:not(.em-aula) #side-lances .legend-grid{gap:0 14px}
+html:not(.em-aula) #side-lances .legend-row{grid-template-columns:28px minmax(0,1fr) 28px; gap:4px}
+html:not(.em-aula) #side-lances .legend-label{gap:5px}
+/* placar da aba Lances: precisão, rating e ACPL sem encostar um no outro na caixa de 432px */
+html:not(.em-aula) #side-lances .pc-acc-val{font-size:22px!important}
+/* revisão: o nome comprido encolhe e a avaliação fica na mesma linha */
+html:not(.em-aula) .fim-revendo #lance-info .li-quem{flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+}

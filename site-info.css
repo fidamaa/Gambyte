@@ -645,3 +645,36 @@ body[data-site] :is(.hp-atencao,.hp-info){border-left:1px solid #ffffff0f}
   .folha-pe{grid-area:1/2;gap:10px;padding:0 60px 0 0}.ta-folha.com-pe>.ta-folha-topo{grid-area:1/1/2/3}
   .folha-pe button{width:52px;height:42px}
 }
+
+/* Computador: o tabuleiro tem o mesmo tamanho e o mesmo lugar em Analisar, Puzzles e Jogar.
+   124 = topo (80), a linha fina de setas (6 + 32) e 6 embaixo; 560 = esquerda + ferramentas + painel de pelo menos 400.
+   Múltiplo de 8: casas com pixel inteiro. --pnl-pc, a largura do painel, é 80% do que sobrava ao lado do tabuleiro (dono, 2026-12-26); --tab-pc-esq centraliza o conjunto na janela. */
+@media (min-width:900px) and (min-height:560px){
+  :root{--tab-pc:min(calc(100dvh - 124px),calc(100vw - 560px));--tab-pc-topo:80px;--pnl-pc:min(max(calc((100vw - var(--tab-pc) - 133px)*.8),480px),calc(100vw - var(--tab-pc) - 134px));--tab-pc-esq:calc(56px + (100vw - var(--tab-pc) - var(--pnl-pc) - 134px)/2)}
+  @supports (width:round(down,9px,8px)){:root{--tab-pc:round(down,min(100dvh - 124px,100vw - 560px),8px);--tab-pc-esq:round(down,56px + (100vw - var(--tab-pc) - var(--pnl-pc) - 134px)/2,1px)}}
+}
+/* Com mouse (computador, não tablet): painel e menu menores (dono, 2026-12-26). --menu-pc: a largura do conjunto de baixo, da barra
+   de avaliação à ponta do painel; no mínimo o que os itens pedem. Igual em toda página, com ou sem tabuleiro. */
+@media (min-width:901px) and (hover:hover) and (pointer:fine){
+  :root{--menu-pc:min(calc(100% - 32px),1180px)}
+  body[data-site="gambyte"]>.info-nav{width:var(--menu-pc);height:48px;margin-bottom:8px;padding:6px 7px 6px 14px;gap:10px;border-radius:17px}
+  body[data-site="gambyte"]>.info-nav .info-brand{gap:8px}
+  body[data-site="gambyte"]>.info-nav .info-brand :is(img,.info-logo){width:31px;height:31px}
+  body[data-site="gambyte"]>.info-nav .info-brand span{font-size:19.5px}
+  .info-links a,.nav-mais-btn{min-height:34px;padding:6px 12px;border-radius:10px;font-size:13px}
+  .info-links>a>svg{width:15px;height:15px}
+  .info-links>a[aria-current="page"]::after,.nav-mais.tem-atual .nav-mais-btn::after{left:12px;right:12px;bottom:2px}
+  .nav-mais-lista a{padding:8px 11px}
+  .nav-mais-lista a svg{width:16px;height:16px}
+  body[data-site="gambyte"]>.info-nav>.info-nav-side{min-height:34px;gap:6px}
+  .nav-entrar,body[data-site="gambyte"] .info-nav-side .btn-login-header,.info-nav-side .nav-pro{min-height:33px;padding:6px 12px;font-size:13px}
+  .info-nav-side .nav-pro.so-logo{width:33px;min-height:33px;height:33px;padding:0}
+  .info-nav-side .nav-pro.so-logo svg{width:28px;height:28px}
+  .info-nav-side .perfil-chip{min-height:33px}
+  .info-nav-side .perfil-ini{width:26px;height:26px}
+  .info-nav-side .perfil-nome{font-size:13px}
+}
+@media (min-width:901px) and (max-width:980px) and (hover:hover) and (pointer:fine){.info-links a,.nav-mais-btn{padding-inline:9px}}
+@media (min-width:901px) and (min-height:560px) and (hover:hover) and (pointer:fine){
+  :root{--pnl-pc:min(max(calc((100vw - var(--tab-pc) - 133px)*.72),432px),calc(100vw - var(--tab-pc) - 134px));--menu-pc:min(calc(100% - 32px),max(1080px,calc(var(--tab-pc) + var(--pnl-pc) + 102px)))}
+}

@@ -682,13 +682,7 @@ html.ta-on.pg-saindo body>.container{animation:ta-sai .15s ease-in forwards}
   .ta-opcoes .ta-grade .tab-cores-btn:not(.so-aula){min-height:62px;gap:4px}
 }
 
-/* Computador: o tabuleiro tem o mesmo tamanho e o mesmo lugar em Analisar, Puzzles e Jogar.
-   124 = topo (80), a linha fina de setas (6 + 32) e 6 embaixo; 560 = esquerda + ferramentas + painel de pelo menos 400.
-   Múltiplo de 8: casas com pixel inteiro. --pnl-pc, a largura do painel, é 80% do que sobrava ao lado do tabuleiro (dono, 2026-12-26); --tab-pc-esq centraliza o conjunto na janela. */
-@media (min-width:900px) and (min-height:560px){
-  :root{--tab-pc:min(calc(100dvh - 124px),calc(100vw - 560px));--tab-pc-topo:80px;--pnl-pc:min(max(calc((100vw - var(--tab-pc) - 133px)*.8),480px),calc(100vw - var(--tab-pc) - 134px));--tab-pc-esq:calc(56px + (100vw - var(--tab-pc) - var(--pnl-pc) - 134px)/2)}
-  @supports (width:round(down,9px,8px)){:root{--tab-pc:round(down,min(100dvh - 124px,100vw - 560px),8px);--tab-pc-esq:round(down,56px + (100vw - var(--tab-pc) - var(--pnl-pc) - 134px)/2,1px)}}
-}
+/* As medidas do computador (--tab-pc, --pnl-pc, --tab-pc-esq, --tab-pc-topo) ficam em site-info.css: o menu de cima usa as mesmas. */
 /* A barra embaixo do tabuleiro, a mesma em Jogar, Analisar e Puzzles: as quatro setas e o campo do lance.
    Cada página diz só onde ela fica. .so-barra e .fora-barra: desenho da seta só no computador ou só fora dele (index.html). */
 .so-barra{display:none}

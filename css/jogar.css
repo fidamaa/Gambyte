@@ -348,6 +348,7 @@ body.jg-jogando .jg-intro{display:none}
   /* lado, topo e esquerda do tabuleiro: os mesmos de Analisar e Puzzles (variáveis em css/tela-app.css);
      72px é o que o menu do topo ocupa */
   .jg{width:100%;max-width:none;margin:0;padding:calc(var(--tab-pc-topo) - 72px) 0 0 var(--tab-pc-esq)}
+  .jg.au{padding:0}   /* a sala de aula usa este arquivo, mas não tem o tabuleiro nesta medida */
   .jg-layout{position:relative;padding-top:0;height:calc(100dvh - var(--tab-pc-topo) - 6px);grid-template-columns:var(--tab-pc) var(--pnl-pc);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"tab topo" "tab meio" "tab baixo" "tab sobre";column-gap:24px;row-gap:8px;align-items:stretch}
   .jg-mesa{display:contents}
   .jg-tab{grid-area:tab;display:block;align-self:start;width:var(--tab-pc);height:var(--tab-pc);padding:0}

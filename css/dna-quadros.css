@@ -149,3 +149,8 @@ body.dna-carregando .dq-pe,body.dna-carregando.dq .vg-topo{visibility:hidden}   
   body.dq .dq-pe .dc-status{min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 }
 @media (min-width:1000px) and (max-height:800px){body.dq #sec-visao .vg-dose{padding:6px} body.dq #sec-visao .vg-dose h3{display:none}}   /* o segundo treino saía pela borda do quadro */
+/* com mouse: um pouco menor ainda, na largura do menu e no meio (dono, 2026-12-26). 14.8px aqui dentro = 13px na tela, o mínimo */
+@media (min-width:1000px) and (hover:hover) and (pointer:fine){
+  body.dq main.dna{zoom:.88; width:calc(var(--menu-pc)/.88); max-width:100%; max-height:max(520px,calc(104dvh - 90px)); margin:auto; padding-inline:0}
+  body.dq main.dna.dna :is(.dna-btn,.dna-btn-sec,.dg-txt>span,.vg-dose b,.vg-dose h3,.pzp-rd-nota,.dq-lista button,.dq-vazio,small,em,.vg-numeros span,.dq-lista b,.cx-bt span,.cx-dentro span,.dg-num span,.dna-btn-sec,.pzp-rd-frase,.pzp-rd-frase b,.pzp-rd-falta,.dna-seg button,.dq-n,.dq-n b,.dq-res,.dq-resumo,.dq-ver,.dg-ac .dna-btn,.dq-pe :is(a,button,.dc-topo,.dc-status)){font-size:14.8px!important}
+}
