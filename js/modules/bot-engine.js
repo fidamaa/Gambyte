@@ -7,7 +7,7 @@
      imprecisão, erro, gafe) e o nível diz a preferência por categoria
      (ver PREFERENCIAS e _porCategoria). O que separa os níveis é a
      frequência de erros simples; gafe é incomum até no 100 e rara a
-     partir do 1000; de 2000 em diante não existe (pedido do dono,
+     partir do 1000; de 2000 em diante é muito rara, menos da metade da de gente (dono,
      2026-12-12). O UCI_LimitStrength do Stockfish saiu daqui: com ele,
      o 1800 entregava partida de graça.
    - Do 200 ao 2400, com o modelo humano carregado: o lance é sorteado pela chance
@@ -69,7 +69,10 @@ const BotEngine = (() => {
     [2200, [69,   22,   8,    1,    0]],
     [2400, [72,   20,   7,    1,    0]]
   ];
-  const MARGEM = 8;          // do 2000 para cima: perda (no motor leve) que já recusa o lance
+  const CHANCE_MIN = .03;    // erro só se ao menos 3 em 100 pessoas do nível jogariam o lance
+  const NA_ABERTURA = .8;      // até o lance 15 errava bem mais que gente (abaixo do 2000)
+  const NO_MEIO = -.25;         // lances 16 a 30: saía uns 7 pontos acima de gente (abaixo do 2000)
+  const NO_FINAL = -.3;       // do lance 31 em diante o bot jogava certo demais: menos força
   const ABERTURA = 5;        // primeiros lances de cada lado: só melhor ou bom, entre os 6 do motor (nada de h5, Ca6)
   const DIRETO = [[2450, { depth: 13, movetime: 600 }], [2500, { depth: 16, movetime: 1000 }], [2600, { depth: 18, movetime: 1600 }]];
 
@@ -106,14 +109,16 @@ const BotEngine = (() => {
   // concentra nos lances mais comuns), peso da gafe, força]. Força: quanto pesa contra o
   // lance a perda dele (0 = só a chance de gente; negativa enfraquece). Entre duas linhas, mistura.
   const HUMANO = [
-    // medido em 2.400 posições de partidas reais fora do treino: assim o erro e a gafe batem com gente
-    [200, 500, 1, 1], [400, 700, 1, 1], [600, 900, 1, 1.8], [800, 1100, 1, 1.8], [1000, 1300, 1, 1.8], [1200, 1500, 1, 1.8],
-    [1400, 1700, 1, 1.8], [1600, 1800, 1, 1.8], [1800, 1950, 1, 1.2], [2000, 2200, 1, 0], [2200, 2400, .85, 0], [2400, 2600, .7, 0]
+    // [nível, modelo, concentração, peso da gafe, força, precisão a manter na partida]. Força e
+    // alvo calculados em posições reais e conferidos em partidas inteiras. 2026-12-28.
+    [200, 500, 1, 1, -.4, 62], [400, 700, 1, 1, -.4, 65], [600, 900, 1, 1.8, -.4, 68], [800, 1100, 1, 1.8, -.8, 70],
+    [1000, 1300, 1, 1.8, -.7, 73], [1200, 1500, 1, 1.8, -.8, 75], [1400, 1700, 1, 1.8, -.9, 77], [1600, 1800, 1, 1.8, -1, 79],
+    [1800, 1950, 1, 1.2, -1.2, 80], [2000, 1700, 1, .03, -1.4, 76], [2200, 1800, 1, .015, -1.2, 79], [2400, 1800, 1, .01, -1, 81]
   ];
   function doHumano(nivel) {
     const k = Math.max(1, HUMANO.findIndex(x => nivel <= x[0]));
     const a = HUMANO[k - 1], b = HUMANO[k], t = Math.max(0, Math.min(1, (nivel - a[0]) / (b[0] - a[0])));
-    return [1, 2, 3, 4].map(i => (a[i] || 0) + ((b[i] || 0) - (a[i] || 0)) * t);
+    return [1, 2, 3, 4, 5].map(i => (a[i] || 0) + ((b[i] || 0) - (a[i] || 0)) * t);
   }
   // Abaixo de 600 o modelo é mais fraco: vai entrando aos poucos (no 200, nada).
   const usaModelo = nivel => typeof ModeloHumano !== 'undefined' && nivel > 200 && nivel <= 2400 && Math.random() < (nivel - 200) / 400;
@@ -370,26 +375,44 @@ const BotEngine = (() => {
     const obvias = new Set(notas.filter(c => capturaObvia(fen, st, c.uci)).map(c => c.uci));
     const pegar = obvias.has(notas[0].uci) && melhor < 20000;
     const lista = [];
+    const f = forca + (jogados >= 60 ? NO_FINAL : p.nivel >= 2000 ? 0 : jogados < 30 ? NA_ABERTURA : NO_MEIO);
     for (const c of notas) {
       c.perda = perda(melhor, c.cp);
       if (pegar && !obvias.has(c.uci) && c.perda < p.deixou) c.perda = p.deixou;
       c.k = TIPOS.indexOf(tipoDe(c.perda));
+      const chanceDele = gente.find(x => x.uci === c.uci)?.p || 0;
       if (c !== notas[0]) {
+        if (c.k >= 2 && chanceDele < CHANCE_MIN) continue;
         if (comeco && c.k >= 2) continue;
         if (c.k >= 2 && Math.random() >= p.solto && ingenuo(fen, c.uci)) continue;
         if (c.k >= 3 && reiAnda(st, c.uci)) continue;
-        if (c.k >= 3 && p.nivel >= 2000) continue;
       }
-      const chanceDele = gente.find(x => x.uci === c.uci)?.p || 0;
-      c.peso = Math.pow(chanceDele, 1 / temp) * (c.k === 4 ? pesoGafe : 1) * Math.exp(-forca * Math.min(c.perda, 30) / 10)
+      c.peso = Math.pow(chanceDele, 1 / temp) * (c.k === 4 ? pesoGafe : 1) * Math.exp(-f * Math.min(c.perda, 20) / 10)
         * pesoEstilo(estilo, feitio(fen, st, c.uci));
       lista.push(c);
     }
     return { melhor, lista };
   }
 
+  // A mesma força em toda partida (dono: o nível escolhido é o que se enfrenta): o bot acompanha a
+  // própria precisão; acima do alvo, solta mais os erros que gente faz; abaixo, segura. Cada gafe
+  // já feita deixa a próxima mais rara. A memória é pelos lances jogados, então voltar lance vale.
+  const feitos = new Map(), PESO_ALVO = 6, GANHO = .12, LIMITE_AJUSTE = 1.2;
+  const precisaoLance = d => 100 * Math.exp(-Math.pow(Math.max(0, d - 1) / 7, 1.3));   // a da análise do site
+  function historico(lances) {
+    for (let k = lances.length - 1; k > 0; k -= 2) { const h = feitos.get(lances.slice(0, k).join(' ')); if (h) return h; }
+    return { n: 0, s: 0, g: 0 };
+  }
+  function ajuste(alvo, h) {
+    const atual = Math.pow((PESO_ALVO * Math.sqrt(alvo) + h.s) / (PESO_ALVO + h.n), 2);
+    return Math.max(-LIMITE_AJUSTE, Math.min(LIMITE_AJUSTE, (alvo - atual) * GANHO));
+  }
+  const anotar = (lances, r, h) => r && feitos.set([...lances, r.uci].join(' '),
+    { n: h.n + 1, s: h.s + Math.sqrt(Math.max(1, precisaoLance(r.perda || 0) - (lances.length < 30 ? 8 : 0))), g: h.g + (r.perda >= FAIXAS.gafe[0] ? 1 : 0) });
+
   async function _humano(p, ctx, inicio, lances, permitidos, estilo) {
-    const [rating, temp, pesoGafe, forca] = doHumano(p.nivel);
+    const [rating, temp, pesoGafe, forca, alvo] = doHumano(p.nivel);
+    const h = historico(lances);
     const gente = await chancesDeGente({ fens: ctx.fens.slice(-8), legais: ctx.legais, nivel: Math.round(rating), ritmo: 'rapida' });
     if (!gente) return null;
     const cands = [];
@@ -400,31 +423,20 @@ const BotEngine = (() => {
       if (cands.length >= 12 || cands.length >= 5 && soma > .97) break;
     }
     const prof = p.nivel < 1800 ? 12 : 14;
-    const buscar = async (ucis, n) => linhas(await StockfishManager.analyzePosition(inicio, prof, n, lances, null, { movetime: p.nivel < 2000 ? 1200 : 700, searchMoves: ucis }), ucis);
+    const buscar = async (ucis, n) => linhas(await StockfishManager.analyzePosition(inicio, prof, n, lances, null, { movetime: 1200, searchMoves: ucis }), ucis);
     const topo = (await buscar(permitidos, 1))[0];
     const ucis = cands.map(x => x.uci);
     if (topo && !ucis.includes(topo.uci)) ucis.push(topo.uci);
     const notas = await buscar(ucis, ucis.length);
     if (!notas.length) return null;
-    const { melhor, lista } = pesar(p, ctx.fen, lances.length, notas, topo, gente, temp, pesoGafe, estilo, forca);
-    const sorteia = () => {
-      let q = Math.random() * lista.reduce((a, c) => a + c.peso, 0), i = 0;
-      while (i < lista.length - 1 && (q -= lista[i].peso) > 0) i++;
-      const c = lista.splice(i, 1)[0];
-      return { uci: c.uci, melhor, cp: c.cp, tipo: TIPOS[c.k], perda: c.perda, primeiro: c === notas[0] };
-    };
-    if (p.nivel < 2000) return sorteia();
-    // Do 2000 para cima gafe não existe (regra do dono). A análise completa vê mais que o motor
-    // leve: o que ele acha que perde 8 pontos já pode ser gafe lá. Recusado, sorteia outro.
-    const fundo = async ucis => linhas(await StockfishManager.analyzePosition(inicio, 18, 1, lances, null, { movetime: 700, searchMoves: ucis }), ucis)[0];
-    const forte = await fundo(permitidos);
-    for (let n = 0; n < 3 && lista.length; n++) {
-      const e = sorteia();
-      if (forte && e.uci === forte.uci) return e;
-      const meu = await fundo([e.uci]);
-      if (forte && meu && perda(forte.cp, meu.cp) < MARGEM) return e;
-    }
-    return forte ? { uci: forte.uci, melhor: forte.cp, cp: forte.cp, tipo: 'melhor', perda: 0 } : null;
+    const { melhor, lista } = pesar(p, ctx.fen, lances.length, notas, topo, gente, temp, pesoGafe * Math.pow(.4, h.g), estilo, forca + ajuste(alvo, h));
+    let q = Math.random() * lista.reduce((a, c) => a + c.peso, 0), i = 0;
+    while (i < lista.length - 1 && (q -= lista[i].peso) > 0) i++;
+    const c = lista[i];
+    const escolha = { uci: c.uci, melhor, cp: c.cp, tipo: TIPOS[c.k], perda: c.perda, primeiro: c === notas[0] };
+    const r = p.nivel >= 2000 && escolha.tipo !== 'gafe' ? await _conferir(p, inicio, lances, permitidos, escolha) : escolha;
+    anotar(lances, r, h);
+    return r;
   }
 
   // 2450 em diante: o Stockfish direto.
@@ -482,5 +494,5 @@ const BotEngine = (() => {
   }
 
   // perdaDe e feitio também servem às peças fantasmas (fantasmas.js).
-  return { NIVEIS, MIN, MAX, PASSO, ESTILOS, valido, escolher, avaliar, preparar, HUMANO, pesar, perda, contexto, perfil, ingenuo, deveDesistir, perdaDe, feitio };
+  return { NIVEIS, MIN, MAX, PASSO, ESTILOS, valido, escolher, avaliar, ajuste, preparar, HUMANO, pesar, perda, contexto, perfil, ingenuo, deveDesistir, perdaDe, feitio };
 })();
