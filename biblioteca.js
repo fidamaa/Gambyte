@@ -102,7 +102,7 @@
   campo.addEventListener('keydown', e => {
     if (e.key !== 'Enter') return;
     e.preventDefault();
-    if (mq.matches) campo.blur();   // guarda o teclado: a lista já está logo abaixo
+    if (mq.matches || getComputedStyle(document.documentElement).overflowY === 'hidden') campo.blur();   // guarda o teclado: a lista já está logo abaixo (no computador, tela parada)
     else document.getElementById('todos').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 })();

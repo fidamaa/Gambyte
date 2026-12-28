@@ -1,0 +1,103 @@
+/* Biblioteca no computador: uma tela parada, com as opções; cada opção abre a sua área (js/pages/biblioteca-pc.js).
+   O link em aprender/index.html traz a condição: janela larga, com altura e com JavaScript. Fora dela a página rola, com tudo à vista. */
+html{overflow:hidden}
+main.bb:not(.pronto){visibility:hidden;animation:none}   /* só aparece com a área certa escolhida, já inteira */
+body.ap-hub-page{display:flex;flex-direction:column;box-sizing:border-box;height:100dvh;min-height:0;overflow:hidden}
+.ap-hub-page>.info-nav{flex:none}
+.ap-hub-page>.ap-content.ap-hub.bb{flex:1;min-height:0;box-sizing:border-box;margin:0 auto;padding:12px 0 20px;display:grid;grid-template:auto minmax(0,1fr) auto/auto minmax(0,1fr) minmax(300px,460px);gap:14px 18px;overflow:clip}
+.bb-topo,.bb-intro{display:contents}
+/* nada à vista até a área pedir */
+.bb>:is(.bb-artigos,section,.ap-cta,.bb-pe),.bb-topo :is(.bb-sub,.bb-treino,.bb-trilha),.ap-hub-page>.info-footer{display:none}
+
+/* faixa do alto: voltar, título e busca */
+.bb-topo .bb-busca{grid-area:1/3;box-sizing:border-box;width:100%;max-width:none;height:48px}
+.bb-topo h1{grid-area:1/1/2/3;align-self:center;margin:0;font-size:38px;line-height:48px}
+.bb-volta{grid-area:1/1;display:none;align-items:center;gap:8px;box-sizing:border-box;height:48px;padding:0 18px 0 12px;border:1px solid #7c4c54;border-radius:14px;background:#f6c3bd14;color:#f1ecee!important;font-size:16px;font-weight:600;text-decoration:none!important}
+.bb-volta svg{width:20px;height:20px}
+.bb-volta:hover{border-color:var(--info-accent)}
+.bb:is([data-area],.buscando) .bb-volta{display:flex}
+.bb:is([data-area],.buscando) h1{display:none}
+.bb :is(#trilha-t,#aulas-t,#artigos,#tb-t){grid-area:1/2;align-self:center;margin:0;font-size:30px;line-height:48px;white-space:nowrap}
+
+/* entrada: as cinco opções */
+.bb-op{grid-area:2/1/3/4;display:grid;grid-template:repeat(2,minmax(0,1fr))/repeat(6,minmax(0,1fr));gap:14px}
+.bb:is([data-area],.buscando) .bb-op{display:none}
+.bb-op a{grid-column:span 2;box-sizing:border-box;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:14px;padding:18px 26px;border:1px solid var(--info-line);border-radius:22px;background:var(--info-surface);color:var(--info-text)!important;text-decoration:none!important;transition:border-color .18s,transform .18s}
+.bb-op a:nth-child(n+4){grid-column:span 3;flex-direction:row;justify-content:flex-start;align-items:center;gap:26px}
+.bb-op a:first-child{border-color:#7c4c54;background:linear-gradient(160deg,#3a1522,#1b0e13 75%)}
+.bb-op a:hover{border-color:var(--info-accent);transform:translateY(-2px)}
+.bb-op .ap-mini{flex:none;width:auto;height:calc(50dvh - 235px);min-height:88px;max-height:240px;aspect-ratio:1;border-radius:10px}
+.bb-op a:nth-child(n+4) .ap-mini{height:calc(50dvh - 170px);max-height:300px}
+.bb-op strong{display:block;font:400 clamp(26px,2.1vw,34px)/1.12 'DM Serif Display',Georgia,serif}
+.bb-op small{display:block;margin-top:5px;font-size:16px;line-height:1.35;color:var(--info-muted)}
+.bb .bb-pe{grid-area:3/1/4/4;display:flex;justify-content:center;gap:4px 12px}
+.bb:is([data-area],.buscando) .bb-pe{display:none}
+.bb-pe a{display:flex;align-items:center;min-height:44px;padding:0 12px;color:var(--info-muted)!important;font-size:15px;text-decoration:none!important}
+.bb-pe a:hover{color:var(--info-text)!important;text-decoration:underline!important}
+
+/* Por onde começar */
+.bb[data-area=trilha]:not(.buscando) .bb-trilha{display:contents}
+.bb-trilha>.bb-h2p{display:none}
+.bb[data-area=trilha] .bb-portas{grid-area:2/1/3/4;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:14px;min-height:0;max-height:620px}
+.bb[data-area=trilha] .bb-porta{justify-content:center;gap:10px;min-height:0;padding:20px 30px;border-radius:20px}
+.bb[data-area=trilha] .bb-porta strong{font-size:32px}
+.bb[data-area=trilha] .bb-porta p{font-size:17px!important}
+.bb[data-area=trilha] .bb-porta-pe{margin:0;padding:6px 0 0;font-size:17px}
+.bb[data-area=trilha] .bb-porta-pe small{font-size:16px}
+.bb-porta:target{border-color:var(--info-accent)}
+
+/* Aulas rápidas */
+.bb[data-area=aulas]:not(.buscando)>#aulas,.bb[data-area=artigos]:not(.buscando)>.bb-artigos{display:contents}
+:is(#aulas,.bb-artigos)>p{display:none}
+.bb[data-area=aulas] #aulas>.bb-aulas{grid-area:2/1/3/4;box-sizing:border-box;min-height:0;grid-template:repeat(2,minmax(0,1fr))/none;grid-auto-flow:column;grid-auto-columns:calc((100% - 24px)/3);gap:12px;overflow:hidden}
+.bb-aulas .bb-aula{box-sizing:border-box;min-width:0;min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;gap:4px 20px;padding:16px;transform:none!important}
+.bb-aulas .bb-aula-tab{grid-row:1/3;width:min(calc(50dvh - 160px),calc((100vw - 340px)/6));margin:0}
+.bb-aulas .bb-aula strong{align-self:end;font-size:21px}
+.bb-aulas .bb-aula small{font-size:16px}
+
+/* Artigos: assuntos de um lado, guias do outro, em páginas para o lado. A busca usa a mesma lista. */
+.bb:is([data-area=artigos],.buscando)>#todos{display:grid;grid-area:2/1/3/4;grid-template:minmax(0,1fr)/250px minmax(0,1fr);gap:0 22px;height:100%;min-height:0}
+#todos>:is(h2,.bb-h2p){display:none}
+.bb-assuntos-pc{grid-area:1/1;display:grid;grid-auto-rows:minmax(44px,1fr);box-sizing:border-box;height:100%;max-height:560px;gap:3px}
+.bb-assuntos-pc a{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 16px;border:1px solid transparent;border-radius:13px;color:var(--info-text)!important;font-size:17px;font-weight:500;text-decoration:none!important}
+.bb-assuntos-pc small{font-size:15px;color:var(--info-muted)}
+.bb-assuntos-pc a:hover{background:#ffffff0d}
+.bb-assuntos-pc a[aria-current]{border-color:#7c4c54;background:#f6c3bd1a}
+.bb .bb-temas{--lin:78px;grid-area:1/2;min-height:0;columns:auto}
+.bb-temas>.bb-tema{display:none}
+.bb-temas>.bb-tema.on{display:block;height:100%;padding:0}
+.bb .bb-temas .bb-tema h3{display:none}
+.bb-tema.on>ul,.buscando .bb-temas{display:grid;box-sizing:border-box;height:100%;grid-template-rows:repeat(auto-fill,var(--lin));grid-auto-flow:column;--col:2;grid-auto-columns:calc((100% - (var(--col) - 1)*12px)/var(--col));gap:6px 12px;overflow:hidden}
+.bb .bb-temas .bb-item{box-sizing:border-box;height:var(--lin);margin:0;padding:8px 36px 8px 8px;grid-template-columns:calc(var(--lin) - 18px) minmax(0,1fr);align-content:center;gap:3px 14px;border:1px solid var(--info-line);background:var(--info-surface)}
+.bb .bb-temas .bb-item:hover{border-color:var(--info-accent)}
+.bb-temas .bb-item>.ap-mini{display:grid;grid-area:1/1/3/2;width:calc(var(--lin) - 18px);height:calc(var(--lin) - 18px);border-radius:8px}
+.bb-temas .bb-item-t{align-self:end;font-size:16.5px;line-height:1.25}
+.bb-temas .bb-item-d{display:none}
+.bb-temas .bb-m{margin:0;font-size:15px;white-space:nowrap}
+.bb .bb-pag{grid-area:3/1/4/4;display:flex;align-items:center;justify-content:center;gap:16px;height:46px;font-size:16px;color:var(--info-muted)}
+.bb-pag.uma{visibility:hidden}   /* o lugar fica guardado: a lista não muda de altura */
+.bb-pag button{box-sizing:border-box;min-width:130px;height:46px;border:1px solid #7c4c54;border-radius:13px;background:#f6c3bd14;color:#f1ecee;font:600 16px 'Outfit',sans-serif;cursor:pointer}
+.bb-pag button:hover:enabled{border-color:var(--info-accent)}
+.bb-pag button:disabled{opacity:.4;cursor:default}
+.bb:not([data-area=artigos],[data-area=aulas],.buscando)>.bb-pag{display:none!important}
+:is(.bb-temas,#aulas) .folga::after{content:"";grid-area:1/var(--ult)}   /* coluna vazia depois da última página: sem ela a rolagem para antes e repete guias da anterior */
+.buscando .bb-temas.folga::after{content:"";grid-area:1/var(--ult)}
+.buscando .bb-assuntos-pc{display:none}
+.buscando .bb-temas{grid-column:1/3}
+.buscando .bb-temas>.bb-tema:not([hidden]),.buscando .bb-temas>.bb-tema:not([hidden])>ul{display:contents}
+.buscando .bb-vazio{grid-area:1/1/2/3;font-size:18px}
+
+/* Sobre a Biblioteca: o texto, os atalhos e o rodapé da página */
+.bb[data-area=sobre]:not(.buscando)>[aria-labelledby=tb-t]{display:contents}
+.bb[data-area=sobre] .bb-tb{grid-area:2/1/3/4;align-self:start;grid-template-columns:repeat(4,minmax(0,1fr));margin:0}
+.bb[data-area=sobre] .bb-tb small{font-size:15px}
+.bb[data-area=sobre]:not(.buscando){grid-template-rows:repeat(3,auto)!important;align-content:start}
+.bb[data-area=sobre]:not(.buscando)>.bb-sobre{display:block;grid-area:3/1/4/3;margin:0;padding:16px 0 0}
+.bb[data-area=sobre] .bb-sobre .info-summary{margin:4px 0}
+.bb[data-area=sobre] .bb-sobre .ap-meta{margin:0;font-size:15px!important}
+.bb[data-area=sobre] .ap-cta .btn-ap{font-size:16px}
+.bb[data-area=sobre]:not(.buscando)>.ap-cta{display:flex;flex-direction:column;align-items:flex-start;gap:12px;grid-area:3/3/4/4;margin:0;padding:16px 22px}
+.ap-hub-page:has([data-area=sobre]:not(.buscando))>.info-footer{display:flex;flex:none;box-sizing:border-box;margin-top:0;font-size:15px}
+.bb :is(.bb-op a,.bb-volta,.bb-pe a,.bb-assuntos-pc a,.bb-pag button):focus-visible{outline:2px solid #fecac4;outline-offset:2px}
+@media (min-height:900px){.bb .bb-temas{--lin:104px}.bb-temas .bb-item-t{font-size:19px}.bb-temas .bb-m{font-size:16px}}
+@media (min-width:1700px){.bb-op a{padding:24px 34px}}

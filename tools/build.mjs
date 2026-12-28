@@ -554,7 +554,7 @@ const NAV = atual => `<nav class="info-nav" aria-label="Navegação do Gambyte">
   + `<a class="nav-loja" href="/gambyte-premium">Gambyte Pro</a>`
   + `</div><div class="info-nav-side"></div></nav><script src="/menu.js"></script><i id="menu-pronto" hidden></i>`;
 const FOOTER = `<footer class="info-footer"><div><strong>Gambyte</strong><p>Projeto independente de Rampini. Aprender com a prática.</p></div><nav aria-label="Informações institucionais"><a href="/sobre">Sobre</a><a href="/novidades">Novidades</a><a href="/aprender/">Biblioteca</a><a href="/como-usar">Guia de análise</a><a href="/gambyte-premium">Gambyte Pro</a><a href="/contato">Contato</a><a href="/privacidade">Privacidade</a><a href="/termos">Termos de Uso</a><a href="/licencas">Créditos e licença</a></nav><small>© 2026 Rampini</small></footer>`;
-const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=15'], cedo = '', css = '', robots = 'index,follow' }) => `<!doctype html>
+const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=15'], cedo = '', extra = '', css = '', robots = 'index,follow' }) => `<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
@@ -575,7 +575,7 @@ const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=15'], ce
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site-info.css?v=69"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0a0507"><link rel="apple-touch-icon" href="/apple-touch-icon-v4.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
-<link rel="stylesheet" href="/aprender.css?v=49">${css ? `<link rel="stylesheet" href="${css}">` : ''}${js.some(j => j.startsWith('/js/tela-app.js')) ? '<link rel="stylesheet" href="/css/tela-app.css?v=50">' : ''}${url.startsWith(SITE + '/aprender/') ? '<link rel="stylesheet" href="/aprender-figuras.css?v=4">' : ''}${cedo ? `<script src="${cedo}"></script>` : ''}
+<link rel="stylesheet" href="/aprender.css?v=49">${css ? `<link rel="stylesheet" href="${css}">` : ''}${js.some(j => j.startsWith('/js/tela-app.js')) ? '<link rel="stylesheet" href="/css/tela-app.css?v=50">' : ''}${url.startsWith(SITE + '/aprender/') ? '<link rel="stylesheet" href="/aprender-figuras.css?v=4">' : ''}${cedo ? `<script src="${cedo}"></script>` : ''}${extra}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 
 ${js.map(j => `<script src="${j}" defer></script>`).join('')}
@@ -856,10 +856,23 @@ for (const a of rapidas) {
   }];
   const total = artigos.reduce((n, a) => n + a.meta.minutos, 0);
   const recente = artigos.map(a => a.meta.atualizado).sort().pop();
-  fs.writeFileSync(path.join(OUT, 'index.html'), `${head({ titulo: 'Biblioteca de xadrez: guias, glossário e banco de partidas', descricao, url, tipo: 'website', ld, css: B5_CSS, js: ['/biblioteca.js?v=6'] })}
+  // Computador: tela parada com cinco opções; cada uma abre a sua área pelo # (css/biblioteca-pc.css, js/pages/biblioteca-pc.js).
+  // Tudo aqui nasce com hidden: no celular e sem JavaScript a página continua como era.
+  const BIB_PC = '(min-width:901px) and (min-height:560px) and (scripting:enabled)';
+  const cats = CATEGORIAS.map(([id, nome]) => [id, nome, artigos.filter(a => a.meta.categoria === id).length]).filter(c => c[2]);
+  const opcoes = [
+    ['#trilha', PGNParser.INITIAL_FEN, 'Por onde começar', 'Do primeiro lance ao avançado, em ordem'],
+    [`#c-${cats[0][0]}`, porSlug['partida-da-opera'].miniatura, 'Artigos', `${artigos.length} guias, separados por assunto`],
+    ['#aulas', rapidas[0].e[0].q.at(-1).f + ' w - - 0 1', 'Aulas rápidas', 'O tabuleiro joga e explica'],
+    ['/aberturas', 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3', 'Treino de aberturas', `${ABERTURAS.length} aberturas para jogar lance a lance`],
+    ['/partidas', porSlug['partida-imortal'].miniatura, 'Partidas de mestres', 'Partidas de torneio entre jogadores 2200+'],
+  ].map(([href, fen, nome, sub]) => `<a href="${href}">${miniatura(fen).replace(/ loading="lazy"/g, '')}<span><strong>${nome}</strong><small>${sub}</small></span></a>`).join('');
+  fs.writeFileSync(path.join(OUT, 'index.html'), `${head({ titulo: 'Biblioteca de xadrez: guias, glossário e banco de partidas', descricao, url, tipo: 'website', ld, css: B5_CSS, js: ['/biblioteca.js?v=7'],
+    extra: `<link rel="stylesheet" href="/css/biblioteca-pc.css?v=1" media="${BIB_PC}">` })}
 <body class="info-page ap-page ap-hub-page" data-site="gambyte">
 ${NAV('/aprender/')}
 <main class="info-content ap-content ap-hub bb">
+<a class="bb-volta" href="#inicio" hidden>${ic('esq')}Voltar</a>
 <div class="bb-topo"><div class="bb-intro"><h1>Biblioteca</h1>
 <p class="bb-sub">${artigos.length} guias de xadrez em português, do primeiro lance aos finais, com desenhos no tabuleiro. Escolha pelo seu nível ou pelo assunto.</p>
 <label class="bb-busca">${ic('lupa')}<input type="search" placeholder="O que você quer aprender? Garfo, roque, finais…" aria-label="Buscar guia" autocomplete="off"></label>
@@ -870,6 +883,7 @@ ${NAV('/aprender/')}
 <section class="bb-trilha" id="trilha" aria-labelledby="trilha-t"><h2 id="trilha-t">Por onde começar</h2>
 <div class="bb-portas">${portas}</div><p class="bb-h2p">Cada nível é uma trilha curta, em ordem. O que você lê fica marcado neste aparelho.</p></section></div>
 ${caixas}
+<nav class="bb-op" aria-label="Opções da Biblioteca" hidden>${opcoes}</nav>
 <section id="aulas" aria-labelledby="aulas-t"><h2 id="aulas-t">Aulas rápidas</h2><p class="bb-h2p">O tabuleiro joga e explica, passo a passo. Um minuto ou dois cada.</p>
 <div class="bb-aulas">${rapidas.map(a => `<a class="bb-aula" href="/aprender/${a.id}"><span class="bb-aula-tab">${miniatura(a.e[0].q.at(-1).f + ' w - - 0 1')}</span><strong>${esc(a.n)}</strong><small>${a.e.length} passos no tabuleiro</small></a>`).join('')}</div></section>
 <div class="bb-artigos"><h2 id="artigos">Artigos</h2><p>Guias escritos para ler com calma, com diagramas e exemplos.</p></div>
@@ -877,19 +891,23 @@ ${caixas}
 <div class="bb-dest">${DESTAQUES.map(a => destaque(a)).join('')}</div></section>
 <section id="todos" aria-labelledby="todos-t"><h2 id="todos-t">Todos os guias</h2><p class="bb-h2p">Por assunto. Toque no título para abrir.</p>
 <p class="bb-vazio" hidden>Nenhum guia encontrado. Tente outra palavra.</p>
+<nav class="bb-assuntos-pc" aria-label="Assuntos" hidden>${cats.map(([id, nome, n]) => `<a href="#c-${id}">${nome}<small>${n}</small></a>`).join('')}</nav>
 <div class="bb-temas">${temas}</div></section>
+<div class="bb-pag" hidden><button type="button">Anterior</button><span aria-live="polite"></span><button type="button">Próxima</button></div>
 <section aria-labelledby="tb-t"><h2 id="tb-t">Também na Biblioteca</h2>
 <div class="bb-tb"><a href="/partidas"><strong>Banco de partidas</strong><small>Milhares de partidas de torneios entre jogadores 2200+, para ver lance a lance.</small></a><a href="/aprender/glossario"><strong>Glossário</strong><small>Os termos do xadrez explicados em português.</small></a><a href="/puzzles"><strong>Puzzles</strong><small>Treine o que leu, no seu nível.</small></a><a href="/aberturas"><strong>Treino de aberturas</strong><small>Jogue as linhas da Italiana, Siciliana, Caro-Kann e outras, com correção na hora.</small></a></div></section>
-<section class="ap-sobre bb-sobre">
+<section class="ap-sobre bb-sobre" id="sobre">
 <h2>Aprenda xadrez com exemplos que você pode testar</h2>
 <p class="info-summary">${artigos.length} guias originais em português, com diagramas e sequências conferidas lance a lance. Leia um tema, depois procure o mesmo padrão em uma partida sua.</p>
 <p class="ap-meta">${artigos.length} artigos · cerca de ${total} minutos de leitura no total · Atualizado em ${dataExtenso(recente)}</p>
 </section>
 <aside class="ap-cta"><div><strong>Do estudo para a prática</strong><p>Depois de ler, cole o PGN de uma partida sua e veja onde esses temas apareceram. A análise é gratuita e roda no seu navegador.</p></div><a class="btn-ap btn-ap-solid" href="/">Analisar uma partida</a></aside>
+<nav class="bb-pe" aria-label="Mais" hidden><a href="/aprender/glossario">Glossário</a><a href="/puzzles">Puzzles</a><a href="#sobre">Sobre a Biblioteca</a></nav>
 </main>
 <dialog class="bb-pop" aria-labelledby="pop-t"><button type="button" class="bb-pop-x" data-resp="fechar" aria-label="Fechar">${ic('fechar')}</button>${miniatura(PGNParser.INITIAL_FEN)}<div class="bb-pop-txt"><p class="bb-pop-k">Bem-vindo à Biblioteca</p><h2 id="pop-t">Você já jogou xadrez antes?</h2><p class="bb-pop-p">Assim a gente mostra por onde começar.</p>
 <div class="bb-pop-bts"><a class="bb-pop-bt bb-pop-sim" href="/aprender/${B5}" data-resp="leigo" autofocus><strong>Não, quero aprender</strong><small>Comece pelo Xadrez em 5 minutos: o tabuleiro joga sozinho e explica cada passo.</small></a><button type="button" class="bb-pop-bt" data-resp="sabe"><strong>Sim, já sei jogar</strong><small>Ver os guias por nível e por assunto.</small></button></div></div></dialog>
 ${FOOTER}
+<script src="/js/pages/biblioteca-pc.js?v=1"></script>
 ${dadosJS({ guias: guiasJSON })}
 </body>
 </html>
