@@ -125,6 +125,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
     partidas: '<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4v2a3 3 0 0 0 3 3"/><path d="M17 5h3v2a3 3 0 0 1-3 3"/><path d="M12 14v5"/><path d="M8 20h8"/>',
     aula: '<path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11.2V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.8"/><path d="M22 9v6"/>',
     radar: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6.4-6.4"/>',
+    seguro: '<path d="M12 3l8 3v5.5c0 4.6-3.2 8-8 9.5-4.8-1.5-8-4.9-8-9.5V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
     novidades: '<path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
     voltar: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
     chama: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
@@ -138,6 +139,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
     { id: 'dna', href: '/dna', nome: 'Seu DNA no xadrez', aba: 'DNA' },
     { id: 'aprender', href: '/aprender/', nome: 'Biblioteca', aba: 'Biblioteca' },
     { id: 'radar', href: '/radar', nome: 'Radar de perigo', mais: true },
+    { id: 'seguro', href: '/seguro', nome: 'Esse lance é seguro?', mais: true },
     { id: 'aberturas', href: '/aberturas', nome: 'Treino de aberturas', mais: true },
     { id: 'partidas', href: '/partidas', nome: 'Partidas de mestres', mais: true },
     { id: 'aula', href: '/aula', nome: 'Sala de aula ao vivo', mais: true },
@@ -238,7 +240,7 @@ addEventListener('stockfish-motor', () => { if (!pausa) pausa = requestAnimation
   /* ── Celular (até 760 px): topo de app, igual ao das telas do js/tela-app.js ──
      Esquerda: o logo nas páginas da barra de baixo, Voltar nas outras; no meio
      o título; à direita o canto de sempre (🔥, Pro, perfil). CSS em site-info.css. */
-  const TITULO = { radar: 'Radar de perigo', aberturas: 'Aberturas', 'como-usar': 'Guia de análise', sobre: 'Sobre', contato: 'Contato', novidades: 'Novidades',
+  const TITULO = { radar: 'Radar de perigo', seguro: 'Lance seguro?', aberturas: 'Aberturas', 'como-usar': 'Guia de análise', sobre: 'Sobre', contato: 'Contato', novidades: 'Novidades',
     'gambyte-premium': 'Gambyte Pro', 'gambyte-login': 'Perfil', partidas: 'Partidas', aula: 'Sala de aula', licencas: 'Créditos', privacidade: 'Privacidade', termos: 'Termos' };
   function montarTopoApp(nav) {
     const chave = location.pathname.replace(/\.html$/, '').replace(/^\/+|\/+$/g, '').replace(/(^|\/)index$/, '');

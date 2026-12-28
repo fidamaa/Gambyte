@@ -736,7 +736,7 @@ const rapidas = RAPIDAS.map(a => {
 /* A tela da aula: tabuleiro, fala, passos, botões e a lista. */
 function paginaAula({ cabeca, aulas, h1, sub, voltar, rotulo, fim, depois, lista, extra }) {
   const a0 = aulas[0];
-  return `${head({ ...cabeca, css: B5_CSS, cedo: '/js/pz-cedo.js', js: ['/js/puzzles-motor.js?v=25', '/js/tela-app.js?v=22', '/js/pages/aula-basica.js?v=6'] })}
+  return `${head({ ...cabeca, css: B5_CSS, cedo: '/js/pz-cedo.js', js: ['/js/puzzles-motor.js?v=25', '/js/tela-app.js?v=23', '/js/pages/aula-basica.js?v=6'] })}
 <body class="info-page ap-page b5-page" data-site="gambyte">
 ${NAV('/aprender/')}
 <main class="info-content ap-content pzp av" data-voltar="${voltar}">
@@ -926,11 +926,11 @@ ${dadosJS({ guias: guiasJSON })}
       { '@type': 'ListItem', position: 2, name: 'Puzzles', item: url }] }];
   const faixas = Object.keys(faixasPz).map(Number).sort((a, b) => a - b);
   const temas = Object.keys(TEMAS_TREINO).filter(t => Object.values(faixasPz).some(l => l.some(p => p[4].split(' ').includes(t))));
-  fs.writeFileSync(path.join(ROOT, 'puzzles.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/css/puzzles.css?v=17', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=25', '/js/modules/puzzles-radar.js?v=3', '/js/modules/puzzles-teia.js?v=1', '/js/tela-app.js?v=22', '/js/modules/puzzles-acervo.js?v=1', '/js/modules/puzzles-barra.js?v=1', '/js/modules/sobre-pagina.js?v=2', '/js/pages/puzzles.js?v=36', '/js/modules/puzzles-nuvem.js?v=6', '/js/modules/player-dna.js?v=18', '/js/modules/dna-treino.js?v=7', '/js/data/pz-dia.js?v=1', '/js/pages/puzzles-posicoes.js?v=18'], cedo: '/js/pz-cedo.js' })}
+  fs.writeFileSync(path.join(ROOT, 'puzzles.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/css/puzzles.css?v=18', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=25', '/js/modules/puzzles-radar.js?v=3', '/js/modules/puzzles-teia.js?v=1', '/js/tela-app.js?v=23', '/js/modules/puzzles-acervo.js?v=1', '/js/modules/puzzles-barra.js?v=1', '/js/modules/sobre-pagina.js?v=2', '/js/pages/puzzles.js?v=36', '/js/modules/puzzles-nuvem.js?v=6', '/js/modules/player-dna.js?v=18', '/js/modules/dna-treino.js?v=7', '/js/data/pz-dia.js?v=1', '/js/pages/puzzles-posicoes.js?v=19'], cedo: '/js/pz-cedo.js' })}
 <body class="info-page ap-page pzp-page" data-site="gambyte">
 ${NAV('')}
 <main class="info-content ap-content pzp">
-<nav class="pzp-modos" aria-label="O que treinar"><button type="button" data-modo="puzzles" aria-pressed="true">Puzzles</button><button type="button" data-modo="dia" aria-pressed="false">Do dia</button><button type="button" data-modo="posicoes" aria-pressed="false">Suas posições</button><a href="/radar" title="Radar de perigo: ache as suas peças que podem ser capturadas">Radar</a></nav>
+<nav class="pzp-modos" aria-label="O que treinar"><button type="button" data-modo="puzzles" aria-pressed="true">Puzzles</button><button type="button" data-modo="dia" aria-pressed="false">Do dia</button><button type="button" data-modo="posicoes" aria-pressed="false">Posições</button><a href="/radar" title="Radar de perigo: ache as suas peças que podem ser capturadas">Radar</a><a href="/seguro" title="Esse lance é seguro? Diga se o lance marcado perde material">Seguro?</a></nav>
 <section class="pzp-palco" aria-label="Puzzle">
 <div class="pz pzp-pz"><div class="pz-tab">${tabPuzzle(PGNParser.INITIAL_FEN, false)}</div><div class="pz-lado">
 <div class="pzp-topo">
@@ -946,7 +946,7 @@ ${NAV('')}
 <form class="pz-digitar barra-lance" autocomplete="off"><label for="pz-lance" class="pz-digitar-rot">Ou digite o lance</label><input id="pz-lance" type="text" autocapitalize="off" spellcheck="false" placeholder="ex.: Nf3 ou Cf3"><button type="submit" class="pz-bt">Jogar</button></form>
 <p class="pzp-seguinte" hidden>Próximo puzzle em instantes…</p>
 <div class="pzp-pe">
-<label class="pzt-sel"><span>Tema</span><select class="pzp-tema"><option value="">Todos os temas</option>${temas.map(t => `<option value="${t}">${TEMAS_TREINO[t]}</option>`).join('')}</select></label>
+<div class="pzp-jogos"><a href="/radar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6.4-6.4"/></svg><span><strong>Radar de perigo</strong>Ache as peças que você pode perder.</span></a><a href="/seguro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v5.5c0 4.6-3.2 8-8 9.5-4.8-1.5-8-4.9-8-9.5V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span><strong>Esse lance é seguro?</strong>Diga se o lance perde material.</span></a></div><label class="pzt-sel"><span>Tema</span><select class="pzp-tema"><option value="">Todos os temas</option>${temas.map(t => `<option value="${t}">${TEMAS_TREINO[t]}</option>`).join('')}</select></label>
 <p class="pzp-placar"><span><b class="pzp-n">0</b> feitos</span><span><b class="pzp-seq">0</b> seguidos</span><span><b class="pzp-rec">0</b> recorde</span></p>
 </div>
 <p class="pzp-hist-tit">Últimos puzzles <small>· toque para rever</small></p><ol class="pzp-hist" aria-label="Últimos puzzles"></ol>
@@ -988,7 +988,7 @@ ${FOOTER}
       { '@type': 'ListItem', position: 1, name: 'Gambyte', item: SITE + '/' },
       { '@type': 'ListItem', position: 2, name: 'Puzzles', item: SITE + '/puzzles' },
       { '@type': 'ListItem', position: 3, name: 'Radar de perigo', item: url }] }];
-  fs.writeFileSync(path.join(ROOT, 'radar.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/css/radar.css?v=3', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=25', '/js/tela-app.js?v=22', '/js/modules/sobre-pagina.js?v=2', '/js/modules/player-dna.js?v=18', '/js/data/radar-posicoes.js?v=1', '/js/pages/radar.js?v=2'], cedo: '/js/pz-cedo.js' })}
+  fs.writeFileSync(path.join(ROOT, 'radar.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/css/radar.css?v=3', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=25', '/js/tela-app.js?v=23', '/js/modules/sobre-pagina.js?v=2', '/js/modules/player-dna.js?v=18', '/js/data/radar-posicoes.js?v=1', '/js/pages/radar.js?v=2'], cedo: '/js/pz-cedo.js' })}
 <body class="info-page ap-page rd-page" data-site="gambyte">
 ${NAV('')}
 <main class="info-content ap-content rd" id="rd-jogo" data-t="inicio">
@@ -1039,7 +1039,7 @@ ${FOOTER}
       { '@type': 'ListItem', position: 1, name: 'Gambyte', item: SITE + '/' },
       { '@type': 'ListItem', position: 2, name: 'Puzzles', item: SITE + '/puzzles' },
       { '@type': 'ListItem', position: 3, name: 'Esse lance é seguro?', item: url }] }];
-  fs.writeFileSync(path.join(ROOT, 'seguro.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/css/radar.css?v=3', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=25', '/js/tela-app.js?v=22', '/js/modules/sobre-pagina.js?v=2', '/js/modules/player-dna.js?v=17', '/js/data/seguro-posicoes.js?v=1', '/js/pages/seguro.js?v=1'], cedo: '/js/pz-cedo.js' })}
+  fs.writeFileSync(path.join(ROOT, 'seguro.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/css/radar.css?v=3', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=25', '/js/tela-app.js?v=23', '/js/modules/sobre-pagina.js?v=2', '/js/modules/player-dna.js?v=18', '/js/data/seguro-posicoes.js?v=1', '/js/pages/seguro.js?v=1'], cedo: '/js/pz-cedo.js' })}
 <link rel="stylesheet" href="/css/seguro.css?v=1">
 <body class="info-page ap-page rd-page" data-site="gambyte">
 ${NAV('')}
@@ -1139,7 +1139,7 @@ ${FOOTER}
     ['/partidas', 'tabuleiro', 'Partidas de mestres', 'Torneios entre jogadores 2200+']].map(([href, ic, nome, sub]) =>
     `<a href="${href}"${href === atual ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICONES[ic]}</svg><span><strong>${nome}</strong><small>${sub}</small></span></a>`).join('')}</nav>`;
   const semAcento = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  fs.writeFileSync(path.join(ROOT, 'aberturas.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/aberturas.css?v=15', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=25', '/js/tela-app.js?v=22', '/js/pages/aberturas.js?v=8', '/js/modules/sobre-pagina.js?v=2', '/js/modules/aberturas-nuvem.js?v=1'], cedo: '/js/pz-cedo.js' })}
+  fs.writeFileSync(path.join(ROOT, 'aberturas.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/aberturas.css?v=15', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=25', '/js/tela-app.js?v=23', '/js/pages/aberturas.js?v=8', '/js/modules/sobre-pagina.js?v=2', '/js/modules/aberturas-nuvem.js?v=1'], cedo: '/js/pz-cedo.js' })}
 <body class="info-page ap-page pzp-page abp-page" data-site="gambyte">
 ${NAV('')}
 <main class="info-content ap-content pzp abp">
@@ -1198,7 +1198,7 @@ fs.writeFileSync(path.join(ROOT, 'js/data/sample-games.js'),
     if (!/<article>[\s\S]*<\/article>/.test(html)) throw new Error('como-usar.html sem <article>');
     fs.writeFileSync(pag, html.replace(/<article>[\s\S]*<\/article>/, () => '<article>\n' + corpo + '</article>'));
   }
-  const fixas = ['', 'jogar', 'aula', 'dna', 'aprender/', 'puzzles', 'radar', 'aberturas', 'partidas', 'como-usar', 'sobre', 'novidades', 'contato', 'gambyte-premium', 'privacidade', 'termos', 'licencas'];
+  const fixas = ['', 'jogar', 'aula', 'dna', 'aprender/', 'puzzles', 'radar', 'seguro', 'aberturas', 'partidas', 'como-usar', 'sobre', 'novidades', 'contato', 'gambyte-premium', 'privacidade', 'termos', 'licencas'];
   // lastmod de cada página = último commit do arquivo dela (o índice do Aprender usa o artigo mais recente)
   const recente = artigos.map(a => a.meta.atualizado).sort().pop();
   const dataDe = u => u === 'aprender/' ? recente : ultimaData(u === '' ? 'index.html' : u + '.html');

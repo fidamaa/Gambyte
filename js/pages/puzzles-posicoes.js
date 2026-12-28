@@ -306,7 +306,7 @@ body.info-page[data-site]>.pzd-faixa .ppa-n{display:none}.pzd-faixa .ppa-txt{gap
     }
     if (bp) {
       const n = nPosicoes();
-      bp.innerHTML = `Suas posições${n ? `<span class="pzm-n"> · ${n}</span>` : ''}`;
+      bp.innerHTML = `Posições${n ? `<span class="pzm-n"> · ${n}</span>` : ''}`;
       bp.title = n ? `${n === 1 ? '1 posição' : n + ' posições'} das suas partidas para refazer hoje` : '';
     }
   }

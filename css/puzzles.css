@@ -52,8 +52,8 @@
   .pzp>:is(.pzp-modos,.som-btn,.pre-btn){position:absolute;top:0;z-index:1;margin:0!important}
   .pzp>.pzp-modos{left:var(--pnl)}.pzp>.som-btn{right:52px}.pzp>.pre-btn{right:0}
   .pzp{--larg:var(--pnl-pc)}   /* largura do painel */
-  .pzp-modos .pzm-n{display:inline-block;max-width:clamp(0px,calc((var(--larg) - 470px)*99),80px);overflow:hidden;vertical-align:bottom;white-space:pre}   /* painel estreito: as abas ficam sem o número */
-  .pzp>.pzp-modos :is(button,a){padding-inline:clamp(8px,calc((var(--larg) - 432px)/8 + 8px),16px)}
+  .pzp-modos .pzm-n{display:inline-block;max-width:clamp(0px,calc((var(--larg) - 560px)*99),80px);overflow:hidden;vertical-align:bottom;white-space:pre}   /* painel estreito: as abas ficam sem o número */
+  .pzp>.pzp-modos :is(button,a){padding-inline:clamp(6px,calc((var(--larg) - 480px)/8 + 8px),16px);font-size:clamp(14px,calc(var(--larg)/33),14.5px)}
   .pzp>:is(.pzp-palco,.pzp-pos){height:100%;margin:0}
   .pzp .pz{position:relative;display:block;box-sizing:border-box;height:100%;margin:0 0 0 var(--pnl);padding:54px 0 0;container-type:inline-size}
   .pzp .pz-tab{position:absolute;right:calc(100% + 24px);top:0;width:var(--tab-pc)}
@@ -252,6 +252,10 @@
 /* a entrada do Radar (/radar) ao lado dos modos: igual aos botões deles (aprender.css) */
 .pzp-modos a{padding:10px 16px;border-radius:9px;color:#bcb0b4;font:500 14.5px/1 'Outfit',sans-serif;text-decoration:none}
 .pzp-modos a:hover{color:var(--info-text)}
+/* minijogos: no celular, a caixa que o botão Jogos abre (js/tela-app.js); no computador são abas */
+.pzp-jogos{display:none}.ta-f-jogos .pzp-jogos{display:grid;gap:10px}
+.pzp-jogos a{display:flex;align-items:center;gap:14px;min-height:76px;padding:12px 14px;border:1px solid #3a2b30;border-radius:12px;color:#bcb0b4;font:400 15px/1.35 'Outfit',sans-serif;text-decoration:none}
+.pzp-jogos svg{flex:none;width:28px;height:28px;color:#f6c3bd}.pzp-jogos strong{display:block;color:#fff;font-weight:600;font-size:17px}
 .ta-acoes a.ta-atalho{text-decoration:none}
 /* resolvido: o Radar também dá lugar a "Próximo puzzle" (os outros atalhos: css/tela-app.css) */
 .ta-acoes:has(>.pz-bts>.pz-bt-prox)>a.ta-atalho{display:none}
