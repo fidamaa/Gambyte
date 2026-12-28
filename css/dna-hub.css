@@ -372,7 +372,7 @@ body .dc-fundo.dc-fundo.dc-fundo{position:fixed;z-index:20000}
   .dna-page .dc-fontes button[aria-pressed="true"]{border-color:#f6c3bd}
 
   .dna-page .vg-topo{display:grid; grid-template-columns:minmax(0,1fr); gap:8px; margin:0}
-  .dna-page .vg-eu{margin:0 2px}
+  .dna-page .vg-eu{margin:0 2px; min-height:40px}   /* o botão de compartilhar não encosta nos números */
   .dna-page .vg-eu .rs-frase.rs-frase{font-size:21px; line-height:1.2}
   .dna-page .vg-forte{margin:0; font-size:15px}
   .dna-page .vg-numeros ul{grid-template-columns:repeat(3,auto); justify-content:stretch; gap:6px; margin:0}

@@ -93,7 +93,7 @@
       const um = $('#dna-prioridades .dg-1'), outra = $('#dna-prioridades .dg-i:not(.dg-1,.dg-falta)');
       if (um) {
         treino.lastChild.replaceChildren(um.querySelector('.dg-oq'), um.querySelector('.vg-dose'));
-        um.querySelector('.dg-ac').insertAdjacentHTML('afterbegin', '<button type="button" class="dna-btn" data-folha="treino" aria-haspopup="dialog">Treino de hoje</button>');
+        um.querySelector('.dg-ac').insertAdjacentHTML('afterbegin', '<button type="button" class="dna-btn" data-folha="treino" aria-haspopup="dialog">Treinar hoje</button>');
       }
       $('.dna-ab-pior').replaceChildren(...(outra ? [outra] : []));
     },

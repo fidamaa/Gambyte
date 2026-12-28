@@ -71,7 +71,7 @@ window.DNAQuadros = (() => {
     const f = pf.fortes[0];
     if (f && BOM[f.k] && alto()) l.push(linha('data-dq="erros"', 'Vai bem: ' + BOM[f.k], '<b class="dq-selo">Forte</b>'));
     quadros.erros.innerHTML = cab('Outros erros', '<button type="button" class="dq-ver" data-dq="erros">Todos</button>') +
-      `<div class="dq-duas">${resp(esc(p.nome), `em ${p.jogos} de ${pf.n} partidas`, botao, `data-dq-erro="${p.k}"`)}${linhas(l)}</div>`;
+      `<div class="dq-duas">${resp(esc(p.nome), `em ${p.jogos} de ${pf.n}`, botao, `data-dq-erro="${p.k}"`)}${linhas(l)}</div>`;
   }
   function aberturas({ A }) {
     const porJogos = A.lista.slice().sort((a, b) => b.n - a.n), alvo = A.pior || porJogos[0];
@@ -95,7 +95,7 @@ window.DNAQuadros = (() => {
     const d = Math.abs(dif);
     const txt = n < 6 ? { frase: 'Ainda é cedo para ver evolução.', num: `Nível ${agora} até agora` }
       : d < 25 ? { frase: 'Seu nível está igual.', num: `${v[0]} no começo, ${agora} agora` }
-      : { frase: `Você ${dif > 0 ? 'subiu' : 'caiu'} ${d} pontos.`, num: `De ${v[0]} para ${agora}` };
+      : { frase: `Você ${dif > 0 ? 'subiu' : 'caiu'} ${d} pontos.`, num: `${v[0]} → ${agora}` };
     if (v.length < 3) return Object.assign(txt, { svg: '<p class="dq-vazio">O gráfico aparece com mais partidas.</p>' });
     let menor = Math.min(...v), maior = Math.max(...v);
     if (maior - menor < 160) { const m = (maior + menor) / 2; menor = m - 80; maior = m + 80; }

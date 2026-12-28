@@ -60,7 +60,7 @@ const DNAVisao = (() => {
   /* ── Os diagnósticos ── */
   // Uma frase por tipo de erro, com o fato primeiro (vale para todos os subtipos)
   const FRASE = {
-    pecas: 'Você deixa peças e peões sem defesa', troca: 'Você perde material nas trocas', golpe: 'Você cai em golpes do adversário',
+    pecas: 'Você deixa peças sem defesa', troca: 'Você perde material nas trocas', golpe: 'Você cai em golpes do adversário',
     rei: 'Seu rei fica exposto a ataque e mate', perdido: 'Você deixa passar golpes que ganham', abrigo: 'Seu rei fica sem abrigo',
     conversao: 'Você ganha vantagem e deixa escapar', abertura: 'Você sai mal da abertura', plano: 'Sua posição piora aos poucos no meio-jogo', tecnica: 'Você escorrega no final',
   };
@@ -97,7 +97,11 @@ const DNAVisao = (() => {
     const um = opcoes(v, x)[0], oq = um && um[1].match(/^\d+ (puzzles|posiç\S+|das suas posições|linha)/);
     const rotulo = !oq ? um && um[1] : 'Treinar ' + oq[0].replace('das suas posições', 'posições');
     if (um) base.ac = `<a class="dna-btn dg-treinar" href="${um[0]}">${rotulo}</a>` + base.ac;
-    return item(Object.assign(base, { cls: 'dg-1', prova: 'partidas', rot: v.parte >= CLARO ? '' : 'O que mais pesa, por pouco',
+    // contra o normal do nível quando dá para comparar; senão, o que o nível pede (js/data/dna-normal.js)
+    const c = DNANormal.compara(x.ps, DNATreino.perfil, v.k);
+    if (c) base.num = String(c.seu);
+    const prova = c ? `a cada 10 partidas. No seu nível: ${c.normal}.` : v.k === 'pecas' ? 'partidas. Pesa mais no seu nível.' : 'partidas. Seu nível pede: peça solta.';
+    return item(Object.assign(base, { cls: 'dg-1', prova, rot: v.parte >= CLARO ? '' : 'O que mais pesa, por pouco',
       oq: `<p class="dg-comum">${detalhe}</p><p class="dg-hab"><b>Em todo lance</b> ${esc(v.habito)}</p>`,
       des: ex ? DNAPlano.miniTab(ex) : base.des, leg: ex && `Em amarelo, o seu lance${ex.adv ? ' contra ' + esc(ex.adv) : ''}`, fim: dose(v, x) }));
   }
@@ -168,9 +172,9 @@ const DNAVisao = (() => {
   /* ── Três números; o detalhe fica na seção da evolução ── */
   function numeros(d) {
     const r = d.rating, t = DNAPagina.tendencia(d), li = (nome, val, sub) => `<li><span>${nome}</span><b>${val}</b><small>${sub}</small></li>`;
-    return `<ul>${li('Nível estimado', Math.round(r.valor), r.palpite ? 'só um palpite' : `entre ${Math.round(r.min)} e ${Math.round(r.max)}`)
+    return `<ul>${li('Nível', Math.round(r.valor), r.palpite ? 'só um palpite' : `${Math.round(r.min)} a ${Math.round(r.max)}`)
       }${d.precisao == null ? '' : li('Precisão', PlayerDNA.fmtPct(d.precisao), t ? { bom: 'subindo', fraco: 'caindo', medio: 'estável' }[t[2]] : `em ${pl(d.n, 'partida', 'partidas')}`)
-      }${d.pontos == null ? '' : li('Pontos feitos', Math.round(d.pontos * 100) + '%', `${pl(d.vde.v, 'vitória', 'vitórias')}, ${pl(d.vde.d, 'derrota', 'derrotas')}`)}</ul>`;
+      }${d.pontos == null ? '' : li('Pontos', Math.round(d.pontos * 100) + '%', `${pl(d.vde.v, 'vitória', 'vitórias')}, ${pl(d.vde.d, 'derrota', 'derrotas')}`)}</ul>`;
   }
 
   /* ── O que a seção Aberturas diz da escolhida: quanto rende e onde se perde ── */
