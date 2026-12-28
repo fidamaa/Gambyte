@@ -65,18 +65,31 @@ window.DNAQuadros = (() => {
       return `<li><button type="button" data-dq-ab="${a.cor}|${esc(a.nome)}"><i class="dq-cor dq-cor-${a.cor}" title="${a.cor === 'w' ? 'De brancas' : 'De pretas'}"></i><span>${esc(a.nome)} ${selo}</span><em><b>${Math.round(a.pts * 100)}%</b> em ${a.n}</em></button></li>`;
     }).join('')}</ul>` : '<p class="dq-vazio">Nenhuma abertura reconhecida ainda.</p>');
   }
-  // o nível ao longo das partidas, em miniatura (a mesma conta do gráfico grande)
-  function linha(todas) {
-    const ps = PlayerDNA.paraNivel(todas);
-    if (ps.length < 3) return '';
-    const v = ps.map((p, i) => PlayerDNA.rating(ps.slice(Math.max(0, i - 9), i + 1)).valor).slice(ps.length >= 6 ? 2 : 0);
-    const lo = Math.min(...v), alt = Math.max(160, Math.max(...v) - lo);
-    const pts = v.map((n, i) => `${(i / (v.length - 1) * 300).toFixed(1)},${(56 - (n - lo) / alt * 52).toFixed(1)}`).join(' ');
-    return `<svg class="dq-linha" viewBox="0 0 300 60" preserveAspectRatio="none" role="img" aria-label="Nível ao longo das partidas"><polyline points="${pts}" vector-effect="non-scaling-stroke"/></svg>`;
+  // o nível ao longo das partidas, com escala (a mesma conta e a mesma escala de "Sua evolução")
+  function grafico(todas) {
+    const ps = PlayerDNA.paraNivel(todas), n = ps.length;
+    const v = ps.map((p, i) => PlayerDNA.rating(ps.slice(Math.max(0, i - 9), i + 1)).valor).slice(n >= 6 ? 2 : 0);
+    if (!v.length) return '';
+    const agora = v[v.length - 1], dif = agora - v[0];
+    const rumo = n < 6 ? 'até agora' : Math.abs(dif) < 25 ? `o mesmo do começo (${v[0]})` : `${dif > 0 ? 'subiu' : 'caiu'} ${Math.abs(dif)}: era ${v[0]}`;
+    const topo = `<p class="dq-agora"><b>${agora}</b> <span>nível agora, ${rumo}</span></p>`;
+    if (v.length < 3) return topo + '<p class="dq-vazio">O gráfico aparece com mais partidas.</p>';
+    let menor = Math.min(...v), maior = Math.max(...v);
+    if (maior - menor < 160) { const m = (maior + menor) / 2; menor = m - 80; maior = m + 80; }
+    const { lo, hi, marcas } = DNAPagina.escala(menor, maior + 20, [50, 100, 200, 500]);
+    const y = n => 100 - (n - lo) / (hi - lo || 1) * 100;
+    // poucas marcas: o quadro é baixo
+    const passo = Math.ceil(marcas.length / 4), ms = marcas.filter((_, i) => i % passo === 0);
+    const pts = v.map((n, i) => `${(i / (v.length - 1) * 100).toFixed(2)},${y(n).toFixed(2)}`).join(' ');
+    const mes = p => p.quando && !isNaN(new Date(p.quando)) ? new Date(p.quando).toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' }).replace('.', '') : '';
+    return topo + `<div class="dq-plot" role="img" aria-label="Nível de ${v[0]} a ${agora}, na escala de ${lo} a ${hi}">
+      ${ms.map(m => `<span class="dq-esc" style="top:${y(m)}%">${m}</span>`).join('')}
+      <div><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${ms.map(m => `<line x1="0" x2="100" y1="${y(m)}" y2="${y(m)}" vector-effect="non-scaling-stroke"/>`).join('')}<polyline points="${pts}" vector-effect="non-scaling-stroke"/></svg><i style="top:${y(agora)}%"></i></div>
+    </div><p class="dq-datas"><span>${mes(ps[n >= 6 ? 2 : 0])}</span><span>${mes(ps[n - 1])}</span></p>`;
   }
   function evolucao({ ps }) {
     const ult = ps.slice(-3).reverse();
-    quadros.evolucao.innerHTML = cab('evolucao', 'Evolução e partidas') + `<p class="dq-resumo">${esc(DNAHub.resumo(ps))}</p>${linha(ps)}<ul class="dq-lista">${ult.map(p => {
+    quadros.evolucao.innerHTML = cab('evolucao', 'Evolução e partidas') + `<div class="dq-graf">${grafico(ps)}</div><ul class="dq-lista">${ult.map(p => {
       const d = new Date(p.quando), r = p.pontos === 1 ? ['v', 'V'] : p.pontos === 0 ? ['d', 'D'] : p.pontos === .5 ? ['e', 'E'] : ['s', '–'];
       return `<li><button type="button" data-dq-partida="${p.id}"><i class="dq-res dq-res-${r[0]}">${r[1]}</i><span>${esc(p.adv.nome)}<small>${isNaN(d) ? '' : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}</small></span><em>${PlayerDNA.fmtPct(p.eu.acc)}</em></button></li>`;
     }).join('')}</ul>`;
