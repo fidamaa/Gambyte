@@ -190,3 +190,8 @@ body.dq .dq-pe .dc-fontes{min-width:0; max-width:340px; overflow:hidden; white-s
   body.dq .dna-page button.dq-frase,body.dq button.dq-frase{font-size:19px!important}
 }
 @media (min-width:1000px){body.dq #sec-visao .vg-dose,body.dq #dna-teia-frase.repete,body.dq .dc-novas{display:none}}
+/* quadro principal: tabuleiro maior e conjunto no meio da altura, em vez de encostado em cima */
+@media (min-width:1000px){
+  body.dq.dq #sec-visao .dg-1:not(.dg-falta){grid-template-columns:clamp(96px,min(10.5vw,21vh),220px) minmax(0,1fr); grid-template-rows:repeat(3,auto); align-content:center; gap:8px 16px}
+}
+@media (min-width:1000px) and (min-height:720px){body.dq .dq-q>.dq-cab .dq-ver{margin-block:0 -12px}}
