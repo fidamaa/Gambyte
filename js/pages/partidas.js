@@ -3,10 +3,11 @@
    Os dados vêm de banco/, gerado por tools/banco-partidas.mjs:
    meses.json (lista), AAAA-MM.json (índice de um mês) e
    AAAA-MM/N.txt (lances, 500 partidas por arquivo).
-   Ao abrir, só o mês mais novo é baixado; ao tocar na busca ou num
+   Ao abrir, só o mês mais novo é baixado (mais o anterior, se ele
+   ainda tem poucas partidas); ao tocar na busca ou num
    filtro, os outros meses. Os lances só vêm ao abrir uma partida.
    O estado da busca fica no endereço (?j=...&eco=...), dá para compartilhar.
-   Depende de: pgn-parser.js (posições) e compartilhar.js (link da análise).
+   Depende de: torneios.js (grupos e força), pgn-parser.js (posições) e compartilhar.js (link da análise).
    ============================================================== */
 (() => {
   const $ = id => document.getElementById(id);
@@ -21,32 +22,43 @@
   const largo = matchMedia('(min-width: 1061px), (min-width: 900px) and (min-height: 560px)');
 
   // ── Estado da busca ───────────────────────────────────────────
-  const VAZIO = { j: [], cor: '', q: '', eco: '', ab: '', ev: '', res: '', elo: '', mes: '', dur: '', ord: 'rec' };
-  let F = { ...VAZIO, j: [] };
+  const VAZIO = { j: [], cor: '', q: '', eco: '', ab: '', ev: '', res: '', elo: '', mes: '', dur: '', ord: '', t: [], tp: '' };   // t: torneios (Torneios.chave); tp: tipos (e elite, c r b ritmo, t equipes)
+  let F = { ...VAZIO, j: [], t: [] };
   // Nome da abertura em português só na tela; filtros e PGN usam o original.
   const PT = n => (typeof AberturaPT !== 'undefined' ? AberturaPT.nome(n) : n);
-  const algumFiltro = () => F.j.length || F.q || F.eco || F.ab || F.ev || F.res || F.elo || F.mes || F.dur || F.ord !== 'rec';
+  const algumFiltro = () => F.j.length || F.q || F.eco || F.ab || F.ev || F.res || F.elo || F.mes || F.dur || F.ord || F.t.length || F.tp;
+  const ELITE = 2550;   // média de rating das partidas do torneio
+  // Torneios que a pessoa não quer ver: só neste aparelho
+  const K_OC = 'gambyte_palavraocultos';
+  let ocultos = new Set();
+  try { ocultos = new Set(JSON.parse(localStorage.getItem(K_OC)) || []); } catch (e) { /* sem armazenamento */ }
+  const guardarOcultos = () => { try { localStorage.setItem(K_OC, JSON.stringify([...ocultos])); } catch (e) { /* sem armazenamento */ } };
 
   // ── Dados ─────────────────────────────────────────────────────
   let lista = null, porArquivo = 500, tudo = false;
   const meses = new Map(); // mes → Promise<partidas[]>
-  let contagem = null;     // { jog, ev, ab, eco }: Map nome → nº de partidas
+  let contagem = null;     // { jog, ev, ab, eco }: Map nome → nº de partidas (ev: por torneio, com as seções juntas)
 
   function carregarMes(mes) {
     if (!meses.has(mes)) {
-      const p = fetch(`/banco/${mes}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(ix =>
-        ix.p.map((l, i) => {
-          const g = { mes, i, b: ix.jogadores[l[0]], p: ix.jogadores[l[1]], r: l[2], eco: l[3], d: l[4], eb: l[5], ep: l[6], ev: ix.eventos[l[7]], ab: ix.aberturas[l[8]] || '', n: l[9] || 0 };
+      const p = fetch(`/banco/${mes}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(ix => {
+        const gr = ix.eventos.map(Torneios.chave);
+        return ix.p.map((l, i) => {
+          const g = { mes, i, b: ix.jogadores[l[0]], p: ix.jogadores[l[1]], r: l[2], eco: l[3], d: l[4], eb: l[5], ep: l[6], ev: ix.eventos[l[7]], gr: gr[l[7]], tp: ix.tipos?.[l[7]] || '', ab: ix.aberturas[l[8]] || '', n: l[9] || 0 };
           g.s = sem(`${g.b}|${g.p}|${g.ev}|${g.ab}|${PT(g.ab)}|${g.eco}`);
           return g;
-        }));
+        });
+      });
       meses.set(mes, p);
       p.catch(() => meses.delete(mes)); // tenta de novo na próxima vez
     }
     return meses.get(mes);
   }
+  // No começo do mês, o mês novo ainda tem poucas partidas: vai até o primeiro que enche a lista.
+  const mesCheio = () => Math.max(0, lista.meses.findIndex(m => m.n >= 1500));
+  const mesesAlvo = () => (tudo ? lista.meses : lista.meses.slice(0, mesCheio() + 1)).map(m => m.mes);
   async function partidas() {
-    const alvo = tudo ? lista.meses.map(m => m.mes) : [lista.meses[0].mes];
+    const alvo = mesesAlvo();
     return (await Promise.all(alvo.map(carregarMes))).flat();
   }
   // Primeiro toque na busca/filtros: traz todos os meses.
@@ -60,12 +72,12 @@
     if (contagem && contagem.tudo === tudo) return contagem;
     const c = { tudo, jog: new Map(), ev: new Map(), ab: new Map(), eco: new Map() };
     const mais = (m, k) => { if (k) m.set(k, (m.get(k) || 0) + 1); };
-    for (const g of await partidas()) { mais(c.jog, g.b); mais(c.jog, g.p); mais(c.ev, g.ev); mais(c.ab, g.ab); mais(c.eco, g.eco); }
+    for (const g of await partidas()) { mais(c.jog, g.b); mais(c.jog, g.p); mais(c.ev, g.gr); mais(c.ab, g.ab); mais(c.eco, g.eco); }
     return (contagem = c);
   }
 
   // ── Filtro ────────────────────────────────────────────────────
-  let achadas = [], mostrando = POR_TELA, pedido = 0;
+  let achadas = [], escondidas = 0, forca = new Map(), nomeDe = new Map(), grupos = [], base = null, mostrando = POR_TELA, pedido = 0;
   function passa(g) {
     const [j0, j1] = F.j;
     if (j0 && g.b !== j0 && g.p !== j0) return false;
@@ -75,6 +87,8 @@
     if (F.eco && !g.eco.startsWith(F.eco)) return false;
     if (F.ab && g.ab !== F.ab) return false;
     if (F.ev && g.ev !== F.ev) return false;
+    if (F.t.length && !F.t.includes(g.gr)) return false;
+    for (const k of F.tp) if (k === 'e' ? forca.get(g.ev).media < ELITE : !g.tp.includes(k)) return false;
     if (F.elo && Math.min(g.eb, g.ep) < +F.elo) return false;
     if (F.mes && g.mes !== F.mes) return false;
     if (F.dur === 'c' && g.n > 60 || F.dur === 'm' && (g.n <= 60 || g.n > 120) || F.dur === 'l' && g.n <= 120) return false;
@@ -87,6 +101,20 @@
       case 'r': return j0 && (g.b === j0 ? g.r === 1 : g.r === 0);
     }
     return true;
+  }
+  const escolhido = () => F.t.length || F.ev;   // torneio pedido aparece mesmo se estiver escondido
+  // Um torneio por linha, os mais fortes primeiro (vale a seção mais forte)
+  function agrupar(todas) {
+    forca = Torneios.forcas(todas);
+    const m = new Map();
+    for (const g of todas) {
+      let x = m.get(g.gr);
+      if (!x) m.set(g.gr, x = { k: g.gr, n: 0, nome: Torneios.nome(g.ev), f: 0, media: 0, evs: new Set(), tp: new Set() });
+      x.n++;
+      if (!x.evs.has(g.ev)) { x.evs.add(g.ev); for (const k of g.tp) x.tp.add(k); const e = forca.get(g.ev); if (e.forca > x.f) { x.f = e.forca; x.media = e.media; } }
+    }
+    nomeDe = new Map([...m].map(([k, x]) => [k, x.nome]));
+    grupos = [...m.values()].sort((a, b) => b.f - a.f);
   }
   const ORDEM = {
     rec: (a, b) => b.d - a.d,
@@ -102,14 +130,21 @@
     F.q_ = sem(F.q);
     gravarEndereco();
     desenharControles();
-    const faltam = (tudo ? lista.meses.map(m => m.mes) : [lista.meses[0].mes]).some(m => !meses.has(m));
+    const faltam = mesesAlvo().some(m => !meses.has(m));
     if (faltam) $('bp-estado').innerHTML = CARREGADOR + 'Carregando as partidas…';
     let todas;
     try { todas = await partidas(); }
     catch (e) { if (meu === pedido) $('bp-estado').textContent = 'Não consegui carregar o banco. Confira a internet e tente de novo.'; return; }
     if (meu !== pedido) return;
-    achadas = todas.filter(passa);
-    achadas.sort(ORDEM[F.ord] || ORDEM.rec);
+    if (base !== tudo) { base = tudo; agrupar(todas); }
+    const passaram = todas.filter(passa);
+    achadas = escolhido() ? passaram : passaram.filter(g => !ocultos.has(g.gr));
+    escondidas = passaram.length - achadas.length;
+    // sem busca: semana a semana, os torneios fortes na frente. Com jogador, texto, abertura ou torneio: por data
+    if (F.ord || F.j.length || F.q || F.eco || F.ab || escolhido()) achadas.sort(ORDEM[F.ord] || ORDEM.rec);
+    else achadas = Torneios.misturar(achadas, forca);
+    desenharControles();   // agora com os nomes dos torneios
+    desenharTorneios();
     mostrando = POR_TELA;
     desenharLista();
     desenharFicha();
@@ -122,15 +157,17 @@
   function gravarEndereco() {
     const u = new URLSearchParams();
     F.j.forEach(j => u.append('j', j));
-    for (const k of ['cor', 'q', 'eco', 'ab', 'ev', 'res', 'elo', 'mes', 'dur']) if (F[k]) u.set(k, F[k]);
-    if (F.ord !== 'rec') u.set('ord', F.ord);
+    F.t.forEach(k => u.append('t', k));
+    for (const k of ['cor', 'q', 'eco', 'ab', 'ev', 'res', 'elo', 'mes', 'dur', 'tp', 'ord']) if (F[k]) u.set(k, F[k]);
     const s = u.toString();
     history.replaceState(history.state, '', location.pathname + (s ? '?' + s : ''));
   }
   function lerEndereco() {
     const u = new URLSearchParams(location.search);
-    F = { ...VAZIO, j: u.getAll('j').slice(0, 2) };
-    for (const k of ['cor', 'q', 'eco', 'ab', 'ev', 'res', 'elo', 'mes', 'dur', 'ord']) if (u.get(k)) F[k] = u.get(k);
+    F = { ...VAZIO, j: u.getAll('j').slice(0, 2), t: u.getAll('t').slice(0, 20) };
+    for (const k of ['cor', 'q', 'eco', 'ab', 'ev', 'res', 'elo', 'mes', 'dur', 'ord', 'tp']) if (u.get(k)) F[k] = u.get(k);
+    F.tp = [...new Set(F.tp)].filter(k => 'ecrbt'.includes(k)).join('');
+    if (!(F.ord in ORDEM)) F.ord = '';
   }
 
   // ── Desenho: filtros ativos e selects ─────────────────────────
@@ -141,6 +178,7 @@
     if (F.eco) chips.push(['ECO', F.eco, () => { F.eco = ''; }]);
     if (F.ab) chips.push(['Abertura', PT(F.ab), () => { F.ab = ''; }]);
     if (F.ev) chips.push(['Torneio', F.ev, () => { F.ev = ''; }]);
+    F.t.forEach(k => chips.push(['Torneio', nomeDe.get(k) || k, () => { F.t = F.t.filter(x => x !== k); }]));
     $('bp-chips').innerHTML = chips.map(([rot, val], k) => `<button type="button" class="bp-chip" data-chip="${k}" aria-label="Tirar o filtro ${esc(rot)}: ${esc(val)}"><span>${esc(rot)}</span><b>${esc(val)}</b>${ICX}</button>`).join('');
     $('bp-chips').onclick = e => { const b = e.target.closest('[data-chip]'); if (b) { chips[+b.dataset.chip][2](); filtrar(); $('bp-q').focus(); } };
     const temJog = F.j.length > 0;
@@ -149,19 +187,24 @@
     if (!temJog && (F.res === 'v' || F.res === 'r')) F.res = '';
     for (const k of ['cor', 'res', 'elo', 'mes', 'dur', 'ord']) $('bp-' + k).value = F[k];
     $('bp-limpar').hidden = !algumFiltro();
-    const nSel = ['cor', 'res', 'elo', 'mes', 'dur'].filter(k => F[k]).length + (F.ord !== 'rec' ? 1 : 0);
+    const nSel = ['cor', 'res', 'elo', 'mes', 'dur'].filter(k => F[k]).length + (F.ord ? 1 : 0);
     $('bp-filtros-btn').textContent = nSel ? `Filtros e ordem (${nSel})` : 'Filtros e ordem';
+    $('bp-t-btn').textContent = F.t.length ? `Torneios (${F.t.length})` : 'Torneios';
+    $('bp-t-btn').setAttribute('aria-pressed', String(F.t.length > 0));
+    for (const b of document.querySelectorAll('#bp-tipos [data-tp]')) b.setAttribute('aria-pressed', String(F.tp.includes(b.dataset.tp)));
+    $('bp-ocultos').hidden = !ocultos.size;
+    $('bp-ocultos').textContent = `${ocultos.size} ${ocultos.size === 1 ? 'escondido' : 'escondidos'}`;
   }
 
   const dataTxt = d => { const s = String(d); return s.length === 8 && +s.slice(4, 6) ? `${s.slice(6, 8)}/${s.slice(4, 6)}/${s.slice(0, 4)}` : s.slice(0, 4); };
   const nomeMes = m => { const t = new Date(`${m}-15T12:00`).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }); return t.charAt(0).toUpperCase() + t.slice(1); };
 
   function desenharLista() {
-    const n = num(achadas.length);
+    const n = num(achadas.length), palavra = achadas.length === 1 ? 'partida' : 'partidas';
+    const atualizado = `Atualizado em ${lista.atualizado.slice(8, 10)}/${lista.atualizado.slice(5, 7)}`;
     $('bp-estado').textContent = algumFiltro()
-      ? (achadas.length ? `${n} ${achadas.length === 1 ? 'partida' : 'partidas'}` : 'Nenhuma partida com esses filtros. Tire um filtro ou busque outro nome.')
-      : mq.matches ? `${n} partidas de ${nomeMes(lista.meses[0].mes).split(' ')[0].toLowerCase()} · ${num(lista.meses.reduce((s, m) => s + m.n, 0))} ao todo`
-        : `${n} partidas de ${nomeMes(lista.meses[0].mes).toLowerCase()}, as mais novas primeiro. ${num(lista.meses.reduce((s, m) => s + m.n, 0))} no banco todo.`;
+      ? (achadas.length ? `${n} ${palavra} · ${atualizado}` : escondidas ? 'Só há partidas de torneios que você escondeu. Toque em “escondidos” para mostrar.' : 'Nenhuma partida com esses filtros. Tire um filtro ou busque outro nome.')
+      : `${atualizado} · ${num(lista.meses.reduce((s, m) => s + m.n, 0))} partidas`;
     $('bp-lista').innerHTML = '';
     document.querySelector('.bp-col').scrollTop = 0;
     porLinhas(0);
@@ -183,22 +226,23 @@
   async function desenharExplorar() {
     const caixa = $('bp-explorar');
     if (algumFiltro()) { caixa.hidden = true; return; }
-    const mes = lista.meses[0].mes, doMes = await carregarMes(mes);
+    const mes = lista.meses[mesCheio()].mes, doMes = await carregarMes(mes);
     if (algumFiltro()) return;
     const contar = (chaves) => { const m = new Map(); chaves.forEach(k => k && m.set(k, (m.get(k) || 0) + 1)); return [...m].sort((a, b) => b[1] - a[1]); };
     const elo = new Map();
     for (const g of doMes) { elo.set(g.b, Math.max(elo.get(g.b) || 0, g.eb)); elo.set(g.p, Math.max(elo.get(g.p) || 0, g.ep)); }
     const fortes = [...elo].sort((a, b) => b[1] - a[1]).slice(0, 10);
-    const evs = contar(doMes.map(g => g.ev)).slice(0, 6), abs = contar(doMes.map(g => g.ab)).slice(0, 8);
+    const noMes = new Set(doMes.map(g => g.gr)), evs = grupos.filter(x => noMes.has(x.k) && !ocultos.has(x.k)).slice(0, 6).map(x => [x.k, x.nome]), abs = contar(doMes.map(g => g.ab)).slice(0, 8);
     const tag = (attr, val, txt, extra) => `<button type="button" class="bp-tag" ${attr}="${esc(val)}">${esc(txt)}${extra ? `<small>${extra}</small>` : ''}</button>`;
     caixa.innerHTML = `<h2 id="bp-exp-t">Explorar</h2><p>Não sabe por onde começar? Toque num atalho, num jogador, torneio ou abertura.</p>` +
       `<div class="bp-atalhos">${[['sorte', 'Partida aleatória'], ['elite', 'Só jogadores 2700+'], ['curtas', 'Partidas curtas'], ['pretas', 'Vitórias das pretas'], ['longas', 'As mais longas']]
         .map(([k, t]) => `<button type="button" class="bp-atalho" data-atalho="${k}">${t}</button>`).join('')}</div>` +
       `<div class="bp-exp-grupo"><h3>Jogadores mais fortes de ${nomeMes(mes).toLowerCase()}</h3><div>${fortes.map(([n, e]) => tag('data-j', n, n, e)).join('')}</div></div>` +
-      `<div class="bp-exp-grupo"><h3>Torneios do mês</h3><div>${evs.map(([n, k]) => tag('data-ev', n, n, k)).join('')}</div></div>` +
+      `<div class="bp-exp-grupo"><h3>Torneios mais fortes do mês</h3><div>${evs.map(([k, n]) => tag('data-ev', k, n)).join('')}</div></div>` +
       `<div class="bp-exp-grupo"><h3>Aberturas mais jogadas</h3><div>${abs.map(([n, k]) => tag('data-ab', n, PT(n), k)).join('')}</div></div>`;
     caixa.hidden = false;
   }
+  const soTorneio = ev => { F.ev = ''; F.t = [Torneios.chave(ev)]; };
   $('bp-explorar').addEventListener('click', e => {
     const b = e.target.closest('[data-atalho],[data-j],[data-ev],[data-ab]');
     if (!b) return;
@@ -211,7 +255,7 @@
     }
     if (d.atalho) Object.assign(F, { elite: { elo: '2700' }, curtas: { dur: 'c' }, pretas: { res: 'p' }, longas: { ord: 'lon' } }[d.atalho]);
     else if (d.j) F.j = [d.j];
-    else if (d.ev) F.ev = d.ev;
+    else if (d.ev) soTorneio(d.ev);
     else F.ab = d.ab;
     filtrar();
   });
@@ -227,7 +271,11 @@
       main.append(folhas.explorar, folhas.filtros);
       main.classList.add('com-folhas');
       $('bp-lista').before($('bp-ficha'));   // a ficha do jogador rola junto com a lista
-      document.querySelector('.bp-bts').addEventListener('click', e => { const b = e.target.closest('[data-folha]'); if (b) folhas[b.dataset.folha].showModal(); });
+      folhas.torneios = GambyteFolha('Torneios', $('bp-torneios'));
+      folhas.torneios.classList.add('bp-f-torneios');
+      main.append(folhas.torneios);
+      $('bp-torneios').hidden = false;
+      for (const x of main.querySelectorAll('.bp-bts,.bp-tipos,.bp-barra')) x.addEventListener('click', e => { const b = e.target.closest('[data-folha]'); if (b && folhas[b.dataset.folha]) { if (b.dataset.folha === 'torneios') { querTudo(); desenharTorneios(true); } folhas[b.dataset.folha].showModal(); } });
     }
     if (mq.matches && !folhas.sobre) {   // no computador o texto abre em "Sobre esta página" (sobre-pagina.js)
       folhas.sobre = GambyteFolha('Banco de partidas', ...main.querySelectorAll('.info-summary, .est-abas, .bp-nota, .ap-sobre'), document.querySelector('body>.info-footer'));
@@ -292,7 +340,7 @@
       if (g.r === 2) e++; else if ((g.r === 0) === deBrancas) v++; else d++;
       if (!ultimoElo) ultimoElo = deBrancas ? g.eb : g.ep;
       const ka = `${g.eco}|${g.ab}`; abs.set(ka, (abs.get(ka) || 0) + 1);
-      evs.set(g.ev, (evs.get(g.ev) || 0) + 1);
+      evs.set(g.gr, (evs.get(g.gr) || 0) + 1);
     }
     const tot = achadas.length, pts = ((v + e / 2) / tot * 100).toFixed(0);
     const top = (m, k) => [...m].sort((a, b) => b[1] - a[1]).slice(0, k);
@@ -303,15 +351,54 @@
       `<p>${j1 ? `${num(tot)} ${tot === 1 ? 'partida' : 'partidas'} entre os dois.` : `De brancas em ${num(br)}, de pretas em ${num(tot - br)}.`} Toque num item para filtrar.</p>` +
       `<div class="bp-placar">${placar}</div>` +
       `<div class="bp-ficha-lin">Aberturas: ${top(abs, 5).map(([k, n]) => { const [eco, ab] = k.split('|'); return `<button type="button" class="bp-tag" data-ab="${esc(ab)}" data-eco="${esc(eco)}"><em>${esc(eco)}</em>${esc(PT(ab) || 'sem nome')}<small>${n}</small></button>`; }).join('')}</div>` +
-      `<div class="bp-ficha-lin">Torneios: ${top(evs, 4).map(([ev, n]) => `<button type="button" class="bp-tag" data-ev="${esc(ev)}">${esc(ev)}<small>${n}</small></button>`).join('')}</div>`;
+      `<div class="bp-ficha-lin">Torneios: ${top(evs, 4).map(([ev, n]) => `<button type="button" class="bp-tag" data-ev="${esc(ev)}">${esc(nomeDe.get(ev) || ev)}<small>${n}</small></button>`).join('')}</div>`;
     ficha.hidden = false;
   }
   $('bp-ficha').addEventListener('click', e => {
     const t = e.target.closest('.bp-tag');
     if (!t) return;
-    if (t.dataset.ev != null) F.ev = t.dataset.ev;
+    if (t.dataset.ev != null) soTorneio(t.dataset.ev);
     else if (t.dataset.ab) { F.ab = t.dataset.ab; F.eco = ''; }
     else F.eco = t.dataset.eco;
+    filtrar();
+  });
+
+  // ── Torneios: escolher, esconder e filtrar por tipo ───────────
+  const RIT = { c: 'clássico', r: 'rápido', b: 'blitz' };
+  const OLHO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="risco" d="M4 20 20 4"/></svg>';
+  let cabem = 60;
+  function desenharTorneios(aoAbrir) {
+    const ul = $('bp-t-lista'), t = sem($('bp-t-q').value.trim());
+    if (!aoAbrir && !(folhas.torneios && folhas.torneios.open)) return;
+    if (aoAbrir) { $('bp-t-q').value = ''; cabem = 60; ul.scrollTop = 0; return desenharLinhas(''); }
+    desenharLinhas(t);
+  }
+  function desenharLinhas(t) {
+    // os escolhidos e os escondidos sobem para o topo, para desfazer fácil
+    const peso = x => (F.t.includes(x.k) ? 2 : ocultos.has(x.k) ? 1 : 0);
+    const l = grupos.filter(x => !t || sem(x.nome).includes(t) || [...x.evs].some(e => sem(e).includes(t))).sort((a, b) => peso(b) - peso(a) || b.f - a.f);
+    $('bp-t-lista').innerHTML = l.slice(0, cabem).map(x => {
+      const fora = ocultos.has(x.k), info = [`média ${Math.round(x.media)}`, ...['c', 'r', 'b'].filter(k => x.tp.has(k)).map(k => RIT[k]), ...(x.tp.has('t') ? ['equipes'] : []), ...(x.evs.size > 1 ? [`${x.evs.size} seções`] : [])];
+      return `<li${fora ? ' class="fora"' : ''}><button type="button" class="bp-t-nome" data-t="${esc(x.k)}" aria-pressed="${F.t.includes(x.k)}"><i aria-hidden="true"></i><span><b>${esc(x.nome)}</b><small>${fora ? 'escondido' : info.join(' · ')}</small></span><em>${num(x.n)}</em></button>` +
+        `<button type="button" class="bp-t-olho" data-olho="${esc(x.k)}" aria-pressed="${fora}" aria-label="${fora ? 'Mostrar' : 'Esconder'} ${esc(x.nome)}" title="${fora ? 'Mostrar de novo' : 'Não quero ver este'}">${OLHO}</button></li>`;
+    }).join('') || `<li class="bp-t-nada">${grupos.length ? 'Nenhum torneio com esse nome.' : 'Carregando…'}</li>`;
+  }
+  $('bp-t-q').addEventListener('input', () => { cabem = 60; $('bp-t-lista').scrollTop = 0; desenharTorneios(); });
+  $('bp-t-lista').addEventListener('scroll', e => { const u = e.currentTarget; if (cabem < grupos.length && u.scrollTop + u.clientHeight > u.scrollHeight - 300) { cabem += 60; desenharTorneios(); } }, { passive: true });
+  $('bp-t-lista').addEventListener('click', e => {
+    const b = e.target.closest('[data-t],[data-olho]');
+    if (!b) return;
+    const k = b.dataset.t || b.dataset.olho, topo = $('bp-t-lista').scrollTop, olho = !!b.dataset.olho;
+    if (olho) { if (!ocultos.delete(k)) { ocultos.add(k); F.t = F.t.filter(x => x !== k); } guardarOcultos(); }
+    else { F.ev = ''; F.t = F.t.includes(k) ? F.t.filter(x => x !== k) : [...F.t, k]; }
+    filtrar().then(() => { $('bp-t-lista').scrollTop = topo; $('bp-t-lista').querySelector(`[data-${olho ? 'olho' : 't'}="${CSS.escape(k)}"]`)?.focus({ preventScroll: true }); });
+  });
+  $('bp-t-ok').addEventListener('click', () => folhas.torneios.close());
+  $('bp-tipos').addEventListener('click', e => {
+    const k = e.target.closest('[data-tp]')?.dataset.tp;
+    if (!k) return;
+    const tinha = F.tp.includes(k);
+    F.tp = [...F.tp].filter(x => x !== k && !('crb'.includes(k) && 'crb'.includes(x))).join('') + (tinha ? '' : k);   // um ritmo por vez
     filtrar();
   });
 
@@ -323,25 +410,25 @@
     const c = await contar();
     if (sem(q.value.trim()) !== t) return; // a pessoa já digitou outra coisa
     const achar = (m, k) => [...m].filter(([nome]) => !t || sem(nome).includes(t) || (m === c.ab && sem(PT(nome)).includes(t))).sort((a, b) => b[1] - a[1]).slice(0, k);
-    const grupos = [];
+    const blocos = [];
     const jogs = achar(c.jog, t ? 6 : 8).filter(([n]) => !F.j.includes(n));
-    if (jogs.length) grupos.push([t ? 'Jogadores' : 'Jogadores com mais partidas', jogs.map(([n, k]) => ({ tipo: 'j', val: n, txt: n, n: k }))]);
+    if (jogs.length) blocos.push([t ? 'Jogadores' : 'Jogadores com mais partidas', jogs.map(([n, k]) => ({ tipo: 'j', val: n, txt: n, n: k }))]);
     if (t) {
       if (/^[a-e]\d{0,2}$/.test(t)) {
         const eco = t.toUpperCase();
         let k = 0; for (const [e, n] of c.eco) if (e.startsWith(eco)) k += n;
-        if (k) grupos.push(['Código ECO', [{ tipo: 'eco', val: eco, txt: `Aberturas ${eco}${eco.length < 3 ? '…' : ''}`, n: k }]]);
+        if (k) blocos.push(['Código ECO', [{ tipo: 'eco', val: eco, txt: `Aberturas ${eco}${eco.length < 3 ? '…' : ''}`, n: k }]]);
       }
       const abs = achar(c.ab, 4);
-      if (abs.length) grupos.push(['Aberturas', abs.map(([n, k]) => ({ tipo: 'ab', val: n, txt: PT(n), n: k }))]);
-      const evs = achar(c.ev, 4);
-      if (evs.length) grupos.push(['Torneios', evs.map(([n, k]) => ({ tipo: 'ev', val: n, txt: n, n: k }))]);
-      grupos.push(['', [{ tipo: 'q', val: txt, txt: `Buscar “${txt}” em tudo` }]]);
+      if (abs.length) blocos.push(['Aberturas', abs.map(([n, k]) => ({ tipo: 'ab', val: n, txt: PT(n), n: k }))]);
+      const evs = grupos.filter(x => sem(x.nome).includes(t) || [...x.evs].some(e => sem(e).includes(t))).slice(0, 4);
+      if (evs.length) blocos.push(['Torneios', evs.map(x => ({ tipo: 't', val: x.k, txt: x.nome, n: x.n }))]);
+      blocos.push(['', [{ tipo: 'q', val: txt, txt: `Buscar “${txt}” em tudo` }]]);
     }
-    opcoes = grupos.flatMap(g => g[1]);
+    opcoes = blocos.flatMap(g => g[1]);
     marcada = t ? 0 : -1;
     let k = 0;
-    sug.innerHTML = grupos.map(([rot, ops]) => (rot ? `<li class="bp-sug-grupo" role="presentation">${esc(rot)}</li>` : '') +
+    sug.innerHTML = blocos.map(([rot, ops]) => (rot ? `<li class="bp-sug-grupo" role="presentation">${esc(rot)}</li>` : '') +
       ops.map(o => `<li role="option" id="bp-op-${k}" data-op="${k}" aria-selected="${k++ === marcada}"><span>${esc(o.txt)}</span>${o.n ? `<small>${num(o.n)} ${o.n === 1 ? 'partida' : 'partidas'}</small>` : ''}</li>`).join('')).join('');
     abrirSug(opcoes.length > 0);
   }
@@ -360,6 +447,7 @@
     if (!o) return;
     if (o.tipo === 'j') { if (F.j.length >= 2) F.j[1] = o.val; else F.j.push(o.val); }
     else if (o.tipo === 'eco') { F.eco = o.val; F.ab = ''; }
+    else if (o.tipo === 't') { F.ev = ''; if (!F.t.includes(o.val)) F.t.push(o.val); }
     else F[o.tipo] = o.val;
     q.value = '';
     abrirSug(false);
@@ -389,7 +477,7 @@
     s.addEventListener('focus', querTudo);
     s.addEventListener('change', () => { F[k] = s.value; filtrar(); });
   }
-  $('bp-limpar').addEventListener('click', () => { F = { ...VAZIO, j: [] }; filtrar(); });
+  $('bp-limpar').addEventListener('click', () => { F = { ...VAZIO, j: [], t: [] }; filtrar(); });
   $('bp-mais').addEventListener('click', () => { const de = mostrando; mostrando += POR_TELA; porLinhas(de); });
   if ('IntersectionObserver' in window) new IntersectionObserver(es => { if (es[0].isIntersecting && !$('bp-mais').hidden) $('bp-mais').click(); }, { rootMargin: '300px' }).observe($('bp-mais'));
 
@@ -508,7 +596,7 @@
     const t = e.target.closest('[data-filtra-j],[data-filtra-ab],[data-filtra-ev]');
     if (!t) return;
     if (t.dataset.filtraJ) { if (!F.j.includes(t.dataset.filtraJ)) F.j = [t.dataset.filtraJ]; }
-    else if (t.dataset.filtraEv != null) F.ev = t.dataset.filtraEv;
+    else if (t.dataset.filtraEv != null) soTorneio(t.dataset.filtraEv);
     else if (t.dataset.filtraAb) { F.ab = t.dataset.filtraAb; F.eco = ''; }
     else F.eco = t.dataset.filtraEco;
     if (!largo.matches) fecharVisor();

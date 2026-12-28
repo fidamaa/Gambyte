@@ -1,12 +1,12 @@
-# Atualiza o Banco de partidas (/partidas) todo mês, sozinho.
-# O Lichess publica o arquivo do mês nos primeiros dias do mês seguinte;
-# roda no dia 5 e de novo no dia 12 (se o arquivo atrasou, pega na segunda).
+# Atualiza o Banco de partidas (/partidas) toda segunda, sozinho.
+# O mês em aberto vem da API pública de transmissões do Lichess; quando o
+# arquivo do mês sai, nos primeiros dias do mês seguinte, ele toma o lugar.
 # Se nada mudou, não commita. O push no master faz o Cloudflare publicar.
 # Para rodar na hora: aba Actions do GitHub > Banco de partidas > Run workflow.
 name: Banco de partidas
 on:
   schedule:
-    - cron: '0 9 5,12 * *'
+    - cron: '0 9 * * 1'
   workflow_dispatch:
 permissions:
   contents: write
@@ -14,7 +14,7 @@ concurrency: banco-partidas
 jobs:
   atualizar:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,6 +27,6 @@ jobs:
           if git diff --cached --quiet; then echo "Nada novo."; exit 0; fi
           git config user.name "gambyte-banco"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git commit -m "Banco de partidas: atualização mensal ($(date -u +%Y-%m))"
+          git commit -m "Banco de partidas: atualização semanal ($(date -u +%Y-%m-%d))"
           git pull --rebase origin master
           git push origin HEAD:master

@@ -1180,5 +1180,5 @@ const DNATreino = (() => {
     return { seq, voltam, novas, rev, revOk };
   }
 
-  return { resumir, perfil, chaveVaz, exemplos, explicar, comentar, posicoes, exercicio, fila, responder, feitosHoje, foco, definirFoco, progresso, inicioEstudo, descartar, estado, comparaTaxa, lerT, momentosDe, linhaTxt, sanDe, sanPt, fmtEv, CAT, custoDe, causaDe, golpeDaResposta, golpeMeu, faseDoLance, pendurada, ataques, atacantes, saldoNaLinha, ler, aplicar, ehBranca, val, rc, nomeCasa, baseRelogio };
+  return { resumir, perfil, chaveVaz, exemplos, explicar, comentar, posicoes, exercicio, fila, responder, feitosHoje, foco, definirFoco, progresso, inicioEstudo, descartar, estado, comparaTaxa, lerT, momentosDe, linhaTxt, sanDe, sanPt, fmtEv, CAT, custoDe, causaDe, golpeDaResposta, golpeMeu, faseDoLance, pendurada, ataques, atacantes, saldoNaLinha, ler, aplicar, ehBranca, val, rc, nomeCasa, baseRelogio, ganhoEm, lancesDe, casasDe, naCasa, nomeDe, juntar, mateEmUm, passar, xeque };
 })();

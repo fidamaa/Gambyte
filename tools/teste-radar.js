@@ -11,7 +11,7 @@ function abre(guardado = {}, dna) {
   vm.runInContext(le('js/data/radar-posicoes.js'), janela);
   const fim = '\n})();\n', js = le('js/pages/radar.js');
   assert(js.endsWith(fim));
-  vm.runInContext(js.slice(0, -fim.length) + '\nwindow.T={G,POS,TIPOS,inicial,descobre,proxima,anota,diag,media,chance,dific,tempoDe,get R(){return R},get P(){return P}};' + fim, janela);
+  vm.runInContext(js.slice(0, -fim.length) + '\nwindow.T={G,POS,TIPOS,descobre,proxima,anota,diag,chance,dific,tempoDe,get R(){return R},get P(){return P}};' + fim, janela);
   return { T: janela.T, loja };
 }
 let { T } = abre();
@@ -23,25 +23,36 @@ T.descobre(); while (T.R.i < T.R.plano.length) T.proxima();
 assert.strictEqual(new Set(T.R.usadas).size, 14);
 assert.strictEqual(T.TIPOS.map(t => T.R.usadas.filter(i => T.POS[i].p[0]?.[2] === t).length).join(), '3,3,3,3');
 
-// As posições não ficam mais difíceis com as rodadas: acabavam as do nível da pessoa, e a pontuação caía da 10ª para a 30ª
-const nivel = [0, 0], N = 12;
-for (let k = 0; k < N; k++) {
-  const { T } = abre();
-  for (let r = 0; r < 30; r++) {
-    T.descobre();
-    for (;;) { T.anota(+(Math.random() < T.chance(820, T.dific(T.P.d, T.R.T || 8))), 5); if (r < 10 || r >= 15) nivel[+(r >= 15)] += T.P.d / 14 / N / (r < 10 ? 10 : 15); if (T.R.i >= T.R.plano.length) break; T.proxima(); }
+// Quanto maior o rating, menos tempo: sempre, sem degrau e sem teto
+for (let r = 100; r < 3000; r++) assert(T.tempoDe(r) > T.tempoDe(r + 1), 'tempo em ' + r);
+assert(T.tempoDe(2300) > 1.4 && T.tempoDe(2300) < 1.8 && T.tempoDe(2300) < T.tempoDe(2000) - .3);
+
+/* Jogadores SIMULADOS, 60 rodadas, todos começando em 1000: acertam conforme o nível, a posição e o tempo, na mesma conta do jogo, com 3% de descuido.
+   Mostra que o rating chega ao nível e para lá; não mostra como gente de verdade joga. */
+for (const nivel of [600, 1000, 1600, 2000, 2300]) {
+  const N = 12, pts = Array(60).fill(0), ac = Array(60).fill(0);
+  for (let k = 0; k < N; k++) {
+    const { T } = abre();
+    for (let r = 0; r < 60; r++) {
+      T.descobre();
+      for (;;) { const v = +(Math.random() < .97 * T.chance(nivel, T.dific(T.P.d, T.R.T || 20))); T.anota(v, 1); ac[r] += v / 14 / N; if (T.R.i >= T.R.plano.length) break; T.proxima(); }
+      pts[r] += T.G.pts / N;
+    }
   }
+  const media = (l, a, b) => l.slice(a, b).reduce((x, y) => x + y) / (b - a), fim = media(pts, 40, 60), acerto = media(ac, 40, 60);
+  console.log(`simulado ${nivel}: rodada 1 ${Math.round(pts[0])}, 3 ${Math.round(pts[2])}, 5 ${Math.round(pts[4])}, 10 ${Math.round(pts[9])}, 30 ${Math.round(pts[29])}, 60 ${Math.round(pts[59])}; no fim ${T.tempoDe(fim).toFixed(1)} s e ${Math.round(acerto * 100)}% de acerto`);
+  assert(Math.abs(fim - nivel) < 110 && Math.abs(media(pts, 20, 40) - fim) < 60, `rating estável perto de ${nivel}: ${fim}`);
+  assert(acerto > .7 && acerto < .9, `${nivel} acerta ${acerto}`);
 }
-assert(Math.abs(nivel[1] - nivel[0]) < 40, 'dificuldade média nas rodadas 1 a 10 e 16 a 30: ' + nivel.map(Math.round));
 
 // Rating do DNA: só para quem nunca jogou, e só o medido
 const ctx = { gambyte_treino_ctx_v1: JSON.stringify({ sites: ['lichess'], nomes: ['x'] }) }, DNA = r => ({ exigirConta() {}, usarContas() {}, meusNomes: () => ['x'], partidasDe: () => [], rating: () => r });
-assert.strictEqual(abre(ctx, DNA({ valor: 1450, usados: 12 })).T.G.rating, 1450);
-assert.strictEqual(abre(ctx, DNA({ valor: 1450, usados: 12, palpite: true })).T.G.rating, undefined);
-assert.strictEqual(abre({}, DNA({ valor: 1450, usados: 12 })).T.G.rating, undefined);
+assert.strictEqual(abre(ctx, DNA({ valor: 1450, usados: 12 })).T.G.pts, 1450);
+assert.strictEqual(abre(ctx, DNA({ valor: 1450, usados: 12, palpite: true })).T.G.pts, 1000);
+assert.strictEqual(abre({}, DNA({ valor: 1450, usados: 12 })).T.G.pts, 1000);
 const jogou = { v: 4, relogio: 1, rating: 1000, jogou: 1, pts: 1234, pn: 40, melhor: 1300, h: Object.fromEntries(T.TIPOS.map(t => [t, { e: 1100, f: 9 }])), vistos: [1], rodadas: [] };
 const g = abre({ ...ctx, gambyte_radar: JSON.stringify(jogou) }, DNA({ valor: 1450, usados: 12 })).T.G;
-assert(g.rating === 1000 && g.pts === 1234 && g.h.conta.e === 1100, 'não mexe em quem já joga');
+assert(g.v === 5 && g.pts === 1234 && g.pn === 10 && g.vistos.length === 1 && !g.h, 'quem já joga mantém os pontos');
 
 // Ponto fraco: errar um tipo só aparece; errar tudo por igual, não
 const rodada = p => ({ m: 'misto', p }), certo = [3, 3], errado = [0, 3], com = rs => { const x = abre({ gambyte_radar: JSON.stringify({ ...jogou, rodadas: rs }) }).T.diag(); return x && x.t; };

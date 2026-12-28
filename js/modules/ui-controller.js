@@ -669,6 +669,7 @@ const UIController = (() => {
   // No Modo Livre, as MESMAS setas/teclas navegam a linha do Modo Livre
   // (Voltar/Avançar) em vez da partida carregada — sem botões extras.
   function navigate(delta) {
+    if (_melhor && _melhor.passo) { _melhor.passo(delta); return; }   // "Por quê?": as setas andam na linha mostrada
     if (_melhor && (!FreePlay.hasTree() || FreePlay.tentando())) {   // revisão: o passo conta da posição de antes do erro
       const para = currentMoveIdx - 1 + (_melhor.antes || delta > 0 ? delta : 0);
       if (para >= -1) renderBoardAtMove(para);

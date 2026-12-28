@@ -277,6 +277,8 @@
   // revisão: de quem são os erros, o que está na tela, a espera até o próximo passo e o recado de uma linha
   // fase: erro (o erro passa sozinho), tentar, errou, achou, ver (a solução) ou andou (a pessoa mudou de lance)
   let corErros = '', erroI = -1, fase = '', tempoPasso = 0, tempoProx = 0, recado = '';
+  let rodada = 0;   // muda quando a demonstração em andamento é interrompida
+  const pararPasso = () => { clearTimeout(tempoPasso); rodada++; };
   const semResposta = () => ['erro', 'tentar', 'errou'].includes(fase);   // a pessoa ainda não viu o melhor lance
   const pronta = () => { const p = temPartida && UIController.partida(); return p && p.movesData ? p : null; };
   const nomeDe = c => (((pronta() || {}).headers || {})[c === 'white' ? 'White' : 'Black']) || (c === 'white' ? 'Brancas' : 'Pretas');
@@ -353,7 +355,7 @@
     const box = $('veredito'), p = pronta();
     if (!p) { box.hidden = true; box.innerHTML = $('fim-bts').innerHTML = ''; return; }
     const moves = p.movesData, bts = botoesFim();
-    $('fim-bts').innerHTML = bts;
+    $('fim-bts').innerHTML = estado === 'porque' ? botoesPorque() : bts;
     if (estado === 'revendo') {
       const lista = errosDe(corErros), k = ondeRevejo(lista);
       box.innerHTML = `<div class="vd-texto"><strong class="vd-tit">Erro ${k} de ${lista.length}</strong><div class="lance-info">${$('lance-info')._html || ''}</div></div><div class="vd-bts">${bts}</div>`;
@@ -388,8 +390,8 @@
   }
 
   function mudarEstado(novo) {
-    if (novo !== 'revendo') {
-      clearTimeout(tempoPasso); clearTimeout(tempoProx); fase = '';
+    if (novo !== 'revendo' && novo !== 'porque') {
+      pararPasso(); clearTimeout(tempoProx); fase = '';
       if (recado) { recado = ''; renderInfo(ultimoParsed, ultimoIdx); }
     }
     estado = novo;
@@ -397,21 +399,26 @@
     document.body.classList.toggle('fim-vez', fase === 'tentar');   // o pedido em destaque, no tabuleiro e ao lado
     document.body.classList.toggle('fim-errou', fase === 'errou');
     const fora = document.documentElement.classList.contains('em-aula');   // a sala de aula tem a tela dela
-    const preso = estado === 'revendo' && fase !== 'tentar' && !fora;
+    const preso = (estado === 'revendo' || estado === 'porque') && fase !== 'tentar' && !fora;
     UIController.travar(preso);
     if ($('lance-texto')) $('lance-texto').readOnly = preso;   // e não disabled: o teclado continua no campo
     document.body.classList.toggle('fim-relatorio', estado === 'relatorio' && !fora);
-    document.body.classList.toggle('fim-revendo', estado === 'revendo' && !fora);
+    document.body.classList.toggle('fim-revendo', (estado === 'revendo' || estado === 'porque') && !fora);
+    document.body.classList.toggle('fim-porque', estado === 'porque' && !fora);
     renderVeredito();
     caberNaFaixa();
     window.dispatchEvent(new Event('gambyte:relatorio'));   // o gráfico troca de lugar no celular (js/tela-app.js)
   }
   // celular: a faixa tem altura fixa; com letra grande, a explicação para na última linha inteira (o toque abre o resto)
   function caberNaFaixa() {
-    const cx = document.querySelector('.ta-analise .ta-fala>div'), pq = cx && cx.querySelector('.li-porque,.li-importa'), pl = $('placar');
+    const cx = document.querySelector('.ta-analise .ta-fala>div'), pq = cx && cx.querySelector('.li-porque,.li-importa'), pl = $('placar'), msg = cx && cx.querySelector('.li-msg');
     if (!cx || !estado) return;
     pl.classList.remove('justo');
     pl.classList.toggle('justo', estado === 'relatorio' ? pl.scrollHeight > pl.clientHeight + 3 : $('pl-n-white').clientWidth < $('pl-p-white').clientWidth);   // revisão: sem lugar para o nome, fica a cor
+    if (msg && !semResposta()) {   // o passo explicado aparece inteiro: a letra diminui até caber
+      msg.style.fontSize = '';
+      for (let t = parseFloat(getComputedStyle(msg).fontSize); t > 11 && msg.getBoundingClientRect().bottom > cx.getBoundingClientRect().bottom + 1;) msg.style.fontSize = (t -= .5) + 'px';
+    }
     const q = estado === 'revendo' && cx.querySelector('.li-quem');
     if (q) { q.style.visibility = ''; if (pl.classList.contains('justo') && q.scrollWidth > q.clientWidth) q.style.visibility = 'hidden'; }   // o selo já diz a nota
     if (estado === 'revendo' && pq) {
@@ -436,6 +443,7 @@
     if (!prox) { if (revendo) abrirRelatorio(); else { irLance(0); mudarEstado(''); } return; }   // partida limpa: do primeiro lance
     if (!revendo && BoardUI.isFlipped() !== (corErros === 'black')) UIController.orientar(corErros === 'white');
     erroI = prox.index;
+    linhaDoErro();   // o motor já adianta a explicação da solução
     demonstrar(passosDe(false), 'erro', 'Veja o erro.', tentar);
   }
   function mudarFase(f, texto) {
@@ -451,7 +459,7 @@
   }
   // A posição de antes do erro no tabuleiro, sem nada em andamento
   function abrirErro(f, texto) {
-    clearTimeout(tempoPasso);
+    pararPasso();
     indo = true; try { UIController.abrirErro(erroI); } finally { indo = false; }
     mudarFase(f, texto);
   }
@@ -469,6 +477,80 @@
     };
     tempoPasso = setTimeout(andar, 400, 0);
   }
+
+  /* ── Por que funciona deixar a peça (js/modules/por-que.js) ────
+     A captura e a continuação passam no tabuleiro, com uma frase por passo. Na análise, pelo botão "Por quê?" do quadro do
+     lance (estado porque; as setas andam na linha); na revisão, depois do melhor lance. No fim volta o lance da partida. */
+  const dizer = t => { recado = t; renderInfo(ultimoParsed, ultimoIdx); caberNaFaixa(); };
+  const linhaDoErro = () => { const p = pronta(), m = p.movesData[erroI], pv = m.pvMelhor || []; return PorQue.pedir(p.fensBefore[erroI], m.bestMoveUCI, pv[0] === m.bestMoveUCI ? pv[1] : ''); };
+  function passosPorque(r, fen, uci) {
+    const espera = t => 1300 + 42 * t.length, aqui = { fen, uci, parado: true };
+    return [{ ...aqui, texto: r.abre }, ...r.passos, ...(r.fecha ? [{ ...aqui, texto: r.fecha, seta: r.resposta }] : [])].map(x => ({ ...x, espera: espera(x.texto) }));
+  }
+  function emSequencia(l, fim, k = 0) {
+    if (!l[k]) { fim(); return; }
+    if (l[k].texto) dizer(l[k].texto);
+    if (UIController.quadro(l[k].fen, l[k].uci, l[k])) tempoPasso = setTimeout(emSequencia, l[k].espera, l, fim, k + 1);
+  }
+  // Revisão: com o melhor lance no tabuleiro, espera um pouco pelo motor e segue a linha; sem explicação, faz `senao`
+  function continuar(senao) {
+    const p = pronta(), u = p.movesData[erroI].bestMoveUCI, fen = TenteDeNovo.joga(p.fensBefore[erroI], u), n = rodada;
+    const aviso = setTimeout(() => { if (n === rodada) dizer('Vendo por que funciona…'); }, 300);
+    Promise.race([linhaDoErro(), new Promise(ok => setTimeout(ok, 8000))]).then(r => {
+      clearTimeout(aviso);
+      if (n !== rodada || estado !== 'revendo') return;
+      if (!r && recado) dizer('');
+      if (!r) { senao(); return; }
+      fase = 'ver';
+      emSequencia(passosPorque(r, fen, u), () => seguir(1500));
+    });
+  }
+  // A solução: a seta e o melhor lance; depois, a linha explicada ou os lances que a análise guardou
+  function solucao(antes) {
+    const l = passosDe(true), fim = () => seguir(3500), tem = linhaDoErro();
+    demonstrar([...antes, ...(tem ? l.slice(0, 2) : l)], 'ver', '', tem ? () => continuar(() => emSequencia(l.slice(2), fim)) : fim);
+  }
+
+  // Análise: o motor confere o lance mostrado, só com a partida já lida
+  const BONS = ['best-move', 'excellent', 'great', 'brilliant'];
+  let tempoPq = 0, aberto = null;   // aberto: { l (passos), k, i (lance), volta (estado de antes) }
+  function olharPorque(i) {
+    clearTimeout(tempoPq);
+    if (estado === 'revendo' || estado === 'porque') return;
+    PorQue.parar();
+    const p = pronta(), m = p && p.movesData[i];
+    if (!m || m._porque || !BONS.includes(m.classification) || analisando() || FreePlay.isActive()) return;
+    tempoPq = setTimeout(() => {
+      const u = pronta() === p && !analisando() && TenteDeNovo.jogado(p, i), r = u && PorQue.pedir(p.fensBefore[i], u, (m.pvDepois || [])[0]);
+      if (r) r.then(x => { if (!x) return; m._porque = x; if (ultimoIdx === i && pronta() === p) renderInfo(ultimoParsed, ultimoIdx); });
+    }, 350);
+  }
+  function abrirPorque() {
+    const p = pronta(), i = ultimoIdx, m = p && p.movesData[i];
+    if (!m || !m._porque) return;
+    if (FreePlay.isActive()) irLance(i);
+    aberto = { l: passosPorque(m._porque, p.fensAfter[i], TenteDeNovo.jogado(p, i)), k: 0, i, volta: estado === 'porque' ? aberto.volta : estado };
+    mudarEstado('porque');
+    passoPorque(0, true);
+  }
+  function passoPorque(k, sozinho) {
+    pararPasso();
+    const x = aberto.l[k], ultimo = k === aberto.l.length - 1;
+    if (!x) { fecharPorque(); return; }
+    aberto.k = k; dizer(x.texto);
+    if (k === 0 || k >= aberto.l.length - 2) $('fim-bts').innerHTML = botoesPorque();
+    if (UIController.quadro(x.fen, x.uci, { ...x, passo: d => passoPorque(aberto.k + d) }) && sozinho && !ultimo) tempoPasso = setTimeout(passoPorque, x.espera, k + 1, true);
+  }
+  function fecharPorque() { irLance(aberto.i, true); mudarEstado(aberto.volta); }
+  function botoesPorque() {
+    return '<button type="button" class="fim-sair" data-porque="fechar">Fechar</button><button type="button" class="fim-seg" data-porque="-1">Voltar</button>'
+      + (aberto.k === aberto.l.length - 1 ? '<button type="button" class="fim-pri" data-porque="abrir">Ver de novo</button>' : '<button type="button" class="fim-pri" data-porque="1">Avançar</button>');
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-porque]'), q = b && b.dataset.porque;
+    if (!b) return;
+    if (q === 'abrir') abrirPorque(); else if (estado !== 'porque') return; else if (q === 'fechar') fecharPorque(); else passoPorque(aberto.k + +q);
+  });
   // A pessoa joga no próprio tabuleiro; o lance vem para cá e não vira variante. Uma tentativa só, como no puzzle.
   function tentar() {
     const p = pronta(), i = erroI, m = p.movesData[i], fen = p.fensBefore[i], ult = (p.moveSquares || [])[i - 1] || {};
@@ -482,7 +564,8 @@
         mudarFase('achou', melhor ? `Isso! ${nome} é o melhor lance.` : `Isso! ${nome} também é bom.`);
         UIController.quadro(depois, uci, { solto, cls: melhor ? 'best-move' : 'excellent', motor: true, barra: { color: m.color, evalAfter: (a && a.ev) ?? m.bestEval } });
         if (window.Sons) setTimeout(() => Sons.tocar('acerto'), 250);
-        seguir(2200);
+        if (melhor && linhaDoErro()) tempoPasso = setTimeout(continuar, 1500, () => seguir(1200));
+        else seguir(2200);
         return;
       }
       TenteDeNovo.errou(p, i);
@@ -491,14 +574,14 @@
       if (window.Sons) setTimeout(() => Sons.tocar('erro'), 150);
       tempoPasso = setTimeout(() => {
         UIController.quadro(fen, uci, { reverso: true, hl: [ult.from, ult.to] });
-        tempoPasso = setTimeout(() => demonstrar(passosDe(true), 'ver', '', () => seguir(3500)), 380);
+        tempoPasso = setTimeout(() => solucao([]), 380);
       }, 800);
     });
   }
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-vd-rever],[data-vd-sair]');
     if (!b) return;
-    if (b.dataset.vdRever === 'ver') demonstrar([...passosDe(false), ...passosDe(true)], 'ver', '', () => seguir(3500));
+    if (b.dataset.vdRever === 'ver') solucao(passosDe(false));
     else if (b.matches('[data-vd-sair]')) abrirRelatorio();
     else rever(b.dataset.vdRever);
   });
@@ -526,13 +609,13 @@
   });
   window.addEventListener('gambyte:pov', () => { if (pronta()) renderVeredito(); });
   window.addEventListener('gambyte:tela', () => { if (estado) mudarEstado(estado); });
-  window.addEventListener('gambyte:partida', () => { mexeu = false; ChartRenderer.marcarVirada($('chart'), -1); mudarEstado(''); });
+  window.addEventListener('gambyte:partida', () => { mexeu = false; clearTimeout(tempoPq); PorQue.parar(); ChartRenderer.marcarVirada($('chart'), -1); mudarEstado(''); });
   // a pessoa foi a outro lance: um passo para o lado continua a revisão; o começo mostra o relatório
   window.addEventListener('gambyte:lance-atual', e => {
     const idx = e.detail.idx, antes = ultimoIdx;
     if (idx >= 0) mexeu = true;
     if (indo) return;
-    clearTimeout(tempoPasso);
+    pararPasso();
     const novo = !pronta() ? '' : idx < 0 ? 'relatorio' : estado === 'revendo' && Math.abs(idx - antes) <= 2 ? 'revendo' : '';   // 2: da posição de antes do erro, um passo para trás
     if (novo === 'revendo') queueMicrotask(() => mudarFase('andou'));
     else if (novo !== estado) queueMicrotask(() => mudarEstado(novo));   // depois de o quadro do lance trocar
@@ -663,13 +746,18 @@
       try { box._frase = DNATreino.comentar(md, fenAntes, ant && { u: ant.playedMoveUCI, f: fenDe(idx - 1) }).texto; } catch (e) { /* sem a frase */ }
     }
     const frase = cls ? box._frase : '';
+    const temPq = !!md._porque && !recado && estado !== 'revendo';
+    if (temPq) html += '<button type="button" class="li-bt" data-porque="abrir">Por quê?</button>';
+    else if (estado === 'porque') html += '<button type="button" class="li-bt" data-porque="fechar">Fechar</button>';
+    document.body.classList.toggle('fim-dizendo', !!recado && (estado === 'porque' || fase === 'ver'));   // celular baixo: só a frase na faixa
     if (recado) html += `<span class="li-msg">${esc(recado)}</span>`;   // revisão: no lugar da explicação, que entregaria a resposta
     else if (frase) html += `<span class="li-porque">${esc(frase)}</span>`;
     if (!recado && ['blunder', 'mistake', 'miss', 'inaccuracy', 'brilliant', 'great'].includes(cls) && !html.includes('li-porque')) html += `<span class="li-importa">${esc(importa(md))}</span>`;   // só na revisão
     if (box._html !== html) box.innerHTML = box._html = html;   // durante a análise chega quatro vezes por segundo
     // celular: o lance cabe numa célula da faixa, ao lado dos dois jogadores; o resto abre no toque (js/tela-app.js)
-    const cel = $('pl-lance'), curto = `${label && typeof Selos !== 'undefined' ? Selos.svg(cls, 18) : ''}<span>${esc(md.san || parsed.moves[idx])}<small>${frase && COR[cls] && cls !== 'brilliant' && cls !== 'great' ? 'Por quê?' : fmtEval(evBrancas)}</small></span>`;
+    const cel = $('pl-lance'), curto = `${label && typeof Selos !== 'undefined' ? Selos.svg(cls, 18) : ''}<span>${esc(md.san || parsed.moves[idx])}<small>${temPq || frase && COR[cls] && cls !== 'brilliant' && cls !== 'great' ? 'Por quê?' : fmtEval(evBrancas)}</small></span>`;
     if (cel && cel._html !== curto) { cel.innerHTML = cel._html = curto; cel.title = label; }
+    if (cel) { if (temPq) cel.dataset.porque = 'abrir'; else delete cel.dataset.porque; }
   }
 
   /* ── Celular: precisão e rating na faixa do alto ───────────────
@@ -735,7 +823,7 @@
     const p = UIController.partida(), r = ((p && p.headers) || {}).Result;
     if (!temPartida || !p || !p.movesData) return;
     escrever('pl-tit', p.parou ? 'Lida em parte' : { '1-0': 'Brancas venceram', '0-1': 'Pretas venceram', '1/2-1/2': 'Empate' }[r] || 'Partida analisada');
-    placarNumeros(p.movesData); placarEstado();
+    placarNumeros(p.movesData); placarEstado(); olharPorque(ultimoIdx);
   });
   $('placar')?.addEventListener('click', e => { 
     if (!e.target.closest('[data-placar-resumo]')) return;
@@ -748,6 +836,7 @@
     ultimoParsed = d.parsed; ultimoIdx = d.idx;
     renderInfo(d.parsed, d.idx);
     placarEstado();
+    olharPorque(d.idx);
     document.querySelectorAll('.momento').forEach(b => b.classList.toggle('ativo', +b.dataset.irLance === d.idx));
   });
   window.addEventListener('gambyte:lances', () => { if (ultimoParsed) renderInfo(ultimoParsed, ultimoIdx); });
