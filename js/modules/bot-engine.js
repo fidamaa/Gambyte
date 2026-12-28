@@ -13,7 +13,7 @@
    - Do 200 ao 2400, com o modelo humano carregado: o lance é sorteado pela chance
      que gente daquele nível tem de jogá-lo (modelo-humano.js); o Stockfish só barra
      o que quebra as regras do dono (ver _humano). Sem modelo, o jeito de cima.
-   - 2450 em diante: o Stockfish direto, com pouco tempo por lance.
+   - 2450 ao 3000: o modelo humano; o 3200 (e quem não tem o modelo) é o Stockfish direto.
    - Repetição: o bot não volta a uma posição repetida (empate) quando
      não está claramente pior, igual à sugestão do Modo Livre.
 
@@ -24,9 +24,9 @@
    Depende de: stockfish-manager.js, pgn-parser.js, free-play.js (regras)
    ============================================================== */
 const BotEngine = (() => {
-  // Níveis medidos (bot contra bot). O Jogar oferece de 200 a 2600.
+  // Níveis medidos (bot contra bot). O Jogar oferece de 200 a 3200.
   const NIVEIS = [400, 800, 1200, 1500, 1800, 2200, 2500];
-  const MIN = 200, MAX = 2600, PASSO = 50;
+  const MIN = 200, MAX = 3200, PASSO = 50;
   // O 100 saiu das opções, mas partidas salvas e em andamento contra ele continuam (e a linha
   // dele na tabela é a ponta para calcular o 200 de antes dela).
   const valido = n => typeof n === 'number' && n >= 100 && n <= MAX && n % PASSO === 0;
@@ -74,7 +74,7 @@ const BotEngine = (() => {
   const NO_MEIO = -.25;         // lances 16 a 30: saía uns 7 pontos acima de gente (abaixo do 2000)
   const NO_FINAL = -.3;       // do lance 31 em diante o bot jogava certo demais: menos força
   const ABERTURA = 5;        // primeiros lances de cada lado: só melhor ou bom, entre os 6 do motor (nada de h5, Ca6)
-  const DIRETO = [[2450, { depth: 13, movetime: 600 }], [2500, { depth: 16, movetime: 1000 }], [2600, { depth: 18, movetime: 1600 }]];
+  const DIRETO = [[2450, { depth: 13, movetime: 600 }], [2500, { depth: 16, movetime: 1000 }], [3200, { depth: 18, movetime: 1600 }]];
 
   function perfil(nivel) {
     if (!valido(nivel)) nivel = 1200;
@@ -112,8 +112,9 @@ const BotEngine = (() => {
     // [nível, modelo, concentração, peso da gafe, força, precisão a manter na partida]. Força e
     // alvo calculados em posições reais e conferidos em partidas inteiras. 2026-12-28.
     [200, 500, 1, 1, -.4, 62], [400, 700, 1, 1, -.4, 65], [600, 900, 1, 1.8, -.4, 68], [800, 1100, 1, 1.8, -.8, 70],
-    [1000, 1300, 1, 1.8, -.7, 73], [1200, 1500, 1, 1.8, -.8, 75], [1400, 1700, 1, 1.8, -.9, 77], [1600, 1800, 1, 1.8, -1, 79],
-    [1800, 1950, 1, 1.2, -1.2, 80], [2000, 1700, 1, .03, -1.4, 76], [2200, 1800, 1, .015, -1.2, 79], [2400, 1800, 1, .01, -1, 81]
+    [1000, 1300, 1, 1.8, -.7, 73], [1200, 1500, 1, 1.8, -1, 73], [1400, 1700, 1, 1.8, -.9, 77], [1600, 1800, 1, 1.8, -1, 79],
+    [1800, 1950, 1, 1.2, -1.2, 80], [2000, 1700, 1, .03, -1.4, 76], [2200, 1800, 1, .015, -1.2, 79], [2400, 1800, 1, .012, -1.1, 80],
+    [2600, 1800, 1, .01, -1, 81], [2800, 2500, .75, 0, 0, 86], [3000, 2900, .55, 0, .4, 88]
   ];
   function doHumano(nivel) {
     const k = Math.max(1, HUMANO.findIndex(x => nivel <= x[0]));
@@ -121,7 +122,7 @@ const BotEngine = (() => {
     return [1, 2, 3, 4, 5].map(i => (a[i] || 0) + ((b[i] || 0) - (a[i] || 0)) * t);
   }
   // Abaixo de 600 o modelo é mais fraco: vai entrando aos poucos (no 200, nada).
-  const usaModelo = nivel => typeof ModeloHumano !== 'undefined' && nivel > 200 && nivel <= 2400 && Math.random() < (nivel - 200) / 400;
+  const usaModelo = nivel => typeof ModeloHumano !== 'undefined' && nivel > 200 && nivel <= 3000 && Math.random() < (nivel - 200) / 400;
   // O arquivo (6 MB) baixa uma vez; enquanto não chega, o bot joga como antes, sem esperar.
   let pronto = false;
   function chancesDeGente(pos) {
@@ -457,8 +458,9 @@ const BotEngine = (() => {
     if (!ctx.legais.length) return null;
     if (ctx.legais.length === 1) return { uci: ctx.legais[0], melhor: null, tipo: 'unico' };
     p.nivel = valido(nivel) ? nivel : 1200;
-    const humano = p.pref && usaModelo(p.nivel);
-    const buscar = async permitidos => (humano && await _humano(p, ctx, inicio, lances, permitidos, estilo))
+    // Do 2600 ao 3000 também é gente (modelo), com o perfil do 2400; sem o modelo (sala de aula), o motor.
+    const humano = usaModelo(p.nivel) ? (p.pref ? p : Object.assign(perfil(2400), { nivel: p.nivel })) : null;
+    const buscar = async permitidos => (humano && await _humano(humano, ctx, inicio, lances, permitidos, estilo))
       || (p.pref ? _porCategoria : _direto)(p, inicio, lances, permitidos, estilo);
     if (ctx.evitar.length && ctx.alternativas.length) {
       const r = await buscar(ctx.alternativas);

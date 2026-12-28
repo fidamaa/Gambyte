@@ -85,7 +85,7 @@ const RatingModel = (() => {
   // ctx  = cabeçalhos do PGN (opcional).
   // ══════════════════════════════════════════════════════════════
   const NIV_A = -1890, NIV_PREC = 0.347, NIV_EQ = 819, NIV_PISO = 100;
-  const NIV_ADV = 0.2, NIV_DIF = 20, NIV_ELO = 0.45;
+  const NIV_ADV = 0.2, NIV_DIF = 20, NIV_ELO = 0.45, NIV_ADV_FOLGA = 400;
   // 2026-12-03, pedido do dono: os níveis estavam um pouco baixos (94% de
   // precisão num bullet entre jogadores de ~900 dava só 1450). Os dois
   // lados sobem 125 pontos, depois de todo o resto do cálculo.
@@ -148,7 +148,8 @@ const RatingModel = (() => {
     let r = _base(eu, eq) * (1 - NIV_ADV) + (_base(adv, eq) + dif) * NIV_ADV;
     // Só o rating do adversário é conhecido (ex.: partida contra o bot):
     // vale o dele somado à diferença de precisão.
-    const elo = eloEu > 0 ? eloEu : eloAdv > 0 ? eloAdv + dif : 0;
+    // No máximo 400 acima do que os lances mostram: 60% contra o 3200 dava 2725.
+    const elo = eloEu > 0 ? eloEu : eloAdv > 0 ? Math.min(eloAdv, r + NIV_ADV_FOLGA) + dif : 0;
     const p = _pesoElo(eu.accuracy);
     if (elo > 0) r = _comparado(r, p, elo, eu.lances + adv.lances, eu.accuracy, eloEu > 0 && eloAdv > 0 ? Math.abs(eloEu - eloAdv) : 0);
     return r + _bonus(eu.accuracy);
@@ -174,7 +175,7 @@ const RatingModel = (() => {
     r += Math.min(NIV_LANCES_MAX, NIV_LANCES * _entre0e1((eu.accuracy - 78) / 8) * Math.max(0, _um(eu, adv, 0, 0) - r));
     // Pedido do dono: 3 lances com 100% davam 2500. Com menos de 20 lances
     // próprios fora do livro, o que passa do rating (1200, sem rating) encolhe.
-    const ref = eloEu || eloAdv || 1200;
+    const ref = eloEu || Math.min(eloAdv || 1200, 1600);
     return r > ref ? ref + (r - ref) * _entre0e1(eu.lances / 20) : r;
   }
 

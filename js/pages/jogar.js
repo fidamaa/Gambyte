@@ -10,7 +10,7 @@
   let inicioPedido = null;
   const inicioDe = j => (j && j.inicio) || INICIAL;
   const botComeca = () => inicioDe(jogo).split(' ')[1] !== jogo.cor;
-  // Faixas da barra de nível (o número escolhido vai de 200 a 2600, de 200 em 200).
+  // Faixas da barra de nível (o número escolhido vai de 200 a 3200, de 200 em 200).
   const FAIXAS = [
     { ate: 400,  nome: 'Iniciante',      desc: 'Joga como quem está começando: deixa peças soltas, não vê a peça que você largou e quase nunca acha o melhor lance.' },
     { ate: 800,  nome: 'Iniciante+',     desc: 'Já desenvolve as peças, mas às vezes ainda entrega uma e erra aos poucos, deixando a posição piorar.' },
@@ -19,12 +19,13 @@
     { ate: 1800, nome: 'Avançado',       desc: 'Bom cálculo e só imprecisões: não espere uma peça de graça. Exige plano para ganhar.' },
     { ate: 2200, nome: 'Mestre',         desc: 'Nível de mestre: quase não comete gafes e pune quase toda imprecisão.' },
     { ate: 2450, nome: 'Grande mestre',  desc: 'Joga como um grande mestre: quase não erra e transforma qualquer vantagem em vitória.' },
-    { ate: 2600, nome: 'Grande mestre',  desc: 'O motor sem limite de força. Ganhar é para muito poucos.' }
+    { ate: 3000, nome: 'Grande mestre',  desc: 'Joga como a elite: erro é raro. Ganhar é muito difícil.' },
+    { ate: 3200, nome: 'Máximo',         desc: 'O motor sem limite de força. Ganhar é para muito poucos.' }
   ];
   const faixaDe = n => FAIXAS.find(f => n <= f.ate) || FAIXAS[FAIXAS.length - 1];
   const nomeNivel = n => String(n);
   // Botões de nível (no lugar da barra), além dos personagens.
-  const NIVEIS_BOTOES = [200, 400, 600, 800, 1000, 1200, 1400, 1600, 1800, 2000, 2200, 2400, 2600];
+  const NIVEIS_BOTOES = [200, 400, 600, 800, 1000, 1200, 1400, 1600, 1800, 2000, 2200, 2400, 2600, 2800, 3000, 3200];
   const P = BotPersonagens;
   const botDe = j => (j && j.bot ? P.porId(j.bot) : null);
   const nomeBot = j => (botDe(j) ? botDe(j).nome : 'Bot do Gambyte');
@@ -157,7 +158,7 @@
     if (jogo.fim) mostrarFim();
     else {
       if (!restaurar) setTimeout(() => falar('inicio', true), 350);
-      if (jogo.nivel <= 2400) BotEngine.preparar();   // baixa o modelo de gente; a partida não espera por ele
+      if (jogo.nivel <= 3000) BotEngine.preparar();   // baixa o modelo de gente; a partida não espera por ele
       if (corDaVez() !== jogo.cor) lanceDoBot();
     }
   }

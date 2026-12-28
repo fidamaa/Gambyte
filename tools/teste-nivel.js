@@ -19,6 +19,8 @@ assert(est(92.2, 99.4, 98).white > est(92.2, 99.4, 70).white);
 // Só o rating do bot é conhecido: os dois lados ficam perto um do outro
 const bot = est(87.2, 89, 169, { BlackElo: '1600' });
 assert(Math.abs(bot.white - bot.black) <= 100 && bot.white <= 2200, JSON.stringify(bot));   // o dono: "talvez 2100-2200, mas não 2600"
+// Bot muito forte não dá nível a quem jogou mal contra ele (60% contra o 3200 dava 2725)
+assert(est(60, 99, 25, { BlackElo: '3200' }).white < 1300);
 // Com o próprio rating no PGN, o do adversário não muda nada
 assert.strictEqual(est(85, 80, 40, { WhiteElo: '1500', BlackElo: '1300' }).white, est(85, 80, 40, { WhiteElo: '1500' }).white);
 // Com rating: partida comum fica perto do rating de cada um, do iniciante ao GM
