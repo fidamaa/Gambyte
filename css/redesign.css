@@ -933,3 +933,25 @@ body:not(.em-analise) #side-lances>.players-row{display:none}
 .rs-mais>:not(summary){margin-bottom:20px}
 .rs-mais .gd-topo{display:none}
 body:not(.em-analise,.a-mao) .rs-mais{display:none}
+/* O Resumo em destaque nas abas, com partida aberta */
+.em-analise #side-tab-resumo{background:rgba(165,42,76,.34); box-shadow:inset 0 0 0 1px rgba(246,195,189,.3); color:#f8f5f6; font-weight:600}
+.em-analise #side-tab-resumo[aria-selected="true"]{background:rgba(165,42,76,.55)}
+/* "Mais sobre a partida" aberto e curto: uma linha por característica, brancas à esquerda e pretas à direita */
+.rs-mais>:not(summary){margin-bottom:14px}
+.rs-mais .gd{gap:10px}
+.rs-mais .gd-fita{grid-template-rows:20px 1px 20px; padding:6px 8px}
+.rs-mais .gd-lado{padding:8px 12px}
+.rs-mais .gd-estilo{margin:4px 0 1px; font-size:17px}
+.rs-mais .gd-fac:not(.um) .gd-fac-btn{grid-template:auto/78px 1fr 78px; min-height:44px; padding:4px 0}
+.rs-mais .gd-fac:not(.um) :is(.gd-par,.gd-lado-v){display:contents}
+.rs-mais .gd-fac:not(.um) :is(.gd-dot,.gd-barra,.gd-frase,.gd-seta){display:none}
+.rs-mais .gd-fac:not(.um) .gd-fac-nome{grid-area:1/2; text-align:center}
+.rs-mais .gd-fac:not(.um) .gd-nv{grid-row:1; min-width:0; text-align:center}
+.rs-mais .gd-white .gd-nv{grid-column:1}.rs-mais .gd-black .gd-nv{grid-column:3}
+.rs-mais .rs-como>:is(h4,p:not(.rs-historia)){display:none}
+.rs-mais .pov-hint{display:none}
+/* sem o Pro: um convite só, em vez de três blocos borrados */
+.rs-mais .so-pro{display:none}
+.rs-mais #premium-global-wrap.locked{min-height:0; max-height:none}
+.rs-mais #premium-global-wrap.locked .premium-blur-inner{display:none}
+.rs-mais #premium-global-wrap.locked .premium-blur-overlay{position:static; border-radius:12px}

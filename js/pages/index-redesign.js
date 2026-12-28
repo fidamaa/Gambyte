@@ -256,7 +256,7 @@
     abrirBusca(false);
     cobrirTabuleiro(temPartida);
     if (temPartida) mostrarAbaLateral(location.hash === '#dna-da-partida' ? 'resumo' : 'lances');
-    $('rs-mais').open = location.hash === '#dna-da-partida';
+    $('rs-mais').open = true;
     $('side-tab-resumo')?.classList.remove('novo');
     renderMomentos([], -1);
     renderInfo(null, -1);
@@ -280,6 +280,7 @@
   const semResposta = () => ['erro', 'tentar', 'errou'].includes(fase);   // a pessoa ainda não viu o melhor lance
   const pronta = () => { const p = temPartida && UIController.partida(); return p && p.movesData ? p : null; };
   const nomeDe = c => (((pronta() || {}).headers || {})[c === 'white' ? 'White' : 'Black']) || (c === 'white' ? 'Brancas' : 'Pretas');
+  const venceu = c => nomeDe(c) === 'Você' ? 'Você venceu' : `Vitória de ${nomeDe(c)}`;
   const nota = m => (InsightsEngine.NOMES[m.classification] || '').toLowerCase();
   const lanceBtn = m => `<button type="button" class="vd-lance" data-ir-lance="${m.index}">${esc(rotulo(m))}</button>`;
   const ficou = v => v >= 29000 ? 'mate' : v >= 300 ? 'ganha' : v >= 120 ? 'melhor' : v > -120 ? 'igual' : v > -300 ? 'pior' : 'perdida';
@@ -362,7 +363,7 @@
     const r = (p.headers || {}).Result, v = InsightsEngine.virada(moves, r);
     const aW = InsightsEngine.calcAccuracy(moves, 'white'), aB = InsightsEngine.calcAccuracy(moves, 'black');
     const melhor = aW != null && aB != null && Math.abs(aW - aB) >= 1 ? (aW > aB ? 'white' : 'black') : '';
-    const titulo = r === '1-0' ? `Vitória de ${nomeDe('white')}` : r === '0-1' ? `Vitória de ${nomeDe('black')}` : r === '1/2-1/2' ? 'Empate' : 'Partida analisada';
+    const titulo = r === '1-0' ? venceu('white') : r === '0-1' ? venceu('black') : r === '1/2-1/2' ? 'Empate' : 'Partida analisada';
     const bom = moves.find(m => m && m.classification === 'brilliant') || moves.find(m => m && m.classification === 'great');
     box.innerHTML = `<div class="vd-texto"><strong class="vd-tit">${esc(titulo)}</strong><p class="vd-frase">${fraseVirada(v, moves, lanceBtn)}</p></div><div class="vd-bts">${bts}</div>`
       + dicasTempo(p)
@@ -512,8 +513,11 @@
     const naLista = $('side-tab-lances').getAttribute('aria-selected') === 'true';
     if (!livre) { mudarEstado(ultimoIdx < 0 && !FreePlay.isActive() ? 'relatorio' : ''); $('side-tab-resumo').classList.toggle('novo', $('side-tab-resumo').getAttribute('aria-selected') !== 'true'); return; }
     abrirRelatorio(true);
+    if (naLista) {   // fica nos lances, no começo (placar e contagem); a aba avisa que o resumo está pronto
+      $('side-tab-resumo').classList.add('novo');
+      if (telaUnica()) $('side-panel').scrollTop = $('side-lances').scrollTop = 0;
+    }
     if (document.querySelector('.ta')) return;
-    if (naLista) mostrarAbaLateral('resumo');
     if (telaUnica()) return;
     // computador: os números grandes e o tabuleiro inteiro na mesma tela
     const t = $('board-wrapper').getBoundingClientRect(), n = $('results-section').getBoundingClientRect();

@@ -58,6 +58,7 @@ const InsightsUI = (() => {
   }
 
   function switchTab(tab) {
+    if (!AuthSystem.isPremium()) tab = 'global';
     document.querySelectorAll('.insights-tab').forEach(t => {
       const ativo = t.dataset.insTab === tab;
       t.classList.toggle('active', ativo);
@@ -69,6 +70,7 @@ const InsightsUI = (() => {
   function updatePremiumGates() {
     const pro = AuthSystem.isPremium();
     ['premium-global-wrap', 'premium-move-wrap', 'premium-dna-wrap'].forEach(id => $(id)?.classList.toggle('locked', !pro));
+    document.querySelectorAll('.gd-padroes,.insights-tabs').forEach(e => e.classList.toggle('so-pro', !pro));   // sem o Pro, um convite só
     if (_moves && _moves.length) renderFree();   // tira (ou põe) o aviso da profundidade 16
   }
 
