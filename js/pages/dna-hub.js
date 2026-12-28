@@ -173,7 +173,7 @@
     // linha tracejada do ponto de partida, para ver o quanto subiu
     el('line', { x1: pad.l, x2: W - pad.r, y1: Y(comeco.valor), y2: Y(comeco.valor), stroke: 'rgba(255,255,255,.22)', 'stroke-dasharray': '4 5' }, svg);
     const linha = el('path', { class: 'ev-linha', d: caminho }, svg);
-    if (!reduzir && linha.getTotalLength) {
+    if (!reduzir && !document.body.classList.contains('dq') && linha.getTotalLength) {
       const c = linha.getTotalLength(); linha.style.strokeDasharray = c; linha.style.strokeDashoffset = c; linha.getBoundingClientRect();
       linha.style.transition = 'stroke-dashoffset 1.1s cubic-bezier(.2,.75,.2,1)'; requestAnimationFrame(() => { linha.style.strokeDashoffset = 0; });
       area.style.opacity = 0; area.style.transition = 'opacity .9s ease .35s'; requestAnimationFrame(() => { area.style.opacity = 1; });
@@ -579,7 +579,7 @@
     const dif = agora - em(2);
     return `Nível ${agora} ${n > JANELA ? `nas últimas ${JANELA}` : 'até agora'}, ${Math.abs(dif) < 25 ? 'o mesmo do começo' : `${Math.abs(dif)} ${dif > 0 ? 'acima' : 'abaixo'} do começo`}.`;
   }
-  window.DNAHub = { mostrar, ir, verAbertura, verPartida, noLugar, estado, resumo, teoria };
+  window.DNAHub = { mostrar, ir, verAbertura, verPartida, noLugar, estado, resumo, teoria, renderNivel };
 
   // Seção pelo endereço: ao chegar, no voltar do navegador e ao trocar só o "#"
   const pedido = () => { const h = location.hash.slice(1); return conhece(h) ? h : ''; };

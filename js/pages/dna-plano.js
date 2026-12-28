@@ -191,6 +191,7 @@ const DNAPlano = (() => {
     aberto = k; renderPontos();
     DNAHub.ir('erros', `[data-vaz="${k}"]`);
     DNAHub.estado({ vaz: k });
+    if (!k) $('dna-plano').closest('.sec-dentro').scrollTop = 0;   // a lista toda começa no principal
   }
   let ctx = null; // o que a lista e o detalhe precisam, montado em render()
   function renderPontos() {
@@ -239,7 +240,9 @@ const DNAPlano = (() => {
     ctx = { livre, foco, idsPorK };
     const mom = DNAVisao.momento(pf);
     const quando = pf.quando.slice(0, 2).filter(q => q !== mom).map(q => { const g = B() && B().D['ctx.' + q.k]; const l = g && g.ler[0]; return `<li>Você erra <b>${dec(q.vezes)} vezes mais</b> por lance ${esc(q.texto)}${l ? `. Guia: <a href="${linkGuia(l, 'ctx.' + q.k)}">${esc(B().titulo(l))}</a>` : ''}.</li>`; }).join('') + gravesHTML();
-    const fortes = pf.fortes.filter(f => f.k !== 'tatica' || !pf.vazamentos.slice(0, 3).some(v => v.k === 'perdido')).map(f => `<li>${esc(f.texto)}</li>`).join('') + treinoTxt();
+    // "O que já vai bem" não some quando os dados mudam: sem um ponto forte, a tela diz isso
+    const fortes = (fortesDe(pf).map(f => `<li>${esc(f.texto)}</li>`).join('') + treinoTxt()) ||
+      `<li>${pf.n < 10 ? 'Ainda há poucas partidas em cada fase do jogo para apontar um ponto forte.' : 'Suas notas estão parecidas, sem uma que se destaque.'}</li>`;
     box.innerHTML = `${topo}
       <p class="dp-base">${ps.length > pf.n ? `Seu DNA tem ${ps.length} partidas; esta conta usa as ${pf.n} mais recentes` : `Conta das suas ${pf.n} partidas`}, de ${dataCurta(pf.desde)} até hoje. A porcentagem é quanto de tudo o que você deixou escapar veio daquele erro.</p>
       <ol class="dp-vaz" id="dp-vaz" aria-label="Seus pontos, do que mais custa para o que menos custa"></ol>
@@ -250,6 +253,8 @@ const DNAPlano = (() => {
     // os Puzzles usam as mesmas partidas (as das contas vinculadas)
     if (!exemplo()) { try { localStorage.setItem('gambyte_treino_ctx_v1', JSON.stringify({ sites: PlayerDNA.sitesAtivos() || [], nomes: PlayerDNA.meusNomes() })); } catch (e) { /* ok */ } }
   }
+  // "você acha os golpes" não aparece junto de "golpes que você não viu" entre os três piores
+  const fortesDe = p => p.fortes.filter(f => f.k !== 'tatica' || !p.vazamentos.slice(0, 3).some(v => v.k === 'perdido'));
   // O treino com as posições dela: dias seguidos e acertos nas que voltaram
   function treinoTxt() {
     const e = exemplo() ? { seq: 0, rev: 0 } : DNATreino.estado(pf);
@@ -306,6 +311,6 @@ const DNAPlano = (() => {
     atualizar();
   }
   // dados: o que o alto da página resume (ctx null = poucas partidas com diagnóstico)
-  return { init, render, abrir, tendTxt, miniTab, linkGuia, linkTreino, puzzlesDe, doTema, hojeLista, exemplo, MIN, dados: () => ({ pf, ctx }) };
+  return { init, render, abrir, fortes: fortesDe, tendTxt, miniTab, linkGuia, linkTreino, puzzlesDe, doTema, hojeLista, exemplo, MIN, dados: () => ({ pf, ctx }) };
 })();
 DNAPlano.init();

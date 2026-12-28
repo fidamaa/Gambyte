@@ -64,12 +64,14 @@
     const hi = Math.ceil((Math.max(...com.map(l => l.r.max)) + 50) / 100) * 100;
     const P = v => ((v - lo) / (hi - lo) * 100).toFixed(1) + '%';
     const pl = n => `${n} ${n === 1 ? 'partida' : 'partidas'}`;
+    const sel = document.querySelector('[data-hrit][aria-pressed="true"]')?.dataset.hrit || '';
+    const papel = l => matchMedia('(min-width: 1000px)').matches ? `role="button" tabindex="0" data-g="${l.g || ''}" aria-pressed="${(l.g || '') === sel}"` : 'role="listitem"';
     box.innerHTML = mostrar.map(l => l.r
-      ? `<div class="rr${l.geral ? ' rr-geral' : ''}" role="listitem" title="Provavelmente entre ${milhar(l.r.min)} e ${milhar(l.r.max)}">
+      ? `<div class="rr${l.geral ? ' rr-geral' : ''}" ${papel(l)} title="Provavelmente entre ${milhar(l.r.min)} e ${milhar(l.r.max)}">
           <span class="rr-nome">${l.nome}<small>${pl(l.n)}</small></span>
           <span class="rr-barra"><i style="left:${P(l.r.min)};width:calc(${P(l.r.max)} - ${P(l.r.min)})"></i><b style="left:${P(l.r.valor)}"></b></span>
           <span class="rr-val">${milhar(l.r.valor)}</span></div>`
-      : `<div class="rr rr-pouco" role="listitem"><span class="rr-nome">${l.nome}<small>${pl(l.n)}</small></span>
+      : `<div class="rr rr-pouco" ${papel(l)}><span class="rr-nome">${l.nome}<small>${pl(l.n)}</small></span>
           <span class="rr-falta">Faltam ${MIN_RITMO - l.n} para estimar</span></div>`).join('')
       + `<div class="rr-escala" aria-hidden="true"><span>${milhar(lo)}</span><span>${milhar(hi)}</span></div>`;
     // O ritmo em que você rende mais e o de menos, quando a diferença é clara
@@ -291,7 +293,7 @@
     const svg = $('dna-evo'); svg.innerHTML = '';
     const tip = $('dna-tip'); tip.hidden = true;
     const ev = d.evolucao.filter(p => p.acc != null);
-    const W = Math.max(300, Math.round(svg.clientWidth || 800)), H = Math.round(svg.clientHeight || 240), pad = { l: 44, r: 12, t: 14, b: 26 };
+    const W = Math.max(300, Math.round(svg.clientWidth || 800)), H = Math.round(svg.clientHeight || 240), pad = { l: 44, r: 12, t: 22, b: 26 };
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     if (ev.length < 2) {
       const t = el('text', { x: W / 2, y: H / 2, 'text-anchor': 'middle', class: 'ev-rot' }, svg);
@@ -317,12 +319,15 @@
     el('path', { class: 'ev-area', d: linha + `L${X(ev.length - 1)},${H - pad.b}L${X(0)},${H - pad.b}Z` }, svg);
     const caminho = el('path', { class: 'ev-linha', d: linha }, svg);
     const comp = caminho.getTotalLength ? caminho.getTotalLength() : 0;
-    if (comp && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (comp && !document.body.classList.contains('dq') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       caminho.style.strokeDasharray = comp; caminho.style.strokeDashoffset = comp;
       caminho.getBoundingClientRect();
       caminho.style.transition = 'stroke-dashoffset 1.1s cubic-bezier(.2,.75,.2,1)';
       requestAnimationFrame(() => { caminho.style.strokeDashoffset = 0; });
     }
+    [[0, 'start', 'Início', 'ini'], [ev.length - 1, 'end', 'Agora', 'fim']].forEach(([i, anc, txt, cls]) => {
+      el('text', { class: 'h-marca-rot ' + cls, x: X(i), y: 12, 'text-anchor': anc }, svg).textContent = `${txt} ${Math.round(med(ev[i]))}%`;
+    });
     const cursor = el('line', { class: 'ev-cursor', x1: 0, x2: 0, y1: pad.t, y2: H - pad.b, visibility: 'hidden' }, svg);
     const pts = ev.map((p, i) => el('circle', { class: 'ev-pt ' + (p.pontos === 1 ? 'v' : p.pontos === 0 ? 'd' : p.pontos === 0.5 ? 'e' : ''), cx: X(i), cy: Y(val(p)), r: ev.length > 60 ? 2.5 : 3.5 }, svg));
     const passo = Math.max(1, Math.ceil(ev.length / 8));
@@ -389,7 +394,7 @@
     // das seções, só a aberta é desenhada
     const aberta = document.body.dataset.hub;
     if (aberta === 'erros') renderErros(todas);
-    if (aberta !== 'evolucao') return;
+    if (aberta !== 'evolucao' && !window.DNAQuadros?.vale()) return;   // no computador, moram no quadro
     renderRating(todas);
     if (serie === 'acc') renderEvolucao(todas);
   }
@@ -403,7 +408,8 @@
     serie = b.dataset.serie;
     document.querySelectorAll('[data-serie]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
     ['nivel', 'acc'].forEach(k => { $('ev-' + k).hidden = k !== serie; });
-    DNAHub.mostrar('evolucao');   // os gráficos medem a largura: desenham de novo
+    // os gráficos medem a largura: desenham de novo (no computador, já estão no quadro)
+    if (window.DNAQuadros?.vale()) { render(); DNAHub.renderNivel(); } else DNAHub.mostrar('evolucao');
   }));
   $('dna-apagar').addEventListener('click', e => {
     const b = e.currentTarget;
