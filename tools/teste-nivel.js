@@ -18,7 +18,7 @@ assert(RatingModel.estimarPartida(P(87, 98), P(89, 98), {}).white > est(87, 89, 
 assert(est(92.2, 99.4, 98).white > est(92.2, 99.4, 70).white);
 // Só o rating do bot é conhecido: os dois lados ficam perto um do outro
 const bot = est(87.2, 89, 169, { BlackElo: '1600' });
-assert(Math.abs(bot.white - bot.black) <= 100 && bot.white < 2100, JSON.stringify(bot));
+assert(Math.abs(bot.white - bot.black) <= 100 && bot.white <= 2200, JSON.stringify(bot));   // o dono: "talvez 2100-2200, mas não 2600"
 // Com o próprio rating no PGN, o do adversário não muda nada
 assert.strictEqual(est(85, 80, 40, { WhiteElo: '1500', BlackElo: '1300' }).white, est(85, 80, 40, { WhiteElo: '1500' }).white);
 // Com rating: partida comum fica perto do rating de cada um, do iniciante ao GM
@@ -28,6 +28,11 @@ assert(Math.abs(dois(69, 69, 36, 600) - 600) <= 150 && Math.abs(dois(86, 86, 50,
 // Jogar melhor nunca diminui, e a partida ótima de um 1000 continua acima de 2000
 for (const r of [400, 1000, 1800, 2700]) for (let a = 41; a <= 100; a++) assert(dois(a, 60, 40, r) >= dois(a - 1, 60, 40, r), r + ' ' + a);
 assert(dois(98.4, 75, 45, 1000) > 2000);
+// Partida boa pesa os lances, só para cima (a do dono de 28/12/2026: 87,6 x 86,9 entre 1465 e 1466); a pessoa (DNA) fica na conta de antes
+const v = (a, b, x) => RatingModel.estimarPartida({ accuracy: a, lances: 38, equilibrio: 47, equilibrioPecas: 47 }, { accuracy: b, lances: 39, equilibrio: 47, equilibrioPecas: 47 }, Object.assign({ WhiteElo: '1465', BlackElo: '1466' }, x));
+assert(v(87.6, 86.9).white >= 1800 && v(87.6, 86.9).white <= 1900, JSON.stringify(v(87.6, 86.9)));
+assert(v(87.6, 86.9, { pessoa: true }).white <= 1650);
+for (const a of [55, 65, 75, 78]) assert.strictEqual(v(a, 70).white, v(a, 70, { pessoa: true }).white);
 // Ratings muito distantes: a referência não tem essas partidas, vale a conta de antes (2850 x 1000 com 92%)
 assert(est(92, 70, 25, { WhiteElo: '2850', BlackElo: '1000' }).white < 2500);
 // DNA: partida longa já guardada é refeita na leitura, sem mexer no que está guardado

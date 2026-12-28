@@ -154,13 +154,25 @@ const RatingModel = (() => {
     return r + _bonus(eu.accuracy);
   }
 
+  // 2026-12-28, pedido do dono: 88% dos dois lados entre dois 1465 dava 1625, e
+  // quem faz 86 a 90% tem rating mediano de 1850 (519 jogadores). O nível da
+  // PARTIDA pesa mais os lances: nada até 78% de precisão, 60% a partir de 86%,
+  // só para cima e no máximo 250 pontos (sem o limite, um 600 com 88% ia de 750
+  // a 1425). O nível geral da pessoa (DNA) passa ctx.pessoa e não usa isto.
+  const NIV_LANCES = 0.6, NIV_LANCES_MAX = 250;
+  function _daPartida(eu, adv, eloEu, eloAdv) {
+    const r = _um(eu, adv, eloEu, eloAdv);
+    return r + Math.min(NIV_LANCES_MAX, NIV_LANCES * _entre0e1((eu.accuracy - 78) / 8) * Math.max(0, _um(eu, adv, 0, 0) - r));
+  }
+
   function estimarPartida(w, b, ctx) {
     if (!w || !b || w.accuracy == null || b.accuracy == null || !(w.lances > 0) || !(b.lances > 0)) {
       return { white: w ? w.rating : null, black: b ? b.rating : null };
     }
     const elo = k => parseInt((ctx && ctx[k]) || '', 10) || 0;
-    let rw = _um(w, b, elo('WhiteElo'), elo('BlackElo'));
-    let rb = _um(b, w, elo('BlackElo'), elo('WhiteElo'));
+    const conta = ctx && ctx.pessoa ? _um : _daPartida;
+    let rw = conta(w, b, elo('WhiteElo'), elo('BlackElo'));
+    let rb = conta(b, w, elo('BlackElo'), elo('WhiteElo'));
     if (w.accuracy > b.accuracy + 0.5 && rb > rw - 25) rb = rw - 25;
     if (b.accuracy > w.accuracy + 0.5 && rw > rb - 25) rw = rb - 25;
     return { white: _arred(rw), black: _arred(rb) };
