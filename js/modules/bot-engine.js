@@ -69,6 +69,7 @@ const BotEngine = (() => {
     [2200, [69,   22,   8,    1,    0]],
     [2400, [72,   20,   7,    1,    0]]
   ];
+  const MARGEM = 8;          // do 2000 para cima: perda (no motor leve) que já recusa o lance
   const ABERTURA = 5;        // primeiros lances de cada lado: só melhor ou bom, entre os 6 do motor (nada de h5, Ca6)
   const DIRETO = [[2450, { depth: 13, movetime: 600 }], [2500, { depth: 16, movetime: 1000 }], [2600, { depth: 18, movetime: 1600 }]];
 
@@ -102,7 +103,8 @@ const BotEngine = (() => {
 
   // ── Jogar como gente (modelo h1, 2026-12-28) ──────────────────
   // Nível do site → [nível no modelo (escala do Lichess), temperatura (menor que 1
-  // concentra nos lances mais comuns), peso da gafe]. Entre duas linhas, mistura.
+  // concentra nos lances mais comuns), peso da gafe, força]. Força: quanto pesa contra o
+  // lance a perda dele (0 = só a chance de gente; negativa enfraquece). Entre duas linhas, mistura.
   const HUMANO = [
     // medido em 2.400 posições de partidas reais fora do treino: assim o erro e a gafe batem com gente
     [200, 500, 1, 1], [400, 700, 1, 1], [600, 900, 1, 1.8], [800, 1100, 1, 1.8], [1000, 1300, 1, 1.8], [1200, 1500, 1, 1.8],
@@ -111,7 +113,7 @@ const BotEngine = (() => {
   function doHumano(nivel) {
     const k = Math.max(1, HUMANO.findIndex(x => nivel <= x[0]));
     const a = HUMANO[k - 1], b = HUMANO[k], t = Math.max(0, Math.min(1, (nivel - a[0]) / (b[0] - a[0])));
-    return [1, 2, 3].map(i => a[i] + (b[i] - a[i]) * t);
+    return [1, 2, 3, 4].map(i => (a[i] || 0) + ((b[i] || 0) - (a[i] || 0)) * t);
   }
   // Abaixo de 600 o modelo é mais fraco: vai entrando aos poucos (no 200, nada).
   const usaModelo = nivel => typeof ModeloHumano !== 'undefined' && nivel > 200 && nivel <= 2400 && Math.random() < (nivel - 200) / 400;
@@ -361,7 +363,7 @@ const BotEngine = (() => {
   // para cima não existe gafe. Sem modelo, devolve null.
   // Peso de cada lance avaliado: a chance de gente, menos o que as regras barram.
   // `notas` vem do melhor para o pior. Separado para a bancada usar a mesma conta.
-  function pesar(p, fen, jogados, notas, topo, gente, temp, pesoGafe, estilo) {
+  function pesar(p, fen, jogados, notas, topo, gente, temp, pesoGafe, estilo, forca = 0) {
     const melhor = Math.max(notas[0].cp, topo ? topo.cp : -Infinity);
     const st = PGNParser.fenToBoard(fen);
     const comeco = Math.floor(jogados / 2) < ABERTURA;
@@ -376,17 +378,18 @@ const BotEngine = (() => {
         if (comeco && c.k >= 2) continue;
         if (c.k >= 2 && Math.random() >= p.solto && ingenuo(fen, c.uci)) continue;
         if (c.k >= 3 && reiAnda(st, c.uci)) continue;
-        if (c.k === 4 && p.nivel >= 2000) continue;
+        if (c.k >= 3 && p.nivel >= 2000) continue;
       }
       const chanceDele = gente.find(x => x.uci === c.uci)?.p || 0;
-      c.peso = Math.pow(chanceDele, 1 / temp) * (c.k === 4 ? pesoGafe : 1) * pesoEstilo(estilo, feitio(fen, st, c.uci));
+      c.peso = Math.pow(chanceDele, 1 / temp) * (c.k === 4 ? pesoGafe : 1) * Math.exp(-forca * Math.min(c.perda, 30) / 10)
+        * pesoEstilo(estilo, feitio(fen, st, c.uci));
       lista.push(c);
     }
     return { melhor, lista };
   }
 
   async function _humano(p, ctx, inicio, lances, permitidos, estilo) {
-    const [rating, temp, pesoGafe] = doHumano(p.nivel);
+    const [rating, temp, pesoGafe, forca] = doHumano(p.nivel);
     const gente = await chancesDeGente({ fens: ctx.fens.slice(-8), legais: ctx.legais, nivel: Math.round(rating), ritmo: 'rapida' });
     if (!gente) return null;
     const cands = [];
@@ -397,18 +400,31 @@ const BotEngine = (() => {
       if (cands.length >= 12 || cands.length >= 5 && soma > .97) break;
     }
     const prof = p.nivel < 1800 ? 12 : 14;
-    const buscar = async (ucis, n) => linhas(await StockfishManager.analyzePosition(inicio, prof, n, lances, null, { movetime: 1200, searchMoves: ucis }), ucis);
+    const buscar = async (ucis, n) => linhas(await StockfishManager.analyzePosition(inicio, prof, n, lances, null, { movetime: p.nivel < 2000 ? 1200 : 700, searchMoves: ucis }), ucis);
     const topo = (await buscar(permitidos, 1))[0];
     const ucis = cands.map(x => x.uci);
     if (topo && !ucis.includes(topo.uci)) ucis.push(topo.uci);
     const notas = await buscar(ucis, ucis.length);
     if (!notas.length) return null;
-    const { melhor, lista } = pesar(p, ctx.fen, lances.length, notas, topo, gente, temp, pesoGafe, estilo);
-    let q = Math.random() * lista.reduce((a, c) => a + c.peso, 0), i = 0;
-    while (i < lista.length - 1 && (q -= lista[i].peso) > 0) i++;
-    const c = lista[i];
-    const escolha = { uci: c.uci, melhor, cp: c.cp, tipo: TIPOS[c.k], perda: c.perda, primeiro: c === notas[0] };
-    return p.nivel >= 2000 ? _conferir(p, inicio, lances, permitidos, escolha) : escolha;
+    const { melhor, lista } = pesar(p, ctx.fen, lances.length, notas, topo, gente, temp, pesoGafe, estilo, forca);
+    const sorteia = () => {
+      let q = Math.random() * lista.reduce((a, c) => a + c.peso, 0), i = 0;
+      while (i < lista.length - 1 && (q -= lista[i].peso) > 0) i++;
+      const c = lista.splice(i, 1)[0];
+      return { uci: c.uci, melhor, cp: c.cp, tipo: TIPOS[c.k], perda: c.perda, primeiro: c === notas[0] };
+    };
+    if (p.nivel < 2000) return sorteia();
+    // Do 2000 para cima gafe não existe (regra do dono). A análise completa vê mais que o motor
+    // leve: o que ele acha que perde 8 pontos já pode ser gafe lá. Recusado, sorteia outro.
+    const fundo = async ucis => linhas(await StockfishManager.analyzePosition(inicio, 18, 1, lances, null, { movetime: 700, searchMoves: ucis }), ucis)[0];
+    const forte = await fundo(permitidos);
+    for (let n = 0; n < 3 && lista.length; n++) {
+      const e = sorteia();
+      if (forte && e.uci === forte.uci) return e;
+      const meu = await fundo([e.uci]);
+      if (forte && meu && perda(forte.cp, meu.cp) < MARGEM) return e;
+    }
+    return forte ? { uci: forte.uci, melhor: forte.cp, cp: forte.cp, tipo: 'melhor', perda: 0 } : null;
   }
 
   // 2450 em diante: o Stockfish direto.
