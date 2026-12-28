@@ -116,7 +116,7 @@
     else if (st.fase === 'analisando') {
       const pct = st.total ? Math.round(100 * st.feitas / st.total) : 0;
       html = `<span class="carregador" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><i></i></span><span>Analisando suas partidas: <b>${Math.min(st.feitas + 1, st.total)} de ${st.total}</b>. O DNA se atualiza a cada partida; a análise continua enquanto esta página estiver aberta.</span><span class="dc-barra"><i style="width:${pct}%"></i></span>`;
-    } else if (st.fase === 'em-dia') html = `<span class="dc-ok" aria-hidden="true"></span>Em dia: ${n} ${n === 1 ? 'partida' : 'partidas'}. As novas entram sozinhas.`;
+    } else if (st.fase === 'em-dia') html = `<span class="dc-ok" aria-hidden="true"></span>Em dia: ${n} ${n === 1 ? 'partida' : 'partidas'}<span class="dc-novas">. As novas entram sozinhas.</span>`;
     else if (st.fase === 'parado' && fila) html = `${fila} ${fila === 1 ? 'partida espera' : 'partidas esperam'} análise. <button type="button" class="dc-continuar" data-continuar>Continuar</button>`;
     if (st.erro) html += `<span class="dc-erro">${esc(st.erro)}</span>`;
     box.innerHTML = html;

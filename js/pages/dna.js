@@ -151,9 +151,8 @@
     const frase = estilo ? `Você é um jogador <b>${esc(estilo)}</b>.` : `Seu nível está perto de <b>${milhar(r.valor)}</b>${r.preliminar ? ', por enquanto' : ''}.`;
     const { forte, fraco } = destaques(d);
     const f = MIN_ESTILO - d.n;
-    const pontoForte = forte
-      ? `<p class="vg-forte"><span>Ponto forte</span> <b>${esc(NOME_LONGO[forte.k] || forte.nome)}</b>.</p>`
-      : (f > 0 || temPerfil ? '' : '<p class="vg-forte">Ainda há poucas partidas em cada fase do jogo para apontar um ponto forte.</p>');
+    // o ponto forte já aparece na teia e em "Seus erros": aqui só o aviso de que ainda é cedo
+    const pontoForte = forte ? '' : (f > 0 || temPerfil ? '' : '<p class="vg-forte">Ainda há poucas partidas em cada fase do jogo para apontar um ponto forte.</p>');
     box.innerHTML = `<div class="vg-quem"><h2 class="rs-frase">${frase}</h2>${pontoForte}</div>
       ${typeof DNACartao !== 'undefined' && !PlayerDNA.emExemplo() ? '<button type="button" class="dc-abrir" id="dna-cartao-bt" aria-label="Compartilhar meu DNA"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg><span>Compartilhar</span></button>' : ''}`;
     // Cartão para o story: os mesmos números e frases do resumo
@@ -212,8 +211,10 @@
     const temForma = eixos.length >= 3, f = MIN_ESTILO - d.n;
     const nomeDe = e => esc(NOME_LONGO[e.k] || e.nome);
     $('dna-teia').classList.toggle('sem-forma', !temForma);
+    // no computador a frase do forte e do fraco repetiria o quadro: a teia já marca os dois
+    $('dna-teia-frase').classList.toggle('repete', !!(temForma && f <= 0 && fraco && faixa >= 5));
     $('dna-teia-frase').innerHTML = !temForma ? 'A teia aparece quando três notas já puderem ser medidas.'
-      : f > 0 ? `Ainda são poucas partidas e as notas podem mudar bastante. Com mais ${f === 1 ? '1 partida' : f + ' partidas'}, a teia aponta o forte e o fraco.`
+      : f > 0 ? `Ainda é cedo: as notas podem mudar muito.`
       : !fraco ? 'Ainda há poucas partidas em cada parte do jogo para apontar o forte e o fraco.'
       : faixa < 5 ? 'Suas notas estão parecidas, sem uma que se destaque.'
       : forte ? `Seu ponto forte é <b>${nomeDe(forte)}</b> e o que mais falta é <b class="fraco">${nomeDe(fraco)}</b>.`

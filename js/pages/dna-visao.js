@@ -93,19 +93,27 @@ const DNAVisao = (() => {
     const detalhe = v.sub.length > 1 || DNABiblioteca.D[v.k + '.' + s] ? `Mais comum: ${esc(nome)} (${pl(q, 'vez', 'vezes')}).` : esc(diag.observado);
     const base = { tit: FRASE[v.k] || esc(v.nome), num: `${v.jogos} de ${x.pf.n}`, prova: 'partidas tiveram esse erro', des: quadros(v.jogos, x.pf.n), ac: botao(`data-erro="${v.k}"`, 'Como corrigir') };
     const ex = DNATreino.exemplos(x.pf, v.k, 1)[0];
-    return item(Object.assign(base, { cls: 'dg-1', rot: v.parte >= CLARO ? 'Seu pior problema' : 'O que mais pesa, por pouco',
+    // no computador o primeiro treino vira o botão grande do quadro (css/dna-quadros.css)
+    const um = opcoes(v, x)[0], oq = um && um[1].match(/^\d+ (puzzles|posiç\S+|das suas posições|linha)/);
+    const rotulo = !oq ? um && um[1] : 'Treinar ' + oq[0].replace('das suas posições', 'posições');
+    if (um) base.ac = `<a class="dna-btn dg-treinar" href="${um[0]}">${rotulo}</a>` + base.ac;
+    return item(Object.assign(base, { cls: 'dg-1', prova: 'partidas', rot: v.parte >= CLARO ? '' : 'O que mais pesa, por pouco',
       oq: `<p class="dg-comum">${detalhe}</p><p class="dg-hab"><b>Em todo lance</b> ${esc(v.habito)}</p>`,
       des: ex ? DNAPlano.miniTab(ex) : base.des, leg: ex && `Em amarelo, o seu lance${ex.adv ? ' contra ' + esc(ex.adv) : ''}`, fim: dose(v, x) }));
   }
   /* Treino de hoje: pouco, em ordem. Os puzzles do tema são conferidos; as posições
      da pessoa nem sempre saem boas: por isso vêm depois. */
-  function dose(v, { ctx, A }) {
+  function opcoes(v, { ctx, A }) {
     const P = DNAPlano, l = [], h = P.hojeLista(), pz = P.puzzlesDe(v), M = A.pior && materialAb(A.pior), n = Math.min((ctx.idsPorK[v.k] || []).length, h.lista.length);
     const guia = DNABiblioteca.de(v.k, (v.sub[0] || [])[0]).ler[0];
     if (pz) l.push([pz.href, pz.txt, 'Na sua dificuldade']);
     if (n) l.push([P.linkTreino(v.k), posicoes(n), 'Lances em que você errou']);
     if (M && M.id) l.push(['/aberturas#' + M.id, '1 linha de abertura', `${esc(A.pior.nome)}, lance a lance`]);
     if (!l.length && guia) l.push([P.linkGuia(guia, v.k), 'Ler o guia', esc(DNABiblioteca.titulo(guia))]);
+    return l;
+  }
+  function dose(v, x) {
+    const l = opcoes(v, x), h = DNAPlano.hojeLista();
     return `<div class="vg-dose"><h3>Treino de hoje</h3><ol>${l.map(x => `<li><a href="${x[0]}"><span><b>${x[1]}</b><small>${x[2]}</small></span>${SETA}</a></li>`).join('')}</ol>
       ${h.total && !h.lista.length ? '<p>As suas posições de hoje já foram.</p>' : ''}</div>`;
   }
@@ -141,7 +149,7 @@ const DNAVisao = (() => {
     const M = DNAPlano.MIN, n = ps.length - prontas, d = PlayerDNA.calcular(PlayerDNA.meusNomes());
     const f = d.radar.filter(e => e.v != null && e.firme !== false).sort((a, b) => a.v - b.v)[0], P = f && f.v < 75 && DNAPagina.PASSO[f.k];
     return `<li class="dg-i dg-falta"><h2>O diagnóstico das suas partidas ainda não ficou pronto</h2>
-        <p>${pl(n, 'partida sua foi analisada', 'partidas suas foram analisadas')} antes de ele existir. O Gambyte analisa de novo as mais recentes, sozinho. Com ${M} prontas, aparece o seu pior problema.</p>
+        <p>${pl(n, 'partida sua foi analisada', 'partidas suas foram analisadas')} antes. O Gambyte está refazendo as recentes. Com ${M}, aparece aqui.</p>
         ${P ? `<p class="dg-enq"><b>Enquanto isso</b> A sua nota mais baixa é ${esc(DNAPagina.NOME_LONGO[f.k] || f.nome)}, ${f.v} de 100.</p>${link(P[1], 'Ler o guia: ' + esc(P[2]))}` : link('/#analise', 'Analisar uma partida')}</li>`;
   }
   function lista(x) {
@@ -150,7 +158,7 @@ const DNAVisao = (() => {
     else if (!v.length) {
       const f = DNAPlano.MIN - pf.n;
       out.push(`<li class="dg-i dg-falta"><h2>${f > 0 ? `${f === 1 ? 'Falta 1 partida' : `Faltam ${f} partidas`} para o seu diagnóstico` : 'Nenhum erro seu se repete'}</h2>
-        <p>${f > 0 ? `Com ${DNAPlano.MIN} analisadas, aparecem aqui o seu pior problema e o treino para ele. ` : `Olhamos as suas ${pf.n} partidas mais recentes e nenhum tipo de erro voltou vezes suficientes para virar um padrão.`}</p>
+        <p>${f > 0 ? `Com ${DNAPlano.MIN}, aparecem o seu pior erro e o treino. ` : `Olhamos as suas ${pf.n} partidas mais recentes e nenhum tipo de erro voltou vezes suficientes para virar um padrão.`}</p>
         ${link('/#analise', 'Analisar uma partida')}</li>`);
     } else out.push(doProblema(v[0], x));
     if (A.pior) out.push(daAbertura(A.pior));
