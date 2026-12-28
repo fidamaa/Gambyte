@@ -4,7 +4,9 @@
    tabuleiro, jogada por peças translúcidas no próprio tabuleiro.
 
    - Lance do adversário: o que uma pessoa do nível dele jogaria de fato.
-     O Stockfish dá os 10 melhores candidatos; cada um recebe uma chance
+     Quem responde é a rede própria (modelo-humano.js), baixada só com o
+     modo ligado. Sem ela (ou enquanto baixa), vale a conta antiga:
+     o Stockfish dá os 10 melhores candidatos; cada um recebe uma chance
      por um modelo humano medido em partidas reais (ver P, abaixo): perde
      chance quanto mais avaliação o lance entrega (com tolerância maior
      nos níveis baixos) e ganha ou perde pelo jeito do lance (captura,
@@ -17,7 +19,7 @@
    - 2 ou 3 ramos (as respostas mais prováveis do adversário), cada um
      com 4 lances.
 
-   Depende de: stockfish-manager.js, pgn-parser.js, free-play.js (regras),
+   Depende de: modelo-humano.js, stockfish-manager.js, pgn-parser.js, free-play.js (regras),
                bot-engine.js (perdaDe, feitio, ingenuo), board-ui.js,
                ui-controller.js
    ============================================================== */
@@ -128,15 +130,40 @@ const Fantasmas = (() => {
   function chances(cands, rating, p = P) {
     const z = ((rating || 1500) - 1500) / 500;
     const T = Math.exp(p.t0 + p.t1 * z);
-    const logit = cands.map(c => {
+    return softmax(cands.map(c => {
       let s = -c.perda / T;
       for (const k of TRACOS) if (c.t[k]) s += c.t[k] * (p.w[k][0] + p.w[k][1] * z);
       return s;
-    });
-    const m = Math.max(...logit);
-    const e = logit.map(s => Math.exp(s - m));
-    const tot = e.reduce((a, b) => a + b, 0);
+    }));
+  }
+  function softmax(logit) {
+    const m = Math.max(...logit), e = logit.map(s => Math.exp(s - m)), tot = e.reduce((a, b) => a + b, 0);
     return e.map(x => x / tot);
+  }
+
+  // A rede própria, com o livro e o perfil do jogador por cima. Pesos [rede, livro,
+  // fora do livro, meu, fora do meu] = w0 + w1·z, ajustados e medidos nas mesmas
+  // partidas de cima (_prints/fantasmas/medir-h1.mjs): 55,7% do lance exato e
+  // 82,4% entre os 3, contra 43,5% da conta antiga com o mesmo perfil.
+  const H1 = [[0.98, -0.04], [0.68, -0.42], [0.07, -1.15], [2.53, -0.71], [-1.02, 0.29]];
+  const ESPERA_REDE = 2500;          // na 1ª vez o modelo é baixado: se demorar, vale o motor
+  let naRede = Promise.resolve();    // uma conta por vez; posição que já passou nem entra
+  // null: sem a rede (vale a conta antiga). []: a pessoa já mudou de posição.
+  async function pelaRede(fen, perfil, pos) {
+    if (typeof ModeloHumano === 'undefined') return null;
+    const legais = FreePlay.regras.lancesLegais(fen);
+    if (!legais.length) return null;
+    const conta = naRede = naRede.then(() => (fen === fenVista ? ModeloHumano.lances({ ...pos, legais, nivel: perfil.rating }) : null));
+    const [ls, L] = await Promise.all([Promise.race([conta, espera(ESPERA_REDE).then(() => null)]), livro()]);
+    if (fen !== fenVista) return [];
+    if (!ls) return null;
+    const lv = doLivro(L, fen), z = (perfil.rating - 1500) / 500, w = H1.map(([a, b]) => a + b * z);
+    const pr = softmax(ls.map(({ uci, p }) => {
+      const share = lv ? (lv.m[uci] || 0) / lv.tot : 0;
+      const t = perfil.pf ? PerfisJogador.tracos(perfil.pf, fen, uci) : { meu: 0, foraMeu: 0 };
+      return w[0] * Math.log(p + 1e-12) + w[1] * share + w[2] * +(!!lv && !share) + w[3] * t.meu + w[4] * t.foraMeu;
+    }));
+    return ls.map((l, i) => ({ uci: l.uci, p: pr[i] })).sort((a, b) => b.p - a.p);
   }
 
   // ── Previsão: até 3 ramos de 2 lances ──────────────────────────
@@ -153,7 +180,9 @@ const Fantasmas = (() => {
   };
 
   // Chance do lance mais provável do adversário e a linha que segue.
-  async function lanceDele(fen, ult, perfil) {
+  async function lanceDele(fen, ult, perfil, pos) {
+    const r = await pelaRede(fen, perfil, pos);
+    if (r) return r.length ? r : null;
     const c = await candidatos(fen, ult);
     if (!c.length) return null;
     const cc = perfil.pf ? c.map(x => ({ ...x, t: { ...x.t, ...PerfisJogador.tracos(perfil.pf, fen, x.uci) } })) : c;
@@ -172,8 +201,10 @@ const Fantasmas = (() => {
   // Raiz: devolve os ramos já com o primeiro lance dele; cada ramo tem
   // .pronto, uma promessa que completa os 4 lances.
   // Cada ramo: o lance provável de quem joga agora e a melhor resposta a ele.
-  async function prever(fen, ult, lados, nRamos = RAMOS) {
-    const lista = await lanceDele(fen, ult, lados[vez(fen)]);
+  // fens: as posições até a atual (a rede olha as últimas 8).
+  async function prever(fen, ult, lados, nRamos = RAMOS, fens = [fen]) {
+    const outro = lados[vez(fen) === 'w' ? 'b' : 'w'];
+    const lista = await lanceDele(fen, ult, lados[vez(fen)], { fens, adversario: outro.rating, ritmo: lados.ritmo });
     if (!lista) return [];
     const escolhidos = lista.filter((x, i) => i === 0 || x.p >= MIN_RAMO).slice(0, nRamos);
     let fila = Promise.resolve();
@@ -220,21 +251,24 @@ const Fantasmas = (() => {
       return { rating: r || 1500, informado: !!r };
     };
     const ld = { w: lado(h.White, h.WhiteElo), b: lado(h.Black, h.BlackElo) };
+    const tc = /^(\d+)(?:\+(\d+))?/.exec(h.TimeControl || ''), seg = tc && +tc[1] + 40 * +(tc[2] || 0);
+    if (tc) ld.ritmo = seg < 180 ? 'bullet' : seg < 480 ? 'blitz' : seg < 1500 ? 'rapida' : 'classica';
     // Perfil de cada lado (perfis-jogador.js): só numa partida com nomes.
     if (typeof PerfisJogador !== 'undefined') for (const cor of ['w', 'b']) ld[cor].k = PerfisJogador.chaveDe(h, cor);
     return ld;
   }
 
-  // O lance que levou à posição mostrada (para "retomar").
-  function ultimoLance() {
+  // As posições até a mostrada (a atual por último), no máximo 8.
+  function historico(fen) {
     try {
       const l = UIController.lancesAtuais();
-      if (!l || !l.i) return null;
+      if (!l || !l.i) return [fen];
       let st = PGNParser.fenToBoard(l.ini || PGNParser.INITIAL_FEN);
-      for (let k = 0; k < l.i - 1; k++) { st = PGNParser.applyMove(st, l.sans[k]); if (!st) return null; }
-      const depois = PGNParser.applyMove(st, l.sans[l.i - 1]);
-      return depois ? lanceEntre(PGNParser.boardToFen(st), PGNParser.boardToFen(depois)) : null;
-    } catch (e) { return null; }
+      const fens = [PGNParser.boardToFen(st)];
+      for (let k = 0; k < l.i; k++) { st = PGNParser.applyMove(st, l.sans[k]); if (!st) return [fen]; fens.push(PGNParser.boardToFen(st)); }
+      // A lista pode estar um passo atrás do tabuleiro: aí o passado não serve.
+      return fens.at(-1).split(' ')[0] === fen.split(' ')[0] ? fens.slice(-8) : [fen];
+    } catch (e) { return [fen]; }
   }
 
   // Grátis: o ramo mais provável. Pro: os 3 ramos e tocar para ir à linha.
@@ -318,8 +352,9 @@ const Fantasmas = (() => {
     }
     escreverQuem(ld, voce);
     escreverRamos('Calculando…');
+    const fens = historico(fen), ult = fens.length > 1 ? lanceEntre(fens.at(-2), fen) : null;
     let rs;
-    try { rs = await prever(fen, ultimoLance(), ld, pro() ? RAMOS : 1); } catch (e) { rs = []; }
+    try { rs = await prever(fen, ult, ld, pro() ? RAMOS : 1, fens); } catch (e) { rs = []; }
     if (tok !== token) return;
     ramos = rs;
     if (!ramos.length) { escreverRamos('Sem previsão para esta posição.'); return; }
