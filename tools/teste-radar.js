@@ -25,7 +25,7 @@ assert.strictEqual(T.TIPOS.map(t => T.R.usadas.filter(i => T.POS[i].p[0]?.[2] ==
 
 // Quanto maior o rating, menos tempo: sempre, sem degrau e sem teto
 for (let r = 100; r < 3000; r++) assert(T.tempoDe(r) > T.tempoDe(r + 1), 'tempo em ' + r);
-assert(T.tempoDe(2300) > 1.4 && T.tempoDe(2300) < 1.8 && T.tempoDe(2300) < T.tempoDe(2000) - .3);
+assert(T.tempoDe(2300) > 1.1 && T.tempoDe(2300) < 1.6 && T.tempoDe(2300) < T.tempoDe(2000) - .3);
 
 /* Jogadores SIMULADOS, 60 rodadas, todos começando em 1000: acertam conforme o nível, a posição e o tempo, na mesma conta do jogo, com 3% de descuido.
    Mostra que o rating chega ao nível e para lá; não mostra como gente de verdade joga. */
@@ -42,9 +42,15 @@ for (const nivel of [600, 1000, 1600, 2000, 2300]) {
   const media = (l, a, b) => l.slice(a, b).reduce((x, y) => x + y) / (b - a), fim = media(pts, 40, 60), acerto = media(ac, 40, 60);
   console.log(`simulado ${nivel}: rodada 1 ${Math.round(pts[0])}, 3 ${Math.round(pts[2])}, 5 ${Math.round(pts[4])}, 10 ${Math.round(pts[9])}, 30 ${Math.round(pts[29])}, 60 ${Math.round(pts[59])}; no fim ${T.tempoDe(fim).toFixed(1)} s e ${Math.round(acerto * 100)}% de acerto`);
   assert(Math.abs(fim - nivel) < 110 && Math.abs(media(pts, 20, 40) - fim) < 60, `rating estável perto de ${nivel}: ${fim}`);
-  assert(acerto > .7 && acerto < .9, `${nivel} acerta ${acerto}`);
+  assert(acerto > .55 && acerto < .8, `${nivel} acerta ${acerto}`);
 }
 
+// Quem acerta mais do que erra termina a rodada ganhando, em qualquer ordem; quem erra mais, não (pedido do dono: 11 de 14 perdia 68)
+for (let k = 0; k < 60; k++) for (const certos of [8, 11, 5]) {
+  const { T } = abre({ gambyte_radar: JSON.stringify({ v: 5, relogio: 1, jogou: 1, pts: 1200, pn: k % 2 ? 0 : 40, rodadas: [], vistos: [] }) }), ordem = Array.from({ length: 14 }, (_, i) => +(i < certos)).sort(() => Math.random() - .5);
+  T.descobre(); for (const v of ordem) { T.anota(v, 1); if (T.R.i < 14) T.proxima(); }
+  assert(certos > 7 ? T.R.ganho >= 2 * (2 * certos - 14) && T.G.pts === 1200 + T.R.ganho : T.R.ganho < 0, certos + ' de 14: ' + T.R.ganho);
+}
 // Rating do DNA: só para quem nunca jogou, e só o medido
 const ctx = { gambyte_treino_ctx_v1: JSON.stringify({ sites: ['lichess'], nomes: ['x'] }) }, DNA = r => ({ exigirConta() {}, usarContas() {}, meusNomes: () => ['x'], partidasDe: () => [], rating: () => r });
 assert.strictEqual(abre(ctx, DNA({ valor: 1450, usados: 12 })).T.G.pts, 1450);

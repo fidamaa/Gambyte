@@ -15,8 +15,8 @@ const TIPOS=['solta','barata','conta','cravada'];
 const TOQUE=.7,MEIA=350,dific=(d,s)=>d+MEIA*Math.log2((8-TOQUE)/Math.max(.1,s-TOQUE)),chance=(h,d)=>1/(1+10**((d-h)/400));
 /* Nível das posições: sobe devagar com o rating e fica onde os quatro tipos têm posições (700 a 1000); fora daí, comparar tipos seria injusto. */
 const nivelDe=r=>Math.max(700,Math.min(1000,760+(r-600)*.13));
-/* Segundos por tabuleiro: os que dão 80% de acerto (241 abaixo do rating). Sempre menos quando o rating sobe, sem piso: 1000 tem 8,8 s, 1600 tem 3,6 s, 2300 tem 1,5 s. */
-const tempoDe=r=>TOQUE+(8-TOQUE)*2**((nivelDe(r)+241-r)/MEIA);
+/* Segundos por tabuleiro: os que dão 65% de acerto (108 abaixo do rating). Sempre menos quando o rating sobe, sem piso: 1000 tem 6,9 s, 1600 tem 2,9 s, 2300 tem 1,4 s. */
+const tempoDe=r=>TOQUE+(8-TOQUE)*2**((nivelDe(r)+108-r)/MEIA);
 if(!Array.isArray(G.rodadas))G.rodadas=[];if(!Array.isArray(G.vistos))G.vistos=[];G.pn??=0;
 /* Quem nunca jogou começa pelo rating do DNA, quando há um medido (js/modules/player-dna.js). É só leitura. */
 function suasPartidas(){try{const c=JSON.parse(localStorage.getItem('gambyte_treino_ctx_v1')||'null');if(!c||!c.sites?.length)return null;PlayerDNA.exigirConta(true);const cs={};c.sites.forEach((k,i)=>{if(c.nomes?.[i])cs[k]=c.nomes[i]});PlayerDNA.usarContas(cs,c.sites.length>1?'ambos':c.sites[0]);return PlayerDNA.partidasDe(PlayerDNA.meusNomes())}catch(e){return null}}
@@ -67,8 +67,11 @@ function curta(t){const o=mistura(TIPOS.filter(x=>x!==t));abre('misto',t,mistura
 function treina(t){const l=[0,0,1,1,1,2,2,2].map(n=>({t,n})),a=1+Math.floor(Math.random()*3);l[a].nada=l[a+3].nada=1;abre('treino',t,l.concat({t,n:1,lance:1},{t,n:2,lance:1}));exemplo()}
 function exemplo(){const k=sorteia({t:R.t,n:0,claro:1});poe(k);fase='exemplo';liga(0);painel();$('#rd-pos').textContent=$('#rd-vezk').textContent='Exemplo';$('#rd-perg').textContent=TIPO[R.t];for(const x of P.p)aponta(x);fala('',P.p[0][3]+' '+VER[R.t]);R.seguidos=0;botao('Entendi',1,proxima)}
 function poe(k){R.usadas.push(k);const id=chaveDe(k);G.vistos=G.vistos.filter(i=>i!==id);G.vistos.push(id);G.vistos=G.vistos.slice(-VISTOS);P=POS[k];R.toques=0;R.achou=[];vez=P.f.split(' ')[1];casas=ler(P.f);desenha();entra()}
-/* A cor da pessoa sem ler: as peças dela saltam primeiro, as do outro lado aparecem depois. O relógio espera (ENTRA). */
-const ENTRA=calmo?0:380;function entra(){if(!calmo)for(const sq in casas)cel[sq].querySelector('img').animate(minha(sq)?[{transform:'scale(1.3)'},{transform:'none'}]:[{opacity:0},{opacity:0,offset:.6},{opacity:1}],{duration:ENTRA,easing:'ease-out'})}
+/* A cor da pessoa sem ler: as casas dela acendem, as peças dela pulam duas vezes, as do outro lado ficam apagadas e um aviso diz a cor.
+   Só depois tudo volta ao normal e o relógio começa (ENTRA). Com animação reduzida, acende sem pular. */
+const ENTRA=1000;function entra(){const op={duration:ENTRA,easing:'linear'},pulo=[{transform:'none'},{transform:'translateY(-24%) scale(1.18)',offset:.16},{transform:'none',offset:.34},{transform:'translateY(-24%) scale(1.18)',offset:.5},{transform:'none',offset:.68},{transform:'none'}];
+for(const sq in casas){const img=cel[sq].querySelector('img');if(minha(sq)){const l=document.createElement('i');l.className='sua';cel[sq].append(l);l.animate([{opacity:1},{opacity:1,offset:.8},{opacity:0}],op).onfinish=()=>l.remove();if(!calmo)img.animate(pulo,op)}else img.animate([{opacity:.12},{opacity:.12,offset:.75},{opacity:1}],op)}
+const a=document.createElement('div');a.className='rd-cor';a.setAttribute('aria-hidden','true');a.innerHTML=`<img alt="" src="${GambytePuzzle.pecaSrc(vez==='w'?'K':'k')}"><b>${vez==='w'?'Brancas':'Pretas'}</b>`;$('#rd-tab').append(a);a.animate([{opacity:1},{opacity:1,offset:.8},{opacity:0}],op).onfinish=()=>a.remove()}
 const pergunta=t=>{$('#rd-perg').innerHTML=`<img class="rd-rei" alt="Você está de ${vez==='w'?'brancas':'pretas'}." src="${GambytePuzzle.pecaSrc(vez==='w'?'K':'k')}"><span>${t}</span>`};
 function aponta(x){marca(x[0],'falta','!');for(const de of (x[6]||x[1]).split(' '))seta(de,x[0]);if(x[5])seta(x[5],Object.keys(casas).find(s=>minha(s)&&/k/i.test(casas[s])),1)}
 function proxima(){if(R.i>=R.plano.length)return final();if(R.seguidos>1)return exemplo();const q=R.plano[R.i++],jogar=q.lance;poe(sorteia(q));
@@ -80,10 +83,12 @@ function tela(t){$('#rd-jogo').dataset.t=t;window.TelaApp?.atualizar()}
 addEventListener('rd-voltar',()=>inicio());
 /* R.b: [tipo, dificuldade com o tempo dado, acerto] de cada tabuleiro misturado, para o ponto fraco. */
 function anota(v,seg){R.notas.push(v);if(v)R.tempos.push(seg);const q=R.plano[R.i-1],d=dific(P.d,R.T||20);if(R.modo==='misto')(R.b||=[]).push([q.nada?-1:TIPOS.indexOf(q.t),Math.round(d),v]);if(!q.lance){const c=R.p[q.nada?'nada':q.t]||=[0,0];c[0]+=v>0;c[1]++;if(!q.nada)R.seguidos=v||R.modo==='misto'?0:R.seguidos+1}
-if(R.modo==='misto'&&R.T)pontua(v);painel();guarda()}
-/* O rating anda como nos Puzzles. Passo grande nos primeiros tabuleiros, pequeno depois; dobra quando a pessoa engata uma sequência bem fora dos 80% (G.sq).
+if(R.modo==='misto'&&R.T)pontua(v);if(R.notas.length===R.plano.length)piso();painel();guarda()}
+/* O rating anda como nos Puzzles. Passo grande nos primeiros tabuleiros, pequeno depois; dobra quando a pessoa engata uma sequência bem fora dos 65% (G.sq).
    Só rodada misturada com relógio: no treino a pessoa já sabe o que procurar. */
 function pontua(v){G.sq=v===1?Math.max(0,G.sq||0)+1:v?0:Math.min(0,G.sq||0)-1;const K=(G.pn<6?200:G.pn<14?100:G.pn<42?48:24)*(G.sq>9||G.sq<-2?2:1),antes=G.pts;G.pts=Math.max(100,Math.round(G.pts+K*(v-chance(G.pts,dific(P.d,R.T)))));G.pn++;R.ganho+=G.pts-antes;if(G.pn>=10)G.melhor=Math.max(G.melhor||0,G.pts)}
+/* Pedido do dono: quem acerta mais do que erra termina a rodada ganhando, 2 pontos por tabuleiro de vantagem no mínimo. */
+function piso(){const s=R.notas.reduce((a,b)=>a+b,0),min=2*(2*s-R.notas.length);if(R.modo!=='misto'||!R.T||min<=0||R.ganho>=min)return;G.pts+=Math.round(min-R.ganho);R.ganho=Math.round(min);if(G.pn>=10)G.melhor=Math.max(G.melhor||0,G.pts)}
 const num=v=>String(v).replace('.',','),segs=()=>num(tempoDe(G.pts).toFixed(1))+' s';
 const sinal=n=>n>0?'+'+n:n<0?'−'+-n:'0';
 function painel(){const N=R.plano.length,vale=R.modo==='misto'&&R.rel;$('#rd-rt').textContent=R.modo==='treino'?'Seu treino':'Sua rodada';$('#rd-pos').textContent=`${Math.max(1,R.i)} de ${N}`;const ac=R.notas.filter(v=>v===1).length;$('#rd-ac').textContent=ac;$('#rd-ac').nextElementSibling.textContent=ac===1?'certo':'certos';

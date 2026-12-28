@@ -63,6 +63,8 @@ function fraco(){const l=G.rodadas.slice(-8).flatMap(x=>x.c||[]),c=TIPOS.map((t,
 const z=c.map(x=>{const n2=todos[1]-x.n,p=todos[0]/todos[1];return{...x,z:((todos[0]-x.v)/n2-x.v/x.n)/Math.sqrt(p*(1-p)*(1/x.n+1/n2)+1e-9)}}).sort((a,b)=>b.z-a.z)[0];return z.z>2.4?z:null}
 const linhas=l=>{$('#rd-fd').innerHTML=l.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')};
 function final(){fase='';const s=R.notas.reduce((a,b)=>a+b,0),t=R.tempos.length?R.tempos.reduce((a,b)=>a+b,0)/R.tempos.length:0,mau=R.c.filter(x=>x[0]>=0),bom=R.c.filter(x=>x[0]<0),ac=l=>l.filter(x=>x[2]).length,e1=mau.length-ac(mau),e2=bom.length-ac(bom);
+/* 3 de cada 4 certos ou mais: a rodada termina ganhando (como no Radar; aqui o corte é maior porque chutar já acerta metade). */
+const min=4*(s-.75*N)+4;if(R.rel&&s>=.75*N&&R.ganho<min){G.pts+=Math.round(min-R.ganho);R.ganho=Math.round(min);if(G.pn>=N)G.melhor=Math.max(G.melhor||0,G.pts)}
 G.rodadas.push({d:Date.now(),a:s,t0:+t.toFixed(1),g:R.ganho,pts:G.pts,r:+R.rel,c:R.c});if(G.rodadas.length>60)G.rodadas.shift();guarda();
 $('#rd-ft').textContent=s===N?'Tudo certo':e1>e2+1?'Você confiou demais':e2>e1+1?'Você desconfiou demais':'Rodada feita';
 $('#rd-fp').textContent=s===N?'Nenhum lance enganou você.':e1>e2+1?`${e1} ${e1>1?'lances perdiam':'lance perdia'} material e você achou seguro.`:e2>e1+1?`${e2} ${e2>1?'lances eram seguros':'lance era seguro'} e você não confiou.`:'Erros parecidos dos dois lados.';
