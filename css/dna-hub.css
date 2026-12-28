@@ -93,6 +93,7 @@ body.dna-sem-conta .dna-metodo{margin-top:28px}
 .ex-c.cl{background:#f1e6df} .ex-c.cd{background:#9a6d6c}
 .ex-c.ult{box-shadow:inset 0 0 0 999px rgba(236,214,92,.42)}
 .ex-c img{width:88%; height:88%}
+.ex-c img.fantasma{position:absolute; inset:6%}
 .ex-info{display:flex; flex-direction:column; gap:12px; min-width:0}
 .ex-caminho{display:flex; flex-wrap:wrap; gap:4px 6px; align-items:center; font:500 13.5px 'JetBrains Mono',monospace}
 .ex-caminho button,.ex-princ button{border:0; background:none; color:var(--text2); font:inherit; padding:3px 4px; border-radius:5px; cursor:pointer}

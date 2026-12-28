@@ -404,6 +404,8 @@
   function desenharTabuleiro(sans) {
     const { st, antes } = estadoDe(sans);
     const flip = exCor === 'b';
+    // as peças andam, como nos outros tabuleiros do site (js/puzzles-motor.js)
+    const G = window.GambytePuzzle, tab = $('ex-tab'), eraImgs = [...tab.children].map(c => c.querySelector('img')), era = tab.peças;
     let html = '';
     for (let rr = 0; rr < 8; rr++) for (let cc = 0; cc < 8; cc++) {
       const r = flip ? 7 - rr : rr, c = flip ? 7 - cc : cc;
@@ -412,7 +414,13 @@
       const claro = (r + c) % 2 === 0;
       html += `<span class="ex-c ${claro ? 'cl' : 'cd'}${mudou ? ' ult' : ''}">${p ? `<img src="/pieces/${PECA[p.toLowerCase()]}-${p === p.toUpperCase() ? 'w' : 'b'}.svg" alt="">` : ''}</span>`;
     }
-    $('ex-tab').innerHTML = html;
+    tab.innerHTML = html;
+    tab.peças = st.board.flat().map(p => p || '');
+    if (G && era && tab.offsetParent) {
+      // casas e peças na ordem a8..h1, qualquer que seja o lado de baixo
+      const vira = l => (flip ? l.slice().reverse() : l);
+      G.animar(vira([...tab.children]), era, tab.peças, vira(eraImgs));
+    }
     return st;
   }
 
@@ -486,7 +494,7 @@
     $('ex-eco').textContent = (exCor === 'w' ? 'De brancas' : 'De pretas') + (ecos.length === 1 ? ` · ${ecos[0]}` : '');
     $('ex-resumo').innerHTML = exSel ? DNAVisao.resumoAb(partidas(), exCor, exSel) : '';
     const M = exSel ? DNAVisao.materialAb({ cor: exCor, nome: exSel }) : {};
-    $('ex-acoes').innerHTML = (M.id ? `<a class="dna-btn" href="/aberturas#${M.id}">Treinar as linhas</a>` : '') + (M.guia ? `<a class="dna-btn dna-btn-sec" href="/aprender/${M.guia}">Ler o guia</a>` : '') + (M.aula ? `<a class="dna-btn dna-btn-sec" href="/aprender/aula-${M.aula}">Ver a aulinha</a>` : '');
+    $('ex-acoes').innerHTML = (M.id ? `<a class="dna-btn" href="/aberturas?treinar=1#${M.id}">Treinar as linhas</a>` : '') + (M.guia ? `<a class="dna-btn dna-btn-sec" href="/aprender/${M.guia}">Ler o guia</a>` : '') + (M.aula ? `<a class="dna-btn dna-btn-sec" href="/aprender/aula-${M.aula}">Ver a aulinha</a>` : '');
     $('ex-planos').innerHTML = M.planos && M.planos.length ? `<h3 class="dna-rot">Os planos ${exCor === 'w' ? 'das brancas' : 'das pretas'}</h3><ul class="dc-lista">${M.planos.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
     // o tabuleiro começa no caminho que a pessoa mais joga
     const comLances = ps.filter(p => p.inicio);

@@ -254,6 +254,9 @@
     const rotulo = () => { el.kicker.textContent = l ? `${a.nome} · ${l.nome}` : `${a.nome} · ${quem(a).toLowerCase()}`; };
     rotulo();
     el.obj.innerHTML = `<span class="tab-vez pzp-vez"><img src="${G.pecaSrc(preto ? 'k' : 'K')}" alt="" width="22" height="22">${quem(a)}</span>`;
+    // a sequência jogada fica escrita durante a rodada
+    const seq = ate => { el.expl.hidden = false; el.linha.textContent = nos.slice(0, ate).map(n => (n.k % 2 ? num(n) : n.san)).join(' '); };
+    if (preto) seq(1);
     const esta = jogo = new G.Puzzle(raiz, { f: INICIO, m: nos.map(n => n.uci), o: preto, obj: 'Jogue como na aula.' }, {
       dica: true,
       rotuloVer: 'Mostrar a linha',
@@ -276,6 +279,8 @@
           return;
         }
         prox = k + 2;
+        seq(k + 1);
+        setTimeout(() => { if (jogo === esta) seq(k + 2); }, 620);
         texto(`<b>${num(n)}</b> ${esc(n.txt)}`, 'ok');
         const dele = nos[k + 1];
         if (dele) timer = setTimeout(() => { if (jogo === esta && dele.pai.filhos.length > 1) msg(`${dele.erro ? 'Ele errou' : 'Ele respondeu'}: ${num(dele)}. E agora?`); }, 620);
@@ -437,6 +442,12 @@
   // Abre a abertura do endereço (#siciliana) ou a última treinada.
   entrada(D.find(a => a.id === location.hash.slice(1)) || D.find(a => a.id === s.sel) || D[0]);
   encaixar();
+  // vindo do DNA (/aberturas?treinar=1#siciliana): já começa jogando
+  const pedido = new URLSearchParams(location.search);
+  if (pedido.has('treinar')) {
+    if (innerWidth > 760) el.barra.insertAdjacentHTML('beforebegin', '<a class="ab-volta" href="/dna">‹ Voltar ao seu DNA</a>');
+    praticar();
+  }
   addEventListener('gambyte:tela', encaixar);
   addEventListener('hashchange', () => { const a = D.find(x => x.id === location.hash.slice(1)); if (a && a !== A) entrada(a); });
 

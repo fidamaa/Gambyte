@@ -49,7 +49,7 @@ window.DNAQuadros = (() => {
     document.body.classList.remove('dq');
   }
 
-  const cab = txt => `<div class="dq-cab"><h2>${txt}</h2></div>`;
+  const cab = (txt, extra = '') => `<div class="dq-cab"><h2>${txt}</h2>${extra}</div>`;
   const umaCasa = n => n.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
   function erros({ ps, pf, ctx }) {
     const v = ctx ? pf.vazamentos.slice(0, 6) : [], falta = DNAPlano.MIN - pf.n;
@@ -69,7 +69,7 @@ window.DNAQuadros = (() => {
       return `<div><h3><i class="dq-cor dq-cor-${cor}"></i>${titulo}</h3>${l.length ? `<ul class="dq-lista">${l.map(a => `<li><button type="button" data-dq-ab="${cor}|${esc(a.nome)}"><span>${esc(a.nome)}<small>${e(a, A.pior) ? '<b class="dq-mau">sua pior</b> · ' : e(a, A.melhor) ? '<b class="dq-bom">sua melhor</b> · ' : ''}${a.n} ${a.n === 1 ? 'partida' : 'partidas'}</small></span><em><b>${Math.round(a.pts * 100)}%</b></em></button></li>`).join('')}</ul>` : '<p class="dq-vazio">Nenhuma reconhecida ainda.</p>'}</div>`;
     };
     const teoria = DNAHub.teoria(ps);
-    quadros.aberturas.innerHTML = cab('Suas aberturas <span class="dq-sub">pontos feitos</span>') + `<div class="dq-cores">${col('w', 'De brancas')}${col('b', 'De pretas')}</div>` + (teoria ? `<div class="dq-notas"><p>${esc(teoria)}</p></div>` : '');
+    quadros.aberturas.innerHTML = cab('Suas aberturas <span class="dq-sub">toque para treinar · % de pontos</span>', A.lista.length ? '<button type="button" class="dq-ver" data-dq="aberturas">Nas suas partidas</button>' : '') + `<div class="dq-cores">${col('w', 'De brancas')}${col('b', 'De pretas')}</div>` + (teoria ? `<div class="dq-notas"><p>${esc(teoria)}</p></div>` : '');
   }
   // o nível ao longo das partidas, com escala (a mesma conta e a mesma escala de "Sua evolução")
   function grafico(todas) {
@@ -101,6 +101,13 @@ window.DNAQuadros = (() => {
     }).join('')}<li class="dq-todas"><button type="button" data-dq="evolucao">${ps.length === 1 ? 'Gráfico e partida' : `Todas as ${ps.length} partidas`}</button></li></ul>`;
   }
 
+  // abertura com linhas no treinador: vai direto para o tabuleiro; sem elas, mostra as partidas da pessoa
+  function abrirAbertura(cor, nome) {
+    const M = DNAVisao.materialAb({ cor, nome });
+    if (M.id) location.assign('/aberturas?treinar=1#' + M.id);
+    else DNAHub.verAbertura(cor, nome);
+  }
+
   // chamado por DNAVisao a cada vez que o alto da página é escrito
   function render(x) {
     ultimo = x;
@@ -114,7 +121,7 @@ window.DNAQuadros = (() => {
     if (!b) return;
     const d = b.dataset;
     if (d.dqErro) DNAPlano.abrir(d.dqErro);
-    else if (d.dqAb) DNAHub.verAbertura(d.dqAb[0], d.dqAb.slice(2));
+    else if (d.dqAb) abrirAbertura(d.dqAb[0], d.dqAb.slice(2));
     else if (d.dqPartida) DNAHub.verPartida(d.dqPartida);
     else if (d.dq === 'erros') DNAPlano.abrir('');
     else DNAHub.ir(d.dq);
