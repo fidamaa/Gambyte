@@ -49,21 +49,27 @@ window.DNAQuadros = (() => {
     document.body.classList.remove('dq');
   }
 
-  const cab = (k, txt) => `<div class="dq-cab"><h2>${txt}</h2><button type="button" class="dq-ver" data-dq="${k}">Ver tudo</button></div>`;
+  const cab = txt => `<div class="dq-cab"><h2>${txt}</h2></div>`;
+  const umaCasa = n => n.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
   function erros({ ps, pf, ctx }) {
     const v = ctx ? pf.vazamentos.slice(0, 6) : [], falta = DNAPlano.MIN - pf.n;
-    const lista = v.length ? `<ol class="dq-lista">${v.map((e, i) => `<li><button type="button" data-dq-erro="${e.k}"><b class="dq-n">${i + 1}</b><span>${esc(e.nome)}</span><em>${e.jogos} de ${pf.n}</em><i style="--w:${Math.max(4, Math.round(e.parte / v[0].parte * 100))}%"></i></button></li>`).join('')}</ol>`
+    const lista = v.length ? `<ol class="dq-lista">${v.map((e, i) => `<li><button type="button" data-dq-erro="${e.k}"><b class="dq-n">${i + 1}</b><span>${esc(e.nome)}<small>em ${e.jogos} de ${pf.n} · ${umaCasa(e.porPartida)} por partida ${DNAPlano.tendTxt(e)}</small></span><i style="--w:${Math.max(4, Math.round(e.parte / v[0].parte * 100))}%"></i></button></li>`).join('')}</ol>`
       : `<p class="dq-vazio">${falta > 0 && ps.length >= DNAPlano.MIN ? 'Aparecem quando o diagnóstico das suas partidas ficar pronto.' : falta > 0 ? `Aparecem com ${DNAPlano.MIN} partidas analisadas. ${falta === 1 ? 'Falta 1' : 'Faltam ' + falta}.` : 'Nenhum tipo de erro seu se repete.'}</p>`;
-    quadros.erros.innerHTML = cab('erros', 'Seus erros') + lista;
+    // o que na janela fica depois da lista, em uma linha cada
+    const q = v.length && DNAVisao.momento(pf), f = v.length && pf.fortes[0];
+    const notas = (q && q.texto ? `<p><b>Quando:</b> ${umaCasa(q.vezes)}x mais erros ${esc(q.texto)}.</p>` : '') + (f ? `<p><b class="dq-bom">Vai bem:</b> ${esc(f.texto)}</p>` : '');
+    quadros.erros.innerHTML = cab('Seus erros') + lista + (notas ? `<div class="dq-notas">${notas}</div>` : '');
   }
-  function aberturas({ A }) {
-    // as mais jogadas; a pior e a melhor entram mesmo que sejam menos jogadas
-    const marcadas = [A.pior, A.melhor].filter(Boolean);
-    const l = marcadas.concat(A.lista.filter(a => !marcadas.some(m => m.cor === a.cor && m.nome === a.nome))).slice(0, 4);
-    quadros.aberturas.innerHTML = cab('aberturas', 'Suas aberturas') + (l.length ? `<ul class="dq-lista">${l.map(a => {
-      const selo = A.pior && a.cor === A.pior.cor && a.nome === A.pior.nome ? '<small class="dq-mau">sua pior</small>' : A.melhor && a.cor === A.melhor.cor && a.nome === A.melhor.nome ? '<small class="dq-bom">sua melhor</small>' : '';
-      return `<li><button type="button" data-dq-ab="${a.cor}|${esc(a.nome)}"><i class="dq-cor dq-cor-${a.cor}" title="${a.cor === 'w' ? 'De brancas' : 'De pretas'}"></i><span>${esc(a.nome)} ${selo}</span><em><b>${Math.round(a.pts * 100)}%</b> em ${a.n}</em></button></li>`;
-    }).join('')}</ul>` : '<p class="dq-vazio">Nenhuma abertura reconhecida ainda.</p>');
+  function aberturas({ ps, A }) {
+    // por cor, as mais jogadas; a pior e a melhor entram mesmo que sejam menos jogadas
+    const e = (a, b) => b && a.cor === b.cor && a.nome === b.nome;
+    const col = (cor, titulo) => {
+      const todas = A.lista.filter(a => a.cor === cor), marcadas = [A.pior, A.melhor].filter(a => a && a.cor === cor);
+      const l = marcadas.concat(todas.filter(a => !marcadas.some(m => e(a, m)))).slice(0, 3);
+      return `<div><h3><i class="dq-cor dq-cor-${cor}"></i>${titulo}</h3>${l.length ? `<ul class="dq-lista">${l.map(a => `<li><button type="button" data-dq-ab="${cor}|${esc(a.nome)}"><span>${esc(a.nome)}<small>${e(a, A.pior) ? '<b class="dq-mau">sua pior</b> · ' : e(a, A.melhor) ? '<b class="dq-bom">sua melhor</b> · ' : ''}${a.n} ${a.n === 1 ? 'partida' : 'partidas'}</small></span><em><b>${Math.round(a.pts * 100)}%</b></em></button></li>`).join('')}</ul>` : '<p class="dq-vazio">Nenhuma reconhecida ainda.</p>'}</div>`;
+    };
+    const teoria = DNAHub.teoria(ps);
+    quadros.aberturas.innerHTML = cab('Suas aberturas <span class="dq-sub">pontos feitos</span>') + `<div class="dq-cores">${col('w', 'De brancas')}${col('b', 'De pretas')}</div>` + (teoria ? `<div class="dq-notas"><p>${esc(teoria)}</p></div>` : '');
   }
   // o nível ao longo das partidas, com escala (a mesma conta e a mesma escala de "Sua evolução")
   function grafico(todas) {
@@ -89,10 +95,10 @@ window.DNAQuadros = (() => {
   }
   function evolucao({ ps }) {
     const ult = ps.slice(-3).reverse();
-    quadros.evolucao.innerHTML = cab('evolucao', 'Evolução e partidas') + `<div class="dq-graf">${grafico(ps)}</div><ul class="dq-lista">${ult.map(p => {
+    quadros.evolucao.innerHTML = cab('Evolução e partidas') + `<div class="dq-graf" data-dq="evolucao">${grafico(ps)}</div><ul class="dq-lista">${ult.map(p => {
       const d = new Date(p.quando), r = p.pontos === 1 ? ['v', 'V'] : p.pontos === 0 ? ['d', 'D'] : p.pontos === .5 ? ['e', 'E'] : ['s', '–'];
       return `<li><button type="button" data-dq-partida="${p.id}"><i class="dq-res dq-res-${r[0]}">${r[1]}</i><span>${esc(p.adv.nome)}<small>${isNaN(d) ? '' : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}</small></span><em>${PlayerDNA.fmtPct(p.eu.acc)}</em></button></li>`;
-    }).join('')}</ul>`;
+    }).join('')}<li class="dq-todas"><button type="button" data-dq="evolucao">${ps.length === 1 ? 'Gráfico e partida' : `Todas as ${ps.length} partidas`}</button></li></ul>`;
   }
 
   // chamado por DNAVisao a cada vez que o alto da página é escrito

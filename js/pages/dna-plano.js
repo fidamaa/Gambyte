@@ -306,6 +306,6 @@ const DNAPlano = (() => {
     atualizar();
   }
   // dados: o que o alto da página resume (ctx null = poucas partidas com diagnóstico)
-  return { init, render, abrir, miniTab, linkGuia, linkTreino, puzzlesDe, doTema, hojeLista, exemplo, MIN, dados: () => ({ pf, ctx }) };
+  return { init, render, abrir, tendTxt, miniTab, linkGuia, linkTreino, puzzlesDe, doTema, hojeLista, exemplo, MIN, dados: () => ({ pf, ctx }) };
 })();
 DNAPlano.init();

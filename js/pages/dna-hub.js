@@ -461,9 +461,13 @@
       const pw = Math.round(med(w) * 100), pb = Math.round(med(b) * 100);
       if (Math.abs(pw - pb) >= 15) out.push(`Você rende mais de ${pw > pb ? 'brancas' : 'pretas'}: ${Math.max(pw, pb)}% dos pontos, contra ${Math.min(pw, pb)}%.`);
     }
-    const saidas = ps.filter(p => p.saida).map(p => Math.floor(p.saida.ply / 2) + 1);
-    if (saidas.length >= 3) out.push(`Suas partidas seguem a teoria (os lances já estudados) até o lance ${Math.round(med(saidas))}, em média.`);
+    const t = teoria(ps);
+    if (t) out.push(t);
     return out.join(' ');
+  }
+  function teoria(ps) {
+    const saidas = ps.filter(p => p.saida).map(p => Math.floor(p.saida.ply / 2) + 1);
+    return saidas.length >= 3 ? `Suas partidas seguem a teoria (os lances já estudados) até o lance ${Math.round(saidas.reduce((s, x) => s + x, 0) / saidas.length)}, em média.` : '';
   }
 
   // "contra Philidor 2, Siciliana 1": o que o adversário jogou nessas partidas.
@@ -567,7 +571,7 @@
     const dif = agora - em(2);
     return `Nível ${agora} ${n > JANELA ? `nas últimas ${JANELA}` : 'até agora'}, ${Math.abs(dif) < 25 ? 'o mesmo do começo' : `${Math.abs(dif)} ${dif > 0 ? 'acima' : 'abaixo'} do começo`}.`;
   }
-  window.DNAHub = { mostrar, ir, verAbertura, verPartida, noLugar, estado, resumo };
+  window.DNAHub = { mostrar, ir, verAbertura, verPartida, noLugar, estado, resumo, teoria };
 
   // Seção pelo endereço: ao chegar, no voltar do navegador e ao trocar só o "#"
   const pedido = () => { const h = location.hash.slice(1); return conhece(h) ? h : ''; };
