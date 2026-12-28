@@ -247,7 +247,7 @@ body.dq .dq-q>.dq-cab .dq-ver{margin-block:-6px}
   body.dq.dq .dq-aberturas .dq-resp{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.8fr); gap:0 8px; align-items:center}
   body.dq .dq-aberturas .dq-resp>*{grid-column:1}
   body.dq .dq-aberturas .dq-resp small{display:block}
-  body.dq .dq-aberturas .dq-resp .dq-acao{grid-column:2; grid-row:1/span 2}
+  body.dq .dq-aberturas .dq-resp .dq-acao{grid-column:2; grid-row:1/span 2; align-self:end; padding:4px 8px; line-height:1.15}
   body.dq .dq-chips .dq-selo{display:none}
   body.dq .dq-chips li{flex:1 1 40%}
   body.dq .dq-chips{gap:4px}
@@ -260,7 +260,7 @@ body.dq .dq-q>.dq-cab .dq-ver{margin-block:-6px}
 }
 
 /* tela muito baixa: o gráfico fica com o lugar do período, e "Partidas" sobe para a linha de "Seu nível" */
-@media (min-width:1000px) and (max-height:719px){
+@media (min-width:1000px) and (max-height:799px){
   body.dq .dq-evolucao .h-evo-filtros{display:none}
   body.dq .dq-evolucao .dna-rating-bloco{position:relative}
   body.dq .dq-evolucao .dna-rating-bloco h2{line-height:calc(44.5px / var(--dqz,1))}
@@ -269,3 +269,14 @@ body.dq .dq-q>.dq-cab .dq-ver{margin-block:-6px}
   body.dq .dq-evolucao :is(.hc-cab,.hc-linha){line-height:1.15}
   body.dq .dq-erros>.vg-numeros{margin-bottom:3px}
 }
+
+/* notebook: a fileira de baixo tem a altura do que cabe nela; o resto vai para o tabuleiro e a teia */
+@media (min-width:1000px) and (min-height:720px) and (max-height:799px){
+  body.dq.dq main.dna{grid-template-rows:auto auto minmax(0,1fr) 212px auto}
+}
+/* janela muito baixa: três linhas de erros inteiras (a última é o que vai bem) e só a pior abertura */
+@media (min-width:1000px) and (max-height:719px){
+  body.dq .dq-erros .dq-lista li:nth-child(n+3):not(:last-child),body.dq .dq-chips.dq-chips{display:none}
+}
+/* o rótulo não se mistura com a linha do gráfico */
+.h-marca-rot{paint-order:stroke; stroke:#160b0f; stroke-width:5px; stroke-linejoin:round}
