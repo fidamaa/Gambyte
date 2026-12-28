@@ -65,7 +65,7 @@ window.DNAQuadros = (() => {
     const e = (a, b) => b && a.cor === b.cor && a.nome === b.nome;
     const col = (cor, titulo) => {
       const todas = A.lista.filter(a => a.cor === cor), marcadas = [A.pior, A.melhor].filter(a => a && a.cor === cor);
-      const l = marcadas.concat(todas.filter(a => !marcadas.some(m => e(a, m)))).slice(0, 3);
+      const l = marcadas.concat(todas.filter(a => !marcadas.some(m => e(a, m)))).slice(0, innerHeight >= 900 ? 4 : 3);
       return `<div><h3><i class="dq-cor dq-cor-${cor}"></i>${titulo}</h3>${l.length ? `<ul class="dq-lista">${l.map(a => `<li><button type="button" data-dq-ab="${cor}|${esc(a.nome)}"><span>${esc(a.nome)}<small>${e(a, A.pior) ? '<b class="dq-mau">sua pior</b> · ' : e(a, A.melhor) ? '<b class="dq-bom">sua melhor</b> · ' : ''}${a.n} ${a.n === 1 ? 'partida' : 'partidas'}</small></span><em><b>${Math.round(a.pts * 100)}%</b></em></button></li>`).join('')}</ul>` : '<p class="dq-vazio">Nenhuma reconhecida ainda.</p>'}</div>`;
     };
     const teoria = DNAHub.teoria(ps);

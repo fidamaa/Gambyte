@@ -222,3 +222,5 @@ body.dq .dq-q>.dq-cab .dq-ver{margin-block:-6px}
 @media (min-width:1000px) and (max-height:859px){body.dq #sec-visao .vg-dose li a{display:flex; align-items:center; justify-content:center} body.dq #sec-visao .vg-dose li a>span{display:block; flex:0 1 auto}}
 .dq-evolucao .dq-lista span{white-space:nowrap; text-overflow:ellipsis}
 body.dq .dq-pe .dc-fontes{min-width:0; max-width:340px; overflow:hidden; white-space:nowrap}
+/* a nota mais baixa já está escrita em cima do radar: assim o link do guia cabe */
+@media (min-width:1000px) and (max-height:719px){body.dq #sec-visao .dg-enq{display:none}}

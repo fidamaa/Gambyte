@@ -142,7 +142,7 @@ const DNAVisao = (() => {
     const f = d.radar.filter(e => e.v != null && e.firme !== false).sort((a, b) => a.v - b.v)[0], P = f && f.v < 75 && DNAPagina.PASSO[f.k];
     return `<li class="dg-i dg-falta"><h2>O diagnóstico das suas partidas ainda não ficou pronto</h2>
         <p>${pl(n, 'partida sua foi analisada', 'partidas suas foram analisadas')} antes de ele existir. O Gambyte analisa de novo as mais recentes, sozinho. Com ${M} prontas, aparece o seu pior problema.</p>
-        ${P ? `<p><b>Enquanto isso</b> A sua nota mais baixa é ${esc(DNAPagina.NOME_LONGO[f.k] || f.nome)}, ${f.v} de 100.</p>${link(P[1], 'Ler o guia: ' + esc(P[2]))}` : link('/#analise', 'Analisar uma partida')}</li>`;
+        ${P ? `<p class="dg-enq"><b>Enquanto isso</b> A sua nota mais baixa é ${esc(DNAPagina.NOME_LONGO[f.k] || f.nome)}, ${f.v} de 100.</p>${link(P[1], 'Ler o guia: ' + esc(P[2]))}` : link('/#analise', 'Analisar uma partida')}</li>`;
   }
   function lista(x) {
     const { pf, ctx, A, ps } = x, out = [], v = ctx ? pf.vazamentos : [];
