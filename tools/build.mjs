@@ -1028,6 +1028,57 @@ ${FOOTER}
 `);
 }
 
+/* ── Esse lance é seguro? (/seguro): mesma tela do Radar, com duas respostas ── */
+{
+  const url = `${SITE}/seguro`;
+  const titulo = 'Esse lance é seguro? Descubra antes de jogar';
+  const total = (fs.readFileSync(path.join(ROOT, 'js/data/seguro-posicoes.js'), 'utf8').match(/^\{"f"/gm) || []).length;
+  const descricao = `Minijogo de xadrez grátis: diga se o lance marcado é seguro ou perde material. ${total} posições de partidas reais, com a resposta no tabuleiro.`;
+  const ld = [{ '@context': 'https://schema.org', '@type': 'WebPage', name: titulo, description: descricao, inLanguage: 'pt-BR', url },
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Gambyte', item: SITE + '/' },
+      { '@type': 'ListItem', position: 2, name: 'Puzzles', item: SITE + '/puzzles' },
+      { '@type': 'ListItem', position: 3, name: 'Esse lance é seguro?', item: url }] }];
+  fs.writeFileSync(path.join(ROOT, 'seguro.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/css/radar.css?v=3', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=25', '/js/tela-app.js?v=22', '/js/modules/sobre-pagina.js?v=2', '/js/modules/player-dna.js?v=17', '/js/data/seguro-posicoes.js?v=1', '/js/pages/seguro.js?v=1'], cedo: '/js/pz-cedo.js' })}
+<link rel="stylesheet" href="/css/seguro.css?v=1">
+<body class="info-page ap-page rd-page" data-site="gambyte">
+${NAV('')}
+<main class="info-content ap-content rd" id="rd-jogo" data-nome="Lance seguro?" data-t="inicio">
+<header id="rd-topo"><h1>Esse lance é seguro?</h1><p class="av-som"></p><button type="button" id="rd-sair" aria-label="Parar e voltar ao início"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button></header>
+<div id="rd-tab" class="tab" role="img" aria-label="Tabuleiro"></div>
+<div id="rd-cx"><noscript><p>O jogo precisa do JavaScript ligado.</p></noscript>
+<div id="rd-jg" hidden><div id="rd-txt"><p id="rd-vezk"></p><p id="rd-perg"></p><div id="rd-fala" role="status"></div></div>
+<div id="rd-tempo"><span id="rd-seg" class="rd-nu"></span><div id="rd-barra" aria-hidden="true"><i></i></div></div>
+<div id="rd-rodada"><div id="rd-placar"><h2 id="rd-rt">Sua rodada</h2><span><b id="rd-pos"></b><span class="rd-pc">posição</span></span><span><b id="rd-ac"></b> <span>certos</span></span><span class="pt" title="Rating deste jogo"><span class="rd-pc">Rating</span><span class="li"><b class="pts"></b><i class="dl"></i></span><span class="rd-pc mel"></span></span></div><div id="rd-fita" class="fita" role="img"></div></div>
+<div id="rd-pe"></div></div>
+<div id="rd-telas"><section class="rd-tela" id="rd-inicio"><div class="rd-corpo">
+<div id="rd-conv"><h2>Olhe antes de soltar a peça</h2><p>Jogue 12 posições e ganhe seu rating.</p></div>
+<div id="rd-nv"><h2>Seu rating neste jogo</h2><p><b></b><span></span></p><small></small></div>
+<div id="rd-hist"><svg viewBox="0 0 300 56" preserveAspectRatio="none" role="img"></svg><p></p></div>
+<p id="rd-fraco"><span>O que mais escapa</span><strong></strong><small></small></p>
+<ol class="rd-passos" aria-label="Como funciona"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg><span>Um lance aparece marcado.</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21 14 10M8 10h6v6"/><rect x="15" y="3" width="6" height="6" rx="1"/></svg><span>Diga se é seguro ou se perde material.</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="8"/><path d="M12 9v4.5l3 2M9.5 2h5"/></svg><span>Quanto maior o rating, menos tempo.</span></li></ol>
+<div class="rd-tipos"></div>
+</div><div class="rd-bts"><label class="rd-rl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="8"/><path d="M12 9v4.5l3 2M9.5 2h5M3 3l18 18"/></svg><span>Sem relógio<small>Pense à vontade. O rating não muda.</small></span><input type="checkbox" role="switch" id="rd-semr"></label><button type="button" class="rd-bt f" id="rd-vai">Começar</button><div class="rd-dois"><button type="button" class="rd-bt q" id="rd-abre" aria-haspopup="dialog">Como funciona</button></div></div></section>
+<section class="rd-tela" id="rd-fim" hidden><div class="rd-corpo"><h2 id="rd-ft"></h2><p id="rd-fp"></p><div id="rd-fita2"></div><dl id="rd-fd"></dl></div><div class="rd-bts"><button type="button" class="rd-bt f" id="rd-f1">Outra rodada</button><button type="button" class="rd-bt q" id="rd-f2">Voltar ao início</button></div></section></div>
+<p class="rd-links"><button type="button" data-sobre aria-haspopup="dialog">Sobre esta página</button><button type="button" data-feedback aria-haspopup="dialog">Enviar feedback</button></p></div>
+<section class="ap-sobre"><h2>Como funciona</h2>
+<p>O tabuleiro mostra uma posição de partida real, com um lance marcado. Alguém jogou esse lance de verdade. Diga se ele é seguro ou se perde material. Depois da resposta, a sequência passa no tabuleiro.</p>
+<p>São quatro jeitos de perder material: pôr a peça onde ela cai, tirar a defesa de outra, esquecer uma ameaça que já existia e permitir um golpe em seguida, como um garfo.</p>
+<p>Seguro ou não é sorteado a cada posição, metade das vezes para cada lado. Contar os que já saíram não ajuda.</p>
+<p>São ${total} posições da base aberta do Lichess (domínio público), sem nome de jogador, conferidas pelo Stockfish 18.</p>
+<h2>Perguntas rápidas</h2>
+<div class="home-faq">
+<details><summary>O que é o rating deste jogo?</summary><p>Sobe quando você acerta e desce quando erra, conforme a dificuldade e o tempo. Quanto maior, menos segundos por posição. Não é o seu rating de partida nem o do Radar.</p></details>
+<details><summary>Onde fica o meu progresso?</summary><p>Só neste aparelho. Limpar os dados do site no navegador apaga o rating e as rodadas.</p></details>
+</div></section>
+<aside class="ap-cta"><div><strong>Quer ganhar as peças soltas do adversário?</strong><p>Nos Puzzles, você acha a sequência que ganha em posições de partidas reais.</p></div><a class="btn-ap btn-ap-solid" href="/puzzles">Ir para os Puzzles</a></aside>
+</main>
+${FOOTER}
+</body>
+</html>
+`);
+}
+
 /* ── Treino de aberturas (/aberturas): as linhas de tools/aberturas.mjs,
    conferidas lance a lance e posição a posição contra a base ECO ── */
 {
