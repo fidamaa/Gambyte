@@ -305,7 +305,7 @@ const PlayerDNA = (() => {
       const deles = !defesa ? '' : cor === 'w' ? pt(livro) : brancas;
       const est = (eu && eu.est && eu.est.forc != null) ? eu.est : Object.assign({}, tracosSan(sansDoPgn(x.pgn), cor) || {}, { accPior: eu && eu.est ? eu.est.accPior : null });
       out.push({ id: x.id, gid: x.gameId || hashChave(x.chave), quando, cor, eu, adv, pontos, est, abertura: livro, minha, deles, variante: x.abVar || '', eco: x.eco || '',
-        ritmo: x.ritmo, plies: x.plies, inicio: x.inicio || null, saida: x.saida || null, temPgn: !!x.pgn, res: x.res, lichess: /lichess\.org/.test(x.site || ''),
+        ritmo: x.ritmo, plies: x.plies, inicio: x.inicio || null, saida: x.saida || null, temPgn: !!x.pgn, res: x.res, lichess: /lichess\.org/.test(x.site || ''), chesscom: fonteDe(x) === 'chesscom',
         bot: /^Bot do Gambyte/.test((adv && adv.nome) || '') || /gambyte\.com\.br\/jogar/.test(x.site || '') });
     });
     return out.sort((a, b) => a.quando - b.quando);
