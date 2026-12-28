@@ -43,10 +43,10 @@ window.TelaApp = (function () {
     { quando: () => $('#pzp-pos:not([hidden]) .pp-vazio'), raiz: '#pzp-pos', titulo: 'Suas posições', voltar: '/puzzles', so: true,
       fala: [], tab: '.pp-vazio', info: [], acoes: [], folha: [['O que treinar', ['.pzp-modos']], ['Como funciona', ['.ap-sobre', '.ap-cta']], SOBRE] },
     // Radar de perigo (js/pages/radar.js): jogando, e as telas de início e fim
-    { quando: () => $('#rd-jogo[data-t="jogo"]'), raiz: '#rd-jogo', titulo: 'Radar de perigo', voltar: () => dispatchEvent(new Event('rd-voltar')),
+    { quando: () => $('#rd-jogo[data-t="jogo"]'), raiz: '#rd-jogo', get titulo() { return $('#rd-jogo').dataset.nome || 'Radar de perigo'; }, voltar: () => dispatchEvent(new Event('rd-voltar')),
       fala: ['#rd-txt'], tab: '#rd-tab', info: ['#rd-tempo'], justa: { fala: ['#rd-tempo'] }, acoes: ['#rd-placar', '#rd-pe'],
       folha: [['Som', ['.av-som']], ['Como funciona', ['.ap-sobre', '.ap-cta']], SOBRE] },
-    { quando: () => $('#rd-jogo'), raiz: '#rd-jogo', titulo: 'Radar de perigo', voltar: '/puzzles', so: true, fala: [], tab: '#rd-telas', info: [], acoes: [],
+    { quando: () => $('#rd-jogo'), raiz: '#rd-jogo', get titulo() { return $('#rd-jogo').dataset.nome || 'Radar de perigo'; }, voltar: '/puzzles', so: true, fala: [], tab: '#rd-telas', info: [], acoes: [],
       folha: [['Som', ['.av-som']], ['Como funciona', ['.ap-sobre', '.ap-cta']], SOBRE] },
     { quando: () => $('body.jg-jogando'), raiz: '.jg', titulo: 'Jogar', voltar: () => $('#jg-mudar').click(),
       fala: ['#jg-topo', '#jg-status', '#jg-fim'], tab: '.jg-tab', info: ['#jg-baixo'], justa: { fala: ['#jg-baixo'] }, acoes: ['#jg-acoes', '#jg-mudar', '#jg-analisar', '.jg-nav'],

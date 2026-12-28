@@ -1,0 +1,6 @@
+/* Esse lance é seguro? (/seguro): só o que muda em relação ao Radar (css/radar.css) */
+#rd-tab .c{cursor:default}
+#rd-pe{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ta #rd-pe{gap:8px}.ta #rd-pe .rd-bt{min-width:0;padding:0 4px}
+/* o lance da pessoa nos desenhos: escuro com contorno claro, para aparecer nas duas casas */
+.rd-tipos .v{stroke:#2a0f17;stroke-width:.12;filter:drop-shadow(0 0 .04px #fff) drop-shadow(0 0 .04px #fff)}
