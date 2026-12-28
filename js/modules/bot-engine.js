@@ -10,6 +10,9 @@
      partir do 1000; de 2000 em diante não existe (pedido do dono,
      2026-12-12). O UCI_LimitStrength do Stockfish saiu daqui: com ele,
      o 1800 entregava partida de graça.
+   - Do 200 ao 2400, com o modelo humano carregado: o lance é sorteado pela chance
+     que gente daquele nível tem de jogá-lo (modelo-humano.js); o Stockfish só barra
+     o que quebra as regras do dono (ver _humano). Sem modelo, o jeito de cima.
    - 2450 em diante: o Stockfish direto, com pouco tempo por lance.
    - Repetição: o bot não volta a uma posição repetida (empate) quando
      não está claramente pior, igual à sugestão do Modo Livre.
@@ -95,6 +98,32 @@ const BotEngine = (() => {
       // (o lance que não vê a ameaça) fica fora da lista e nunca sai
       linhas: nivel >= 1000 && nivel < 2000 ? 99 : Math.round(40 - 28 * x)
     };
+  }
+
+  // ── Jogar como gente (modelo h1, 2026-12-28) ──────────────────
+  // Nível do site → [nível no modelo (escala do Lichess), temperatura (menor que 1
+  // concentra nos lances mais comuns), peso da gafe]. Entre duas linhas, mistura.
+  const HUMANO = [
+    // medido em 2.400 posições de partidas reais fora do treino: assim o erro e a gafe batem com gente
+    [200, 500, 1, 1], [400, 700, 1, 1], [600, 900, 1, 1.8], [800, 1100, 1, 1.8], [1000, 1300, 1, 1.8], [1200, 1500, 1, 1.8],
+    [1400, 1700, 1, 1.8], [1600, 1900, 1, 1.8], [1800, 2100, 1, 1], [2000, 2200, 1, 0], [2200, 2400, .85, 0], [2400, 2600, .7, 0]
+  ];
+  function doHumano(nivel) {
+    const k = Math.max(1, HUMANO.findIndex(x => nivel <= x[0]));
+    const a = HUMANO[k - 1], b = HUMANO[k], t = Math.max(0, Math.min(1, (nivel - a[0]) / (b[0] - a[0])));
+    return [1, 2, 3].map(i => a[i] + (b[i] - a[i]) * t);
+  }
+  // Abaixo de 600 o modelo é mais fraco: vai entrando aos poucos (no 200, nada).
+  const usaModelo = nivel => typeof ModeloHumano !== 'undefined' && nivel > 200 && nivel <= 2400 && Math.random() < (nivel - 200) / 400;
+  // O arquivo (6 MB) baixa uma vez; enquanto não chega, o bot joga como antes, sem esperar.
+  let pronto = false;
+  function chancesDeGente(pos) {
+    const pedido = ModeloHumano.lances(pos).then(r => { if (r) pronto = true; return r; });
+    return Promise.race([pedido, new Promise(ok => setTimeout(() => ok(null), pronto ? 8000 : 500))]);
+  }
+  function preparar() {
+    if (typeof ModeloHumano === 'undefined' || pronto) return;
+    chancesDeGente({ fens: [PGNParser.INITIAL_FEN], legais: FreePlay.regras.lancesLegais(PGNParser.INITIAL_FEN), nivel: 1500 });
   }
 
   const sortear = lista => lista[Math.floor(Math.random() * lista.length)];
@@ -313,6 +342,10 @@ const BotEngine = (() => {
     while (i < lista.length - 1 && (q -= pesos[i]) > 0) i++;
     const escolha = { uci: lista[i].uci, melhor, cp: lista[i].cp, tipo: TIPOS[k], perda: lista[i].perda, primeiro: lista[i] === cands[0] };
     if (escolha.tipo === 'gafe' || p.limite === Infinity) return escolha;
+    return _conferir(p, inicio, lances, permitidos, escolha);
+  }
+
+  async function _conferir(p, inicio, lances, permitidos, escolha) {
     // Conferência: força total, todos os lances contra o escolhido.
     const [topo, meu] = [
       linhas(await StockfishManager.analyzePosition(inicio, p.conferir.depth, 1, lances, null, { movetime: p.conferir.movetime, searchMoves: permitidos }), permitidos)[0],
@@ -320,6 +353,62 @@ const BotEngine = (() => {
     ];
     if (!topo || !meu || topo.uci === meu.uci) return escolha;
     return perda(topo.cp, meu.cp) < p.limite ? escolha : { uci: topo.uci, melhor: topo.cp, cp: topo.cp, tipo: 'melhor', perda: 0 };
+  }
+
+  // O sorteio é pela chance humana. O motor avalia só os lances que gente jogaria
+  // (mais o melhor dele) e tira os que quebram as regras: abertura só com lance
+  // bom, peça não vai de graça (ver ingenuo), rei não anda com erro, e do 2000
+  // para cima não existe gafe. Sem modelo, devolve null.
+  // Peso de cada lance avaliado: a chance de gente, menos o que as regras barram.
+  // `notas` vem do melhor para o pior. Separado para a bancada usar a mesma conta.
+  function pesar(p, fen, jogados, notas, topo, gente, temp, pesoGafe, estilo) {
+    const melhor = Math.max(notas[0].cp, topo ? topo.cp : -Infinity);
+    const st = PGNParser.fenToBoard(fen);
+    const comeco = Math.floor(jogados / 2) < ABERTURA;
+    const obvias = new Set(notas.filter(c => capturaObvia(fen, st, c.uci)).map(c => c.uci));
+    const pegar = obvias.has(notas[0].uci) && melhor < 20000;
+    const lista = [];
+    for (const c of notas) {
+      c.perda = perda(melhor, c.cp);
+      if (pegar && !obvias.has(c.uci) && c.perda < p.deixou) c.perda = p.deixou;
+      c.k = TIPOS.indexOf(tipoDe(c.perda));
+      if (c !== notas[0]) {
+        if (comeco && c.k >= 2) continue;
+        if (c.k >= 2 && Math.random() >= p.solto && ingenuo(fen, c.uci)) continue;
+        if (c.k >= 3 && reiAnda(st, c.uci)) continue;
+        if (c.k === 4 && p.nivel >= 2000) continue;
+      }
+      const chanceDele = gente.find(x => x.uci === c.uci)?.p || 0;
+      c.peso = Math.pow(chanceDele, 1 / temp) * (c.k === 4 ? pesoGafe : 1) * pesoEstilo(estilo, feitio(fen, st, c.uci));
+      lista.push(c);
+    }
+    return { melhor, lista };
+  }
+
+  async function _humano(p, ctx, inicio, lances, permitidos, estilo) {
+    const [rating, temp, pesoGafe] = doHumano(p.nivel);
+    const gente = await chancesDeGente({ fens: ctx.fens.slice(-8), legais: ctx.legais, nivel: Math.round(rating), ritmo: 'rapida' });
+    if (!gente) return null;
+    const cands = [];
+    let soma = 0;
+    for (const x of gente) {
+      if (!permitidos.includes(x.uci)) continue;
+      cands.push(x); soma += x.p;
+      if (cands.length >= 12 || cands.length >= 5 && soma > .97) break;
+    }
+    const prof = p.nivel < 1800 ? 12 : 14;
+    const buscar = async (ucis, n) => linhas(await StockfishManager.analyzePosition(inicio, prof, n, lances, null, { movetime: 1200, searchMoves: ucis }), ucis);
+    const topo = (await buscar(permitidos, 1))[0];
+    const ucis = cands.map(x => x.uci);
+    if (topo && !ucis.includes(topo.uci)) ucis.push(topo.uci);
+    const notas = await buscar(ucis, ucis.length);
+    if (!notas.length) return null;
+    const { melhor, lista } = pesar(p, ctx.fen, lances.length, notas, topo, gente, temp, pesoGafe, estilo);
+    let q = Math.random() * lista.reduce((a, c) => a + c.peso, 0), i = 0;
+    while (i < lista.length - 1 && (q -= lista[i].peso) > 0) i++;
+    const c = lista[i];
+    const escolha = { uci: c.uci, melhor, cp: c.cp, tipo: TIPOS[c.k], perda: c.perda, primeiro: c === notas[0] };
+    return p.nivel >= 2000 ? _conferir(p, inicio, lances, permitidos, escolha) : escolha;
   }
 
   // 2450 em diante: o Stockfish direto.
@@ -339,7 +428,10 @@ const BotEngine = (() => {
     const ctx = contexto(inicio, lances);
     if (!ctx.legais.length) return null;
     if (ctx.legais.length === 1) return { uci: ctx.legais[0], melhor: null, tipo: 'unico' };
-    const buscar = permitidos => (p.pref ? _porCategoria : _direto)(p, inicio, lances, permitidos, estilo);
+    p.nivel = valido(nivel) ? nivel : 1200;
+    const humano = p.pref && usaModelo(p.nivel);
+    const buscar = async permitidos => (humano && await _humano(p, ctx, inicio, lances, permitidos, estilo))
+      || (p.pref ? _porCategoria : _direto)(p, inicio, lances, permitidos, estilo);
     if (ctx.evitar.length && ctx.alternativas.length) {
       const r = await buscar(ctx.alternativas);
       // Sem repetir, o bot ficaria claramente pior: aí repetir (empatar) vale.
@@ -374,5 +466,5 @@ const BotEngine = (() => {
   }
 
   // perdaDe e feitio também servem às peças fantasmas (fantasmas.js).
-  return { NIVEIS, MIN, MAX, PASSO, ESTILOS, valido, escolher, avaliar, contexto, perfil, ingenuo, deveDesistir, perdaDe, feitio };
+  return { NIVEIS, MIN, MAX, PASSO, ESTILOS, valido, escolher, avaliar, preparar, HUMANO, pesar, perda, contexto, perfil, ingenuo, deveDesistir, perdaDe, feitio };
 })();
