@@ -160,9 +160,22 @@ const RatingModel = (() => {
   // só para cima e no máximo 250 pontos (sem o limite, um 600 com 88% ia de 750
   // a 1425). O nível geral da pessoa (DNA) passa ctx.pessoa e não usa isto.
   const NIV_LANCES = 0.6, NIV_LANCES_MAX = 250;
-  function _daPartida(eu, adv, eloEu, eloAdv) {
-    const r = _um(eu, adv, eloEu, eloAdv);
-    return r + Math.min(NIV_LANCES_MAX, NIV_LANCES * _entre0e1((eu.accuracy - 78) / 8) * Math.max(0, _um(eu, adv, 0, 0) - r));
+  // 2026-12-28: partida decidida cedo contava como jogo fraco até para quem a
+  // decidiu (1300 a 1700 que venceram rápido com 75 a 80% saíam 196 abaixo do
+  // rating). Quem vence sem ter sido menos preciso conta como se o equilíbrio
+  // tivesse durado 60% da partida, até 40 lances; sobe no máximo 250 pontos.
+  const _rapida = (eu, adv) => ({ ...eu, equilibrio: Math.max(eu.equilibrio || 0, Math.min(40, .6 * (eu.lances + adv.lances))) });
+  function _daPartida(eu, adv, eloEu, eloAdv, venceu) {
+    let r = _um(eu, adv, eloEu, eloAdv);
+    if (venceu && eu.accuracy >= adv.accuracy) {
+      eu = _rapida(eu, adv);
+      r = Math.max(r, Math.min(r + NIV_LANCES_MAX, _um(eu, adv, eloEu, eloAdv)));
+    }
+    r += Math.min(NIV_LANCES_MAX, NIV_LANCES * _entre0e1((eu.accuracy - 78) / 8) * Math.max(0, _um(eu, adv, 0, 0) - r));
+    // Pedido do dono: 3 lances com 100% davam 2500. Com menos de 20 lances
+    // próprios fora do livro, o que passa do rating (1200, sem rating) encolhe.
+    const ref = eloEu || eloAdv || 1200;
+    return r > ref ? ref + (r - ref) * _entre0e1(eu.lances / 20) : r;
   }
 
   function estimarPartida(w, b, ctx) {
@@ -171,8 +184,8 @@ const RatingModel = (() => {
     }
     const elo = k => parseInt((ctx && ctx[k]) || '', 10) || 0;
     const conta = ctx && ctx.pessoa ? _um : _daPartida;
-    let rw = conta(w, b, elo('WhiteElo'), elo('BlackElo'));
-    let rb = conta(b, w, elo('BlackElo'), elo('WhiteElo'));
+    let rw = conta(w, b, elo('WhiteElo'), elo('BlackElo'), ctx && ctx.Result === '1-0');
+    let rb = conta(b, w, elo('BlackElo'), elo('WhiteElo'), ctx && ctx.Result === '0-1');
     if (w.accuracy > b.accuracy + 0.5 && rb > rw - 25) rb = rw - 25;
     if (b.accuracy > w.accuracy + 0.5 && rw > rb - 25) rw = rb - 25;
     return { white: _arred(rw), black: _arred(rb) };

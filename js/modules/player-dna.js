@@ -364,7 +364,11 @@ const PlayerDNA = (() => {
   // rating real conhecido (300 a GM): com o rating do adversário no PGN, 10
   // partidas erram 72 pontos; sem ele, 500 em qualquer quantidade, e misturar
   // as duas dobrava o erro. O bot só entra quando faltam partidas com gente.
-  function paraNivel(partidas) {
+  // Partida muito curta não conta no nível nem na precisão média (pedido do dono,
+  // 2026-12-28): 3 lances e uma desistência davam 100%. Só se não houver outra.
+  const semCurtas = l => { const cheias = l.filter(p => !(p.eu && p.eu.lances < 10)); return cheias.length ? cheias : l; };
+  function paraNivel(todas) {
+    const partidas = semCurtas(todas);
     const comElo = partidas.filter(p => p.adv && p.adv.elo > 0), gente = comElo.filter(p => !p.bot);
     return gente.length >= MIN_PARTIDAS ? gente : comElo.length ? comElo : partidas;
   }
@@ -482,9 +486,9 @@ const PlayerDNA = (() => {
     if (!n) return res;
 
     const lances = ps.reduce((s, p) => s + (p.eu.lances || 0), 0) || 1;
-    const accs = ps.map(p => p.eu.acc).filter(v => v != null);
+    const accs = semCurtas(ps).map(p => p.eu.acc).filter(v => v != null);
     res.precisao = media(accs);
-    res.precisaoUlt = media(ps.slice(-12).map(p => p.eu.acc).filter(v => v != null));
+    res.precisaoUlt = media(semCurtas(ps).slice(-12).map(p => p.eu.acc).filter(v => v != null));
     res.desvioPrec = desvio(accs);
 
     // Fases: média das partidas em que a fase existiu
