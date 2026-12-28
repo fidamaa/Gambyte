@@ -988,7 +988,7 @@ ${FOOTER}
       { '@type': 'ListItem', position: 1, name: 'Gambyte', item: SITE + '/' },
       { '@type': 'ListItem', position: 2, name: 'Puzzles', item: SITE + '/puzzles' },
       { '@type': 'ListItem', position: 3, name: 'Radar de perigo', item: url }] }];
-  fs.writeFileSync(path.join(ROOT, 'radar.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/css/radar.css?v=3', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=25', '/js/tela-app.js?v=23', '/js/modules/sobre-pagina.js?v=2', '/js/modules/player-dna.js?v=19', '/js/data/radar-posicoes.js?v=1', '/js/pages/radar.js?v=2'], cedo: '/js/pz-cedo.js' })}
+  fs.writeFileSync(path.join(ROOT, 'radar.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/css/radar.css?v=3', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=25', '/js/tela-app.js?v=23', '/js/modules/sobre-pagina.js?v=2', '/js/modules/player-dna.js?v=19', '/js/modules/dna-treino.js?v=9', '/js/modules/radar-regra.js?v=1', '/js/data/radar-posicoes.js?v=1', '/js/pages/radar.js?v=3'], cedo: '/js/pz-cedo.js' })}
 <body class="info-page ap-page rd-page" data-site="gambyte">
 ${NAV('')}
 <main class="info-content ap-content rd" id="rd-jogo" data-t="inicio">

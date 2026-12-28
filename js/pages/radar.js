@@ -1,6 +1,6 @@
 /* Radar de perigo (/radar): a pessoa toca nas próprias peças que o adversário pode capturar com ganho de material.
    A rodada misturada mostra qual tipo de perigo mais escapa; o treino é só daquele tipo. Tudo fica no aparelho (gambyte_radar).
-   Posições: js/data/radar-posicoes.js. Peças, cores e som: os do site (js/puzzles-motor.js, js/modules/sons.js). Teste: tools/teste-radar.js. */
+   Posições: js/data/radar-posicoes.js e as partidas da pessoa (js/modules/radar-regra.js). Peças, cores e som: os do site (js/puzzles-motor.js, js/modules/sons.js). Teste: tools/teste-radar.js. */
 (()=>{
 const POS=window.RADAR_POSICOES,$=s=>document.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms)),NOME={p:'peão',n:'cavalo',b:'bispo',r:'torre',q:'dama',k:'rei'},calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const fem=p=>/[rq]/i.test(p),art=p=>fem(p)?'a':'o';
@@ -19,7 +19,12 @@ const nivelDe=r=>Math.max(700,Math.min(1000,760+(r-600)*.13));
 const tempoDe=r=>TOQUE+(8-TOQUE)*2**((nivelDe(r)+241-r)/MEIA);
 if(!Array.isArray(G.rodadas))G.rodadas=[];if(!Array.isArray(G.vistos))G.vistos=[];G.pn??=0;
 /* Quem nunca jogou começa pelo rating do DNA, quando há um medido (js/modules/player-dna.js). É só leitura. */
-function doDNA(){try{const c=JSON.parse(localStorage.getItem('gambyte_treino_ctx_v1')||'null');if(!c||!c.sites?.length)return 0;PlayerDNA.exigirConta(true);const cs={};c.sites.forEach((k,i)=>{if(c.nomes?.[i])cs[k]=c.nomes[i]});PlayerDNA.usarContas(cs,c.sites.length>1?'ambos':c.sites[0]);const r=PlayerDNA.rating(PlayerDNA.partidasDe(PlayerDNA.meusNomes()));return r.usados>=3&&!r.palpite?r.valor:0}catch(e){return 0}}
+function suasPartidas(){try{const c=JSON.parse(localStorage.getItem('gambyte_treino_ctx_v1')||'null');if(!c||!c.sites?.length)return null;PlayerDNA.exigirConta(true);const cs={};c.sites.forEach((k,i)=>{if(c.nomes?.[i])cs[k]=c.nomes[i]});PlayerDNA.usarContas(cs,c.sites.length>1?'ambos':c.sites[0]);return PlayerDNA.partidasDe(PlayerDNA.meusNomes())}catch(e){return null}}
+const SUAS=suasPartidas(),doDNA=()=>{if(!SUAS)return 0;try{const r=PlayerDNA.rating(SUAS);return r.usados>=3&&!r.palpite?r.valor:0}catch(e){return 0}};
+/* Posições das partidas da própria pessoa (js/modules/radar-regra.js) entram no fim da lista. A dificuldade delas não foi medida:
+   vale a média das posições do mesmo tipo e do mesmo terço. */
+const BASE=POS.length;try{for(const x of RadarRegra.minhas(SUAS||[])){const l=POS.slice(0,BASE).filter(p=>p.p[0]?.[2]===x.p[0][2]&&p.n===x.n);x.d=Math.round(l.reduce((a,p)=>a+p.d,0)/l.length)||900;POS.push(x)}}catch(e){}
+const chaveDe=i=>i<BASE?i:POS[i].f,MINHAS=6,suas=()=>POS.slice(BASE).filter(p=>!G.vistos.includes(p.f)).length;   // até 6 dos 14 tabuleiros; a lista muda, por isso a vista é guardada pela posição
 if(!G.jogou)G.pts=doDNA()||1000;G.pts??=1000;
 /* Quem já jogava mantém os pontos; como o tempo agora sai deles, os próximos tabuleiros voltam a andar mais rápido. */
 if(G.v!==5){G.pn=Math.min(G.pn,10);G.v=5;delete G.h;delete G.sq;delete G.rating}
@@ -51,7 +56,7 @@ const daVez=(i,q)=>{const x=POS[i];if(q.claro&&!(x.p.length===1&&claro(x.p[0])))
    (jogador simulado de 1000: de 1024 para 929). Com 150, umas 10 rodadas, fica parada até a 60ª. */
 const VISTOS=150;
 // Dificuldade mais perto da que o rating pede; no treino, primeiro o terço pedido. A já vista só entra se a nova estiver muito longe, e a vista há mais tempo vem antes
-function sorteia(q){const alvo=nivelDe(G.pts),custo=i=>{const v=G.vistos.lastIndexOf(i),l=Math.abs(POS[i].d-alvo);return(q.n===undefined?l/250:Math.abs(POS[i].n-q.n)+l/2500)+(v<0?0:1.5+v/1e4)},todas=mistura(POS.map((p,i)=>i).filter(i=>daVez(i,q))),novas=todas.filter(i=>!R.usadas.includes(i)),l=novas.length?novas:todas;return l.reduce((a,b)=>custo(b)<custo(a)?b:a)}
+function sorteia(q){const alvo=nivelDe(G.pts),custo=i=>{const v=G.vistos.lastIndexOf(chaveDe(i)),l=Math.abs(POS[i].d-alvo);return(q.n===undefined?l/250:Math.abs(POS[i].n-q.n)+l/2500)+(v<0?0:1.5+v/1e4)-(v<0&&i>=BASE&&R.usadas.filter(u=>u>=BASE).length<MINHAS?9:0)},todas=mistura(POS.map((p,i)=>i).filter(i=>daVez(i,q))),novas=todas.filter(i=>!R.usadas.includes(i)),l=novas.length?novas:todas;return l.reduce((a,b)=>custo(b)<custo(a)?b:a)}
 const mistura=l=>{for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}return l};
 function abre(modo,t,plano){R={modo,t,plano,rel:!!G.relogio,ganho:0,i:0,usadas:[],notas:[],tempos:[],errados:0,seguidos:0,p:{}};$('#rd-inicio').hidden=$('#rd-fim').hidden=true;$('#rd-jg').hidden=false;tela('jogo')}
 /* Rodada misturada: 3 de cada tipo e 2 sem perigo, na dificuldade da pessoa. */
@@ -61,10 +66,10 @@ function curta(t){const o=mistura(TIPOS.filter(x=>x!==t));abre('misto',t,mistura
 /* Treino de um tipo: 8 tabuleiros do fácil ao difícil, 2 deles sem perigo mas parecidos, e 2 lances. */
 function treina(t){const l=[0,0,1,1,1,2,2,2].map(n=>({t,n})),a=1+Math.floor(Math.random()*3);l[a].nada=l[a+3].nada=1;abre('treino',t,l.concat({t,n:1,lance:1},{t,n:2,lance:1}));exemplo()}
 function exemplo(){const k=sorteia({t:R.t,n:0,claro:1});poe(k);fase='exemplo';liga(0);painel();$('#rd-pos').textContent=$('#rd-vezk').textContent='Exemplo';$('#rd-perg').textContent=TIPO[R.t];for(const x of P.p)aponta(x);fala('',P.p[0][3]+' '+VER[R.t]);R.seguidos=0;botao('Entendi',1,proxima)}
-function poe(k){R.usadas.push(k);G.vistos=G.vistos.filter(i=>i!==k);G.vistos.push(k);G.vistos=G.vistos.slice(-VISTOS);P=POS[k];R.toques=0;R.achou=[];vez=P.f.split(' ')[1];casas=ler(P.f);desenha()}
+function poe(k){R.usadas.push(k);const id=chaveDe(k);G.vistos=G.vistos.filter(i=>i!==id);G.vistos.push(id);G.vistos=G.vistos.slice(-VISTOS);P=POS[k];R.toques=0;R.achou=[];vez=P.f.split(' ')[1];casas=ler(P.f);desenha()}
 function aponta(x){marca(x[0],'falta','!');for(const de of (x[6]||x[1]).split(' '))seta(de,x[0]);if(x[5])seta(x[5],Object.keys(casas).find(s=>minha(s)&&/k/i.test(casas[s])),1)}
 function proxima(){if(R.i>=R.plano.length)return final();if(R.seguidos>1)return exemplo();const q=R.plano[R.i++],jogar=q.lance;poe(sorteia(q));
-painel();const cor=`Você está de ${vez==='w'?'brancas':'pretas'}.`;$('#rd-vezk').textContent=cor;
+painel();const cor=(P.contra===undefined?'':`Sua partida${P.contra?' contra '+P.contra:''}. `)+`Você está de ${vez==='w'?'brancas':'pretas'}.`;$('#rd-vezk').textContent=cor;
 const com=R.rel&&(R.modo==='treino'?R.i>1:G.jogou);G.jogou=1;R.T=com?tempoDe(G.pts):0;const s=R.T;if(jogar){fase='lance';fala('',cel1()?cor:'');$('#rd-perg').textContent='Jogue o lance que salva a peça';botao('Não sei, mostrar',0,()=>errou('Veja a peça em perigo.',salva()));liga(com?s*2.2:0)}else{fase='radar';fala('',cel1()?cor:'');$('#rd-perg').textContent='Toque nas suas peças em perigo';botao('Nenhuma em perigo',0,nenhuma);liga(com?s:0)}}
 const cel1=()=>document.documentElement.classList.contains('ta-on'),som=s=>window.Sons?.tocar(s);
 /* No celular, jogando e parado são duas telas (js/tela-app.js). */
@@ -152,7 +157,7 @@ function grafico(){const l=G.rodadas.filter(x=>x.m==='misto'&&x.r&&x.pts).slice(
 s.innerHTML=`<path class="ar" d="M6 56${l.map((v,i)=>`L${x(i)} ${y(v)}`).join('')}L294 56Z"/><path class="li" d="M${l.map((v,i)=>`${x(i)} ${y(v)}`).join('L')}"/><path class="po" d="M294 ${y(l.at(-1))}h.01"/>`;s.setAttribute('aria-label','Rating no fim de cada rodada: '+l.join(', '));h.lastElementChild.textContent=`Últimas ${l.length} rodadas: ${sinal(dif)}`}
 function inicio(){if(/radar|lance/.test(fase))para();fase='inicio';$('#rd-fim').hidden=$('#rd-jg').hidden=true;$('#rd-inicio').hidden=false;$('#rd-semr').checked=!G.relogio;
 const novo=!G.pn&&!mistas(G.rodadas).length,c=pendente(),D=c?null:diag(),w=$('#rd-vai2');$('#rd-inicio').dataset.novo=+novo;$('#rd-conv').hidden=!novo;$('#rd-nv').hidden=$('#rd-fraco').hidden=novo;
-$('#rd-nv b').textContent=G.pts;$('#rd-nv span').textContent=segs()+' por posição';$('#rd-nv small').textContent=G.melhor>=G.pts?'Melhor: '+G.melhor:'';if(novo)$('#rd-hist').hidden=true;else grafico();
+$('#rd-nv b').textContent=G.pts;$('#rd-nv span').textContent=segs()+' por posição';const su=suas(),frase=su===1?'1 posição sua':su+' posições suas';$('#rd-nv small').textContent=su?frase:G.melhor>=G.pts?'Melhor: '+G.melhor:'';if(su)$('#rd-conv p').textContent=`Jogue 14 posições, ${Math.min(su,MINHAS)} delas das suas partidas.`;if(novo)$('#rd-hist').hidden=true;else grafico();
 $('#rd-fraco strong').textContent=c?TIPO[c]:D?TIPO[D.t]:'Ainda não dá para saber';$('#rd-fraco small').textContent=c?'Treinado. Falta conferir em 5 posições.':D?`Você achou ${D.c} de ${D.n}.`:'Jogue mais uma rodada.';
 w.hidden=!c&&!D;w.textContent=c?'Conferir o treino':'Treinar ponto fraco';w.onclick=()=>c?curta(c):treina(D.t);$('#rd-vai').onclick=descobre;
 if(!R){P=POS.find(x=>x.n===0&&x.p[0]&&x.p[0][2]==='solta'&&x.f.endsWith('w'));vez='w';casas=ler(P.f);desenha();aponta(P.p[0])}tela('inicio')}
