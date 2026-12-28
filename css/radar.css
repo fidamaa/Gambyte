@@ -31,6 +31,8 @@
 .rd #rd-txt p{margin:0}
 #rd-vezk{color:var(--t2);font-size:15px;font-weight:500}
 .rd #rd-perg{font-size:25px;font-weight:600;line-height:1.2;min-height:60px;margin-top:4px;color:var(--t1)}
+/* Rei da cor de quem joga, numa casa do tabuleiro: branco e preto aparecem bem */
+#rd-perg:has(.rd-rei){display:flex;align-items:center;gap:12px}.rd-rei{flex:none;width:56px;height:56px;border-radius:10px;background:#976a6a}.ta .rd-rei{width:46px;height:46px}.ta-justa .rd-rei{width:30px;height:30px;border-radius:7px}
 #rd-fala{font-size:18px;line-height:1.35;color:var(--t1)}#rd-fala strong{display:block}#rd-fala.bom strong{color:var(--bom)}#rd-fala.mau strong{color:var(--mau)}
 #rd-tempo{display:flex;align-items:center;gap:14px}
 #rd-barra{flex:1;height:10px;border-radius:5px;background:#33252a;overflow:hidden}#rd-barra i{display:block;height:100%;border-radius:5px;background:var(--rosa);transform-origin:left}

@@ -37,7 +37,7 @@ const minha=sq=>casas[sq]&&(casas[sq]<'a')===(vez==='w');
 const xy=sq=>{const c=sq.charCodeAt(0)-97,r=+sq[1]-1;return vez==='w'?[c,7-r]:[7-c,r]};
 function desenha(){const t=$('#rd-tab');t.innerHTML='';cel={};for(let i=0;i<64;i++){const k=vez==='w'?i:63-i,sq='abcdefgh'[k&7]+(8-(k>>3)),b=document.createElement('button'),p=casas[sq];b.className='c '+(((k>>3)+(k&7))%2?'cd':'cl')+(minha(sq)?' minha':'');b.dataset.sq=sq;if(!(i&7))b.dataset.r=sq[1];if(i>55)b.dataset.f=sq[0];b.tabIndex=minha(sq)?0:-1;
 b.setAttribute('aria-label',p?`${NOME[p.toLowerCase()]} ${p<'a'?'branc':'pret'}${art(p)} em ${sq}`:sq);if(p)b.innerHTML=`<img alt="" draggable="false" src="${GambytePuzzle.pecaSrc(p)}">`;cel[sq]=b;t.append(b)}
-t.insertAdjacentHTML('beforeend','<svg id="rd-setas" viewBox="0 0 8 8" aria-hidden="true"></svg>');if(!calmo)t.animate([{opacity:.25},{opacity:1}],{duration:160})}
+t.insertAdjacentHTML('beforeend','<svg id="rd-setas" viewBox="0 0 8 8" aria-hidden="true"></svg>');}
 function marca(sq,tipo,sinal){cel[sq].querySelector('u')?.remove();const u=document.createElement('u');u.className=tipo;if(sinal)u.innerHTML=`<b>${sinal}</b>`;cel[sq].append(u);if(sinal&&!calmo)u.animate([{transform:'scale(.7)',opacity:0},{transform:'none',opacity:1}],{duration:150});return u}
 function seta(de,para,fina){const p=casas[de]||'',[a,b]=xy(de).map(v=>v+.5),[c,d]=xy(para).map(v=>v+.5),dx=c-a,dy=d-b,L=Math.abs(dx*dy)===2&&/n/i.test(p),m=L?(Math.abs(dx)>Math.abs(dy)?[c,b]:[a,d]):[a,b],n=Math.hypot(c-m[0],d-m[1]),x=(c-m[0])/n,y=(d-m[1])/n,s=L?[m[0]-a,m[1]-b].map(v=>v/Math.hypot(m[0]-a,m[1]-b)):[x,y],tx=c-x*.12,ty=d-y*.12,bx=tx-x*.42,by=ty-y*.42;
 if(fina)return $('#rd-setas').insertAdjacentHTML('beforeend',`<path class="fina" d="M${a} ${b}L${c} ${d}" stroke="#fff" stroke-width=".09" stroke-dasharray=".2 .14" style="filter:drop-shadow(0 0 .05px #000)"/>`);
@@ -45,8 +45,8 @@ $('#rd-setas').insertAdjacentHTML('beforeend',`<g opacity=".88"><polyline points
 function fala(t,s='',c=''){const f=$('#rd-fala');f.className=c;$('#rd-txt').className=fase==='exemplo'?'ex':t||c?'res':'';f.innerHTML='';if(t){const b=document.createElement('strong');b.textContent=t;f.append(b)}if(s){const b=document.createElement('span');b.textContent=s;f.append(b)}}
 function botao(t,forte,fn){const b=$('#rd-bt');b.textContent=t;b.className='rd-bt'+(forte?' f':'');b.onclick=fn;b.hidden=!t}
 /* Relógio: uma animação de transform; o fim dela é o fim do tempo. Para quando a página sai da vista. */
-let tique=0;function liga(s){const b=$('#rd-barra');$('#rd-tempo').style.visibility=s?'':'hidden';clearInterval(tique);t0=performance.now();rel=null;if(!s)return;rel=b.firstElementChild.animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:s*1000,fill:'forwards'});rel.onfinish=()=>acabou();
-const m=()=>{$('#rd-seg').textContent=Math.max(0,Math.ceil(s-(rel.currentTime||0)/1000))+' s'};m();tique=setInterval(m,200)}
+let tique=0;function liga(s){const b=$('#rd-barra');$('#rd-tempo').style.visibility=s?'':'hidden';clearInterval(tique);t0=performance.now();rel=null;if(!s)return;rel=b.firstElementChild.animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:s*1000,fill:'forwards'});rel.onfinish=()=>acabou();rel.currentTime=-ENTRA;t0+=ENTRA;
+const m=()=>{$('#rd-seg').textContent=Math.max(0,Math.ceil(s-Math.max(0,rel.currentTime||0)/1000))+' s'};m();tique=setInterval(m,200)}
 function para(){const s=(performance.now()-t0)/1000;clearInterval(tique);if(rel){rel.onfinish=null;rel.pause()}return s}
 document.addEventListener('visibilitychange',()=>{if(!/radar|lance/.test(fase))return;if(document.hidden){pausa=performance.now();rel&&rel.pause()}else if(pausa){t0+=performance.now()-pausa;pausa=0;rel&&rel.play()}});
 // No exemplo, só posição em que cada seta vem de um lado: atacantes na mesma linha ficam uma seta por cima da outra
@@ -66,11 +66,14 @@ function curta(t){const o=mistura(TIPOS.filter(x=>x!==t));abre('misto',t,mistura
 /* Treino de um tipo: 8 tabuleiros do fácil ao difícil, 2 deles sem perigo mas parecidos, e 2 lances. */
 function treina(t){const l=[0,0,1,1,1,2,2,2].map(n=>({t,n})),a=1+Math.floor(Math.random()*3);l[a].nada=l[a+3].nada=1;abre('treino',t,l.concat({t,n:1,lance:1},{t,n:2,lance:1}));exemplo()}
 function exemplo(){const k=sorteia({t:R.t,n:0,claro:1});poe(k);fase='exemplo';liga(0);painel();$('#rd-pos').textContent=$('#rd-vezk').textContent='Exemplo';$('#rd-perg').textContent=TIPO[R.t];for(const x of P.p)aponta(x);fala('',P.p[0][3]+' '+VER[R.t]);R.seguidos=0;botao('Entendi',1,proxima)}
-function poe(k){R.usadas.push(k);const id=chaveDe(k);G.vistos=G.vistos.filter(i=>i!==id);G.vistos.push(id);G.vistos=G.vistos.slice(-VISTOS);P=POS[k];R.toques=0;R.achou=[];vez=P.f.split(' ')[1];casas=ler(P.f);desenha()}
+function poe(k){R.usadas.push(k);const id=chaveDe(k);G.vistos=G.vistos.filter(i=>i!==id);G.vistos.push(id);G.vistos=G.vistos.slice(-VISTOS);P=POS[k];R.toques=0;R.achou=[];vez=P.f.split(' ')[1];casas=ler(P.f);desenha();entra()}
+/* A cor da pessoa sem ler: as peças dela saltam primeiro, as do outro lado aparecem depois. O relógio espera (ENTRA). */
+const ENTRA=calmo?0:380;function entra(){if(!calmo)for(const sq in casas)cel[sq].querySelector('img').animate(minha(sq)?[{transform:'scale(1.3)'},{transform:'none'}]:[{opacity:0},{opacity:0,offset:.6},{opacity:1}],{duration:ENTRA,easing:'ease-out'})}
+const pergunta=t=>{$('#rd-perg').innerHTML=`<img class="rd-rei" alt="Você está de ${vez==='w'?'brancas':'pretas'}." src="${GambytePuzzle.pecaSrc(vez==='w'?'K':'k')}"><span>${t}</span>`};
 function aponta(x){marca(x[0],'falta','!');for(const de of (x[6]||x[1]).split(' '))seta(de,x[0]);if(x[5])seta(x[5],Object.keys(casas).find(s=>minha(s)&&/k/i.test(casas[s])),1)}
 function proxima(){if(R.i>=R.plano.length)return final();if(R.seguidos>1)return exemplo();const q=R.plano[R.i++],jogar=q.lance;poe(sorteia(q));
-painel();const cor=(P.contra===undefined?'':`Sua partida${P.contra?' contra '+P.contra:''}. `)+`Você está de ${vez==='w'?'brancas':'pretas'}.`;$('#rd-vezk').textContent=cor;
-const com=R.rel&&(R.modo==='treino'?R.i>1:G.jogou);G.jogou=1;R.T=com?tempoDe(G.pts):0;const s=R.T;if(jogar){fase='lance';fala('',cel1()?cor:'');$('#rd-perg').textContent='Jogue o lance que salva a peça';botao('Não sei, mostrar',0,()=>errou('Veja a peça em perigo.',salva()));liga(com?s*2.2:0)}else{fase='radar';fala('',cel1()?cor:'');$('#rd-perg').textContent='Toque nas suas peças em perigo';botao('Nenhuma em perigo',0,nenhuma);liga(com?s:0)}}
+painel();const cor=P.contra===undefined?'':`Sua partida${P.contra?' contra '+P.contra:''}.`;$('#rd-vezk').textContent=cor;
+const com=R.rel&&(R.modo==='treino'?R.i>1:G.jogou);G.jogou=1;R.T=com?tempoDe(G.pts):0;const s=R.T;if(jogar){fase='lance';fala('',cel1()?cor:'');pergunta('Jogue o lance que salva a peça');botao('Não sei, mostrar',0,()=>errou('Veja a peça em perigo.',salva()));liga(com?s*2.2:0)}else{fase='radar';fala('',cel1()?cor:'');pergunta('Toque nas suas peças em perigo');botao('Nenhuma em perigo',0,nenhuma);liga(com?s:0)}}
 const cel1=()=>document.documentElement.classList.contains('ta-on'),som=s=>window.Sons?.tocar(s);
 /* No celular, jogando e parado são duas telas (js/tela-app.js). */
 function tela(t){$('#rd-jogo').dataset.t=t;window.TelaApp?.atualizar()}
