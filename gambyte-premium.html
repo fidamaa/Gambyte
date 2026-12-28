@@ -39,105 +39,11 @@ body {
   overflow-x: hidden;
 }
 
-/* ── Animated gradient background ── */
-body::before {
-  content: '';
-  position: fixed; inset: 0;
-  background:
-    radial-gradient(ellipse 80% 60% at 10% -10%, rgba(246,195,189,0.08) 0%, transparent 50%);
-  pointer-events: none;
-}
-@keyframes bgShift {
-  from { opacity: 1; }
-  to   { opacity: .7; }
-}
-
 .container {
   max-width: 900px;
   margin: 0 auto;
   padding: 0 20px 60px;
   position: relative; z-index: 1;
-}
-
-/* ── Header ── */
-header {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 20px 0 18px;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 0;
-}
-.back-btn {
-  display: flex; align-items: center; gap: 6px;
-  background: transparent; border: none;
-  color: var(--text2); font-family: 'Outfit', sans-serif;
-  font-size: 13px; cursor: pointer; text-decoration: none;
-  transition: color .2s;
-}
-.back-btn:hover { color: var(--accent); }
-.logo-area { display: flex; align-items: center; gap: 10px; }
-.logo-icon {
-  width: 36px; height: 36px;
-  display: flex; align-items: center; justify-content: center;
-  overflow: hidden; flex-shrink: 0;
-}
-.logo-icon img { width: 100%; height: 100%; object-fit: contain; display: block; }
-.logo-text { font-family: 'DM Serif Display', serif; font-size: 22px; letter-spacing: -0.3px; }
-.logo-text span { color: var(--accent); }
-
-/* ── Hero ── */
-.hero {
-  text-align: center;
-  padding: 60px 0 48px;
-}
-.hero-badge {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 5px 16px; border-radius: 99px;
-  background: rgba(246,195,189,.12); color: var(--gold);
-  border: 1px solid rgba(246,195,189,.3);
-  font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
-  margin-bottom: 20px;
-  animation: fadeInDown .5s ease both;
-}
-.hero-title {
-  font-family: 'DM Serif Display', serif;
-  font-size: clamp(36px, 6vw, 58px);
-  line-height: 1.1; letter-spacing: -1px;
-  margin-bottom: 16px;
-  animation: fadeInDown .5s ease .08s both;
-}
-.hero-title .gold { color: var(--gold); }
-.hero-sub {
-  font-size: 17px; color: var(--text2); line-height: 1.6;
-  max-width: 520px; margin: 0 auto 32px;
-  animation: fadeInDown .5s ease .16s both;
-}
-.hero-stats {
-  display: flex; justify-content: center; gap: 32px;
-  flex-wrap: wrap;
-  animation: fadeInDown .5s ease .24s both;
-}
-.hero-stat { text-align: center; }
-.hero-stat-num {
-  font-family: 'DM Serif Display', serif;
-  font-size: 32px; color: var(--accent);
-}
-.hero-stat-label { font-size: 11px; color: var(--text3); letter-spacing: 1px; text-transform: uppercase; }
-
-@keyframes fadeInDown {
-  from { opacity: 0; transform: translateY(-12px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-@keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(12px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-/* ── Pricing Section ── */
-.pricing-section { margin-bottom: 56px; animation: fadeInUp .6s ease .3s both; }
-.section-title {
-  text-align: center; font-size: 12px; font-weight: 600;
-  letter-spacing: 2px; text-transform: uppercase;
-  color: var(--text3); margin-bottom: 28px;
 }
 
 .btn-plan {
@@ -159,26 +65,6 @@ header {
 .btn-plan.premium-cta:hover {
   opacity: .92; transform: translateY(-1px);
   box-shadow: 0 8px 28px rgba(246,195,189,.4);
-}
-
-/* ── Features Grid ── */
-.features-section { margin-bottom: 56px; animation: fadeInUp .6s ease .4s both; }
-.features-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
-.feature-card {
-  background: var(--bg2); border: 1px solid var(--border);
-  border-radius: var(--radius-lg); padding: 18px;
-  transition: border-color .2s, transform .2s;
-}
-.feature-card:hover { border-color: var(--border2); transform: translateY(-2px); }
-.feature-icon { font-size: 26px; margin-bottom: 10px; }
-.feature-title { font-size: 14px; font-weight: 600; margin-bottom: 5px; }
-.feature-desc  { font-size: 12px; color: var(--text2); line-height: 1.5; }
-.feature-badge {
-  display: inline-block; margin-top: 8px;
-  font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
-  padding: 2px 7px; border-radius: 4px;
-  background: rgba(246,195,189,.12); color: var(--gold);
-  border: 1px solid rgba(246,195,189,.3);
 }
 
 /* ── Checkout Modal ── */
@@ -232,39 +118,6 @@ header {
 /* Payment form */
 .payment-step { display: none; }
 .payment-step.active { display: block; }
-
-.pay-section-title {
-  font-size: 11px; font-weight: 600; letter-spacing: 1.5px;
-  text-transform: uppercase; color: var(--text3); margin-bottom: 12px;
-}
-.form-group { margin-bottom: 14px; }
-.form-label {
-  display: block; font-size: 11px; font-weight: 600;
-  letter-spacing: 1px; text-transform: uppercase;
-  color: var(--text3); margin-bottom: 6px;
-}
-.form-input {
-  width: 100%; padding: 10px 13px;
-  background: var(--bg3); border: 1px solid var(--border2);
-  border-radius: var(--radius); color: var(--text);
-  font-family: 'Outfit', sans-serif; font-size: 14px;
-  outline: none; transition: border-color .2s;
-}
-.form-input:focus { border-color: var(--accent); }
-.form-input::placeholder { color: var(--text3); }
-.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-
-/* Payment methods */
-.pay-methods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px; }
-.pay-method {
-  padding: 12px 8px; border: 1px solid var(--border2);
-  border-radius: var(--radius); cursor: pointer;
-  text-align: center; font-size: 11px; color: var(--text2);
-  transition: all .2s; background: var(--bg3);
-}
-.pay-method:hover { border-color: var(--accent); color: var(--text); }
-.pay-method.active { border-color: var(--accent); background: rgba(246,195,189,.08); color: var(--accent); }
-.pay-method-icon { font-size: 22px; display: block; margin-bottom: 4px; }
 
 .btn-pay {
   width: 100%; padding: 14px;
@@ -356,140 +209,132 @@ header {
   to   { opacity: 1; transform: translateX(0); }
 }
 
-/* Pix QR placeholder */
-.pix-area {
-  text-align: center; padding: 20px 0;
-  border: 1px dashed var(--border2); border-radius: var(--radius);
-  margin-bottom: 16px; display: none;
-}
-.pix-area.visible { display: block; }
-.pix-qr {
-  width: 160px; height: 160px; margin: 0 auto 12px;
-  background: var(--bg3); border: 1px solid var(--border);
-  border-radius: var(--radius); display: flex; align-items: center;
-  justify-content: center; font-size: 60px;
-}
-.pix-code {
-  font-family: 'JetBrains Mono', monospace; font-size: 10px;
-  color: var(--text3); word-break: break-all; padding: 0 20px;
-}
-
 /* ── Ajustes da versão atual da página ── */
 :root { --text2:#b7abaf; --text3:#8e8286; }
 h2.section-title { margin-top:0; font-family:'DM Serif Display',Georgia,serif; font-weight:400; font-size:30px; letter-spacing:-.3px; text-transform:none; color:var(--text); }
-.hero { padding-top:48px; }
-.container { max-width:960px; }
-.hero-sub { max-width:600px; }
-.hero-stat { max-width:190px; }
-.hero-stat-label { line-height:1.5; }
 .btn-plan { font-size:15px; padding:13px; border-radius:10px; }
 .btn-plan.free { color:#d9d0d3; }
 .btn-plan.premium-cta, .btn-pay, .btn-go-analyze { background:var(--marca,#a52a4c); color:#fff1ea; border:1px solid #fecac4; }
 .btn-plan:focus-visible, .btn-pay:focus-visible, .btn-go-analyze:focus-visible, .faq-question:focus-visible, .modal-close:focus-visible, .link-btn:focus-visible { outline:2px solid #fecac4; outline-offset:3px; }
-.features-grid { grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); }
-.feature-title { font-size:16px; margin:0 0 8px; }
-.feature-desc { font-size:14px; line-height:1.65; margin:0; }
-.feature-desc code { font-family:'JetBrains Mono',monospace; font-size:.9em; color:var(--accent); }
 .honest-note { max-width:760px; margin:26px auto 0; font-size:14px; line-height:1.7; color:var(--text2); text-align:center; }
 .honest-note a { color:var(--accent); }
-.steps-section { margin-bottom:56px; }
-.steps-list { max-width:680px; margin:0 auto; padding:0; list-style:none; counter-reset:passo; display:flex; flex-direction:column; gap:12px; }
-.steps-list li { counter-increment:passo; position:relative; padding:16px 18px 16px 58px; background:var(--bg2); border:1px solid var(--border); border-radius:var(--radius-lg); font-size:14.5px; line-height:1.6; color:var(--text2); }
-.steps-list li::before { content:counter(passo); position:absolute; left:16px; top:15px; width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; color:var(--accent); background:rgba(246,195,189,.12); border:1px solid rgba(246,195,189,.35); }
-.steps-list strong { color:var(--text); font-weight:600; }
 .faq-question { width:100%; background:none; border:0; font-family:inherit; text-align:left; font-size:15.5px; }
 .faq-answer { font-size:14.5px; }
 .faq-item.open .faq-answer { max-height:420px; }
 .pro-status { margin:22px 0 0; padding:14px 18px; border-radius:var(--radius-lg); border:1px solid rgba(246,195,189,.4); background:rgba(246,195,189,.08); color:#f9d9d5; font-size:14.5px; line-height:1.6; text-align:center; }
 .pro-status.ending { border-color:rgba(246,195,189,.45); background:rgba(246,195,189,.08); color:#fee9e7; }
 .pro-status[hidden] { display:none; }
-.pay-steps { margin:0 0 16px; padding-left:20px; font-size:14px; line-height:1.65; color:var(--text2); }
-.pay-steps li { margin-bottom:6px; }
-.pay-steps strong { color:var(--text); word-break:break-all; }
 .form-error { display:none; margin-bottom:14px; padding:10px 12px; border-radius:var(--radius); border:1px solid rgba(224,92,92,.4); background:rgba(224,92,92,.08); color:#f0b4b4; font-size:13px; }
 .link-btn { background:none; border:0; color:var(--accent); font:inherit; cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
 .order-value { text-align:right; }
 .toast { max-width:340px; line-height:1.45; }
-@media (prefers-reduced-motion:reduce) { .hero-badge,.hero-title,.hero-sub,.hero-stats,.pricing-section,.features-section,.faq-section { animation:none; } body::before { animation:none; } }
-.hero-foto{display:flex;gap:14px;align-items:center;max-width:620px;margin:18px auto 0;padding:14px 18px;border-radius:12px;border:1px solid rgba(246,195,189,.45);background:linear-gradient(135deg,rgba(246,195,189,.16),rgba(246,195,189,.04));color:#d9d0d3;text-decoration:none;text-align:left;font-size:14px;line-height:1.5}
-.hero-foto:hover{border-color:var(--gold)}
-.hero-foto strong{display:block;color:var(--gold);font-size:16px;margin-bottom:2px}
-.hero-foto-ico{flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:rgba(246,195,189,.18);color:var(--gold)}
 .pay-cartao{margin-bottom:18px}
 .pay-cartao .btn-pay{margin-top:0}
-.pay-ou{display:flex;align-items:center;gap:10px;margin:18px 0 4px;color:var(--text3,#a29097);font-size:12.5px}
-.pay-ou::before,.pay-ou::after{content:"";flex:1;height:1px;background:var(--border,#3d2a31)}
-/* Loja enxuta: preço e botão no topo, comparação em tabela */
-body::before{display:none}
-.hero-preco{color:var(--text2)}
-.hero-preco strong{font-family:'DM Serif Display',serif;font-weight:400;font-size:34px;color:var(--gold);margin-right:4px}
-.btn-plan.hero-cta{display:inline-block;width:auto;padding:14px 34px}
-.comparar{max-width:720px;margin:0 auto;border:1px solid var(--border);border-radius:var(--radius-lg);background:rgba(21,13,16,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);overflow:hidden}
-.cmp-linha{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);align-items:center;gap:12px;padding:13px 20px;border-top:1px solid var(--border);font-size:14.5px;line-height:1.45}
-.cmp-linha>span:first-child{color:#e2dadd}
-.cmp-linha>span:not(:first-child){color:var(--text2);text-align:center}
-.cmp-linha>span:last-child{color:#fee9e7;font-weight:500}
-.cmp-cab{border-top:0;padding-top:16px;padding-bottom:12px;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
-.cmp-cab>span:not(:first-child){color:var(--text2)}
-.cmp-cab .cmp-pro{color:var(--gold)!important}
-.cmp-linha>span:last-child{background:rgba(246,195,189,.05);margin:-13px 0;padding:13px 6px;align-self:stretch;display:flex;align-items:center;justify-content:center}
-.cmp-cab>span:last-child{margin:-16px 0 -12px;padding:16px 6px 12px}
-.cmp-sim::before{content:'';display:inline-block;width:9px;height:5px;margin:0 8px 3px 0;border-left:2px solid var(--green);border-bottom:2px solid var(--green);transform:rotate(-45deg)}
-.cmp-nao{color:var(--text3)!important}
-.cmp-rodape{padding-top:16px;padding-bottom:16px}
-.cmp-rodape>span:last-child{margin:-16px 0;padding:16px 10px}
-.cmp-rodape .btn-plan{padding:11px 10px;font-size:14px}
-.cmp-linha>span:last-child{margin-right:-20px;padding-right:26px}
-.cmp-gratis{color:var(--text2);font-size:14px;text-underline-offset:3px}
-.cmp-gratis:hover{color:var(--text)}
-.cmp-cab small{display:block;margin-top:3px;font-size:12px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--text3)}
-.cmp-cab .cmp-pro small{color:#fdc9c3}
-.cmp-cab>span:last-child{flex-direction:column}
-.feature-card{background:rgba(21,13,16,.82)}
-.faq-answer a{color:var(--accent)}
-.pro-status a{color:var(--gold);font-weight:600;margin-left:6px;white-space:nowrap}
-@media (max-width:600px){
-  .cmp-linha{grid-template-columns:minmax(0,1.3fr) minmax(0,.85fr) minmax(0,.85fr);gap:8px;padding:12px 12px;font-size:13.5px}
-  .cmp-linha>span:last-child{margin:-12px 0;padding:12px 4px}
-  .cmp-cab>span:last-child{margin:-16px 0 -12px;padding:16px 4px 12px}
-  .cmp-sim::before{display:none}
-  .cmp-rodape>span:last-child{margin:-16px 0;padding:16px 6px}
-  .cmp-rodape .btn-plan{font-size:13px;padding:10px 4px}
-  .cmp-linha>span:last-child{margin-right:-12px;padding-right:12px}
+/* Grátis ou Pro de um lado, a vitrine do outro */
+.container{width:var(--menu-pc,calc(100% - 32px));max-width:none;padding:0 0 40px}
+.loja{display:grid;grid-template:auto auto 1fr / minmax(0,430px) minmax(0,1fr);grid-template-areas:"tit vit" "tab vit" "ass vit";column-gap:28px;padding-top:6px}
+.loja h1{grid-area:tit;font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:30px;line-height:1.2;margin-bottom:8px}
+.comparar{grid-area:tab;border:1px solid var(--border);border-radius:var(--radius-lg);background:rgba(21,13,16,.82);overflow:hidden}
+.cmp-linha{display:grid;grid-template-columns:minmax(0,1fr) 88px 96px;align-items:stretch;border-top:1px solid var(--border);font-size:14px;line-height:1.25}
+.cmp-linha>span{display:flex;align-items:center;min-height:32px;padding:4px 6px}
+.cmp-linha>span:first-child{padding-left:14px;color:#e2dadd}
+.cmp-linha>span:not(:first-child){justify-content:center;text-align:center;color:var(--text2)}
+.cmp-linha>span:last-child{background:rgba(246,195,189,.07);color:#fee9e7;font-weight:500}
+.cmp-cab{border-top:0;font-size:15px;font-weight:700}
+.cmp-cab>span{flex-direction:column;min-height:46px}
+.cmp-cab small{font-size:12.5px;font-weight:500}
+.cmp-cab .cmp-pro.cmp-pro,.cmp-cab .cmp-pro small{color:var(--gold)}
+.cmp-linha>.cmp-nao.cmp-nao{color:var(--text3)}
+.cmp-sim::before{content:'';flex:none;width:9px;height:5px;margin:0 7px 3px 0;border-left:2px solid var(--green);border-bottom:2px solid var(--green);transform:rotate(-45deg)}
+.assina{grid-area:ass;margin-top:12px}
+.assina-linha{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.preco{color:var(--text2);font-size:14px;line-height:1.2;white-space:nowrap}
+.preco strong{display:block;font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:30px;line-height:1.1;color:var(--gold)}
+.btn-plan.premium-cta{width:auto;flex:1;max-width:250px;box-shadow:none}
+.assina-nota{margin-top:9px;font-size:13px;line-height:1.45;color:var(--text2)}
+.pro-status{margin:10px 0 0;padding:9px 14px;font-size:13.5px;line-height:1.5}
+.pro-status:not([hidden])+.assina-nota{display:none}
+/* Vitrine: uma fita que anda para o lado (toque, abas ou setas) */
+.vitrine{grid-area:vit;min-width:0;display:flex;flex-direction:column;border:1px solid var(--border2);border-radius:var(--radius-lg);background:rgba(21,13,16,.82);overflow:hidden}
+.vit-abas{display:flex;flex-wrap:wrap;gap:6px;padding:12px 14px;border-bottom:1px solid var(--border)}
+.vit-abas button,.vit-setas button{font:500 14px/1 'Outfit',sans-serif;color:var(--text2);background:none;border:1px solid var(--border2);border-radius:99px;cursor:pointer}
+.vit-abas button{flex:1 0 17%;padding:8px 10px;white-space:nowrap}
+.vit-abas button:hover,.vit-setas button:hover{color:var(--text)}
+.vit-abas button[aria-current=true]{color:#fff1ea;background:#4a1626;border-color:var(--accent2)}
+.vitrine button:focus-visible,.fita:focus-visible{outline:2px solid #fecac4;outline-offset:2px}
+.fita{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.fita::-webkit-scrollbar{display:none}
+.quadro{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;padding:14px 18px 0;display:flex;flex-direction:column}
+.quadro h2{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:26px;line-height:1.2;text-wrap:balance}
+.quadro>p{margin-top:6px;font-size:15px;line-height:1.5;color:var(--text2);text-wrap:pretty}
+.quadro a{color:var(--accent)}
+.cena{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-content:center;align-items:center;padding:14px 0}
+.cena img{display:block;width:100%;height:auto;border:1px solid var(--border2);border-radius:10px}
+.cena .tab,.cena .meia{max-width:calc(100dvh - 400px);margin:0 auto}
+.cena .meia{max-width:calc((100dvh - 400px)*.9)}
+.cena pre{margin:0;padding:14px;border:1px solid var(--border2);border-radius:10px;background:#0d0709;color:#e2dadd;font:12.5px/1.6 'JetBrains Mono',monospace;white-space:pre-wrap}
+.cena pre b{color:var(--gold);font-weight:600}
+.cena h3{font-size:14.5px;font-weight:600;margin-bottom:8px}
+.ex{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:14px;border:1px solid var(--border2);border-radius:10px;font-size:14.5px;line-height:1.5}
+.ex img{width:min(100%,190px);margin:0 auto}
+.ex small{display:block;margin-bottom:4px;font-size:13.5px;color:var(--text2)}
+.ex h3{margin-bottom:2px}
+.passos{display:flex;gap:6px;margin:0 0 18px;list-style:none}
+.passos li{flex:1;padding:10px 0;border:1px solid var(--border2);border-radius:8px;text-align:center;font:600 17px/1 'JetBrains Mono',monospace;color:var(--text2)}
+.passos .fundo{background:#4a1626;border-color:var(--accent2);color:#fff1ea}
+.cena .dica{font-size:14px;line-height:1.55;color:var(--text2)}
+.limpas{list-style:none;font-size:15px}
+.limpas li{padding:11px 0;border-top:1px solid var(--border)}
+.limpas li:first-child{border:0}
+.vit-setas{display:flex;align-items:center;justify-content:center;gap:10px;padding:0 0 12px}
+.vit-setas button{display:grid;place-items:center;width:40px;height:40px;color:var(--text)}
+.vit-setas svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vit-conta{min-width:54px;text-align:center;font-size:14px;color:var(--text2);font-variant-numeric:tabular-nums}
+#vit-parar .i-toca,#vit-parar.parada .i-para{display:none}
+#vit-parar.parada .i-toca{display:block}
+.faq-section{margin:44px 0 0;animation:none}
+.faq-list{max-width:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px;align-items:start}
+h2.section-title{margin-bottom:10px;font-size:26px}
+.honest-note{margin-top:18px}
+.faq-answer a,.pro-status a{color:var(--accent)}
+.pro-status a{font-weight:600;margin-left:6px;white-space:nowrap}
+@media (min-width:1600px) and (min-height:900px){
+  .loja{grid-template-columns:minmax(0,520px) minmax(0,1fr);column-gap:36px;padding-top:18px}
+  .loja h1{font-size:40px;margin-bottom:14px}
+  .cmp-linha{grid-template-columns:minmax(0,1fr) 108px 116px;font-size:16.5px}
+  .cmp-linha>span{min-height:47px}
+  .cmp-cab>span{min-height:62px}
+  .cmp-cab{font-size:18px}.cmp-cab small{font-size:14.5px}
+  .assina{margin-top:20px}.preco strong{font-size:38px}.assina-nota{font-size:15px}
+  .quadro{padding:22px 28px 0}.quadro h2{font-size:36px}.quadro>p{font-size:18px}
+  .vit-abas button{font-size:16px;padding:10px 16px}
+  .cena{gap:24px}.cena pre{font-size:15px}.cena h3,.cena .dica,.limpas{font-size:17px}
 }
-
-/* Polimento 2026-12: rótulos em caixa de frase, um destaque só (preço e botão) */
-.hero-stat-label,.section-title,.feature-badge,.pay-section-title,.form-label,.cmp-cab{text-transform:none; letter-spacing:.01em}
-.feature-badge{font-size:11px}
-.pay-section-title,.form-label{font-size:12.5px}
-.cmp-cab{font-size:14px}
-/* O produto na tela: texto, preço e botão de um lado; tela real do outro */
-.container{max-width:1040px}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:56px;align-items:center;text-align:left;padding:52px 0 56px}
-.hero-title,.hero-sub{animation:none}
-.hero-marca{display:flex;align-items:center;gap:10px;margin-bottom:18px;font-size:15px;color:var(--gold)}
-.hero-title{font-size:clamp(32px,4.4vw,48px);text-wrap:balance}
-.hero-sub{margin:0 0 24px;max-width:none}
-.hero-preco{margin-bottom:16px;font-size:16px}
-.hero-ou{display:inline-block;margin-left:18px;color:var(--text2);font-size:15px;text-underline-offset:4px}
-.hero-ou:hover{color:var(--text)}
-.hero-seg{margin-top:16px;font-size:14px;line-height:1.6;color:var(--text2)}
-.tela img{display:block;width:100%;height:auto;border:1px solid var(--border2);border-radius:var(--radius-lg)}
-.tela figcaption{margin-top:10px;font-size:13px;line-height:1.5;color:var(--text2)}
-.ver{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:48px;margin-bottom:64px;align-items:start}
-.ver h2{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:25px;margin-bottom:8px}
-.ver p{font-size:15px;line-height:1.6;color:var(--text2);margin-bottom:18px}
-.features-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-@media (max-width:800px){
-  .hero{grid-template-columns:minmax(0,1fr);gap:32px;padding:24px 0 40px}
-  .hero-marca{display:none}
-  .hero-title{letter-spacing:-.4px}
-  .btn-plan.hero-cta{display:block;width:100%}
-  .hero-ou{margin:16px 0 0}
-  .ver{grid-template-columns:minmax(0,1fr);gap:40px}
-  .tela{max-width:480px}
+@media (max-width:900px){
+  .container{width:auto;padding:0 14px 90px}
+  .loja{display:flex;flex-direction:column;padding-top:12px}
+  .loja h1{order:0;font-size:24px}
+  .vitrine{order:1;margin-bottom:22px}
+  .comparar{order:2}
+  .assina{order:3}
+  .vit-abas{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:10px}
+  .vit-abas::-webkit-scrollbar{display:none}
+    .vit-abas button{flex:none;min-height:40px;padding:0 14px}
+  .quadro{padding:14px 14px 0}
+  .quadro h2{font-size:23px}
+  .cena{grid-template-columns:minmax(0,1fr);gap:12px;max-width:430px;width:100%;margin:0 auto}
+  .cena{align-content:start}
+  .ex{grid-template-columns:110px minmax(0,1fr);align-items:start}
+  .cena .tab{width:200px;max-width:none}
+  .cena .meia{width:220px;max-width:none}
+  .cmp-linha{grid-template-columns:minmax(0,1fr) 78px 92px}
+  .cmp-linha>span{min-height:40px}
+  .assina-linha{position:fixed;left:0;right:0;bottom:calc(59px + env(safe-area-inset-bottom));z-index:55;padding:9px 14px;background:#150c10;border-top:1px solid var(--border2)}
+  .preco strong{font-size:24px}
+  .btn-plan.premium-cta{max-width:none}
+  .faq-section{margin-top:28px}
+  .faq-list{grid-template-columns:minmax(0,1fr)}
 }
-@media (max-width:600px){.features-grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 <link rel="stylesheet" href="site-info.css?v=69"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0a0507"><link rel="apple-touch-icon" href="/apple-touch-icon-v4.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
 
@@ -499,81 +344,113 @@ body::before{display:none}
 
 <div class="container">
 
-  <!-- Aviso para quem já é assinante (preenchido pelo script) -->
-  <div class="pro-status" id="pro-status" hidden></div>
-
-  <!-- Hero -->
-  <div class="hero">
-    <div>
-      <div class="hero-marca"><img src="/logo-pro.svg?v=7" alt="" width="28" height="28">Gambyte Pro</div>
-      <h1 class="hero-title">Veja os erros que você mais repete e treine cada um</h1>
-      <p class="hero-sub">No grátis, o seu DNA abre só o erro que mais custa. No Pro ele abre os outros também, com exemplos das suas partidas e exercícios com as posições em que você errou, que voltam até fixar.</p>
-      <div class="hero-preco"><strong>R$ 9,90</strong> por mês no cartão</div>
-      <button class="btn-plan premium-cta hero-cta" id="btn-subscribe" data-action="assinar">Assinar o Pro</button>
-      <a class="hero-ou" href="dna">Ver um DNA de exemplo, grátis</a>
-      <p class="hero-seg">Cancele quando quiser em Minha conta. Desistiu em até 7 dias? Devolvemos tudo.</p>
-    </div>
-    <figure class="tela"><img src="img/pro-dna.webp" width="704" height="1090" alt="Plano do DNA aberto no erro Golpes do adversário, com o exemplo de uma partida no tabuleiro e o lance que era melhor"><figcaption>Tela do DNA de exemplo. O seu usa as suas partidas do Chess.com ou do Lichess.</figcaption></figure>
-  </div>
-
-  <!-- Comparação -->
-  <section class="ver" aria-label="O Pro em uso">
-    <div>
-      <h2>Comentário em cada lance</h2>
-      <p>Quanto o lance custou, o que o motor jogaria, onde a partida virou e o maior erro.</p>
-      <figure class="tela"><img src="img/pro-lance.webp" width="868" height="632" alt="Comentário do lance 15... Nxd7: avaliação antes e depois, quanto custou e o melhor lance"></figure>
-    </div>
-    <div>
-      <h2>Peças fantasmas</h2>
-      <p>Peças translúcidas jogam no tabuleiro a resposta provável do adversário, pelo nível e pelo jeito de jogar dele, e o seu melhor lance. O grátis mostra o caminho mais provável. O Pro mostra até 3, quando a posição tem mais de um, e leva o tabuleiro para a linha escolhida.</p>
-      <figure class="tela"><img src="img/pro-fantasmas.webp" width="900" height="855" alt="Tabuleiro com peças fantasmas e três caminhos: e6 com 25%, d5 com 20% e g6 com 18% de chance"></figure>
-    </div>
-  </section>
-
-  <section class="pricing-section" aria-labelledby="t-comparar">
-    <h2 class="section-title" id="t-comparar">Grátis ou Pro</h2>
+  <div class="loja">
+    <h1>Grátis ou Pro</h1>
     <div class="comparar" role="table" aria-label="Comparação entre o plano grátis e o Pro">
       <div class="cmp-linha cmp-cab" role="row"><span role="columnheader"></span><span role="columnheader">Grátis<small>R$ 0</small></span><span role="columnheader" class="cmp-pro">Pro<small>R$ 9,90/mês</small></span></div>
-      <div class="cmp-linha" role="row"><span role="rowheader">Plano de treino do DNA</span><span role="cell">Só o 1º ponto</span><span role="cell" class="cmp-sim">Completo</span></div>
+      <div class="cmp-linha" role="row"><span role="rowheader">Plano de treino do DNA</span><span role="cell">Só o 1º erro</span><span role="cell" class="cmp-sim">Completo</span></div>
       <div class="cmp-linha" role="row"><span role="rowheader">Suas posições para treinar</span><span role="cell">3 por dia</span><span role="cell">10 por dia</span></div>
-      <div class="cmp-linha" role="row"><span role="rowheader">Comentário em cada lance e insights</span><span role="cell" class="cmp-nao">Não</span><span role="cell" class="cmp-sim">Sim</span></div>
-      <div class="cmp-linha" role="row"><span role="rowheader">Precisão e tempo por fase da partida</span><span role="cell">Sim</span><span role="cell" class="cmp-sim">Sim</span></div>
-      <div class="cmp-linha" role="row"><span role="rowheader">Peças fantasmas</span><span role="cell">1 caminho</span><span role="cell" class="cmp-sim">Até 3 caminhos</span></div>
+      <div class="cmp-linha" role="row"><span role="rowheader">Comentário de cada lance</span><span role="cell">Curto</span><span role="cell" class="cmp-sim">Completo</span></div>
+      <div class="cmp-linha" role="row"><span role="rowheader">Momentos decisivos da partida</span><span role="cell" class="cmp-nao">Não</span><span role="cell" class="cmp-sim">Sim</span></div>
+      <div class="cmp-linha" role="row"><span role="rowheader">Peças fantasmas</span><span role="cell">1 caminho</span><span role="cell">Até 3</span></div>
       <div class="cmp-linha" role="row"><span role="rowheader">Profundidade da análise</span><span role="cell">16</span><span role="cell">22</span></div>
       <div class="cmp-linha" role="row"><span role="rowheader">Motor ao vivo no tabuleiro</span><span role="cell">18</span><span role="cell">22</span></div>
-      <div class="cmp-linha" role="row"><span role="rowheader">Foto do tabuleiro (beta)</span><span role="cell">1 por dia, com conta</span><span role="cell">À vontade</span></div>
-      <div class="cmp-linha" role="row"><span role="rowheader">Reabrir análises do histórico</span><span role="cell" class="cmp-nao">Não</span><span role="cell" class="cmp-sim">Sim</span></div>
-      <div class="cmp-linha" role="row"><span role="rowheader">Dar aula ao vivo (alunos assistem de graça)</span><span role="cell" class="cmp-nao">Não</span><span role="cell" class="cmp-sim">Sim</span></div>
-      <div class="cmp-linha" role="row"><span role="rowheader">PGN anotado e relatório de estudo</span><span role="cell" class="cmp-nao">Não</span><span role="cell" class="cmp-sim">Sim</span></div>
-      <div class="cmp-linha" role="row"><span role="rowheader">Precisão, rating e classificação dos lances</span><span role="cell" class="cmp-sim">Sim</span><span role="cell" class="cmp-sim">Sim</span></div>
+      <div class="cmp-linha" role="row"><span role="rowheader">Foto do tabuleiro (beta)</span><span role="cell">1 por dia*</span><span role="cell">À vontade</span></div>
+      <div class="cmp-linha" role="row"><span role="rowheader">Reabrir análises antigas</span><span role="cell" class="cmp-nao">Não</span><span role="cell" class="cmp-sim">Sim</span></div>
+      <div class="cmp-linha" role="row"><span role="rowheader">Dar aula ao vivo</span><span role="cell" class="cmp-nao">Não</span><span role="cell" class="cmp-sim">Sim</span></div>
+      <div class="cmp-linha" role="row"><span role="rowheader">PGN anotado e relatório</span><span role="cell" class="cmp-nao">Não</span><span role="cell" class="cmp-sim">Sim</span></div>
+      <div class="cmp-linha" role="row"><span role="rowheader">Precisão e rating, também por fase</span><span role="cell" class="cmp-sim">Sim</span><span role="cell" class="cmp-sim">Sim</span></div>
       <div class="cmp-linha" role="row"><span role="rowheader">Anúncios</span><span role="cell">Pode ter</span><span role="cell">Não</span></div>
-      <div class="cmp-linha cmp-rodape" role="row"><span role="cell"></span><span role="cell"><a class="cmp-gratis" href="/">Usar grátis</a></span><span role="cell"><button class="btn-plan premium-cta" data-action="assinar">Assinar</button></span></div>
     </div>
-  </section>
 
-  <!-- O que o Pro acrescenta -->
-  <section class="features-section" aria-labelledby="t-recursos">
-    <h2 class="section-title" id="t-recursos">Também no Pro</h2>
-    <div class="features-grid">
-      <div class="feature-card">
-        <h3 class="feature-title">Análise Profunda</h3>
-        <p class="feature-desc">Três passagens, nas profundidades 14, 18 e 22. Os lances cuja avaliação ainda muda vão até 22, onde aparecem táticas mais longas.</p>
+    <div class="assina">
+      <div class="assina-linha">
+        <div class="preco"><strong>R$ 9,90</strong> por mês no cartão</div>
+        <button class="btn-plan premium-cta" id="btn-subscribe" data-action="assinar">Assinar o Pro</button>
       </div>
-      <div class="feature-card">
-        <h3 class="feature-title">Foto do tabuleiro</h3>
-        <p class="feature-desc">Fotografe um tabuleiro ou envie um print do Chess.com, do Lichess ou de um livro. A leitura é feita no seu aparelho, e você confere as peças antes de analisar.</p>
-      </div>
-      <div class="feature-card">
-        <h3 class="feature-title">Sala de aula ao vivo</h3>
-        <p class="feature-desc">Dê aula no tabuleiro do analisador: pelo link, os alunos veem na hora cada lance, seta e posição montada, e você decide quem pode mexer. Os alunos assistem de graça, sem conta.</p>
-      </div>
-      <div class="feature-card">
-        <h3 class="feature-title">PGN anotado e relatório</h3>
-        <p class="feature-desc">Baixe a partida com <code>[%eval]</code> e os sinais ?!, ? e ?? para abrir no Lichess, ChessBase ou Scid, ou um relatório em texto com os momentos para revisar.</p>
-      </div>
+      <!-- Aviso para quem já é assinante (preenchido pelo script) -->
+      <div class="pro-status" id="pro-status" hidden></div>
+      <p class="assina-nota">Cancele quando quiser em Minha conta. Desistiu em até 7 dias? Devolvemos tudo. *A foto grátis pede conta.</p>
     </div>
-    <p class="honest-note">O Pro ajuda a estudar, mas não promete rating. O Stockfish é de código aberto (GPLv3): a assinatura paga o Gambyte e a manutenção do site, não o motor.</p>
-  </section>
+
+    <section class="vitrine" id="vitrine" aria-label="O que o Pro tem de diferente">
+      <div class="vit-abas" id="vit-abas">
+        <button type="button" aria-current="true">Seus erros</button>
+        <button type="button" aria-current="false">Treino</button>
+        <button type="button" aria-current="false">Cada lance</button>
+        <button type="button" aria-current="false">Peças fantasmas</button>
+        <button type="button" aria-current="false">Profundidade 22</button>
+        <button type="button" aria-current="false">Foto</button>
+        <button type="button" aria-current="false">Aula ao vivo</button>
+        <button type="button" aria-current="false">PGN e relatório</button>
+        <button type="button" aria-current="false">Sem anúncios</button>
+      </div>
+      <div class="fita" id="vit-fita" tabindex="0" role="group" aria-label="Exemplos do Pro">
+        <article class="quadro" aria-label="1 de 9">
+          <h2>Veja os erros que você mais repete</h2>
+          <p>No grátis, o seu DNA abre só o erro que mais custa. No Pro ele abre todos, com exemplos das suas partidas e o treino de cada um. <a href="dna">Ver um DNA de exemplo</a></p>
+          <div class="cena"><img src="img/pro-erros.webp" width="714" height="566" alt="Lista Seus erros do DNA de exemplo, com seis erros e em quantas partidas cada um apareceu"><div class="ex"><img src="img/pro-exemplo.webp" width="267" height="268" alt="Posição da partida: em amarelo o lance jogado, em rosa a casa do melhor lance"><div><h3>Exemplo da sua partida</h3><small>contra Bot 1100, lance 8</small><p>Bd3 permitiu uma combinação: 8... Nxd3+ 9. Qxd3 e4 10. Qd2. O melhor era Qa4+.</p></div></div></div>
+        </article>
+        <article class="quadro" aria-label="2 de 9">
+          <h2>Treine as posições em que você errou</h2>
+          <p>Elas viram exercício e voltam em 1, 3, 7 e 21 dias, até fixar. São 10 novas por dia no Pro e 3 no grátis.</p>
+          <div class="cena"><img class="tab" src="img/pro-treino-tab.webp" width="640" height="640" alt="Posição tirada de uma partida, com o último lance marcado" loading="lazy" decoding="async"><img src="img/pro-treino.webp" width="856" height="440" alt="Exercício do dia: a pergunta, a dica, a solução e quantas posições faltam" loading="lazy" decoding="async"></div>
+        </article>
+        <article class="quadro" aria-label="3 de 9">
+          <h2>Entenda cada lance da partida</h2>
+          <p>O grátis mostra o melhor lance e um motivo curto. O Pro diz quanto o lance custou, a avaliação antes e depois, os momentos decisivos e o que treinar.</p>
+          <div class="cena"><img class="tab" src="img/pro-lance-tab.webp" width="640" height="640" alt="Partida da Ópera depois de 10... cxb5, lance marcado como imprecisão, com a seta do melhor" loading="lazy" decoding="async"><img src="img/pro-comentario.webp" width="680" height="496" alt="Comentário do lance 10... cxb5: avaliação antes e depois, quanto custou e o melhor lance" loading="lazy" decoding="async"></div>
+        </article>
+        <article class="quadro" aria-label="4 de 9">
+          <h2>Veja a resposta provável do adversário</h2>
+          <p>Peças translúcidas jogam a resposta mais provável, pelo nível e pelo jeito de jogar dele, e o seu melhor lance. O Pro mostra até 3 caminhos; o grátis, 1. Só para estudo, nunca em partida em andamento.</p>
+          <div class="cena"><img class="tab" src="img/pro-fant-tab.webp" width="640" height="640" alt="Tabuleiro com peças fantasmas: a resposta provável e o melhor lance depois dela" loading="lazy" decoding="async"><img src="img/pro-fant.webp" width="720" height="270" alt="Três caminhos: e6 com 25%, d5 com 20% e g6 com 18% de chance" loading="lazy" decoding="async"></div>
+        </article>
+        <article class="quadro" aria-label="5 de 9">
+          <h2>O motor vai mais fundo</h2>
+          <p>Quanto maior a profundidade, mais lances à frente o Stockfish calcula, e mais longas são as táticas que ele acha. Vale na análise da partida e ao vivo no tabuleiro.</p>
+          <div class="cena"><img class="tab" src="img/pro-prof-tab.webp" width="640" height="640" alt="Posição de meio-jogo com a seta do melhor lance" loading="lazy" decoding="async"><div><h3>Grátis: 2 passagens</h3><ol class="passos"><li>12</li><li>16</li></ol><h3>Pro: 3 passagens</h3><ol class="passos"><li>14</li><li>18</li><li class="fundo">22</li></ol><p class="dica">Só os lances cuja avaliação ainda muda vão até 22.</p></div></div>
+        </article>
+        <article class="quadro" aria-label="6 de 9">
+          <h2>Analise um tabuleiro pela foto</h2>
+          <p>Fotografe um tabuleiro ou envie um print do Chess.com, do Lichess ou de um livro. A leitura é feita no seu aparelho, e você confere as peças antes de analisar.</p>
+          <div class="cena"><img class="tab" src="img/pro-foto-tab.webp" width="640" height="639" alt="Posição lida da imagem, com uma casa em amarelo para conferir" loading="lazy" decoding="async"><img class="meia" src="img/pro-foto.webp" width="546" height="600" alt="A imagem enviada e a escolha da vez de jogar" loading="lazy" decoding="async"></div>
+        </article>
+        <article class="quadro" aria-label="7 de 9">
+          <h2>Dê aula no tabuleiro</h2>
+          <p>Pelo link, os alunos veem na hora cada lance, seta e posição montada, e você decide quem pode mexer. Eles assistem de graça, sem conta.</p>
+          <div class="cena"><img class="tab" src="img/pro-aula-tab.webp" width="640" height="639" alt="Tabuleiro da sala de aula com uma seta" loading="lazy" decoding="async"><img class="meia" src="img/pro-aula.webp" width="318" height="310" alt="Lista de alunos de uma aula de exemplo, cada um com o botão Dar a vez" loading="lazy" decoding="async"></div>
+        </article>
+        <article class="quadro" aria-label="8 de 9">
+          <h2>Leve a análise com você</h2>
+          <p>Baixe a partida anotada para abrir no Lichess, no ChessBase ou no Scid, ou um relatório em texto com os momentos para revisar.</p>
+          <div class="cena"><div><h3>PGN anotado</h3><pre>9. Bg5 {[%eval 2.06]}
+9... b5<b>?!</b> {[%eval 3.01]
+<b>Imprecisão. Melhor: Kd8.</b>}
+10. Nxb5 {[%eval 3.07]}
+10... cxb5<b>?!</b> {[%eval 4.56]
+<b>Imprecisão. Melhor: Qb4+.</b>}</pre></div><div><h3>Relatório de estudo</h3><pre><b>MOMENTOS PARA REVISAR</b>
+3. 9... b5  (Pretas)
+Imprecisão, perda de 1.09
+Melhor lance: Kd8
+4. 10... cxb5  (Pretas)
+Imprecisão, perda de 1.57
+Melhor lance: Qb4+</pre></div></div>
+        </article>
+        <article class="quadro" aria-label="9 de 9">
+          <h2>Estude sem anúncios</h2>
+          <p>No grátis, as páginas podem ter anúncios. No Pro, não: basta estar na sua conta.</p>
+          <div class="cena"><img class="meia" src="img/pro-limpo.webp" width="720" height="828" alt="Guia do garfo na Biblioteca, sem anúncios" loading="lazy" decoding="async"><ul class="limpas"><li>Análise da partida</li><li>Seu DNA</li><li>Puzzles</li><li>Aberturas</li><li>Biblioteca</li></ul></div>
+        </article>
+      </div>
+      <div class="vit-setas">
+        <button type="button" id="vit-antes" aria-label="Exemplo anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <span class="vit-conta" id="vit-conta">1 de 9</span>
+        <button type="button" id="vit-depois" aria-label="Próximo exemplo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button type="button" id="vit-parar" class="parada" aria-label="Passar sozinho"><svg viewBox="0 0 24 24" aria-hidden="true" class="i-para"><path d="M9 5v14M15 5v14"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="i-toca"><path d="M8 5l11 7-11 7z"/></svg></button>
+      </div>
+    </section>
+  </div>
 
   <!-- FAQ -->
   <section class="faq-section" aria-labelledby="t-faq">
@@ -604,7 +481,7 @@ body::before{display:none}
         <div class="faq-answer">Não. Para analisar não precisa de conta. Uma conta gratuita guarda o seu DNA, vincula seus usuários do Chess.com e do Lichess e libera a foto diária; o Pro exige uma conta. Para analisar, cole o PGN, digite o seu usuário do Chess.com ou do Lichess, ou cole o link de uma partida do Lichess. Partidas de xadrez padrão funcionam; variantes como Chess960, não.</div>
       </div>
     </div>
-    <p class="honest-note">As condições completas estão nos <a href="termos">Termos de Uso</a>.</p>
+    <p class="honest-note">O Pro ajuda a estudar, mas não promete rating. O Stockfish é de código aberto (GPLv3): a assinatura paga o Gambyte e a manutenção do site, não o motor. Leia os <a href="termos">Termos de Uso</a> e a <a href="privacidade">Privacidade</a>, ou fale pelo <a href="contato">Contato</a>.</p>
   </section>
 </div>
 
@@ -684,8 +561,9 @@ body::before{display:none}
 <script src="js/vendor/supabase-2.118.0.js"></script>
 <script src="js/modules/supabase-config.js"></script>
 <script src="js/modules/auth-system.js?v=15"></script>
-<script src="js/pages/gambyte-premium-1.js?v=pro-13"></script>
+<script src="js/pages/gambyte-premium-1.js?v=pro-14"></script>
 <script src="js/pages/gambyte-premium-events.js?v=pro-6"></script>
+<script src="js/pages/gambyte-premium-vitrine.js?v=1"></script>
 <footer class="info-footer"><div><strong>Gambyte</strong><p>Projeto independente de Rampini. Aprender com a prática.</p></div><nav aria-label="Informações institucionais"><a href="sobre">Sobre</a><a href="novidades">Novidades</a><a href="aprender/">Biblioteca</a><a href="como-usar">Guia de análise</a><a href="gambyte-premium">Gambyte Pro</a><a href="contato">Contato</a><a href="privacidade">Privacidade</a><a href="termos">Termos de Uso</a><a href="licencas">Créditos e licença</a></nav><small>© 2026 Rampini</small></footer>
 </body>
 </html>

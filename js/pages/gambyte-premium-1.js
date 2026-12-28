@@ -67,7 +67,7 @@ function closeCheckout() {
 }
 
 function goToLogin() {
-  closeCheckout();
+  // Sem fechar a janela antes: no celular, fechar desfaz um passo do histórico (menu.js) e cancelava a ida.
   window.location.href = '/gambyte-login?volta=pro'; // depois de entrar, volta com ?assinar=1
 }
 
