@@ -13,6 +13,10 @@
 /stockfish-18-lite-single.wasm
   Cache-Control: public, max-age=2592000, immutable
 
+# Modelo de lances humanos: se mudar, muda de nome.
+/modelos-ia/lances-h1.onnx
+  Cache-Control: public, max-age=2592000, immutable
+
 # App instalável: o service worker é sempre conferido no servidor.
 /sw.js
   Cache-Control: no-cache

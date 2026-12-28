@@ -157,6 +157,7 @@
     if (jogo.fim) mostrarFim();
     else {
       if (!restaurar) setTimeout(() => falar('inicio', true), 350);
+      if (jogo.nivel <= 2400) BotEngine.preparar();   // baixa o modelo de gente; a partida não espera por ele
       if (corDaVez() !== jogo.cor) lanceDoBot();
     }
   }
