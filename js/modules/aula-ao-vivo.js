@@ -887,7 +887,7 @@
     try { await navigator.clipboard.writeText(url); aviso('Link copiado. Mande para os alunos.'); }
     catch (e) { $('av-link').select(); document.execCommand('copy'); aviso('Link copiado.'); }
   };
-  for (let n = 100; n <= 2600; n += n < 200 ? 100 : 200) {
+  for (let n = 200; n <= 2600; n += 200) {
     const o = document.createElement('option');
     o.value = n; o.textContent = n; o.selected = n === 800;
     $('av-bot-nivel').append(o);

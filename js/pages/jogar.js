@@ -10,7 +10,7 @@
   let inicioPedido = null;
   const inicioDe = j => (j && j.inicio) || INICIAL;
   const botComeca = () => inicioDe(jogo).split(' ')[1] !== jogo.cor;
-  // Faixas da barra de nível (o número escolhido vai de 100 a 2600, de 50 em 50).
+  // Faixas da barra de nível (o número escolhido vai de 200 a 2600, de 200 em 200).
   const FAIXAS = [
     { ate: 400,  nome: 'Iniciante',      desc: 'Joga como quem está começando: deixa peças soltas, não vê a peça que você largou e quase nunca acha o melhor lance.' },
     { ate: 800,  nome: 'Iniciante+',     desc: 'Já desenvolve as peças, mas às vezes ainda entrega uma e erra aos poucos, deixando a posição piorar.' },
@@ -24,7 +24,7 @@
   const faixaDe = n => FAIXAS.find(f => n <= f.ate) || FAIXAS[FAIXAS.length - 1];
   const nomeNivel = n => String(n);
   // Botões de nível (no lugar da barra), além dos personagens.
-  const NIVEIS_BOTOES = [100, 200, 400, 600, 800, 1000, 1200, 1400, 1600, 1800, 2000, 2200, 2400, 2600];
+  const NIVEIS_BOTOES = [200, 400, 600, 800, 1000, 1200, 1400, 1600, 1800, 2000, 2200, 2400, 2600];
   const P = BotPersonagens;
   const botDe = j => (j && j.bot ? P.porId(j.bot) : null);
   const nomeBot = j => (botDe(j) ? botDe(j).nome : 'Bot do Gambyte');
@@ -36,7 +36,7 @@
 
   // ── Estado ────────────────────────────────────────────────────
   let pref = ler(CHAVE_PREF, localStorage) || {};
-  let nivel = NIVEIS_BOTOES.includes(pref.nivel) ? pref.nivel : 1200;
+  let nivel = NIVEIS_BOTOES.includes(pref.nivel) ? pref.nivel : pref.nivel < 200 ? 200 : 1200;   // o 100 guardado vira 200
   let corPedida = ['w', 'b', 'x'].includes(pref.cor) ? pref.cor : 'w';
   // Estilo: '' (normal), 'agressivo', 'solido' ou 'abertura' (com a abertura escolhida).
   let estilo = ['agressivo', 'solido', 'gambitista', 'trocador', 'tatico', 'abertura'].includes(pref.estilo) ? pref.estilo : '';
@@ -1114,7 +1114,7 @@
     $('jg-res').addEventListener('click', e => { if (e.target === e.currentTarget) fecharCaixa(); });
     $('jg-res-revanche').addEventListener('click', () => {
       const j = resJogo;
-      if (NIVEIS_BOTOES.includes(j.nivel)) nivel = j.nivel;
+      if (NIVEIS_BOTOES.includes(Math.max(200, j.nivel))) nivel = Math.max(200, j.nivel);   // revanche do antigo 100 sai no 200
       estilo = j.estilo || '';
       if (j.abertura) aberturaId = j.abertura;
       guardarPref(); marcarEscolhas();

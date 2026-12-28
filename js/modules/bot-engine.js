@@ -21,10 +21,12 @@
    Depende de: stockfish-manager.js, pgn-parser.js, free-play.js (regras)
    ============================================================== */
 const BotEngine = (() => {
-  // Níveis medidos (bot contra bot). O Jogar vai de 100 a 2600, de 50 em 50.
+  // Níveis medidos (bot contra bot). O Jogar oferece de 200 a 2600.
   const NIVEIS = [400, 800, 1200, 1500, 1800, 2200, 2500];
-  const MIN = 100, MAX = 2600, PASSO = 50;
-  const valido = n => typeof n === 'number' && n >= MIN && n <= MAX && n % PASSO === 0;
+  const MIN = 200, MAX = 2600, PASSO = 50;
+  // O 100 saiu das opções, mas partidas salvas e em andamento contra ele continuam (e a linha
+  // dele na tabela é a ponta para calcular o 200 de antes dela).
+  const valido = n => typeof n === 'number' && n >= 100 && n <= MAX && n % PASSO === 0;
   const DESVANTAGEM_CLARA = 150; // centipeões: abaixo disso, repetir para empatar vale
 
   // Perda de cada tipo de lance, em pontos de CHANCE DE VITÓRIA (0–100), a
