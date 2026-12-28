@@ -76,7 +76,6 @@ const DNAVisao = (() => {
   const posicoes = n => `${Math.min(5, n)} ${n === 1 ? 'posição sua' : 'das suas posições'}`;
   const link = (href, txt, sec) => `<a class="dna-btn${sec ? ' dna-btn-sec' : ''}" href="${href}">${txt}</a>`;
   const botao = (dados, txt) => `<button type="button" class="dna-btn dna-btn-sec" ${dados}>${txt}</button>`;
-  const SETA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
   // Em quantas partidas aconteceu: um quadradinho por partida
   const quadros = (n, de) => `<div class="dg-quadros" aria-hidden="true">${Array.from({ length: de }, (_, i) => `<i${i < n ? ' class="on"' : ''}></i>`).join('')}</div>`;
   function barras(l) {
@@ -89,37 +88,28 @@ const DNAVisao = (() => {
       ${x.oq ? `<div class="dg-oq">${x.oq}</div>` : ''}<div class="dg-ac">${x.ac}</div>${x.fim || ''}</li>`;
 
   function doProblema(v, x) {
-    const [s, q, nome] = v.sub[0] || [], diag = DNABiblioteca.de(v.k, s);
-    const detalhe = v.sub.length > 1 || DNABiblioteca.D[v.k + '.' + s] ? `Mais comum: ${esc(nome)} (${pl(q, 'vez', 'vezes')}).` : esc(diag.observado);
-    const base = { tit: FRASE[v.k] || esc(v.nome), num: `${v.jogos} de ${x.pf.n}`, prova: 'partidas tiveram esse erro', des: quadros(v.jogos, x.pf.n), ac: botao(`data-erro="${v.k}"`, 'Como corrigir') };
+    const base = { tit: FRASE[v.k] || esc(v.nome), num: `${v.jogos} de ${x.pf.n}`, prova: 'partidas tiveram esse erro', des: quadros(v.jogos, x.pf.n), ac: caminhos(v, x) };
     const ex = DNATreino.exemplos(x.pf, v.k, 1)[0];
-    // no computador o primeiro treino vira o botão grande do quadro (css/dna-quadros.css)
-    const um = opcoes(v, x)[0], oq = um && um[1].match(/^\d+ (puzzles|posiç\S+|das suas posições|linha)/);
-    const rotulo = !oq ? um && um[1] : 'Treinar ' + oq[0].replace('das suas posições', 'posições');
-    if (um) base.ac = `<a class="dna-btn dg-treinar" href="${um[0]}">${rotulo}</a>` + base.ac;
-    // contra o normal do nível quando dá para comparar; senão, o que o nível pede (js/data/dna-normal.js)
+    // contra o normal do nível quando dá para comparar (js/data/dna-normal.js)
     const c = DNANormal.compara(x.ps, DNATreino.perfil, v.k);
     if (c) base.num = String(c.seu);
-    const prova = c ? `a cada 10 partidas. O normal do seu nível é ${c.normal}.` : v.k === 'pecas' ? 'partidas. É o que mais pesa no seu nível.' : 'partidas. No seu nível, treine antes peça solta.';
+    const prova = c ? `a cada 10 partidas. O normal do seu nível é ${c.normal}.` : v.k === 'pecas' ? 'partidas. É o que mais pesa no seu nível.' : base.prova + '.';
     return item(Object.assign(base, { cls: 'dg-1', prova, rot: v.parte >= CLARO ? '' : 'O que mais pesa, por pouco',
-      oq: `<p class="dg-comum">${detalhe}</p><p class="dg-hab"><b>Em todo lance</b> ${esc(v.habito)}</p>`,
-      des: ex ? DNAPlano.miniTab(ex) : base.des, leg: ex && `Em amarelo, o seu lance${ex.adv ? ' contra ' + esc(ex.adv) : ''}`, fim: dose(v, x) }));
+      oq: `<p class="dg-hab">${esc(v.habito)}</p>`,
+      des: ex ? DNAPlano.miniTab(ex) : base.des, leg: ex && `Em amarelo, o seu lance${ex.adv ? ' contra ' + esc(ex.adv) : ''}` }));
   }
-  /* Treino de hoje: pouco, em ordem. Os puzzles do tema são conferidos; as posições
-     da pessoa nem sempre saem boas: por isso vêm depois. */
-  function opcoes(v, { ctx, A }) {
-    const P = DNAPlano, l = [], h = P.hojeLista(), pz = P.puzzlesDe(v), M = A.pior && materialAb(A.pior), n = Math.min((ctx.idsPorK[v.k] || []).length, h.lista.length);
-    const guia = DNABiblioteca.de(v.k, (v.sub[0] || [])[0]).ler[0];
-    if (pz) l.push([pz.href, pz.txt, 'Na sua dificuldade']);
-    if (n) l.push([P.linkTreino(v.k), posicoes(n), 'Lances em que você errou']);
-    if (M && M.id) l.push(['/aberturas#' + M.id, '1 linha de abertura', `${esc(A.pior.nome)}, lance a lance`]);
-    if (!l.length && guia) l.push([P.linkGuia(guia, v.k), 'Ler o guia', esc(DNABiblioteca.titulo(guia))]);
-    return l;
-  }
-  function dose(v, x) {
-    const l = opcoes(v, x), h = DNAPlano.hojeLista();
-    return `<div class="vg-dose"><h3>Treino de hoje</h3><ol>${l.map(x => `<li><a href="${x[0]}"><span><b>${x[1]}</b><small>${x[2]}</small></span>${SETA}</a></li>`).join('')}</ol>
-      ${h.total && !h.lista.length ? '<p>As suas posições de hoje já foram.</p>' : ''}</div>`;
+  /* Até três caminhos, próprios de cada problema: o minijogo (ou a partida comentada, o
+     treinador de abertura), os puzzles do tema e, por último, o guia. As posições da
+     pessoa nem sempre saem boas: só entram quando sobra lugar. */
+  function caminhos(v, { ctx, A }) {
+    const P = DNAPlano, B = DNABiblioteca, ex = B.EXTRA[v.k], pz = P.puzzlesDe(v), M = v.k === 'abertura' && A.pior && materialAb(A.pior), guia = B.de(v.k, (v.sub[0] || [])[0]).ler[0];
+    const l = [];
+    if (M && M.id) l.push(['/aberturas?treinar=1#' + M.id, 'Treinar abertura', esc(A.pior.nome)]);
+    else if (ex) l.push(ex);
+    if (pz) l[ex && ex[2] !== 'Minijogo' && !(M && M.id) ? 'unshift' : 'push']([pz.href, 'Treinar puzzles', pz.nome]);
+    if (l.length < 2 && (ctx.idsPorK[v.k] || []).length) l.push([P.linkTreino(v.k), 'Treinar posições', 'Das suas partidas']);
+    if (guia) l.push([P.linkGuia(guia, v.k), 'Ler o guia', esc(B.titulo(guia))]);
+    return l.map(([href, txt, sub], i) => `<a class="dna-btn${i ? ' dna-btn-sec' : ''}" href="${href}"><span>${txt}<small>${sub}</small></span></a>`).join('');
   }
   function daAbertura(a) {
     return item({ rot: a.firme ? 'Sua pior abertura' : 'A abertura que menos rende, por enquanto', tit: `Você perde pontos com ${artigo(a.nome)} ${esc(a.nome)}`,
@@ -211,13 +201,11 @@ const DNAVisao = (() => {
     $('dna-prioridades').innerHTML = vazio ? '' : lista(x);
     $('dna-numeros').innerHTML = vazio ? '' : numeros(PlayerDNA.calcular(PlayerDNA.meusNomes()));
     if (!vazio) resumos(x);
-    if (window.DNACelular) DNACelular.treino();
+    if (window.DNACelular) DNACelular.pior();
     if (window.DNAQuadros) DNAQuadros.render(x);
   }
   $('dna-corpo').addEventListener('click', e => {
-    const c = e.target.closest('[data-erro]');
-    if (c) DNAPlano.abrir(c.dataset.erro);
-    else if (e.target.closest('[data-ver-ab]')) { const a = dados().A.pior; DNAHub.verAbertura(a.cor, a.nome); }
+    if (e.target.closest('[data-ver-ab]')) { const a = dados().A.pior; DNAHub.verAbertura(a.cor, a.nome); }
   });
   return { render, momento, momentoHTML, resumoAb, aberturas, materialAb, caminhoAb };
 })();

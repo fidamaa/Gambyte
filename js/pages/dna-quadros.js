@@ -1,5 +1,5 @@
 /* DNA no computador (1000px ou mais): quatro quadros numa tela só.
-   Em cima, o quadro unido (pior problema, teia e treino de hoje) e os erros;
+   Em cima, o quadro unido (pior problema e teia) e os erros;
    embaixo, as aberturas e a evolução. O conteúdo inteiro de cada seção abre numa
    janela por cima, sem a página crescer. Só move o que já existe (e devolve se a
    janela ficar estreita); o CSS está em css/dna-quadros.css. */

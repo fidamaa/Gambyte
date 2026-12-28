@@ -522,7 +522,7 @@
 #ex-planos .dna-rot{margin:18px 0 8px}
 
 /* ── Visão geral (js/pages/dna.js e dna-visao.js): quem você é, três números
-   e os diagnósticos em ordem; o primeiro traz o treino de hoje ── */
+   e os diagnósticos em ordem; o primeiro traz a dica e os caminhos ── */
 :is(.vg-eu,.vg,.vg-numeros):empty{display:none}
 .vg-topo{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px 40px; margin:0 0 20px}
 .vg-eu{position:relative; display:flex; flex:1 1 420px; align-items:center; gap:8px 24px}
@@ -562,26 +562,14 @@
 .dg-barras i{display:block; width:28px; margin:0 auto; border-radius:4px 4px 0 0; background:rgba(255,255,255,.14)}
 .dg-barras span{font-size:13px; line-height:1.2; letter-spacing:-.02em; color:var(--text2); white-space:nowrap}
 .dg-barras .on i{background:#f0a48d} .dg-barras .on span{color:#f8f5f6}
-/* o nº 1 em destaque, com o treino de hoje */
+/* o nº 1 em destaque, com a dica e os caminhos */
 .dg-1{border-color:rgba(246,195,189,.32); background:rgba(28,15,20,.7)}
 .dg-1 h2{font-size:27px}
 .dg-1 .dg-txt span{color:#f0a48d}
 .dg-1 .dg-hab{margin-top:6px; color:#e2dadd}
 .dg-hab b{margin-right:4px; font-weight:500; color:#fecac4}
 .dg-1 .dg-ac .dna-btn{flex:0 1 auto}
-.vg-dose{grid-column:1 / -1; padding:14px; border-radius:16px; background:rgba(165,42,76,.2)}
-.vg-dose h3{margin:0 0 10px; font:500 16.5px/1.3 'Outfit',sans-serif; color:#f8f5f6}
-.vg-dose ol{list-style:none; margin:0; padding:0; display:grid; gap:8px; counter-reset:dose}
-.vg-dose li{counter-increment:dose}
-.vg-dose a{display:grid; grid-template-columns:20px minmax(0,1fr) 18px; align-items:center; gap:4px; min-height:56px; padding:6px 12px; border:1px solid rgba(246,195,189,.28); border-radius:12px; text-decoration:none; color:inherit}
-.vg-dose a::before{content:counter(dose); font:600 15px 'JetBrains Mono',monospace; color:#fecac4}
-.vg-dose b{display:block; font:500 16px/1.3 'Outfit',sans-serif; color:#f8f5f6}
-.vg-dose small{font-size:14px; color:#dccdd1}
-.vg-dose p{margin:10px 2px 0; font-size:14px; color:var(--text2)}
-.vg-dose svg{width:18px; height:18px; color:#fecac4}
-.vg-dose li:first-child a{border-color:transparent; background:var(--marca,#a52a4c)}
-.vg-dose li:first-child a::before,.vg-dose li:first-child small,.vg-dose li:first-child svg{color:#fff1ea}
-.vg-dose a:hover{border-color:#f6c3bd}
+.dg-1 .dg-ac small{display:block; margin-top:2px; font:400 13px/1.2 'Outfit',sans-serif}
 .dg-falta{display:block; padding:22px}
 .dg-falta h2{font-size:28px}
 .dg-falta p{margin:8px 0 16px; max-width:60ch; font-size:16px; line-height:1.5; color:var(--text2)}
@@ -595,19 +583,12 @@
   .dna-contas:has(.dc-ok){flex-direction:row; align-items:center; gap:18px; margin-top:0}.dna-page .dna-topo:has(.dc-ok){max-width:none}
   .dg{grid-template-columns:repeat(2,minmax(0,1fr))}
   :is(.dg-1,.dg-falta),.dg-m1 .dg-i,.dg-momento .dg-i{grid-column:1 / -1}
-  .dg-1:not(.dg-falta){grid-template-columns:200px minmax(0,1fr) minmax(250px,320px); grid-template-areas:"des txt dose" "des num dose" "des oq dose" "des ac dose"; grid-template-rows:auto auto auto 1fr; gap:10px 28px; padding:24px}
-  .dg-1 .vg-dose{grid-area:dose; align-self:start}
+  .dg-1:not(.dg-falta){grid-template-columns:200px minmax(0,1fr); grid-template-areas:"des txt" "des num" "des oq" "des ac"; grid-template-rows:auto auto auto 1fr; gap:10px 28px; padding:24px}
   .dg-1 h2{font-size:clamp(27px,2.5vw,34px)}
   .dg-1 .dg-num{display:flex; align-items:baseline; gap:12px}
   .dg-1 .dg-num b{font-size:32px}
   .dg-1 .dg-num span{margin:0; font-size:15.5px}
   .dg-1 .dg-ac{align-self:end}
-}
-/* tablet: o treino desce, em linha */
-@media (min-width:761px) and (max-width:1000px){
-  .dg-1:not(.dg-falta){grid-template-columns:200px minmax(0,1fr); grid-template-areas:"des txt" "des num" "des oq" "des ac" "dose dose"; grid-template-rows:auto auto auto 1fr auto}
-  .dg-1 .vg-dose{align-self:auto}
-  .dg-1 .vg-dose ol{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
 }
 @media (min-width:1200px){
   .dg-1:not(.dg-falta){grid-template-columns:248px minmax(0,1fr) 360px}
@@ -630,7 +611,6 @@
   .dg-barras{height:92px} .dg-barras i{width:24px}
   .dg-ac{margin-top:6px}
   .dg-1 .dg-ac .dna-btn{flex:1 1 auto}
-  .vg-dose{margin-top:6px}
 }
 /* A linha de cada erro mostra que abre */
 .dp-vaz .dp-v-cab{position:relative; padding-right:36px}
@@ -667,13 +647,10 @@
   .dg-1 h2{font-size:24px}
   .dg-num{display:flex; align-items:baseline; gap:8px}
   .dg-num b{font-size:22px} .dg-num span{margin:0; font-size:15px}
-  .dg-1 .dg-comum{display:none}
   .dg-i:not(.dg-1){grid-template-columns:minmax(0,1fr) 92px}
   .dg-momento .dg-i.dg-i{grid-template-columns:minmax(0,1fr) 124px}
   .dg-i:not(.dg-1) h2{font-size:21px}
   .dg-i:not(.dg-1) .dg-des .tab{width:92px}
-  .vg-dose{padding:12px} .vg-dose h3{margin-bottom:8px} .vg-dose ol{gap:6px}
-  .vg-dose a{min-height:52px; padding:5px 12px} .vg-dose small{display:block; line-height:1.25}
   .dp-vaz .dp-prio-rot{display:none}   /* é o primeiro da lista, com o número em destaque */
   .dc-via li{flex-wrap:nowrap} .dc-via li>span{flex:1 1 auto}
   .dc-via .dna-btn{width:auto; padding:0 14px; font-size:14px}

@@ -39,7 +39,7 @@ body.dna-carregando .dq-pe,body.dna-carregando.dq .vg-topo{visibility:hidden}   
   body.dq #sec-visao .dg-des{align-self:start}
   body.dq #sec-visao .dg-i{border:0; border-radius:0; background:none; box-sizing:border-box; height:100%; padding:14px 6px 14px 16px}
   body.dq #sec-visao .dg-1 h2{font-size:clamp(19px,1.75vw,28px); line-height:1.15}
-  body.dq #sec-visao .dg-1 .dg-oq,body.dq #sec-visao .dg-des small{display:none}
+  body.dq #sec-visao .dg-des small{display:none}
   body.dq #sec-visao .dg-1 .dg-num{display:block; align-self:start}
   body.dq #sec-visao .dg-1 .dg-num b{font-size:clamp(20px,1.8vw,28px)}
   body.dq #sec-visao .dg-1 .dg-num span{display:block; font-size:13.5px}
@@ -167,25 +167,21 @@ body.dq .dq-q>.dq-cab .dq-ver{margin-block:-6px}
 }
 /* a nota mais baixa já está escrita em cima do radar: assim o link do guia cabe */
 @media (min-width:1000px) and (max-height:719px){body.dq #sec-visao .dg-enq{display:none}}
-/* o botão grande do quadro do pior problema, só no computador */
-.dg-treinar{display:none}
 @media (min-width:1000px){
   body.dq #sec-visao .dg-ac{display:flex; flex-direction:column; align-items:stretch; gap:6px; max-width:240px}
-  body.dq #sec-visao .dg-treinar{display:inline-flex; align-items:center; justify-content:center}
-  body.dq #sec-visao .dg-treinar~.dna-btn{background:none; border:1px solid var(--border2); color:#fecac4; box-shadow:none}
   body.dq #sec-visao .dg-1 .dg-txt>span:empty{display:none}
   body.dq .dna-page button.dq-frase,body.dq button.dq-frase{font-size:19px!important}
 }
-@media (min-width:1000px){body.dq #sec-visao .vg-dose,body.dq #dna-teia-frase.repete,body.dq .dc-novas{display:none}}
+@media (min-width:1000px){body.dq #dna-teia-frase.repete,body.dq .dc-novas{display:none}}
 @media (min-width:1000px) and (min-height:720px){body.dq .dq-q>.dq-cab .dq-ver{margin-block:0 -12px}}
 
 /* ═ arranjo de 2026-12-28: os números nos erros, aberturas estreitas, evolução em três partes ═ */
 @media (min-width:1000px){
-  body.dq.dq main.dna{grid-template-columns:minmax(0,.66fr) minmax(0,.82fr) minmax(0,1fr); grid-template-rows:auto auto minmax(0,1.45fr) minmax(0,1fr) auto; grid-template-areas:"topo topo topo" "eu eu erros" "um um erros" "ab evo evo" "pe pe pe"}
+  body.dq.dq main.dna{grid-template-columns:minmax(0,.66fr) minmax(0,.82fr) minmax(0,1fr); grid-template-rows:auto auto minmax(0,1.45fr) minmax(0,1fr) auto; grid-template-areas:"topo topo topo" "eu eu eu" "um um erros" "ab evo evo" "pe pe pe"}
 
   /* o quadro principal: texto em cima, tabuleiro grande, botões embaixo; a teia ao lado */
   body.dq.dq #sec-visao{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
-  body.dq.dq #sec-visao .dg-1:not(.dg-falta){display:grid; grid-template-columns:minmax(0,1fr); grid-template-areas:"txt" "num" "des" "ac"; grid-template-rows:auto auto minmax(0,1fr) auto; gap:6px; align-content:stretch; padding:10px 8px 10px 14px}
+  body.dq.dq #sec-visao .dg-1:not(.dg-falta){display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); grid-template-areas:"txt txt" "num num" "des oq" "ac ac"; grid-template-rows:auto auto minmax(0,1fr) auto; gap:6px 12px; align-content:stretch; padding:10px 8px 10px 14px}
   body.dq.dq #sec-visao .dg-1 .dg-num{display:flex; align-items:baseline; gap:8px}
   body.dq.dq #sec-visao .dg-1 .dg-num b{flex:none; font-size:clamp(20px,1.6vw,28px)}
   body.dq.dq #sec-visao .dg-1 h2{font-size:clamp(18px,1.5vw,27px)}
@@ -193,7 +189,9 @@ body.dq .dq-q>.dq-cab .dq-ver{margin-block:-6px}
   body.dq.dq #sec-visao .dg-1 .dg-des{container-type:size; display:grid; place-items:center; align-self:stretch; justify-self:stretch; width:auto; min-width:0; min-height:0; margin:0}
   body.dq.dq #sec-visao .dg-1 .dg-des>:not(small){width:min(100cqw,100cqh); height:min(100cqw,100cqh); max-width:none; margin:0}
   body.dq.dq #sec-visao .dg-1 .dg-ac{flex-direction:row; max-width:none; gap:8px}
-  body.dq.dq #sec-visao .dg-1 .dg-ac>*{flex:1; margin:0; padding-inline:6px}
+  body.dq.dq #sec-visao .dg-1 .dg-ac>*{flex:1 1 0; min-width:0; margin:0; padding:4px; line-height:1.2}
+  body.dq.dq #sec-visao .dg-1 .dg-oq{align-self:center; min-height:0}
+  body.dq.dq #sec-visao .dg-1 .dg-hab{margin:0; font-size:clamp(15.5px,1.15vw,20px); line-height:1.3}
 
   /* erros: os três números em cima, o resto embaixo */
   body.dq .dq-erros>.vg-numeros{flex:none; margin:0 0 8px}
@@ -280,3 +278,4 @@ body.dq .dq-q>.dq-cab .dq-ver{margin-block:-6px}
 }
 /* o rótulo não se mistura com a linha do gráfico */
 .h-marca-rot{paint-order:stroke; stroke:#160b0f; stroke-width:5px; stroke-linejoin:round}
+@media (min-width:1000px) and (max-height:719px){body.dq.dq #sec-visao .dg-1:not(.dg-falta){grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}}

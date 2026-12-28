@@ -178,7 +178,7 @@ const DNAPlano = (() => {
      escolhe a dificuldade pelo rating de puzzles da pessoa). */
   const DOSE = 5;
   const PZ_DE = { mate: 'de mate', garfo: 'de garfo', cravada: 'de cravada', espeto: 'de espeto', descoberto: 'de ataque descoberto', pecasolta: 'de peça solta', desvio: 'de desvio', sacrificio: 'de sacrifício', promocao: 'de promoção', final: 'de finais', abertura: 'de abertura' };
-  const doTema = t => ({ href: '/puzzles?tema=' + t, txt: `${DOSE} puzzles ${PZ_DE[t]}` });
+  const doTema = t => ({ href: '/puzzles?tema=' + t, txt: `${DOSE} puzzles ${PZ_DE[t]}`, nome: B().TEMAS[t] });
   function puzzlesDe(v) {
     if (!B()) return null;
     // o tema do subtipo mais comum que tem um (garfo, cravada, mate...); sem nenhum, o da causa

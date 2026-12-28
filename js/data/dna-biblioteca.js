@@ -17,6 +17,8 @@
         "Aprender a corrigir esse problema".
    treinar: temas de puzzle (/puzzles?tema=), "posicoes" (Suas posições,
         com o ponto do DNA) e "aberturas" (/aberturas).
+   DNABiblioteca.EXTRA: o que cada causa tem além de puzzles e guia: o minijogo
+   ou a partida comentada (o cartão do pior problema, js/pages/dna-visao.js).
    O subtipo soma o que tem de próprio ao da causa (vem primeiro).
    Usado pelo DNA (js/pages/dna-plano.js) e pelo build da Biblioteca
    (tools/build.mjs, o bloco "Pratique" no fim de cada guia).
@@ -136,6 +138,10 @@ const DNABiblioteca = (() => {
     'ctx.abertura': { observado: 'Você erra bem mais por lance na abertura.', habilidade: 'Princípios de abertura e repertório.', ler: ['principios-de-abertura'], treinar: ['aberturas', 'abertura'] },
   };
 
+  const RADAR = ['/radar', 'Radar de perigo', 'Minijogo'], SEGURO = ['/seguro', 'Lance seguro?', 'Minijogo'];
+  const OPERA = ['/aprender/partida-da-opera', 'Ver partida', 'Partida da Ópera'], IMORTAL = ['/aprender/partida-imortal', 'Ver partida', 'Partida Imortal'];
+  const EXTRA = { pecas: RADAR, troca: SEGURO, golpe: SEGURO, rei: IMORTAL, perdido: IMORTAL, abrigo: OPERA, abertura: OPERA };
+
   // Títulos curtos dos guias (o build confere que todo slug existe)
   const GUIAS = {
     'pecas-indefesas': 'Peças indefesas', 'valor-das-pecas': 'Valor das peças e trocas', 'lances-candidatos': 'Lances candidatos e cálculo',
@@ -198,6 +204,6 @@ const DNABiblioteca = (() => {
   }
   const titulo = slug => GUIAS[slug.split('#')[0]] || slug;
   const url = l => { const [s, h] = l.split('#'); return '/aprender/' + s + (h ? '#' + h : ''); };
-  return { D, TEMAS, GUIAS, ABERTURAS, de, porGuia, treinoDoGuia, titulo, url };
+  return { D, EXTRA, TEMAS, GUIAS, ABERTURAS, de, porGuia, treinoDoGuia, titulo, url };
 })();
 if (typeof module !== 'undefined') module.exports = DNABiblioteca;

@@ -1,5 +1,5 @@
 /* DNA no celular: uma tela só. Ficam à vista quem você é, os números e o pior problema;
-   cada seção, o treino de hoje e a teia abrem numa folha por cima (GambyteFolha, menu.js).
+   cada seção e a teia abrem numa folha por cima (GambyteFolha, menu.js).
    Dentro das seções, os blocos são caixas que abrem ao toque. O CSS está em css/dna-hub.css.
    No computador só o aviso do DNA de exemplo recolhe. Roda antes dos outros scripts do DNA,
    com a página ainda oculta. */
@@ -38,7 +38,7 @@
   const CAVALO = '<span class="carregador"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><i></i></span>';
   const CURTO = { erros: 'Erros', aberturas: 'Aberturas', evolucao: 'Evolução' };
   const secoes = [...document.querySelectorAll('.dna-sec')], folhas = {};
-  let treino, teia, exemplo, contas;
+  let teia, exemplo, contas;
   function montarFolhas() {
     if (!mq.matches || folhas.erros) return;
     for (const s of secoes) {
@@ -53,10 +53,8 @@
     const visao = $('#sec-visao'), el = $('#dna-teia');
     teia = GambyteFolha('Seu jogo inteiro', el);
     for (const f of [teia, folhas.evolucao]) f.lastChild.insertAdjacentHTML('beforeend', '<button type="button" class="dna-btn dna-btn-sec dna-ver-metodo">Como o DNA é calculado</button>');
-    treino = GambyteFolha('Treino de hoje');
-    treino.classList.add('dna-treino-hoje');
     visao.insertAdjacentHTML('beforeend', `<button type="button" class="dna-tj" data-folha="teia" aria-haspopup="dialog">${svg(ICONE.teia)}Jogo todo</button>`);
-    visao.append(teia, treino);
+    visao.append(teia);
     exemplo = GambyteFolha('DNA de exemplo', $('#dna-exemplo>div:first-child'), $('#dex-sair'));
     $('#dna-exemplo').prepend(Object.assign(document.createElement('button'), { type: 'button', className: 'dna-ex-sobre', innerHTML: `<span>DNA de exemplo</span>${svg(ICONE.metodo)}` }));
     $('#dna-exemplo').append(exemplo);
@@ -83,18 +81,14 @@
     abrir(qual) {
       for (const k in folhas) {
         const d = folhas[k];
-        if (k === qual && !d.open) { [treino, teia, exemplo, contas].forEach(x => x.open && x.close()); if (mq.matches) d.showModal(); }
+        if (k === qual && !d.open) { [teia, exemplo, contas].forEach(x => x.open && x.close()); if (mq.matches) d.showModal(); }
         else if (k !== qual && d.open) d.close();
       }
     },
-    // o cartão do pior problema acabou de ser escrito: o treino vai para a folha dele, e a pior abertura, para a das aberturas
-    treino() {
+    // o cartão do pior problema acabou de ser escrito: a pior abertura vai para a folha das aberturas
+    pior() {
       if (!this.vale()) return;
-      const um = $('#dna-prioridades .dg-1'), outra = $('#dna-prioridades .dg-i:not(.dg-1,.dg-falta)');
-      if (um) {
-        treino.lastChild.replaceChildren(um.querySelector('.dg-oq'), um.querySelector('.vg-dose'));
-        um.querySelector('.dg-ac').insertAdjacentHTML('afterbegin', '<button type="button" class="dna-btn" data-folha="treino" aria-haspopup="dialog">Treinar hoje</button>');
-      }
+      const outra = $('#dna-prioridades .dg-i:not(.dg-1,.dg-falta)');
       $('.dna-ab-pior').replaceChildren(...(outra ? [outra] : []));
     },
   };
@@ -102,7 +96,7 @@
     const b = e.target.closest('.cx-bt');
     if (b) abrir(b.parentElement, !b.parentElement.classList.contains('aberta'));
     const f = e.target.closest('[data-folha]');
-    if (f) ({ teia, treino })[f.dataset.folha].showModal();
+    if (f) teia.showModal();
     if (e.target.closest('.dna-ex-sobre')) exemplo.showModal();
     if (e.target.closest('.dc-abre')) contas.showModal();
     if (e.target.closest('.dc-linha .dc-continuar')) DNASync.sincronizar();
