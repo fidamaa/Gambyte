@@ -348,6 +348,9 @@ body:not(.em-analise) .ta .chart-section{display:none}
 /* celular baixo: a frase não cabe; o lance ao lado dos números diz que é a virada, e o toque abre o Resumo */
 .fim-relatorio .placar.virou .pl-lance small{font-size:0}.fim-relatorio .placar.virou .pl-lance small::after{content:'Virada';font-size:12px}
 .fim-revendo .ta-analise .ta-acoes .nav-btn{display:none}   /* na revisão: sair, próximo erro e tentar achar */
+.fim-dizendo .ta.ta-analise .li-msg{line-height:1.15}
+@media(max-height:670px){.fim-dizendo .ta-analise .placar.placar,.fim-dizendo .ta.ta-analise .lance-info>:not(.li-msg){display:none!important}}   /* celular baixo: a faixa toda é da frase */
+.ta-analise .li-bt{display:none}   /* no celular, a célula do lance abre e a fileira de botões fecha */
 .ta-analise .fim-bts .fim-nome,.fim-relatorio .ta-analise .fim-bts small{display:none}
 .fim-revendo .ta-analise .placar button{display:none}
 .fim-revendo .ta .li-quem{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

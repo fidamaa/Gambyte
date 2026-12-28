@@ -68,6 +68,13 @@ const TenteDeNovo = (() => {
       || (m.altUCI || []).some(a => a && a.uci === uci && a.ev != null && m.bestEval != null && EP(m.bestEval) - EP(a.ev) < 0.02);
   }
 
+  // O lance da partida em UCI. O guardado não diz a peça da promoção: ela sai da posição seguinte.
+  const casas = fen => String(fen).split(' ')[0];
+  function jogado(p, k) {
+    const u = (p.movesData[k] || {}).playedMoveUCI;
+    return u && ['', 'q', 'r', 'b', 'n'].map(x => u + x).find(x => casas(joga(p.fensBefore[k], x)) === casas(p.fensAfter[k]));
+  }
+
   // A demonstração (o erro, a volta e o melhor lance), um meio-lance por passo (os campos são os de UIController.quadro; espera: até o passo seguinte).
   // Só lances da partida e da linha que a análise guardou.
   function passos(p, i) {
@@ -79,12 +86,7 @@ const TenteDeNovo = (() => {
       return l;
     };
     // O erro; a resposta, se ela foi o castigo; e a retomada na mesma casa, para a troca aparecer inteira.
-    // O lance guardado não diz a peça da promoção: ela sai da posição seguinte da partida.
-    const casas = fen => String(fen).split(' ')[0], jogado = k => {
-      const u = (p.movesData[k] || {}).playedMoveUCI;
-      return u && ['', 'q', 'r', 'b', 'n'].map(x => u + x).find(x => casas(joga(p.fensBefore[k], x)) === casas(p.fensAfter[k]));
-    };
-    const r = p.movesData[i + 1], ruim = lances(antes, [i, i + 1, i + 2].map(jogado));
+    const r = p.movesData[i + 1], ruim = lances(antes, [i, i + 1, i + 2].map(k => jogado(p, k)));
     const castigo = m.classification !== 'miss' && ruim[1] && ((m.pvDepois || [])[0] === ruim[1].uci || BOM.includes(r.classification));
     ruim.length = Math.min(ruim.length, !castigo ? 1 : ruim[2] && ruim[1].tira && ruim[2].tira && casa(ruim[2].uci) === casa(ruim[1].uci) ? 3 : 2);
     // O melhor lance; mais dois da linha do motor quando a ideia só aparece no terceiro (captura, xeque ou promoção).
@@ -101,5 +103,5 @@ const TenteDeNovo = (() => {
     return l;
   }
 
-  return { momentos, lado, certo, passos, acertou, errou, san, joga };
+  return { momentos, lado, certo, passos, acertou, errou, san, joga, jogado };
 })();

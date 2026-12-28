@@ -386,6 +386,11 @@ body:not(.em-analise) .game-strip>.opening-banner{border-color:transparent; padd
 body.fim-antes :is(.li-melhor,.li-alt,.li-eval){display:none!important}   /* antes de a pessoa responder, nada entrega o lance */
 body.fim-antes :is(#eval-bar-wrapper,#free-play-bar,#insights-section){visibility:hidden}
 .li-msg{flex-basis:100%; font-size:15px; line-height:1.4; color:#fff6f9}
+/* "Por quê?": a linha que mostra por que deixar a peça funciona */
+.li-bt{margin-left:auto; padding:2px 12px; border:1px solid rgba(246,195,189,.45); border-radius:99px; background:none; color:#fecac4; font:600 14px/1.2 'Outfit',sans-serif; cursor:pointer}
+.li-bt:hover{background:rgba(246,195,189,.08)}
+.li-bt:focus-visible{outline:2px solid #fecac4; outline-offset:2px}
+.fim-porque :is(.li-melhor,.li-alt,.li-eval){display:none!important}
 /* revisão dos erros, a vez da pessoa: o quadro do lance fica só com o pedido, e o tabuleiro avisa e ganha borda */
 body:is(.fim-vez,.fim-errou) .lance-info.lance-info>:not(.li-msg){display:none!important}
 body:is(.fim-vez,.fim-errou) .lance-info .li-msg{padding:9px 14px; border-radius:10px; background:var(--marca,#a52a4c); font-size:19px; font-weight:600; line-height:1.25; color:#fff}

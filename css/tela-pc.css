@@ -143,5 +143,6 @@ html:not(.em-aula) #side-lances .legend-label{gap:5px}
 /* placar da aba Lances: precisão, rating e ACPL sem encostar um no outro na caixa de 432px */
 html:not(.em-aula) #side-lances .pc-acc-val{font-size:22px!important}
 /* revisão: o nome comprido encolhe e a avaliação fica na mesma linha */
+html:not(.em-aula) .fim-revendo:not(.fim-vez,.fim-errou) #lance-info .li-msg{font-size:14px; line-height:1.27}   /* duas linhas inteiras no quadro */
 html:not(.em-aula) .fim-revendo #lance-info .li-quem{flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 }
