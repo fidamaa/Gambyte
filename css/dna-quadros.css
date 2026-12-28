@@ -4,7 +4,7 @@ body.dna-carregando .dq-pe,body.dna-carregando.dq .vg-topo{visibility:hidden}   
 @media (min-width:1000px){
   body.dq{display:flex; flex-direction:column; box-sizing:border-box; height:100vh; height:100dvh}
   body.dq>.info-nav{flex:none}
-  body.dq main.dna{zoom:.94}   /* um pouco menor e no meio; 14px aqui dentro = 13px na tela, o mínimo */
+  body.dq main.dna{zoom:.94; --dqz:.94}   /* um pouco menor e no meio; 14px aqui dentro = 13px na tela, o mínimo */
   body.dq :is(.vg-dose small,.dq-lista :is(small,em,b),.vg-numeros :is(span,small),.cx-bt span,.cx-dentro span,.dg-num span,.dna-btn-sec,.pzp-rd-frase,.pzp-rd-frase b,.dq-n b,.dq-res,.dq-resumo,.dq-pe a){font-size:14px!important}
   body.dq .rd-esc{display:none}
   body.dq>.info-footer{display:none}   /* os mesmos links estão na linha de baixo dos quadros */
@@ -154,6 +154,14 @@ body.dna-carregando .dq-pe,body.dna-carregando.dq .vg-topo{visibility:hidden}   
 @media (min-width:1000px) and (max-height:800px){body.dq #sec-visao .vg-dose{padding:6px} body.dq #sec-visao .vg-dose h3{display:none}}   /* o segundo treino saía pela borda do quadro */
 /* com mouse: um pouco menor ainda, na largura do menu e no meio (dono, 2026-12-26). 14.8px aqui dentro = 13px na tela, o mínimo */
 @media (min-width:1000px) and (hover:hover) and (pointer:fine){
-  body.dq main.dna{zoom:.88; width:calc(var(--menu-pc)/.88); max-width:100%; max-height:max(520px,calc(109dvh - 90px)); margin:auto; padding-inline:0}
+  body.dq main.dna{zoom:.88; --dqz:.88; width:calc(var(--menu-pc)/.88); max-width:100%; max-height:max(520px,calc(109dvh - 90px)); margin:auto; padding-inline:0}
   body.dq main.dna.dna :is(.dna-btn,.dna-btn-sec,.dg-txt>span,.vg-dose b,.vg-dose h3,.pzp-rd-nota,.dq-lista button,.dq-vazio,small,em,.vg-numeros span,.dq-lista b,.cx-bt span,.cx-dentro span,.dg-num span,.dna-btn-sec,.pzp-rd-frase,.pzp-rd-frase b,.pzp-rd-falta,.dna-seg button,.dq-n,.dq-n b,.dq-res,.dq-resumo,.dq-ver,.dg-ac .dna-btn,.dq-pe :is(a,button,.dc-topo,.dc-status)){font-size:14.8px!important}
 }
+
+/* botões do DNA: alvo de 44px e letra de 15px, em qualquer largura */
+.dna-page :is(main.dna,dialog) :is(.dna-btn,.dna-seg button,.dq-ver,.dc-abrir,.dc-abre,.dp-nao,.dp-ex-links a,.dp-mais>summary,.ex-caminho button,.ex-nav button,.ex-prox button,.ex-saidas button,.ex-ab,.hl-btn,.dna-nota a,#dna-apagar,.vg-dose a,.dq-pe nav a,.dq-lista button){box-sizing:border-box; min-height:calc(44.5px / var(--dqz,1))!important; font-size:calc(15px / var(--dqz,1))!important}
+.dna-page :is(main.dna,dialog) :is(.dp-ex-links a,.dna-nota a,.dq-pe nav a){display:inline-flex; align-items:center}
+.dna-page :is(main.dna,dialog) :is(.ex-caminho button,.ex-nav button,.dq-x){min-width:44px}
+.dna-page .dq-x{width:calc(44.5px / var(--dqz,1)); height:calc(44.5px / var(--dqz,1))}
+.dna-page main.dna .dq-lista :is(em,small){font-size:calc(14px / var(--dqz,1))}
+.dna-page :is(main.dna,dialog) :is(.vg-dose a b,.ex-prox button *,.dna-tj,.dna-sec>summary){font-size:calc(15px / var(--dqz,1))!important}
