@@ -166,7 +166,13 @@ const RatingModel = (() => {
   // rating). Quem vence sem ter sido menos preciso conta como se o equilíbrio
   // tivesse durado 60% da partida, até 40 lances; sobe no máximo 250 pontos.
   const _rapida = (eu, adv) => ({ ...eu, equilibrio: Math.max(eu.equilibrio || 0, Math.min(40, .6 * (eu.lances + adv.lances))) });
+  // 2027-01-01, o dono: 97% contra o bot de 1600 dava 2400, com a partida ganha
+  // desde o lance 9. Com o jogo decidido é fácil acertar: o que passa do rating
+  // só conta inteiro se a partida ficou disputada por 45 meios-lances (erro em
+  // 5.760 atuações: 201 para 169).
+  const NIV_DISPUTA = 45;
   function _daPartida(eu, adv, eloEu, eloAdv, venceu) {
+    const disputa = eu.equilibrio == null ? 1 : eu.equilibrio / NIV_DISPUTA;
     let r = _um(eu, adv, eloEu, eloAdv);
     if (venceu && eu.accuracy >= adv.accuracy) {
       eu = _rapida(eu, adv);
@@ -176,7 +182,7 @@ const RatingModel = (() => {
     // Pedido do dono: 3 lances com 100% davam 2500. Com menos de 20 lances
     // próprios fora do livro, o que passa do rating (1200, sem rating) encolhe.
     const ref = eloEu || Math.min(eloAdv || 1200, 1600);
-    return r > ref ? ref + (r - ref) * _entre0e1(eu.lances / 20) : r;
+    return r > ref ? ref + (r - ref) * _entre0e1(Math.min(eu.lances / 20, disputa)) : r;
   }
 
   function estimarPartida(w, b, ctx) {

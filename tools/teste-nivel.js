@@ -42,9 +42,14 @@ assert(cedo({ Result: '0-1' }).white === cedo().white && cedo({ Result: '0-1' })
 assert.strictEqual(cedo({ Result: '1-0', pessoa: true }).white, cedo({ pessoa: true }).white);
 assert.strictEqual(cedo({ Result: '1-0' }, 12).white, cedo({}, 12).white);
 // Poucos lances dizem pouco: 3 com 100% não viram 2500; a partir de 20 nada muda
-const curta = (n, x) => RatingModel.estimarPartida({ accuracy: 100, lances: n, equilibrio: n, equilibrioPecas: n }, { accuracy: 60, lances: n, equilibrio: n, equilibrioPecas: n }, Object.assign({ Result: '1-0' }, x)).white;
+const curta = (n, x) => RatingModel.estimarPartida({ accuracy: 100, lances: n, equilibrio: 45, equilibrioPecas: 45 }, { accuracy: 60, lances: n, equilibrio: 45, equilibrioPecas: 45 }, Object.assign({ Result: '1-0' }, x)).white;
 assert(curta(3) <= 1450 && curta(3, { WhiteElo: '1000', BlackElo: '1000' }) <= 1250 && curta(20) >= 2500);
 for (let n = 2; n <= 20; n++) assert(curta(n) >= curta(n - 1));
+// Partida decidida cedo: acertar com o jogo ganho não infla (a do dono contra o bot de 1600: 97,3 x 91,4, decidida no lance 9, dava 2400 x 1950)
+const ganha = (eq, x) => RatingModel.estimarPartida({ accuracy: 97.3, lances: 46, equilibrio: eq, equilibrioPecas: eq }, { accuracy: 91.4, lances: 46, equilibrio: eq, equilibrioPecas: eq }, Object.assign({ BlackElo: '1600', Result: '1-0' }, x));
+assert(ganha(17).white >= 1800 && ganha(17).white <= 1950 && ganha(17).black <= 1800, JSON.stringify(ganha(17)));
+assert(ganha(45).white >= 2400);
+for (let e = 1; e <= 60; e++) assert(ganha(e).white >= ganha(e - 1).white, 'disputa ' + e);
 // Ratings muito distantes: a referência não tem essas partidas, vale a conta de antes (2850 x 1000 com 92%)
 assert(est(92, 70, 25, { WhiteElo: '2850', BlackElo: '1000' }).white < 2500);
 // DNA: partida longa já guardada é refeita na leitura, sem mexer no que está guardado
