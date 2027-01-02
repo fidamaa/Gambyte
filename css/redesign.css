@@ -77,10 +77,11 @@ html.abertura-rodando body{overflow:hidden}
 .hero-sites button[aria-pressed="true"]{color:#fedbd7; background:rgba(246,195,189,.12)}
 .hero-sites button:focus-visible{outline:2px solid var(--accent); outline-offset:1px}
 
-.hero-campo{flex:1; display:flex; align-items:flex-start; gap:10px; padding:0 4px 0 10px; min-width:0}
+.hero-campo{flex:1; display:flex; align-items:flex-start; gap:10px; padding:0 4px 0 10px; min-width:0; border-radius:10px; background:#2b1d23; box-shadow:inset 0 0 0 1px #7d626b; cursor:text}
+.hero-campo:focus-within{box-shadow:inset 0 0 0 2px #f6c3bd}
 .hero-campo-ico{width:19px; height:19px; flex:none; margin-top:13px; color:var(--text3)}
-#hero-input{flex:1; min-width:0; resize:none; border:0; outline:0; background:transparent; color:var(--text); font:400 15px/1.5 'Outfit',sans-serif; padding:11px 0; max-height:168px; overflow-y:auto}
-#hero-input::placeholder{color:#beadb3}
+#hero-input{flex:1; min-width:0; resize:none; border:0; outline:0; background:transparent; color:var(--text); font:400 16px/1.5 'Outfit',sans-serif; padding:11px 0; max-height:168px; overflow-y:auto}
+#hero-input::placeholder{color:#e0d3d7; opacity:1}
 #hero-input.pgn{font:400 13px/1.55 'JetBrains Mono',monospace}
 
 .hero-btn{flex:none; display:inline-flex; align-items:center; gap:9px; padding:0 20px; min-height:46px; border:0; border-radius:10px; cursor:pointer;

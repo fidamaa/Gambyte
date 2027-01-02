@@ -63,9 +63,13 @@
   const telaUnica = () => getComputedStyle(document.querySelector('.board-panel')).display === 'contents';
   function exemplo() {
     if (!campo) return;
-    const curto = innerWidth < 520;
-    // tela muito baixa: o campo divide o topo com Voltar e ⋯ (css/tela-app.css)
-    campo.placeholder = curto || telaUnica() ? (curto && innerHeight <= 620 ? 'Usuário ou PGN' : `Seu usuário do ${siteNome()} ou PGN aqui`) : `Digite aqui seu usuário do ${siteNome()}, ou cole o PGN da partida`;
+    const curto = innerWidth < 520 || innerHeight <= 500, salvos = !!$('hero-atalhos')?.childElementCount;
+    // tela muito baixa: o campo divide o topo com Voltar e ⋯ (css/tela-app.css); com usuários
+    // salvos dentro do campo (até 760 de altura) também só cabe o texto curto
+    campo.placeholder = curto && innerHeight <= 620 ? (salvos ? 'Usuário' : 'Usuário ou PGN')
+      : curto && salvos && innerHeight <= 760 ? 'Usuário ou PGN'
+      : curto || telaUnica() ? `Seu usuário do ${siteNome()} ou PGN`
+      : `Digite aqui seu usuário do ${siteNome()}, ou cole o PGN da partida`;
   }
   function marcarSite(s) {
     document.querySelectorAll('[data-hero-site]').forEach(b => b.setAttribute('aria-pressed', b.dataset.heroSite === s ? 'true' : 'false'));
@@ -74,7 +78,6 @@
   document.querySelectorAll('[data-hero-site]').forEach(b => b.addEventListener('click', () => {
     marcarSite(b.dataset.heroSite);
     document.querySelector(`#import-box [data-imp-site="${b.dataset.heroSite}"]`)?.click();
-    campo?.focus();   // escolheu o site: é para digitar o usuário
     crescer();
   }));
 
@@ -232,6 +235,7 @@
     if (meu) html += `<button type="button" class="ha-chip ha-meu" data-usuario="${escT(meu)}" title="Seu usuário"><svg class="peao" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5a3.2 3.2 0 0 0-2 5.7L8.6 9.6h6.8L14 8.2a3.2 3.2 0 0 0-2-5.7zM9.2 10.8c0 2.7-1 5.3-2.6 7.4h10.8c-1.6-2.1-2.6-4.7-2.6-7.4zM5.6 19.4h12.8v2.1H5.6z"/></svg><b>${escT(meu)}</b></button>`;
     html += outros.map(r => `<span class="ha-chip"><button type="button" data-usuario="${escT(r.usuario)}">${escT(r.usuario)}</button><button type="button" class="ha-x" data-esquecer="${escT(r.usuario)}" aria-label="Esquecer ${escT(r.usuario)}">&times;</button></span>`).join('');
     atalhos.innerHTML = html;
+    exemplo();
   }
   atalhos?.addEventListener('click', e => {
     const x = e.target.closest('[data-esquecer]');
