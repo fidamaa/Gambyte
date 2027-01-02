@@ -575,7 +575,7 @@ const head = ({ titulo, descricao, url, tipo, ld, js = ['/aprender.js?v=15'], ce
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site-info.css?v=69"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0a0507"><link rel="apple-touch-icon" href="/apple-touch-icon-v4.png"><meta name="apple-mobile-web-app-title" content="Gambyte">
-<link rel="stylesheet" href="/aprender.css?v=49">${css ? `<link rel="stylesheet" href="${css}">` : ''}${js.some(j => j.startsWith('/js/tela-app.js')) ? '<link rel="stylesheet" href="/css/tela-app.css?v=51">' : ''}${url.startsWith(SITE + '/aprender/') ? '<link rel="stylesheet" href="/aprender-figuras.css?v=4">' : ''}${cedo ? `<script src="${cedo}"></script>` : ''}${extra}
+<link rel="stylesheet" href="/aprender.css?v=49">${css ? `<link rel="stylesheet" href="${css}">` : ''}${js.some(j => j.startsWith('/js/tela-app.js')) ? '<link rel="stylesheet" href="/css/tela-app.css?v=52">' : ''}${url.startsWith(SITE + '/aprender/') ? '<link rel="stylesheet" href="/aprender-figuras.css?v=4">' : ''}${cedo ? `<script src="${cedo}"></script>` : ''}${extra}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 
 ${js.map(j => `<script src="${j}" defer></script>`).join('')}
@@ -926,7 +926,7 @@ ${dadosJS({ guias: guiasJSON })}
       { '@type': 'ListItem', position: 2, name: 'Puzzles', item: url }] }];
   const faixas = Object.keys(faixasPz).map(Number).sort((a, b) => a - b);
   const temas = Object.keys(TEMAS_TREINO).filter(t => Object.values(faixasPz).some(l => l.some(p => p[4].split(' ').includes(t))));
-  fs.writeFileSync(path.join(ROOT, 'puzzles.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/css/puzzles.css?v=18', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=25', '/js/modules/puzzles-radar.js?v=3', '/js/modules/puzzles-teia.js?v=1', '/js/tela-app.js?v=23', '/js/modules/puzzles-acervo.js?v=1', '/js/modules/puzzles-barra.js?v=1', '/js/modules/sobre-pagina.js?v=2', '/js/pages/puzzles.js?v=36', '/js/modules/puzzles-nuvem.js?v=6', '/js/modules/player-dna.js?v=19', '/js/modules/dna-treino.js?v=7', '/js/data/pz-dia.js?v=1', '/js/pages/puzzles-posicoes.js?v=19'], cedo: '/js/pz-cedo.js' })}
+  fs.writeFileSync(path.join(ROOT, 'puzzles.html'), `${head({ titulo, descricao, url, tipo: 'website', ld, css: '/css/puzzles.css?v=18', js: ['/js/modules/pgn-parser.js?v=4', '/js/puzzles-motor.js?v=25', '/js/modules/puzzles-radar.js?v=3', '/js/modules/puzzles-teia.js?v=1', '/js/tela-app.js?v=23', '/js/modules/puzzles-acervo.js?v=1', '/js/modules/puzzles-barra.js?v=1', '/js/modules/sobre-pagina.js?v=2', '/js/pages/puzzles.js?v=36', '/js/modules/puzzles-nuvem.js?v=6', '/js/modules/player-dna.js?v=19', '/js/modules/dna-treino.js?v=7', '/js/data/pz-dia.js?v=1', '/js/pages/puzzles-posicoes.js?v=20'], cedo: '/js/pz-cedo.js' })}
 <body class="info-page ap-page pzp-page" data-site="gambyte">
 ${NAV('')}
 <main class="info-content ap-content pzp">

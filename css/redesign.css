@@ -512,6 +512,12 @@ body.em-analise .lances-vazio{display:none}
 .lances-vazio>span{grid-area:1/1}
 .lances-vazio>.mao-num,.a-mao .lances-vazio>span{visibility:hidden}
 .a-mao .lances-vazio>.mao-num{visibility:visible}
+/* computador: sem partida nem lance (ou escolhendo a próxima em "Nova partida") a aba Lances mostra só o aviso; no celular, css/tela-app.css */
+@media (min-width:761px){
+  html:not(.em-aula) :is(body:not(.em-analise,.a-mao),body.busca) #side-lances>:is(.cls-detalhes,.moves-section,.players-row,.momentos){display:none}
+  html:not(.em-aula) body.busca .lances-vazio{display:grid}
+  html:not(.em-aula) :is(body:not(.em-analise,.a-mao),body.busca) .lances-vazio{margin:auto; max-width:340px; border:0; text-align:center; text-wrap:pretty}
+}
 .mao-num{display:grid; grid-template-columns:1fr auto auto; gap:2px 22px; align-content:center; line-height:1.2; color:var(--text)}
 .mao-num :is(small,b){text-align:right}
 .mao-num small{font-size:12px; color:var(--text2)}

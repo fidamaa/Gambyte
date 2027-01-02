@@ -271,12 +271,7 @@
 .ppa button:focus-visible{outline:2px solid #fecac4;outline-offset:2px}
 @media(max-width:700px){.ppa,body.info-page[data-site]>.ppa{left:12px;right:12px;width:auto;bottom:calc(84px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){.ppa{animation:none}}
-.ppa.pzd-faixa,body.info-page[data-site]>.ppa.pzd-faixa{position:static;width:auto;max-width:none;margin:0 0 12px;box-shadow:none;animation:none}
-@media(max-width:760px){body.info-page[data-site]>.ppa.pzd-faixa{position:fixed;inset:0 48px auto 0;height:calc(44px + env(safe-area-inset-top));margin:0;gap:9px;padding:env(safe-area-inset-top) 0 0 12px;border:0;border-radius:0;background:#1f1519;box-shadow:none;animation:pzd-desce .25s ease-out}
-@keyframes pzd-desce{from{transform:translateY(-100%)}}@keyframes pzd-sobe{to{transform:translateY(-100%)}}
-html.pz-montando body>.ppa.pzd-faixa{opacity:0}html.pg-saindo body.info-page[data-site]>.ppa.pzd-faixa{animation:pzd-sobe .15s ease-in forwards}
-body.info-page[data-site]>.pzd-faixa .ppa-x{width:40px;height:44px}.pzd-faixa .ppa-txt{min-width:0;white-space:nowrap}.pzd-faixa .ppa-txt small{overflow:hidden;text-overflow:ellipsis}
-body.info-page[data-site]>.pzd-faixa .ppa-n{display:none}.pzd-faixa .ppa-txt{gap:0}.pzd-faixa .ppa-txt b{font-size:13.5px}.pzd-faixa .ppa-txt small{font-size:11.5px}.pzd-faixa .ppa-ir{padding:8px 12px}}
+.ppa.pzd-faixa{position:static;width:auto;max-width:none;margin:0 0 12px;box-shadow:none;animation:none}
 </style>`);
   }
 
@@ -295,12 +290,14 @@ body.info-page[data-site]>.pzd-faixa .ppa-n{display:none}.pzd-faixa .ppa-txt{gap
   }
   document.head.insertAdjacentHTML('beforeend', '<style>.pzm-n{font-variant-numeric:tabular-nums;color:#a09297}.pzp-modos button[aria-pressed="true"] .pzm-n{color:#ccc0c4}'
     + '.pzm-st{display:inline-block;width:10px;margin-left:5px;font-size:11px;font-style:normal;color:#a09297;text-align:center}'
-    + '.pzm-st:not(.feito)::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#f6c3bd;vertical-align:2px}</style>');
+    + '.pzm-st:not(.feito)::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#f6c3bd;vertical-align:2px}'
+    + '.dia-por-fazer .ta-atalho[data-modo="dia"]{position:relative}.dia-por-fazer .ta-atalho[data-modo="dia"]::after{content:"";position:absolute;top:7px;left:calc(50% + 13px);width:7px;height:7px;border-radius:50%;background:#f6c3bd}</style>');
   function rotulos() {
     const bd = document.querySelector('.pzp-modos [data-modo="dia"]'), bp = document.querySelector('.pzp-modos [data-modo="posicoes"]');
     const p = pzDia();
     if (bd && p) {
       const f = diaFeito(p[0]);
+      document.documentElement.classList.toggle('dia-por-fazer', !f);   // o ponto do botão do celular (js/tela-app.js)
       bd.innerHTML = `Do dia<span class="pzm-n"> · ${p[2]}</span><i class="pzm-st${f ? ' feito' : ''}" aria-hidden="true">${f ? '✓' : ''}</i>`;
       bd.title = `Puzzle do dia, dificuldade ${p[2]}: ${f ? 'feito hoje' : 'ainda não feito hoje'}`;
     }
@@ -312,8 +309,8 @@ body.info-page[data-site]>.pzd-faixa .ppa-n{display:none}.pzd-faixa .ppa-txt{gap
   }
   rotulos();
 
-  // Faixa da primeira visita, acima do tabuleiro (no celular, na barra de cima,
-  // como o convite do app: não cobre o enunciado). Uma vez só: fechou, resolveu ou já fez, não volta.
+  // Faixa da primeira visita, acima do tabuleiro. Uma vez só: fechou, resolveu ou já fez, não volta.
+  // No celular não aparece: cobriria a barra de cima, e o ponto no botão "Do dia" já avisa.
   const FAIXA = 'gambyte_pzd_faixa_v1';
   // tela única do computador (css/puzzles.css): dentro do painel, sem empurrar nem cobrir o tabuleiro
   const noPainel = () => matchMedia('(min-width:900px) and (min-height:560px)').matches && palco.querySelector('.pz-lado');
@@ -321,7 +318,7 @@ body.info-page[data-site]>.pzd-faixa .ppa-n{display:none}.pzd-faixa .ppa-txt{gap
   function faixa() {
     const p = pzDia();
     try { if (localStorage.getItem(FAIXA)) return; } catch (e) { return; }
-    if (!p || exemplo || q.get('posicoes') === '1') return;
+    if (!p || exemplo || q.get('posicoes') === '1' || matchMedia('(max-width: 760px)').matches) return;
     if (q.get('dia') === '1' || diaFeito(p[0])) { marcarFaixa(); return; }
     cssPpa();
     const c = document.createElement('div');
@@ -331,7 +328,7 @@ body.info-page[data-site]>.pzd-faixa .ppa-n{display:none}.pzd-faixa .ppa-txt{gap
       <button type="button" class="ppa-ir" data-modo="dia">Resolver</button>
       <button type="button" class="ppa-x" aria-label="Fechar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>`;
     c.addEventListener('click', e => { if (e.target.closest('.ppa-x,[data-modo]')) marcarFaixa(); });
-    if (matchMedia('(max-width: 760px)').matches) document.body.append(c); else (noPainel() || palco).prepend(c);
+    (noPainel() || palco).prepend(c);
   }
   faixa();
   addEventListener('gambyte-pz-dia', () => { rotulos(); if (document.querySelector('.pzd-faixa')) marcarFaixa(); });

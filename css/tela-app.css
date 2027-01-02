@@ -673,8 +673,6 @@ html.ta-on.pg-saindo body>.container{animation:ta-sai .15s ease-in forwards}
   .ta-so .jg-escolhido{grid-area:quem;align-self:stretch;min-height:0}.ta-so .jg-estilo-botao{grid-area:estilo;min-height:48px}.ta-so .jg-comecar{grid-area:vai;min-height:48px}
   .ta-so .jg-motor{display:none}
   .ta-folha .pzt-lista.pzt-lista{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.ta-folha .pzt-lista button{min-height:50px}.ta-grade .tab-ferr{grid-template-columns:repeat(6,1fr)}
-  /* o puzzle do dia fica na barra de cima, sem cobrir o tabuleiro */
-  body.info-page[data-site]>.ppa.pzd-faixa{left:calc(var(--tr) + var(--ta-w))!important}
 }
 
 /* Tela baixa: Opções com as quatro linhas (conta vinculada) numa página só */
