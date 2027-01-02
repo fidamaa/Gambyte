@@ -475,3 +475,14 @@ body .dc-fundo.dc-fundo.dc-fundo{position:fixed;z-index:20000}
   .dna-page .vg .dg-1 .dg-ac .dna-btn{min-height:44px}
   .dna-page :is(.dna-tj,.dna-sec>summary),.dna-page .dna-sec[open]>summary{min-height:46px; gap:2px; padding-block:3px}
 }
+/* celular alto: o título em cima e o tabuleiro grande, com o número e a dica ao lado */
+@media (min-width:341px) and (max-width:389px) and (min-height:740px){
+  .dna-page .vg .dg-1:not(.dg-falta){grid-template-columns:minmax(0,1fr) min(54vw,100dvh - 560px)}
+}
+@media (min-width:390px) and (max-width:760px) and (min-height:760px){
+  .dna-page .vg .dg-1:not(.dg-falta){grid-template-columns:minmax(108px,1fr) min(100% - 120px,100dvh - 562px); grid-template-areas:"txt txt" "num des" "oq des" "ac ac"; grid-template-rows:auto auto minmax(min-content,1fr) auto; gap:8px 12px}
+  .dna-page .vg .dg-1 .dg-des{align-self:center}
+  .dna-page .vg .dg-1 .dg-peso{display:none}
+  .dna-page .vg .dg-1 .dg-hab{font-size:15px; line-height:1.26}
+  .dna-page .vg .dg-1 .dg-ac .dna-btn{min-height:54px}
+}

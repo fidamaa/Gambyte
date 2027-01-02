@@ -123,13 +123,13 @@
     let ev = ps.map((p, i) => { const r = PlayerDNA.rating(ps.slice(Math.max(0, i - JANELA + 1), i + 1)); return { i, t: +p.quando || 0, valor: r.valor, min: r.min, max: r.max }; }).slice(ini);
     // Período escolhido: conta a partir da partida mais recente
     if (hPeriodo && ev.length) { const corte = ev[ev.length - 1].t - hPeriodo * DIA; ev = ev.filter(e => e.t >= corte); }
-    const W = Math.max(300, Math.round(svg.clientWidth || 800)), H = Math.round(svg.clientHeight || 240), pad = { l: 46, r: 16, t: 26, b: 26 };
+    const W = Math.max(300, Math.round(svg.clientWidth || 800)), H = Math.round(svg.clientHeight || 240), dq = document.body.classList.contains('dq'), pad = { l: dq ? 8 : 46, r: dq ? 8 : 16, t: 26, b: 26 };
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     const nomeR = { bullet: 'Bullet', blitz: 'Blitz', rapida: 'Rápida' }[hRitmo];
     if (ev.length < 2) {
       resumo.innerHTML = '';
       const t = el('text', { x: W / 2, y: H / 2, 'text-anchor': 'middle', class: 'ev-rot' }, svg);
-      t.textContent = ps.length ? `Com ${ps.length} ${ps.length === 1 ? 'partida' : 'partidas'}${nomeR ? ' de ' + nomeR : ''}, ainda não dá para mostrar a evolução.` : `Nenhuma partida${nomeR ? ' de ' + nomeR : ''} no DNA ainda.`;
+      t.textContent = dq ? 'Poucas partidas ainda' : ps.length ? `Com ${ps.length} ${ps.length === 1 ? 'partida' : 'partidas'}${nomeR ? ' de ' + nomeR : ''}, ainda não dá para mostrar a evolução.` : `Nenhuma partida${nomeR ? ' de ' + nomeR : ''} no DNA ainda.`;
       return;
     }
     const comeco = ev[0], agora = ev[ev.length - 1];
@@ -150,17 +150,18 @@
     // Marcas do tempo embaixo: dias, meses ou anos, conforme o período
     if (porTempo) {
       const passo = escalaTempo(t1 - t0);
-      for (const t of passo.marcas(t0, t1)) {
+      const datas = passo.marcas(t0, t1);
+      for (const t of dq && datas.length > 2 ? [datas[0], datas[datas.length - 1]] : datas) {
         const x = pad.l + (t - t0) / (t1 - t0) * (W - pad.l - pad.r);
         el('line', { class: 'ev-grade', x1: x, x2: x, y1: pad.t, y2: H - pad.b, opacity: .5 }, svg);
-        el('text', { class: 'ev-rot', x, y: H - 6, 'text-anchor': 'middle' }, svg).textContent = passo.rotulo(new Date(t));
+        el('text', { class: 'ev-rot', x: dq ? (t === datas[0] ? pad.l : W - pad.r) : x, y: H - 6, 'text-anchor': !dq ? 'middle' : t === datas[0] ? 'start' : 'end' }, svg).textContent = passo.rotulo(new Date(t));
       }
     }
     const Y = v => pad.t + (1 - (v - lo) / (hi - lo || 1)) * (H - pad.t - pad.b);
     for (const v of marcas) {
       const y = Y(v);
       el('line', { class: 'ev-grade', x1: pad.l, x2: W - pad.r, y1: y, y2: y }, svg);
-      el('text', { class: 'ev-rot', x: pad.l - 8, y: y + 4, 'text-anchor': 'end' }, svg).textContent = v;
+      if (!dq) el('text', { class: 'ev-rot', x: pad.l - 8, y: y + 4, 'text-anchor': 'end' }, svg).textContent = v;   // nos quadros só Início e Agora levam número
     }
     const P = pts.map((e, k) => [X(k), Y(e.valor)]);
     const caminho = curva(P);
@@ -181,11 +182,13 @@
     const marca = (k, txt, cls) => {
       el('circle', { cx: P[k][0], cy: P[k][1], r: 5, class: 'h-marca ' + cls }, svg);
       const anc = k === 0 ? 'start' : k === pts.length - 1 ? 'end' : 'middle';
-      el('text', { x: P[k][0], y: P[k][1] - 11, 'text-anchor': anc, class: 'h-marca-rot ' + cls }, svg).textContent = txt;
+      // nos quadros a letra é maior: o nome fica acima do traço todo que passa embaixo dele
+      const y = dq ? Math.max(14, Math.min(...P.filter(q => Math.abs(q[0] - P[k][0]) < 115).map(q => q[1])) - 11) : P[k][1] - 11;
+      el('text', { x: P[k][0], y, 'text-anchor': anc, class: 'h-marca-rot ' + cls }, svg).textContent = txt;
     };
     const kMelhor = pts.indexOf(melhor);
     marca(0, `Início ${comeco.valor}`, 'ini');
-    if (kMelhor !== 0 && kMelhor !== pts.length - 1 && melhor.valor > agora.valor) marca(kMelhor, `Melhor ${nMelhor}`, 'top');
+    if (kMelhor !== 0 && kMelhor !== pts.length - 1 && melhor.valor > agora.valor) marca(kMelhor, dq ? '' : `Melhor ${nMelhor}`, 'top');
     marca(pts.length - 1, `Agora ${agora.valor}`, 'fim');
     const cursor = el('line', { class: 'ev-cursor', y1: pad.t, y2: H - pad.b, visibility: 'hidden' }, svg);
     const pt = el('circle', { class: 'ev-pt on', r: 5, visibility: 'hidden' }, svg);

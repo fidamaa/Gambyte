@@ -93,7 +93,7 @@ const DNAVisao = (() => {
     // contra o normal do nível quando dá para comparar (js/data/dna-normal.js)
     const c = DNANormal.compara(x.ps, DNATreino.perfil, v.k);
     if (c) base.num = String(c.seu);
-    const prova = c ? `a cada 10 partidas. O normal do seu nível é ${c.normal}.` : v.k === 'pecas' ? 'partidas. É o que mais pesa no seu nível.' : base.prova + '.';
+    const prova = c ? `a cada 10 partidas. O normal do seu nível é ${c.normal}.` : v.k === 'pecas' ? 'partidas<i class="dg-peso">. É o que mais pesa no seu nível.</i>' : base.prova + '.';
     return item(Object.assign(base, { cls: 'dg-1', prova, rot: v.parte >= CLARO ? '' : 'O que mais pesa, por pouco',
       oq: `<p class="dg-hab">${esc(v.habito)}</p>`,
       des: ex ? DNAPlano.miniTab(ex) : base.des, leg: ex && `Em amarelo, o seu lance${ex.adv ? ' contra ' + esc(ex.adv) : ''}` }));

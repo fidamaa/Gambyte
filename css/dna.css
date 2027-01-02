@@ -543,6 +543,7 @@
 .dg-txt span{font:500 14px/1.3 'Outfit',sans-serif; color:var(--text3)}
 .dg-i h2{margin:2px 0 0; font:400 23px/1.18 'DM Serif Display',Georgia,serif; color:#f8f5f6; text-wrap:balance}
 .dg-num{margin:0}
+.dg-peso{font-style:normal}
 .dg-num b{display:block; font:600 27px/1.1 'JetBrains Mono',monospace; letter-spacing:-.05em; color:#f0a48d; white-space:nowrap}
 .dg-num span{display:block; margin-top:3px; font-size:14.5px; line-height:1.35; color:var(--text2)}
 .dg-oq p{margin:0; max-width:60ch; font-size:15px; line-height:1.45; color:var(--text2)}
