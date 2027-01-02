@@ -123,7 +123,7 @@
     let ev = ps.map((p, i) => { const r = PlayerDNA.rating(ps.slice(Math.max(0, i - JANELA + 1), i + 1)); return { i, t: +p.quando || 0, valor: r.valor, min: r.min, max: r.max }; }).slice(ini);
     // Período escolhido: conta a partir da partida mais recente
     if (hPeriodo && ev.length) { const corte = ev[ev.length - 1].t - hPeriodo * DIA; ev = ev.filter(e => e.t >= corte); }
-    const W = Math.max(300, Math.round(svg.clientWidth || 800)), H = Math.round(svg.clientHeight || 240), dq = document.body.classList.contains('dq'), pad = { l: dq ? 8 : 46, r: dq ? 8 : 16, t: 26, b: 26 };
+    const W = Math.max(300, Math.round(svg.clientWidth || 800)), H = Math.round(svg.clientHeight || 240), dq = document.body.classList.contains('dq'), pad = { l: dq ? 54 : 46, r: dq ? 8 : 16, t: 26, b: 26 };
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     const nomeR = { bullet: 'Bullet', blitz: 'Blitz', rapida: 'Rápida' }[hRitmo];
     if (ev.length < 2) {
@@ -161,7 +161,7 @@
     for (const v of marcas) {
       const y = Y(v);
       el('line', { class: 'ev-grade', x1: pad.l, x2: W - pad.r, y1: y, y2: y }, svg);
-      if (!dq) el('text', { class: 'ev-rot', x: pad.l - 8, y: y + 4, 'text-anchor': 'end' }, svg).textContent = v;   // nos quadros só Início e Agora levam número
+      el('text', { class: 'ev-rot', x: pad.l - 8, y: y + 4, 'text-anchor': 'end' }, svg).textContent = v;
     }
     const P = pts.map((e, k) => [X(k), Y(e.valor)]);
     const caminho = curva(P);

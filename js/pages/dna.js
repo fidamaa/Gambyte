@@ -293,7 +293,7 @@
     const svg = $('dna-evo'); svg.innerHTML = '';
     const tip = $('dna-tip'); tip.hidden = true;
     const ev = d.evolucao.filter(p => p.acc != null);
-    const W = Math.max(300, Math.round(svg.clientWidth || 800)), H = Math.round(svg.clientHeight || 240), dq = document.body.classList.contains('dq'), pad = { l: dq ? 8 : 44, r: dq ? 8 : 12, t: 22, b: 26 };
+    const W = Math.max(300, Math.round(svg.clientWidth || 800)), H = Math.round(svg.clientHeight || 240), dq = document.body.classList.contains('dq'), pad = { l: dq ? 54 : 44, r: dq ? 8 : 12, t: 22, b: 26 };
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     if (ev.length < 2) {
       const t = el('text', { x: W / 2, y: H / 2, 'text-anchor': 'middle', class: 'ev-rot' }, svg);
@@ -313,7 +313,7 @@
       const y = Y(v);
       el('line', { class: 'ev-grade', x1: pad.l, x2: W - pad.r, y1: y, y2: y }, svg);
       const t = el('text', { class: 'ev-rot', x: pad.l - 8, y: y + 4, 'text-anchor': 'end' }, svg);
-      t.textContent = dq ? '' : v + '%';   // nos quadros só Início e Agora levam número
+      t.textContent = v + '%';
     }
     const linha = ev.map((p, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(med(p)).toFixed(1)}`).join('');
     el('path', { class: 'ev-area', d: linha + `L${X(ev.length - 1)},${H - pad.b}L${X(0)},${H - pad.b}Z` }, svg);

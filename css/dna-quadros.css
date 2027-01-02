@@ -281,10 +281,12 @@ body.dq .dq-q>.dq-cab .dq-ver{margin-block:-6px}
    O que saiu da vista está em Todos, Detalhes ou Partidas ═ */
 .dq-completo{display:none}
 @media (min-width:1000px){
-  /* quadro principal: o tabuleiro e, ao lado, o número grande; a dica fica no erro aberto */
-  body.dq.dq #sec-visao .dg-1:not(.dg-falta){grid-template-columns:minmax(0,1.7fr) minmax(0,1fr); grid-template-areas:"txt txt" "des num" "ac ac"; grid-template-rows:auto minmax(0,1fr) auto; gap:8px 14px}
-  body.dq.dq #sec-visao .dg-1:not(.dg-falta) :is(.dg-oq,.dg-peso,.dg-ac small){display:none}
-  body.dq.dq #sec-visao .dg-1 .dg-num{display:block; align-self:center}
+  /* quadro principal: o tabuleiro e, ao lado, o número e a dica */
+  body.dq.dq #sec-visao .dg-1:not(.dg-falta){grid-template-columns:minmax(0,1.7fr) minmax(0,1fr); grid-template-areas:"txt txt" "des num" "des oq" "ac ac"; grid-template-rows:auto auto minmax(0,1fr) auto; gap:8px 14px}
+  body.dq.dq #sec-visao .dg-1:not(.dg-falta) :is(.dg-peso,.dg-ac small){display:none}
+  body.dq.dq main.dna #sec-visao .dg-1:not(.dg-falta) .dg-oq{display:block; grid-area:oq; align-self:start; margin:0}
+  body.dq.dq main.dna #sec-visao .dg-1:not(.dg-falta) .dg-hab{margin:0; font-size:clamp(16px,1.2vw,21px)!important; line-height:1.35}
+  body.dq.dq #sec-visao .dg-1 .dg-num{display:block; align-self:end}
   body.dq.dq #sec-visao .dg-1 .dg-num b{font-size:clamp(28px,2.3vw,42px)}
   body.dq.dq main.dna #sec-visao .dg-1 .dg-num span{margin-top:6px; font-size:clamp(18px,1.35vw,24px)!important; line-height:1.3}
   body.dq.dq #sec-visao .dg-1 h2{font-size:clamp(22px,1.8vw,32px)}
